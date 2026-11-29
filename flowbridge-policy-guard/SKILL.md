@@ -1,0 +1,104 @@
+---
+name: flowbridge-policy-guard
+description: Master policy guardrail, dynamic word-count controller, and surgical self-healing editor for AI video scripts and FlowBridge prompts across all channels (Vua Nam, Co Nam Review, Healing Podcast, TikTok Shop). Use when generating, auditing, or repairing multi-scene video scripts (4s/6s/8s/10s), enforcing Google Flow and TikTok Shop compliance, preventing word-count overflow, locking per-video outfit/identity, or building n8n Gatekeeper, Hook Matrix, and Repair nodes.
+---
+
+# FlowBridge Policy Guard & Self-Healing Script Producer (v3.2 Multi-Channel)
+
+A unified compliance, multi-channel word-budget, visual identity lock, and surgical repair engine shared across `reviewhub`, `conam_review`, `vua_nam`, and `healing_podcast` to prevent Google Flow (Veo) rejections, TikTok Shop policy violations, outfit/facial drift, and voiceover word-count overflow from the first generation pass.
+
+## When to Use
+
+- Writing or reviewing multi-scene AI video scripts and English visual prompts for FlowBridge (`4s`, `6s`, `8s`, `10s` scenes across any channel profile).
+- Auditing scripts or prompts for Google Flow (Veo) safety filters or TikTok / TikTok Shop community guidelines.
+- Repairing failed JSON script payloads from n8n validation nodes without altering already passing scenes or breaking visual/outfit locks.
+- Generating or updating n8n Hook Matrix (`Node 3b`), Master Prompt, Universal Multi-Channel Gatekeeper (`scripts/gatekeeper.js`), and Gemini Surgical Repair nodes.
+
+## Core Rules
+
+### 1. Multi-Channel Duration & Word-Budget Profiles (`CHANNEL_PROFILES`)
+
+Select the channel profile (`channel_profile`) instead of duplicating gatekeeper code. Always generate an explicit `word_draft` token-by-token count (`"1:Từ1 2:Từ2 ..."`) before outputting final dialogue:
+
+- **`reviewhub` (TikTok Shop 24s 5-Scene `[4, 6, 6, 4, 4]`, `rate: 3.6`, `+1` tolerance):**
+  - `4s` (Scenes 1, 4, 5): Prompt target **12 words** (`11–13`), Gatekeeper accepts **11 to 14 words**.
+  - `6s` (Scenes 2, 3): Prompt target **19 words** (`18–20`), Gatekeeper accepts **18 to 21 words**.
+  - Requires `@product` token, spoken price in Scene 4, and `"giỏ hàng"` + `"góc trái"` + `viewer's left` pointing in Scene 5.
+- **`conam_review` (Culinary & Mushroom Science 28s 4-Scene `[6, 8, 8, 6]`, `rate: 3.0`, `+1` tolerance):**
+  - `6s` (Scenes 1, 4): Target **16 words** (accepts **15 to 18 words**).
+  - `8s` (Scenes 2, 3): Target **22 words** (accepts **21 to 24 words**).
+  - Enforces strict medical-claim ban (culinary/nutritional framing only), `outfit_lock`, and optional affiliate cart CTA when `has_affiliate_cart` is true.
+- **`vua_nam` (Medicinal Mushroom Science 28s 4-Scene `[6, 8, 8, 6]`, `rate: 3.0`, `+1` tolerance):**
+  - `6s`: Target **16 words** (**15–18**); `8s`: Target **22 words** (**21–24**).
+  - Enforces Vietnamese phonetic spelling for Latin scientific terms and zero therapeutic claims.
+- **`healing_podcast` (Mindfulness & Book Reflections 60s 6-Scene `[10, 10, 10, 10, 10, 10]`, `rate: 2.3`, `+1` tolerance):**
+  - `10s`: Target **21 words** (accepts **19 to 24 words** per scene) paced for warm, unhurried Southern Vietnamese male narration.
+
+### 2. Bilingual Master Policy Guardrail (Zero-Violation)
+
+Apply strict compliance across both Vietnamese dialogue/voiceover (`dialogue` / `voiceover_vi`) and English visual prompts (`visual` / `prompt_en`):
+
+- **Medical & Health Claims (TikTok Shop & Google Flow):**
+  - Ban therapeutic, drug, or exaggerated promotional claims in Vietnamese: `nha`, `nhé`, `ạ`, `siêu phẩm`, `chân ái`, `hoàn hảo`, `đừng bỏ lỡ`, `không thể bỏ lỡ`, `chốt đơn`, `bấm ngay`, `nghe nói`, `xịn sò`, `tốt nhất`, `số một`, `đảm bảo`, `cam kết`, `hiệu quả tuyệt đối`, `điều trị`, `trị mụn`, `trị liệu`, `chữa bệnh`, `chữa khỏi`, `khỏi hẳn`, `dứt điểm`, `đặc trị`, `ung thư`, `trẻ sơ sinh`, `tuyệt đối`, `an toàn tuyệt đối`, `diệt khuẩn`, `thay thế thuốc`, `khỏi bệnh`, `thuốc`.
+  - Reframe herbal, mushroom, or food benefits into culinary, nutritional, and lifestyle terms (`bồi bổ`, `thanh mát`, `dưỡng chất tự nhiên`, `bữa ăn lành mạnh`).
+- **TikTok Shop CTA & Price Rules (Affiliate Flows):**
+  - Final CTA scene must include `"giỏ hàng"` and `"góc trái"`, and strictly ban `"bấm ngay"`.
+  - Never mention price figures in Scenes 1–3; state price only in the designated price scene using pre-converted Vietnamese words (`price_spoken`).
+  - `thumbnail.smart_text` must be pure words without digits; `thumbnail.smart_text_display` may include digits and unit symbols (e.g., `20G`, `420G`, `3L`).
+- **Google Flow / Veo Visual Safety (`visual` / `prompt_en`):**
+  - Ban trigger keywords: `medicine`, `drug`, `cure`, `healing`, `patient`, `hospital`, `blood`, `disease`, `tumor`, `cancer`, `supplement`, `pill`, `capsule`, `child`, `kid`, `baby`, `pregnant`, `bare skin`, `cleavage`, `tight outfit`, `nude`, `naked`, `sexy`, `violence`, `celebrity`, `trademark`, `logo`.
+  - Enforce modest adult attire in bright, natural everyday settings.
+- **TTS Phonetic Safety:**
+  - Pure Vietnamese words only in dialogue: no digits (`0-9`), no symbols (`%`, `&`, `/`, `+`, `-`, `*`, `@`, `#`), no emojis, no uppercase acronyms, no parenthetical stage directions.
+
+### 3. Visual Identity, Per-Video Outfit Lock & Scene 5 Pointing Lock
+
+- **Per-Video Dynamic Outfit Lock (`config.outfit_lock`):** Choose one modest outfit suited to the video's product/setting in `config.outfit_lock` (allowing variety across different videos), and repeat that **exact** `config.outfit_lock` string verbatim across all scenes within the same video to prevent outfit drift. Maintain a single consistent room/setting across all scenes.
+- **Product Token & Packaging/Face Anti-Hallucination Suffix:** For product videos (`requireProductToken: true`), always reference `@product` and append the identity lock suffix to every `visualPrompt`:
+  `"Keep exact original packaging colors and text of @product, never print channel names on the product, and maintain the exact facial identity and hairstyle of the reference character."`
+- **Viewer-Perspective Pointing (`viewer's left`):** In affiliate CTA scenes, place `@product` on the right half of the frame and instruct the reviewer to point straight down toward the bottom-left corner from the viewer's perspective (`"pointing their index finger straight down toward the bottom-left corner of the frame, viewer's left"`).
+
+### 4. High-Retention Hook & Visual Proof (Node 3b v2.4)
+
+- Categorize products into `HOUSEHOLD_CLEANING`, `FOOD`, `BEAUTY_CONSUMABLE`, `HEALTH_PERSONAL_CARE`, or `PHYSICAL_PRODUCT`.
+- Anchor Scene 1 hooks in category-specific real pain points (`PAIN_POINTS_BY_CAT`) rather than generic complaints.
+- Require hands-on product interaction (`VISUAL_PROOF_BY_CAT` — pouring, opening, mixing, testing texture) in Scene 2 rather than merely holding packaging.
+
+## Workflow
+
+### Step 1: First-Pass Generation (Prevention)
+
+1. Identify `channel_profile` (`reviewhub`, `conam_review`, `vua_nam`, or `healing_podcast`).
+2. Select a single setting and `config.outfit_lock` for the video; repeat `outfit_lock` verbatim in every scene.
+3. Draft each scene's dialogue using inline word numbering (`word_draft`: `"1:Từ1 2:Từ2 ..."`) aiming at target word count for that channel profile.
+4. Output clean JSON matching the schema in `references/n8n-templates.md`.
+
+### Step 2: Diagnostic Gatekeeping
+
+Run the deterministic multi-channel validation logic in `scripts/gatekeeper.js`:
+
+1. Load `CHANNEL_PROFILES[channel_profile]` to enforce exact scene count, duration budgets, and channel-specific rules.
+2. Validate `config.outfit_lock` presence and exact verbatim inclusion across all scenes.
+3. Validate affiliate pointing direction (`bottom-left` / `viewer's left`) and dialogue (`"giỏ hàng"` + `"góc trái"`) when `requireCartCta` is true.
+4. Scan Vietnamese dialogue against banned TikTok/medical terms and English visual prompts against `BANNED_FLOW_EN`.
+5. Append the packaging/facial identity lock suffix to `visualPrompt`.
+
+### Step 3: Surgical Repair (Max 2 Retries)
+
+When `status` is `"FAIL"`:
+
+1. Set Repair LLM temperature low (`0.15`, `Top P: 0.3`).
+2. Modify **only** scenes or fields listed in `parse_errors` / `errors`. Leave all passing scenes untouched character-for-character.
+3. Recount words explicitly using `word_draft` to hit target word count.
+4. Re-validate against Step 2. Stop after 2 repair attempts and escalate to human review (`Cần soát lại`).
+
+## Bundled Resources
+
+- `scripts/gatekeeper.js`: Universal multi-channel n8n Code node script (`v3.2`) supporting `reviewhub`, `conam_review`, `vua_nam`, and `healing_podcast` with deterministic word counting, bilingual policy checking, outfit lock validation, and visual identity suffix locking.
+- `references/n8n-templates.md`: Complete copy-paste templates for n8n (`Node 3b v2.4` Hook & Pain-Point Matrix, `Master Prompt v3.1`, and `Surgical Repair v3.1`).
+
+## Gotchas
+
+- **Use template literals (backticks) in n8n Code nodes:** Never span single-quoted JS strings across line breaks when pasting into n8n Code nodes, or n8n's VM task runner will throw `SyntaxError: Invalid or unexpected token`.
+- **Reset Sheet status when testing updated prompts:** When re-testing updated Master Prompt rules on existing Google Sheets rows, reset `status` to `"Chưa tạo prompt"` and clear old `scenes_json`/`parse_errors`; otherwise `"Cần soát lại"` rows route straight into Surgical Repair and preserve the old draft's structure.
+- **Avoid prompt over-constraining:** Keep packaging/facial lock phrasing in deterministic JS post-processing (`visualPrompt` suffix) rather than adding extra rules to the LLM system prompt.
