@@ -1,0 +1,34 @@
+# flowbridge-skills
+
+Bộ skill dùng chung cho dây chuyền sản xuất kịch bản video AI & FlowBridge (n8n).
+
+## Dây chuyền
+
+```
+content-planner-engine  →  evidence-content-engine  →  viral-hook-architect  →  video-production-engine
+   (lập lịch nội dung)       (nghiên cứu + Fact-Box)      (Hook 3 giây đầu)        (kịch bản + prompt Flow)
+                                                                                          │
+                                                       flowbridge-policy-guard  ◀─────────┘
+                                                       (kiểm duyệt + sửa cục bộ)
+```
+
+## Danh sách skill
+
+| Skill | Phiên bản | Vai trò |
+|---|---|---|
+| [content-planner-engine](content-planner-engine/) | 1.0 | Lập kế hoạch nội dung, chia trụ cột, cân bằng phễu TOFU/MOFU/BOFU, xuất lịch đăng bài |
+| [evidence-content-engine](evidence-content-engine/) | 1.1 | Nghiên cứu nguồn uy tín, chống bịa nguồn, tạo Fact-Box và nội dung |
+| [viral-hook-architect](viral-hook-architect/) | 2.1 | Tạo 3 phương án Hook 4 tầng, chọn hook thắng cho Scene 1 |
+| [video-production-engine](video-production-engine/) | 1.1 | Chuyển thể thành kịch bản chia cảnh, Video Bible, prompt 16 trường Flow SDK |
+| [flowbridge-policy-guard](flowbridge-policy-guard/) | 3.2 | Kiểm duyệt tuân thủ Google Flow / TikTok Shop, giới hạn số từ, sửa lỗi cục bộ |
+
+## Quy tắc khi update
+
+1. **Không sửa thẳng `main`.** Mỗi lần update tạo một nhánh riêng, đặt tên theo nguồn và ngày, ví dụ `claude-0412-hook`, `chatB-0512-planner`.
+2. **Commit ghi rõ skill và nội dung**, dạng `loại(skill): nội dung`
+   - `feat(viral-hook-architect): thêm 5 mẫu hook dạng câu hỏi`
+   - `fix(video-production-engine): sửa lỗi vượt trần từ ở cảnh 4s`
+   - Trong phần mô tả ghi: **Nguồn** (chat nào, ngày nào), **Thay đổi**, **Lý do**.
+3. **Tăng `version` trong frontmatter của `SKILL.md`** và ghi một mục vào [CHANGELOG.md](CHANGELOG.md).
+   - Sửa nhỏ: 1.1 → 1.1.1 · Thêm tính năng: 1.1 → 1.2 · Thay đổi lớn, đổi định dạng đầu ra: 1.1 → 2.0
+4. **Mở Pull Request** vào `main`. Xem phần khác biệt (xanh/đỏ), thử với cùng một yêu cầu mẫu cho bản cũ và bản mới, rồi mới Merge. Bản kém hơn thì Close.
