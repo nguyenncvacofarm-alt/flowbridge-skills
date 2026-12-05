@@ -1,7 +1,7 @@
 import sys, json, re, collections, datetime, openpyxl
 
 AXES = [("noi_dau","Nỗi đau"),("lang_kinh","Lăng kính"),("dang","Dạng postcard"),("hanh_dong","Hành động"),("giong","Giọng")]
-HOOK_MIN, HOOK_MAX = 5, 9  # chep tu flowbridge-policy-guard (healing_podcast, canh 4s); nguoi viet ep 6-8
+HOOK_MIN, HOOK_MAX = 10, 14  # chep tu flowbridge-policy-guard (healing_podcast, canh 4s); nguoi viet ep 11-13
 USABLE = {"đã kiểm", "neo khớp đoạn sách + người duyệt"}
 
 def rows(wb, name, key):
@@ -61,7 +61,7 @@ def check(path, cand):
         hook, thesis = c.get("hook", ""), c.get("luan_diem", "")
         n_hook = len(words(hook))
         if not hook: err.append("thiếu hook")
-        elif not HOOK_MIN <= n_hook <= HOOK_MAX: warn.append(f"hook {n_hook} từ, cần viết lại 6–8")
+        elif not HOOK_MIN <= n_hook <= HOOK_MAX: warn.append(f"hook {n_hook} từ, cần viết lại 11–13")
         if not thesis or len(thesis.split()) > 25: err.append(f"luận điểm {len(thesis.split())} từ (1–25)")
         if re.search(r"không (nằm ở|phải|đến từ).*\bmà\b", thesis.lower()): err.append("luận điểm dùng khuôn 'không... mà...'")
         if hook.startswith("Đúng cảm giác khi"):

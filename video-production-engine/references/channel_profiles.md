@@ -21,7 +21,7 @@ Chọn đúng 1 hồ sơ kênh ở Bước 1.
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
 | **`vua-nam`** | `vua_nam` | `[6, 8, 8, 6]` = 28s | — | **15–18** (mục tiêu 16) | **21–24** (mục tiêu 22) | — |
 | **`co-nam-review`** | `conam_review` | `[6, 8, 8, 6]` = 28s | — | **15–18** (mục tiêu 16) | **21–24** (mục tiêu 22) | — |
-| **`healing-podcast`** | `healing_podcast` | `[4, 10, 10, 6]` = 30s | **5–9** (mục tiêu 7) | **10–14** (mục tiêu 12) | — | **19–23** (mục tiêu 21) |
+| **`healing-podcast`** | `healing_podcast` | `[4, 10, 10, 6]` = 30s | **10–14** (mục tiêu 12) | **15–21** (mục tiêu 18) | — | **28–36** (mục tiêu 32) |
 | **`tiktok-shop-affiliate`** | `reviewhub` | `[4, 6, 6, 4, 4]` = 24s | **11–14** (mục tiêu 12) | **18–21** (mục tiêu 19) | — | — |
 
 > **Số cảnh là cố định.** `flowbridge-policy-guard` đòi đúng số cảnh và đúng thời lượng từng cảnh như bảng trên. Không tự thêm, bớt cảnh hay đổi thời lượng.
