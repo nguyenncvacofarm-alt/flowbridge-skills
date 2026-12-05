@@ -16,6 +16,17 @@ Nguồn: Claude, chat ngày 10/12
 
 ---
 
+## 2026-12-05 · podcast-idea-engine 1.0
+Nguồn: Claude, chat ngày 05/12 (skill do chủ repo gửi)
+### Thêm
+- Skill mới: sinh và chấm đề tài Podcast chữa lành
+### Sửa (so với file gửi vào)
+- Hook: viết 6–8 từ, kiểm 5–9 từ theo policy-guard (trước là tối đa 13). Lệch chỉ cảnh báo, không chặn
+- Thiếu `noi_dau` thì báo LỖI, không còn văng chương trình
+- Dò đồ vật trùng theo nguyên từ
+### Lưu ý
+- Không sửa `flowbridge-policy-guard`
+
 ## 2026-12-05 · flowbridge-policy-guard 3.4
 Nguồn: Claude, chat ngày 05/12 — đối chiếu với workflow đang chạy `WF Master Prompt Review TikTok v3.2` (kênh reviewhub / Cô Nấm Review)
 
