@@ -16,6 +16,21 @@ Nguồn: Claude, chat ngày 10/12
 
 ---
 
+## 2026-12-05 · flowbridge-policy-guard 3.4
+Nguồn: Claude, chat ngày 05/12 — đối chiếu với workflow đang chạy `WF Master Prompt Review TikTok v3.2` (kênh reviewhub / Cô Nấm Review)
+
+### Sửa (gatekeeper.js)
+- Ghi lại `open / stance / cta / anchor` vào bộ nhớ chống lặp. Bản 3.3 làm rơi mất 4 trường này, nên nếu dán vào workflow thì Node 3b sẽ **không xoay vòng được** cách mở đầu, thái độ, câu kêu gọi và mốc so giá (video dễ bị na ná nhau)
+- Khôi phục mục **QUY TẮC SỬA** trong lời nhắn gửi AI sửa lỗi (bản workflow có, bản 3.3 bị mất), giờ tự điều chỉnh theo từng kênh
+
+### Sửa (references/n8n-templates.md)
+- Mẫu Master Prompt và Repair trước đây **bị cắt cụt** ở giữa (mất cả phần khung JSON đầu ra) do lỗi định dạng. Đã chép lại đầy đủ, nguyên văn từ workflow
+- Node 3b nâng từ v2.4 lên **v2.7** đúng bản đang chạy: nhịp hook 3 giây (0–1,5s bắt mắt, 1,5–3s gợi tò mò), khóa Hỏi ở cảnh 1 ↔ Đáp ở cảnh 2, khóa một đại từ xưng hô cho cả video
+- Nhiệt độ AI ghi đúng thực tế: Master 0.7 / 0.9, Repair 0.2 / 0.5
+
+### Cần để ý
+- Workflow đang chạy bản kiểm duyệt cũ (v3.1.1, chỉ một kênh). Muốn dùng bản đa kênh thì dán `scripts/gatekeeper.js` (v3.4) vào node **Code: Parse va kiem tra - reviewhub**. Đã chạy thử cùng một kịch bản mẫu: bản cũ và bản mới cho kết quả đạt/rớt giống nhau. Khác biệt duy nhất: chữ có gạch ngang giờ được đếm theo tiếng đọc.
+
 ## 2026-12-05 · flowbridge-policy-guard 3.3 · viral-hook-architect 2.2 · video-production-engine 1.2
 Nguồn: Claude, chat ngày 04–05/12
 Mục tiêu: cho 5 skill dùng chung một bộ luật về tên kênh, số cảnh và số chữ. Lấy `flowbridge-policy-guard` làm chuẩn.
