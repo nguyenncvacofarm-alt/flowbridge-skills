@@ -14,7 +14,7 @@ video-production-engine/
 ```
 
 ## Điểm nâng cấp ở bản v1.1 (Khớp chặt Gatekeeper & FlowBridge)
-- **Bảng Trần từ cứng (Hard Word Cap):** Đếm từ bắt buộc trên `voiceover_tts` (sau khi bung số & phiên âm) và trừ sẵn `0.6s–0.8s` buffer cho từng khung `4s / 6s / 8s / 10s` theo từng kênh (hỗ trợ cả khung 30s `[4s, 10s, 10s, 6s]` cho `healing-podcast`).
+- **Khoảng số từ đồng bộ với policy-guard:** Đếm từ theo tiếng đọc trên `voiceover_tts`, mỗi cảnh phải nằm trong khoảng tối thiểu–tối đa và đúng cấu trúc cảnh cố định của kênh (chép từ `flowbridge-policy-guard`; `healing-podcast` = `[4s, 10s, 10s, 6s]`).
 - **Khóa tỷ lệ `9:16` & Tách chữ hậu kỳ:** Tách rõ Nhóm A (gửi Google Flow, cấm chữ tuyệt đối) và Nhóm B (`on_screen_text` chỉ dùng cho Remotion / FFmpeg / CapCut).
 - **Chế độ Sửa cục bộ (Surgical Repair Mode):** Khi `flowbridge-policy-guard` trả lỗi ở 1 cảnh, Skill chỉ sửa đúng cảnh đó và giữ nguyên 100% Video Bible + các cảnh đạt chuẩn.
 - **Trường đo đếm cho Gatekeeper:** Xuất sẵn `word_count_tts` và `estimated_speech_sec` trong từng cảnh JSON.

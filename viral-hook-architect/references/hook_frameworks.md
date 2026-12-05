@@ -12,7 +12,7 @@ Dùng thư viện này ở Bước 2 để tạo 3 biến thể Hook khác nhau 
    - *Mẫu câu:* "Pha trà nấm bằng nước sôi trăm độ đang làm phí hoạt chất?"
 2. **Specific Data / Threshold Shock (Con số & Ngưỡng giới hạn bất ngờ):**
    - *Cơ chế:* Đưa ngay một con số hoặc ngưỡng nhiệt độ/thời gian chính xác từ `Fact-Box` vào 3 giây đầu để tạo uy tín chuyên gia.
-   - *Mẫu câu:* "Bảy mươi lăm độ xê mới là ngưỡng vàng chiết xuất coóc-đi-xép."
+   - *Mẫu câu:* "Bảy mươi lăm độ xê mới là ngưỡng vàng chiết xuất coóc đi xép."
 3. **Micro-Mechanism Curiosity (Tò mò cơ chế vi mô):**
    - *Cơ chế:* Khơi gợi khoảng trống thông tin về những gì diễn ra ở cấp độ tế bào, phân tử hoặc quy trình bên trong.
    - *Mẫu câu:* "Điều gì thực sự xảy ra bên trong sợi nấm khi gặp nước ấm?"
@@ -47,7 +47,7 @@ Dùng thư viện này ở Bước 2 để tạo 3 biến thể Hook khác nhau 
 | :--- | :--- | :--- |
 | **`vua-nam`** | `Counter-Intuitive Myth`, `Specific Data / Threshold Shock`, `Micro-Mechanism Curiosity`, `Silent Mistake`, `Pattern Interrupt` *(bối cảnh phòng lab/mẫu vật)* | Cấm `Micro-Storytelling` đời tư, cấm hài hước/meme, cấm giật gân thiếu căn cứ. |
 | **`co-nam-review`** | Tất cả 9 công thức (ưu tiên `Direct Pain & Fast Fix`, `Dream Outcome + Fast How-To`, `Micro-Storytelling`, `Identity & Belonging`). | Không dùng từ ngữ khẳng định chữa bệnh y khoa. |
-| **`tiktok-shop-affiliate`** | `Direct Pain & Fast Fix`, `Dream Outcome + Fast How-To`, `Counter-Intuitive Myth`, `Silent Mistake`, `Identity & Belonging`, `Pattern Interrupt`. | Không dùng câu mở đầu rề rà quá 12 từ TTS; cấm cam kết lợi ích quá đà. |
+| **`tiktok-shop-affiliate`** | `Direct Pain & Fast Fix`, `Dream Outcome + Fast How-To`, `Counter-Intuitive Myth`, `Silent Mistake`, `Identity & Belonging`, `Pattern Interrupt`. | Không dùng câu mở đầu rề rà quá 14 từ TTS; cấm cam kết lợi ích quá đà. |
 | **`healing-podcast`** | `Micro-Storytelling` *(nhịp chậm)*, `Identity & Belonging` *(đồng cảm)*, `Micro-Mechanism Curiosity` *(chiêm nghiệm)*. | Cấm `Specific Data Shock` giật gân, cấm kiểu thúc ép FOMO gấp gáp. |
 
 ---

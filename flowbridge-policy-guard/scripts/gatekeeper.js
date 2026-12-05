@@ -1,6 +1,9 @@
 /**
- * NODE: Universal Multi-Channel Parse + Validate (v3.2 - Multi-Channel Profiles + Visual Identity Lock)
- * Ho tro da kenh: reviewhub (5 canh 24s), conam_review (4 canh 28s), vua_nam (4 canh), healing_podcast (6 canh 10s)
+ * NODE: Universal Multi-Channel Parse + Validate (v3.3 - Multi-Channel Profiles + Visual Identity Lock)
+ * Ho tro da kenh: reviewhub (5 canh 24s), conam_review (4 canh 28s), vua_nam (4 canh 28s), healing_podcast (4 canh 30s)
+ * v3.3: nhan ca ten kenh gach ngang (vua-nam, co-nam-review, healing-podcast, tiktok-shop-affiliate),
+ *       bao loi khi ten kenh la thay vi lang le dung reviewhub, healing_podcast doi sang [4, 10, 10, 6],
+ *       dem tu tach ca dau gach ngang, nhan them truong voiceover_tts va 9 truong hinh anh Flow SDK.
  */
 const input = $input.first()?.json ?? {};
 
@@ -58,8 +61,8 @@ const CHANNEL_PROFILES = {
     charRefs: []
   },
   healing_podcast: {
-    sceneSeconds: [10, 10, 10, 10, 10, 10],
-    stages: ['OPENING', 'REFLECTION_1', 'REFLECTION_2', 'INSIGHT', 'PRACTICE', 'OUTRO'],
+    sceneSeconds: [4, 10, 10, 6],
+    stages: ['OPENING', 'REFLECTION', 'INSIGHT', 'OUTRO'],
     rate: 2.3,
     leadTail: 1.0,
     band: 2.0,
@@ -72,8 +75,20 @@ const CHANNEL_PROFILES = {
   }
 };
 
-// Chon profile theo bien ctx.channel_profile (mac dinh: reviewhub)
-const channelKey = String(ctx.channel_profile || 'reviewhub').toLowerCase();
+// Ten kenh dung trong cac skill khac (gach ngang) -> ten profile trong file nay
+const CHANNEL_ALIASES = {
+  'vua-nam': 'vua_nam',
+  'co-nam-review': 'conam_review',
+  'conam-review': 'conam_review',
+  'healing-podcast': 'healing_podcast',
+  'tiktok-shop-affiliate': 'reviewhub',
+  'tiktok_shop_affiliate': 'reviewhub'
+};
+
+// Chon profile theo ctx.channel_profile hoac ctx.channel_id (mac dinh khi bo trong: reviewhub)
+const rawChannel = String(ctx.channel_profile || ctx.channel_id || 'reviewhub').trim().toLowerCase();
+const channelKey = CHANNEL_ALIASES[rawChannel] || rawChannel;
+const unknownChannel = !CHANNEL_PROFILES[channelKey];
 const profile = CHANNEL_PROFILES[channelKey] || CHANNEL_PROFILES.reviewhub;
 
 let retry = 0;
@@ -97,7 +112,8 @@ const wordBudget = (sec) => {
 };
 
 const hasWord = (text, kw) => new RegExp(`(^|[^\\p{L}\\p{N}])${kw}($|[^\\p{L}\\p{N}])`, 'u').test(text);
-const countWords = (s) => String(s || '').trim().split(/\s+/).filter(Boolean).length;
+// Dem theo tieng doc: "coóc-đi-xép" tinh la 3 tu vi giong doc doc thanh 3 tieng
+const countWords = (s) => String(s || '').trim().split(/[\s\-–]+/).filter(Boolean).length;
 const head3 = (s) => String(s || '').toLowerCase().replace(/[^\p{L}\s]/gu, '').split(/\s+/).filter(Boolean).slice(0, 3).join(' ');
 const grams = (t) => {
   const w = String(t).toLowerCase().replace(/[^\p{L}\s]/gu, '').split(/\s+/).filter(Boolean);
@@ -135,6 +151,9 @@ function extractJson(t) {
   try { return JSON.parse(s.slice(a, b + 1)); } catch (e) { return null; }
 }
 const errors = [];
+if (unknownChannel) {
+  errors.push(`Không nhận ra kênh "${rawChannel}". Kênh hợp lệ: ${Object.keys(CHANNEL_PROFILES).concat(Object.keys(CHANNEL_ALIASES)).join(', ')}.`);
+}
 const parsed = rawText ? extractJson(rawText) : null;
 if (!rawText) errors.push('Gemini không trả về nội dung (có thể lỗi API).');
 else if (!parsed) errors.push('Đầu ra không phải JSON hợp lệ.');
@@ -197,8 +216,13 @@ if (parsed) {
     const n = i + 1;
     const src = arr[i] || {};
     const perr = [];
-    let visual = String(src.visual || '').trim();
-    const dialogue = String(src.dialogue || '').replace(/["“”\n\r]/g, ' ').replace(/\s+/g, ' ').trim();
+    // Nhan ca dinh dang cua video-production-engine (16 truong Flow SDK)
+    // (avoid_lock duoc noi vao sau buoc quet tu cam, vi "no logo" se bi bat nham la tu cam "logo")
+    const sdkVisual = ['subject', 'action', 'environment', 'camera_shot', 'lighting', 'color_palette', 'style_aesthetic', 'visual_spec_lock']
+      .map((k) => String(src[k] || '').trim()).filter(Boolean).join('. ');
+    const avoidTail = !src.visual && src.avoid_lock ? ` Avoid: ${String(src.avoid_lock).trim()}.` : '';
+    let visual = String(src.visual || sdkVisual || '').trim();
+    const dialogue = String(src.dialogue || src.voiceover_tts || '').replace(/["“”\n\r]/g, ' ').replace(/\s+/g, ' ').trim();
     if (pn && visual.includes(pn)) visual = visual.split(pn).join('@product');
 
     if (!visual) {
@@ -259,7 +283,7 @@ if (parsed) {
       ? ` Keep exact original packaging colors and text of @product, never print channel names on the product, and maintain the exact facial identity and hairstyle of the reference character.`
       : ` Maintain the exact facial identity and hairstyle of the reference character and keep natural realistic textures.`;
 
-    const lockedVisual = visual ? `${visual}${identityLockSuffix}` : '';
+    const lockedVisual = visual ? `${visual}${avoidTail}${identityLockSuffix}` : '';
 
     return {
       sceneName: `Scene ${n}`,

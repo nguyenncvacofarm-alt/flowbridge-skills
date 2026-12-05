@@ -1,4 +1,4 @@
-# ĐỊNH DẠNG ĐẦU VÀO & BÀN GIAO JSON (HANDOFF SCHEMA v2.1)
+# ĐỊNH DẠNG ĐẦU VÀO & BÀN GIAO JSON (HANDOFF SCHEMA v2.2)
 
 Schema này kết nối trực tiếp **`evidence-content-engine` -> `viral-hook-architect` -> `video-production-engine`**.
 
@@ -49,9 +49,9 @@ Schema này kết nối trực tiếp **`evidence-content-engine` -> `viral-hook
     "framework_used": "Counter-Intuitive Myth",
     "hook_signature": "counter-intuitive-myth|pha-tra-nam|nuoc-soi-100c",
     "score": 95,
-    "spoken_hook_display": "Pha trà Cordyceps militaris bằng nước 100°C có làm hỏng hoạt chất?",
-    "spoken_hook_tts": "Pha trà coóc-đi-xép mi-li-ta-rít bằng nước một trăm độ xê có làm hỏng hoạt chất?",
-    "word_count_tts": 15,
+    "spoken_hook_display": "Nước sôi 100°C có làm hỏng hoạt chất trong nấm đông trùng hạ thảo không?",
+    "spoken_hook_tts": "Nước sôi trăm độ có làm hỏng hoạt chất trong nấm đông trùng hạ thảo không?",
+    "word_count_tts": 16,
     "thumbnail_hook_text": "Nước sôi làm hỏng nấm?",
     "thumbnail_safe_zone": "upper-center",
     "visual_hook_cue": "Two clear borosilicate glass laboratory beakers placed side-by-side in a single cohesive vertical 9:16 frame on a dark slate bench: boiling bubbly water turning cloudy on the left versus 75°C warm water releasing a luminous golden-amber infusion from bright orange Cordyceps militaris fruiting bodies on the right, zero human characters, slow smooth dolly-in.",
@@ -77,8 +77,8 @@ Schema này kết nối trực tiếp **`evidence-content-engine` -> `viral-hook
       "hook_signature": "micro-mechanism-curiosity|co-che-cordycepin|nuoc-soi",
       "score": 87,
       "spoken_hook_display": "Điều gì xảy ra với Cordycepin khi bạn đổ nước sôi vào nấm?",
-      "spoken_hook_tts": "Điều gì xảy ra với coóc-đi-xép-pin khi bạn đổ nước sôi vào nấm?",
-      "word_count_tts": 13,
+      "spoken_hook_tts": "Điều gì xảy ra với coóc đi xép pin khi bạn đổ nước sôi vào nấm?",
+      "word_count_tts": 16,
       "thumbnail_hook_text": "Đừng đổ nước sôi vội",
       "thumbnail_safe_zone": "upper-center",
       "visual_hook_cue": "Slow-motion vertical 9:16 macro shot of hot water droplets hitting bright orange Cordyceps militaris fruiting bodies in a dark studio lab setting, zero human characters.",

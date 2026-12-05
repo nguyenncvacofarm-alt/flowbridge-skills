@@ -1,4 +1,4 @@
-# CHUẨN 16 TRƯỜNG FLOW SDK & ĐẦU RA JSON (FLOW SDK SCHEMA v1.1)
+# CHUẨN 16 TRƯỜNG FLOW SDK & ĐẦU RA JSON (FLOW SDK SCHEMA v1.2)
 
 Tài liệu này khóa cứng định dạng đầu ra của `video-production-engine` để tương thích 100% với `flowbridge-policy-guard`, VieNeu-TTS và hàng đợi render FlowBridge (`9:16`).
 
@@ -9,8 +9,8 @@ Mỗi cảnh trong mảng `scenes` BẮT BUỘC có đủ 16 trường cốt lõ
 
 ### Nhóm A — Gửi lên Google Flow (Viết tiếng Anh điện ảnh, khung dọc 9:16, CẤM chèn chữ)
 1. `scene_id`: Mã cảnh (`S01`, `S02`...).
-2. `duration_sec`: Thời lượng hợp lệ (`4`, `6`, `8`, hoặc `10`).
-3. `visual_type`: Loại hình ảnh (`B-ROLL_SCIENTIFIC`, `HOST_TALKING`, `PRODUCT_DEMO`, `MACRO_LAB`, `COMPARISON_SPLIT`).
+2. `duration_sec`: Thời lượng đúng theo cấu trúc cảnh cố định của kênh (xem `channel_profiles.md`).
+3. `visual_type`: Loại hình ảnh (`B-ROLL_SCIENTIFIC`, `HOST_TALKING`, `PRODUCT_DEMO`, `MACRO_LAB`, `COMPARISON_SIDE_BY_SIDE`). Cảnh so sánh luôn đặt hai đối tượng cạnh nhau trong **một khung hình dọc liền mạch**, không chia đôi màn hình (split-screen).
 4. `subject`: Chủ thể chính của cảnh (nêu rõ `Zero human characters` nếu là Scene 1 của `vua-nam`).
 5. `action`: 1 chuyển động rõ ràng phù hợp với `duration_sec` (tránh nhồi nhiều hành động gây vỡ hình AI).
 6. `environment`: Bối cảnh không gian, đạo cụ nền.
@@ -40,7 +40,7 @@ Khi chạy trong quy trình tự động hóa, trả về duy nhất 1 khối ` 
     "channel_id": "vua-nam",
     "aspect_ratio": "9:16",
     "angle_used": "Myth-Busting",
-    "total_duration_sec": 24,
+    "total_duration_sec": 28,
     "scene_count": 4,
     "status": "READY_FOR_POLICY_GUARD",
     "repair_notes": ""
@@ -67,10 +67,10 @@ Khi chạy trong quy trình tự động hóa, trả về duy nhất 1 khối ` 
       "style_aesthetic": "4K scientific documentary cinematography, photorealistic, razor-sharp focus, shallow depth of field",
       "visual_spec_lock": "Slender bright orange club-shaped Cordyceps militaris fruiting bodies with fine granular tips",
       "avoid_lock": "no human hands, no faces, no text, no subtitles, no watermarks, no brown shiitake mushrooms",
-      "voiceover_display": "Pha trà Cordyceps militaris bằng nước 100°C có làm hỏng hoạt chất?",
-      "voiceover_tts": "Pha trà coóc-đi-xép mi-li-ta-rít bằng nước một trăm độ xê có làm hỏng hoạt chất?",
-      "word_count_tts": 18,
-      "estimated_speech_sec": 5.1,
+      "voiceover_display": "Nước sôi 100°C có làm hỏng hoạt chất trong nấm đông trùng hạ thảo không?",
+      "voiceover_tts": "Nước sôi trăm độ có làm hỏng hoạt chất trong nấm đông trùng hạ thảo không?",
+      "word_count_tts": 16,
+      "estimated_speech_sec": 5.3,
       "on_screen_text": "Nước sôi làm hỏng nấm?",
       "audio_sfx_bgm": "Gentle water pouring SFX, subtle scientific documentary ambient pulse"
     }
