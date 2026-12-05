@@ -1,9 +1,11 @@
 /**
- * NODE: Universal Multi-Channel Parse + Validate (v3.3 - Multi-Channel Profiles + Visual Identity Lock)
+ * NODE: Universal Multi-Channel Parse + Validate (v3.4 - Multi-Channel Profiles + Visual Identity Lock)
  * Ho tro da kenh: reviewhub (5 canh 24s), conam_review (4 canh 28s), vua_nam (4 canh 28s), healing_podcast (4 canh 30s)
  * v3.3: nhan ca ten kenh gach ngang (vua-nam, co-nam-review, healing-podcast, tiktok-shop-affiliate),
  *       bao loi khi ten kenh la thay vi lang le dung reviewhub, healing_podcast doi sang [4, 10, 10, 6],
  *       dem tu tach ca dau gach ngang, nhan them truong voiceover_tts va 9 truong hinh anh Flow SDK.
+ * v3.4: ghi lai open/stance/cta/anchor vao bo nho chong lap (Node 3b v2.7 can de xoay vong),
+ *       khoi phuc muc "QUY TAC SUA" trong repair prompt.
  */
 const input = $input.first()?.json ?? {};
 
@@ -327,6 +329,11 @@ if (ok) {
     channel: channelKey,
     cat: ctx.category_group,
     hook: ctx.hook_angle_name,
+    // Node 3b doc lai cac truong nay de xoay vong sac thai mo dau, thai do, CTA va neo gia (khong duoc bo)
+    open: ctx.creative_brief?.open,
+    stance: ctx.creative_brief?.stance,
+    cta: ctx.creative_brief?.cta,
+    anchor: ctx.creative_brief?.anchor,
     s1_head: head3(scenes[0].dialogue),
     s5_head: head3(scenes[scenes.length - 1].dialogue),
     text: allDialogue
@@ -339,13 +346,20 @@ if (needsRepair) {
   repairPrompt = [
     `## NHIỆM VỤ PHẪU THUẬT CỤC BỘ (SURGICAL REPAIR - KÊNH ${channelKey.toUpperCase()})`,
     `Chỉ sửa đúng Scene hoặc trường có tên trong danh sách lỗi, GIỮ NGUYÊN 100% từng chữ của các Scene đã đạt chuẩn.`,
-    `- Chủ đề / Sản phẩm: ${config.productName}`,
-    ctx.spoken?.price_spoken ? `- Giá đọc thành chữ: "${ctx.spoken.price_spoken}"` : '',
-    ctx.social_mandate ? `- Social mandate: ${ctx.social_mandate}` : '',
+    `## DỮ LIỆU GỐC CẦN TUÂN THỦ`,
+    `- Chủ đề / Sản phẩm: ${config.productName || ctx.product_name || ''}`,
+    ctx.spoken?.price_spoken ? `- Giá đọc thành chữ (chỉ ở Scene ${profile.requirePriceScene || 4}): "${ctx.spoken.price_spoken}"` : '',
+    ctx.social_mandate ? `- Social mandate (Scene 3): ${ctx.social_mandate}` : '',
     `## BẢN TRƯỚC (JSON)`,
     rawText ? rawText.slice(0, 6000) : `(trống)`,
     `## DANH SÁCH LỖI BẮT BUỘC SỬA`,
-    ...errors.map((e) => `- ${e}`)
+    ...errors.map((e) => `- ${e}`),
+    `## QUY TẮC SỬA`,
+    `1. Lỗi thừa/thiếu từ: đếm từng tiếng (cách nhau bởi khoảng trắng, phiên âm viết cách) để đạt đúng số từ mục tiêu, giữ nguyên ý.`,
+    `2. Lỗi từ cấm TikTok/Y tế hoặc Google Flow: thay bằng ngôn ngữ tự nhiên, an toàn; nhân vật trưởng thành, trang phục kín đáo.`,
+    profile.requireOutfitLock ? `3. Lỗi trang phục: mọi scene lặp lại nguyên văn config.outfit_lock.` : '',
+    profile.requireCartCta ? `4. Scene ${SCENE_SECONDS.length}: có "giỏ hàng" và "góc trái", ngón tay chỉ xuống "bottom-left corner of the frame, viewer's left".` : '',
+    `5. Chỉ xuất MỘT đối tượng JSON hoàn chỉnh theo đúng schema gốc, không giải thích, không code fence.`
   ].filter(Boolean).join('\n');
 }
 
