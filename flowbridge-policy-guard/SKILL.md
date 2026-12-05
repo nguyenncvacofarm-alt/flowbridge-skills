@@ -1,9 +1,10 @@
 ---
 name: flowbridge-policy-guard
+version: 3.3
 description: Master policy guardrail, dynamic word-count controller, and surgical self-healing editor for AI video scripts and FlowBridge prompts across all channels (Vua Nam, Co Nam Review, Healing Podcast, TikTok Shop). Use when generating, auditing, or repairing multi-scene video scripts (4s/6s/8s/10s), enforcing Google Flow and TikTok Shop compliance, preventing word-count overflow, locking per-video outfit/identity, or building n8n Gatekeeper, Hook Matrix, and Repair nodes.
 ---
 
-# FlowBridge Policy Guard & Self-Healing Script Producer (v3.2 Multi-Channel)
+# FlowBridge Policy Guard & Self-Healing Script Producer (v3.3 Multi-Channel)
 
 A unified compliance, multi-channel word-budget, visual identity lock, and surgical repair engine shared across `reviewhub`, `conam_review`, `vua_nam`, and `healing_podcast` to prevent Google Flow (Veo) rejections, TikTok Shop policy violations, outfit/facial drift, and voiceover word-count overflow from the first generation pass.
 
@@ -18,7 +19,20 @@ A unified compliance, multi-channel word-budget, visual identity lock, and surgi
 
 ### 1. Multi-Channel Duration & Word-Budget Profiles (`CHANNEL_PROFILES`)
 
-Select the channel profile (`channel_profile`) instead of duplicating gatekeeper code. Always generate an explicit `word_draft` token-by-token count (`"1:Từ1 2:Từ2 ..."`) before outputting final dialogue:
+Select the channel profile (`channel_profile`) instead of duplicating gatekeeper code. **This section and `scripts/gatekeeper.js` are the single source of truth for scene structure and word ranges; the other skills in this repo copy these numbers.**
+
+Channel names used by the other skills are accepted as aliases (the gatekeeper reads `channel_profile` or `channel_id`, and reports an error for unknown names instead of silently falling back to `reviewhub`):
+
+| Other skills (`channel_id`) | Gatekeeper profile |
+|---|---|
+| `tiktok-shop-affiliate` | `reviewhub` |
+| `co-nam-review` | `conam_review` |
+| `vua-nam` | `vua_nam` |
+| `healing-podcast` | `healing_podcast` |
+
+**Word counting = spoken syllables.** Words are split on spaces *and* hyphens, so a phonetic spelling like `coóc-đi-xép` counts as 3 words (it is read as 3 syllables). Prefer writing phonetics with spaces (`coóc đi xép`).
+
+Always generate an explicit `word_draft` token-by-token count (`"1:Từ1 2:Từ2 ..."`) before outputting final dialogue:
 
 - **`reviewhub` (TikTok Shop 24s 5-Scene `[4, 6, 6, 4, 4]`, `rate: 3.6`, `+1` tolerance):**
   - `4s` (Scenes 1, 4, 5): Prompt target **12 words** (`11–13`), Gatekeeper accepts **11 to 14 words**.
@@ -31,8 +45,11 @@ Select the channel profile (`channel_profile`) instead of duplicating gatekeeper
 - **`vua_nam` (Medicinal Mushroom Science 28s 4-Scene `[6, 8, 8, 6]`, `rate: 3.0`, `+1` tolerance):**
   - `6s`: Target **16 words** (**15–18**); `8s`: Target **22 words** (**21–24**).
   - Enforces Vietnamese phonetic spelling for Latin scientific terms and zero therapeutic claims.
-- **`healing_podcast` (Mindfulness & Book Reflections 60s 6-Scene `[10, 10, 10, 10, 10, 10]`, `rate: 2.3`, `+1` tolerance):**
-  - `10s`: Target **21 words** (accepts **19 to 24 words** per scene) paced for warm, unhurried Southern Vietnamese male narration.
+- **`healing_podcast` (Mindfulness & Book Reflections 30s 4-Scene `[4, 10, 10, 6]`, `rate: 2.3`, `+1` tolerance):**
+  - `4s` (Scene 1): Target **7 words** (accepts **5 to 9 words**).
+  - `10s` (Scenes 2, 3): Target **21 words** (accepts **19 to 23 words**).
+  - `6s` (Scene 4): Target **12 words** (accepts **10 to 14 words**).
+  - Paced for warm, unhurried Southern Vietnamese male narration.
 
 ### 2. Bilingual Master Policy Guardrail (Zero-Violation)
 
@@ -94,7 +111,7 @@ When `status` is `"FAIL"`:
 
 ## Bundled Resources
 
-- `scripts/gatekeeper.js`: Universal multi-channel n8n Code node script (`v3.2`) supporting `reviewhub`, `conam_review`, `vua_nam`, and `healing_podcast` with deterministic word counting, bilingual policy checking, outfit lock validation, and visual identity suffix locking.
+- `scripts/gatekeeper.js`: Universal multi-channel n8n Code node script (`v3.3`) supporting `reviewhub`, `conam_review`, `vua_nam`, and `healing_podcast` with deterministic word counting, bilingual policy checking, outfit lock validation, and visual identity suffix locking.
 - `references/n8n-templates.md`: Complete copy-paste templates for n8n (`Node 3b v2.4` Hook & Pain-Point Matrix, `Master Prompt v3.1`, and `Surgical Repair v3.1`).
 
 ## Gotchas
