@@ -1,6 +1,6 @@
 ---
 name: video-production-engine
-version: 1.2
+version: 1.2.1
 description: Động cơ đạo diễn và chuyển thể video đa kênh cho hệ sinh thái FlowBridge. Nhận đầu vào chuẩn hóa từ evidence-content-engine (Fact-Box, Angle, Hook), áp dụng bản sắc kênh, cấu trúc cảnh cố định & khoảng số từ (đồng bộ với flowbridge-policy-guard) từ channel_profiles.md, khóa tỷ lệ 9:16, tách bạch chữ hậu kỳ khỏi prompt Google Flow, hỗ trợ chế độ Sửa cục bộ (Surgical Repair Mode) khi flowbridge-policy-guard trả lỗi và xuất chuẩn 16 trường Flow SDK.
 ---
 

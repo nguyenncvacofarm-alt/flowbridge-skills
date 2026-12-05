@@ -1,6 +1,6 @@
 ---
 name: viral-hook-architect
-version: 2.2
+version: 2.2.1
 description: Trạm chế tác Hook 3 giây đầu đa tầng (4-Layer 3-Second Retention Engine) nằm giữa evidence-content-engine và video-production-engine trong hệ sinh thái flowbridge-skills. Tích hợp vòng lặp học từ chỉ số retention thực tế (winning_hooks), khóa chống lặp (used_hooks & hook_signature), đồng bộ 4 tầng tín hiệu (Voice TTS + Thumbnail Text + Visual Cue khung dọc 9:16 liền mạch + Audio SFX Cue), lọc công thức theo bản sắc từng kênh và xuất JSON chuẩn bàn giao sang video-production-engine.
 ---
 
@@ -27,7 +27,7 @@ Trước khi thực thi, đọc và áp dụng 3 file trong thư mục `referenc
 3. **Nạp luật kênh (`channel_id`):** Tra cứu `references/channel_hook_rules.md` và `references/hook_frameworks.md` để khóa cứng:
    - Thời lượng `S01` (cố định theo kênh) và **khoảng số từ tối thiểu–tối đa** tính trên `spoken_hook_tts`.
    - Danh sách công thức Hook được phép dùng cho kênh đó (ví dụ: `vua-nam` cấm dùng hài hước/meme; bắt buộc **100% B-roll khoa học, ZERO nhân vật người**).
-   - Nếu `channel_id == "healing-podcast"`: Tự động kích hoạt chế độ *Soft Contemplative Hook* (nhịp chậm chiêm nghiệm, **5–9 từ** TTS cho cảnh `4s`).
+   - Nếu `channel_id == "healing-podcast"`: Tự động kích hoạt chế độ *Soft Contemplative Hook* (nhịp chậm chiêm nghiệm, **10–14 từ** TTS cho cảnh `4s`).
 
 ### Bước 2: Chế tác 3 Phương án Hook 4 tầng (4-Layer Multi-Sensory Hooks)
 Từ `fact_box.hard_data` và `angle_used`, thiết kế **3 phương án Hook (`H1`, `H2`, `H3`)** thuộc **3 nhóm công thức khác nhau** được phép dùng cho kênh. Bỏ qua mọi lời chào mở đầu dài dòng — đánh thẳng trọng tâm ngay giây 0.

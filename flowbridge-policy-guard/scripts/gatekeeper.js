@@ -1,6 +1,7 @@
 /**
- * NODE: Universal Multi-Channel Parse + Validate (v3.4 - Multi-Channel Profiles + Visual Identity Lock)
+ * NODE: Universal Multi-Channel Parse + Validate (v3.5 - Multi-Channel Profiles + Visual Identity Lock)
  * Ho tro da kenh: reviewhub (5 canh 24s), conam_review (4 canh 28s), vua_nam (4 canh 28s), healing_podcast (4 canh 30s)
+ * v3.5: healing_podcast dung so tu theo workflow dang chay.
  * v3.3: nhan ca ten kenh gach ngang (vua-nam, co-nam-review, healing-podcast, tiktok-shop-affiliate),
  *       bao loi khi ten kenh la thay vi lang le dung reviewhub, healing_podcast doi sang [4, 10, 10, 6],
  *       dem tu tach ca dau gach ngang, nhan them truong voiceover_tts va 9 truong hinh anh Flow SDK.
@@ -65,7 +66,9 @@ const CHANNEL_PROFILES = {
   healing_podcast: {
     sceneSeconds: [4, 10, 10, 6],
     stages: ['OPENING', 'REFLECTION', 'INSIGHT', 'OUTRO'],
-    rate: 2.3,
+    // So tu theo workflow podcast dang chay (khong tinh theo rate): giay: [min, max, muc tieu]
+    ranges: { 4: [10, 14, 12], 6: [15, 21, 18], 8: [22, 28, 25], 10: [28, 36, 32] },
+    rate: 3.2,
     leadTail: 1.0,
     band: 2.0,
     maxTolerance: 1,
@@ -105,6 +108,8 @@ const STAGES = profile.stages;
 const totalSec = SCENE_SECONDS.reduce((a, b) => a + b, 0);
 
 const wordBudget = (sec) => {
+  const fixed = profile.ranges && profile.ranges[sec];
+  if (fixed) return { min: fixed[0], max: fixed[1], target: fixed[2] };
   const t = profile.rate * (sec - profile.leadTail);
   return {
     target: Math.round(t),

@@ -16,6 +16,14 @@ Nguồn: Claude, chat ngày 10/12
 
 ---
 
+## 2026-12-05 · flowbridge-policy-guard 3.5 · viral-hook-architect 2.2.1 · video-production-engine 1.2.1 · podcast-idea-engine 1.0.1
+Nguồn: Claude, chat ngày 05/12. Chủ repo xác nhận số từ của workflow podcast đang chạy là chuẩn
+### Sửa (chỉ Healing podcast)
+- Số từ: 4s 10–14, 6s 15–21, 8s 22–28, 10s 28–36
+- Hook của ý tưởng: viết 11–13 từ, kiểm 10–14 từ
+### Lưu ý
+- Kênh khác giữ nguyên
+
 ## 2026-12-05 · podcast-idea-engine 1.0
 Nguồn: Claude, chat ngày 05/12 (skill do chủ repo gửi)
 ### Thêm

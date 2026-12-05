@@ -1,10 +1,10 @@
 ---
 name: flowbridge-policy-guard
-version: 3.4
+version: 3.5
 description: Master policy guardrail, dynamic word-count controller, and surgical self-healing editor for AI video scripts and FlowBridge prompts across all channels (Vua Nam, Co Nam Review, Healing Podcast, TikTok Shop). Use when generating, auditing, or repairing multi-scene video scripts (4s/6s/8s/10s), enforcing Google Flow and TikTok Shop compliance, preventing word-count overflow, locking per-video outfit/identity, or building n8n Gatekeeper, Hook Matrix, and Repair nodes.
 ---
 
-# FlowBridge Policy Guard & Self-Healing Script Producer (v3.4 Multi-Channel)
+# FlowBridge Policy Guard & Self-Healing Script Producer (v3.5 Multi-Channel)
 
 A unified compliance, multi-channel word-budget, visual identity lock, and surgical repair engine shared across `reviewhub`, `conam_review`, `vua_nam`, and `healing_podcast` to prevent Google Flow (Veo) rejections, TikTok Shop policy violations, outfit/facial drift, and voiceover word-count overflow from the first generation pass.
 
@@ -45,10 +45,10 @@ Always generate an explicit `word_draft` token-by-token count (`"1:Từ1 2:Từ2
 - **`vua_nam` (Medicinal Mushroom Science 28s 4-Scene `[6, 8, 8, 6]`, `rate: 3.0`, `+1` tolerance):**
   - `6s`: Target **16 words** (**15–18**); `8s`: Target **22 words** (**21–24**).
   - Enforces Vietnamese phonetic spelling for Latin scientific terms and zero therapeutic claims.
-- **`healing_podcast` (Mindfulness & Book Reflections 30s 4-Scene `[4, 10, 10, 6]`, `rate: 2.3`, `+1` tolerance):**
-  - `4s` (Scene 1): Target **7 words** (accepts **5 to 9 words**).
-  - `10s` (Scenes 2, 3): Target **21 words** (accepts **19 to 23 words**).
-  - `6s` (Scene 4): Target **12 words** (accepts **10 to 14 words**).
+- **`healing_podcast` (Mindfulness & Book Reflections 30s 4-Scene `[4, 10, 10, 6]`, fixed ranges matching the live podcast workflow):**
+  - `4s` (Scene 1): Target **12 words** (accepts **10 to 14 words**).
+  - `10s` (Scenes 2, 3): Target **32 words** (accepts **28 to 36 words**).
+  - `6s` (Scene 4): Target **18 words** (accepts **15 to 21 words**).
   - Paced for warm, unhurried Southern Vietnamese male narration.
 
 ### 2. Bilingual Master Policy Guardrail (Zero-Violation)
