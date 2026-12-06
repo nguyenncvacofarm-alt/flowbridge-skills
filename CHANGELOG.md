@@ -16,6 +16,22 @@ Nguồn: Claude, chat ngày 10/12
 
 ---
 
+## 2026-12-06 · tiktok-shop-win-products 1.1
+Nguồn: Claude, chat ngày 06/12 — gộp bản nâng cấp (5 mô-đun) người dùng gửi vào bản 1.0 trong repo
+
+### Thêm
+- **Chặn chỉ dẫn lạ trong dữ liệu**: tên sản phẩm/shop/review/caption chứa câu kiểu "ignore previous instructions" hoặc "bỏ qua hướng dẫn" bị gắn cờ, trừ 40% điểm. Kèm đoạn mã dán vào node 2 workflow chính vì tên sản phẩm đi thẳng vào prompt kịch bản
+- `scripts/analyze_reviews.py`: sao trung bình, chủ đề khen/chê, câu trích, cờ review trùng (nghi ảo) và mẫu dưới 20 review
+- `scripts/analyze_videos.py`: xếp video theo mức bứt phá (views so với follower), tương tác, views/ngày, tỉ lệ chia sẻ/lưu; ra hook, độ dài trung vị, hashtag
+- Biên lợi nhuận tùy chọn (`--cost-ratio`, `--costs`, `--fee-rate`, `--ship-cost`, `--min-margin`), chỉ dùng khi tự bán hàng
+
+### Không đưa vào
+- Nhóm 80/20: chỉ là quy tắc kinh nghiệm, không có số liệu kiểm chứng
+
+### Lưu ý
+- Bộ chặn chỉ dẫn chỉ lọc theo mẫu chữ. Review và video lấy từ Apify tốn credit, chỉ nên chạy cho top 5
+- Hai script mới import `score_products.py`, nên chạy `python scripts/...` không kèm `-I`
+
 ## 2026-12-05 · tiktok-shop-win-products 1.0 (skill mới)
 Nguồn: Claude, chat ngày 05/12 — gộp skill + workflow Apify người dùng gửi, góp ý rà soát workflow Cô Nấm và tài liệu hướng dẫn chọn sản phẩm affiliate
 

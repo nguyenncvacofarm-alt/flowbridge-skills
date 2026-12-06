@@ -64,6 +64,30 @@ FASHION = ["áo", "quần", "váy", "đầm", "set bộ", "croptop", "polo", "á
            "dây sạc", "củ sạc", "tai nghe", "ốp lưng", "kính cường lực"]
 
 
+# Chữ trong listing/review là dữ liệu từ bên ngoài. Dấu hiệu "chỉ dẫn" gài vào đó bị gắn cờ.
+INJECTION_PATTERNS = [
+    r"ignore (all |any )?(the )?(previous|prior|above)",
+    r"disregard (all |any )?(the )?(previous|prior|above)",
+    r"system prompt",
+    r"you are (now )?(an? )?(ai|assistant|chatgpt|claude)",
+    r"(bỏ qua|phớt lờ|quên)\s+(mọi|các|tất cả|toàn bộ)?\s*(hướng dẫn|chỉ dẫn|lệnh|yêu cầu)",
+    r"</?\s*(system|instruction|prompt)",
+    r"\bassistant\s*:",
+]
+_INJ = re.compile("|".join(INJECTION_PATTERNS), re.I)
+
+
+def suspicious(text):
+    return bool(text) and bool(_INJ.search(str(text)))
+
+
+def clean_text(v):
+    if v is None:
+        return ""
+    s = re.sub(r"[\x00-\x1f\x7f]", " ", str(v))
+    return re.sub(r"\s+", " ", s).strip()
+
+
 def norm_key(k):
     return re.sub(r"[^a-z0-9]", "", str(k).lower())
 
@@ -154,6 +178,35 @@ def pick(flat_norm, field):
     return None
 
 
+def to_fraction(x):
+    """Cho phép nhập 12 hoặc 0.12 đều hiểu là 12%."""
+    if x is None:
+        return None
+    return x / 100.0 if x > 1 else x
+
+
+def load_rows(path):
+    ext = os.path.splitext(path)[1].lower()
+    if ext == ".csv":
+        with open(path, newline="", encoding="utf-8-sig") as f:
+            return list(csv.DictReader(f))
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+    if isinstance(data, dict):
+        for k in ("items", "data", "products", "results"):
+            if isinstance(data.get(k), list):
+                return data[k]
+        return [data]
+    return data
+
+
+def pick(flat_norm, field):
+    for alias in ALIASES[field]:
+        if alias in flat_norm and flat_norm[alias] not in (None, ""):
+            return flat_norm[alias]
+    return None
+
+
 def normalize(rows):
     items = []
     for r in rows:
@@ -179,20 +232,22 @@ def normalize(rows):
         rating = parse_number(pick(fn, "rating"))
         if rating is not None and rating > 5.5:  # thang 100 -> 5
             rating = rating / 20.0
+        shop = pick(fn, "shop")
         items.append({
             "id": str(pid),
-            "title": str(title or "")[:120],
+            "title": clean_text(title)[:120],
             "price": parse_number(pick(fn, "price")),
             "sold": parse_number(pick(fn, "sold")),
             "rating": rating,
             "reviews": parse_number(pick(fn, "reviews")),
-            "shop": pick(fn, "shop"),
+            "shop": clean_text(shop) if shop is not None else None,
             "shop_rating": parse_number(pick(fn, "shop_rating")),
             "url": url,
             "commission": rate_pct(parse_number(pick(fn, "commission"))),
             "commission_vnd": parse_number(pick(fn, "commission_vnd")),
             "creators": parse_number(pick(fn, "creators")),
             "category": cat,
+            "injection": suspicious(title) or suspicious(shop),
         })
     best = {}
     for it in items:  # trùng id -> giữ bản có số bán cao nhất
@@ -212,6 +267,33 @@ def pct_rank(values, v):
 def date_from_name(path):
     m = re.search(r"(\d{4})-(\d{2})-(\d{2})", os.path.basename(path))
     return date(int(m.group(1)), int(m.group(2)), int(m.group(3))) if m else None
+
+
+def load_costs(path):
+    """CSV có cột productId/id và cost/giá vốn -> {id: cost}."""
+    out = {}
+    with open(path, newline="", encoding="utf-8-sig") as f:
+        for row in csv.DictReader(f):
+            fn = {norm_key(k): v for k, v in row.items()}
+            pid = next((fn[k] for k in ("productid", "id", "pid") if fn.get(k)), None)
+            cost = next((parse_number(fn[k]) for k in ("cost", "cogs", "giavon", "costprice") if fn.get(k)), None)
+            if pid and cost is not None:
+                out[str(pid).strip()] = cost
+    return out
+
+
+def margin_of(r, args, costmap):
+    """Biên lợi nhuận = (giá sau phí - giá vốn - ship) / giá. None nếu thiếu giá vốn."""
+    p = r["price"]
+    if not p:
+        return None
+    cost = costmap.get(r["id"])
+    if cost is None and args.cost_ratio is not None:
+        cost = p * args.cost_ratio
+    if cost is None:
+        return None
+    net = p * (1 - (args.fee_rate or 0)) - cost - (args.ship_cost or 0)
+    return net / p
 
 
 def norm_cat(c):
@@ -252,7 +334,8 @@ def approval_for(cat, stats, min_orders=5):
     return ok / (ok + bad)
 
 
-def score(cur, prev, days, args, prev2=None, days2=None, orders=None):
+def score(cur, prev, days, args, prev2=None, days2=None, orders=None, costmap=None):
+    costmap = costmap or {}
     rows = list(cur.values())
     excluded = {"rác": 0, "thời trang": 0}
     kept = []
@@ -375,6 +458,15 @@ def score(cur, prev, days, args, prev2=None, days2=None, orders=None):
         total = (WEIGHTS["momentum"] * mom + WEIGHTS["accel"] * accel + WEIGHTS["early"] * early
                  + WEIGHTS["social"] * social + WEIGHTS["money"] * money
                  + WEIGHTS["approval"] * approval + WEIGHTS["shop"] * shop)
+        # Biên lợi nhuận (chỉ khi người dùng nhập giá vốn; affiliate thì bỏ qua)
+        mg = margin_of(r, args, costmap)
+        r["margin"] = mg
+        if mg is not None and mg < args.min_margin:
+            flags.append(f"biên lợi nhuận thấp ({mg * 100:.0f}%)")
+        # Dữ liệu ngoài chỉ là dữ liệu: nghi gài chỉ dẫn thì trừ điểm
+        if r["injection"]:
+            total *= 0.6
+            flags.append("nghi chứa chỉ dẫn lạ, kiểm tra tay")
         r["score"] = round(total, 1)
         r["flags"] = "; ".join(flags)
 
@@ -401,13 +493,16 @@ def markdown(rows, top, have_history, days, level=2, dropped=0, have_accel=False
         out.append("Đã loại trước khi chấm: " + ", ".join(f"{v} hàng {k}" for k, v in excluded.items() if v) + ".")
     if dropped:
         out.append(f"Đã loại {dropped} sản phẩm đang chững/giảm hoặc rating thấp (Cấp 3 lọc nghiêm).")
+    show_margin = any(r.get("margin") is not None for r in rows[:top])
     out += ["",
-            "| # | Điểm | Sản phẩm | Giá | Hoa hồng/đơn | Đã bán | +/ngày | Rating | Cờ |",
-            "|---|---|---|---|---|---|---|---|---|"]
+            "| # | Điểm | Sản phẩm | Giá | Hoa hồng/đơn | Đã bán | +/ngày | Rating |" + (" Biên |" if show_margin else "") + " Cờ |",
+            "|---|---|---|---|---|---|---|---|" + ("---|" if show_margin else "") + "---|"]
     for i, r in enumerate(rows[:top], 1):
         out.append(f"| {i} | {r['score']} | {r['title'][:60].replace('|', '/')} | {fmt(r['price'])} | "
                    f"{fmt(r['commission_vnd'])} | {fmt(r['sold'])} | {fmt(r['velocity'], 1)} | "
-                   f"{fmt(r['rating'], 1)} | {r['flags']} |")
+                   f"{fmt(r['rating'], 1)} |"
+                   + ((f" {r['margin'] * 100:.0f}% |" if r.get("margin") is not None else " - |") if show_margin else "")
+                   + f" {r['flags']} |")
     return "\n".join(out)
 
 
@@ -467,14 +562,25 @@ def main():
     ap.add_argument("--min-commission", type=float, default=0, help="gắn cờ nếu hoa hồng mỗi đơn (VND) thấp hơn mức này")
     ap.add_argument("--min-sold", type=float, default=0)
     ap.add_argument("--keyword", action="append", help="chỉ giữ sản phẩm có từ này trong tên (lặp lại được)")
+    ap.add_argument("--cost-ratio", type=float, help="giá vốn = tỉ lệ x giá bán (nhập 40 hoặc 0.4); chỉ khi tự bán hàng")
+    ap.add_argument("--costs", help="CSV giá vốn từng sản phẩm: productId,cost")
+    ap.add_argument("--fee-rate", type=float, help="phí sàn + thanh toán (nhập 12 hoặc 0.12)")
+    ap.add_argument("--ship-cost", type=float, default=0, help="phí ship shop chịu mỗi đơn (VND)")
+    ap.add_argument("--min-margin", type=float, default=0.15, help="biên tối thiểu để không bị gắn cờ (mặc định 15%%)")
     ap.add_argument("--keep-fashion", action="store_true", help="không loại hàng thời trang/phụ kiện điện thoại")
     ap.add_argument("--level", type=int, choices=[1, 2, 3], default=2, help="cấp độ chạy 1/2/3 (mặc định 2)")
     ap.add_argument("--top", type=int, help="số dòng hiển thị (mặc định theo cấp: 5/10/20)")
     ap.add_argument("--out", help="thư mục lưu ranked.csv và ranked.md")
     args = ap.parse_args()
 
+    args.cost_ratio = to_fraction(args.cost_ratio)
+    args.fee_rate = to_fraction(args.fee_rate)
+    args.min_margin = to_fraction(args.min_margin)
+    costmap = load_costs(args.costs) if args.costs else {}
     prev2 = days2 = None
     notes = []
+    if (args.cost_ratio is not None or costmap) and args.fee_rate is None:
+        notes.append("Có giá vốn nhưng chưa nhập --fee-rate: biên bị tính cao hơn thực tế.")
     if args.sheet:
         sh = load_from_sheet(args.sheet, args.min_gap, args.target_gap)
         cur, prev, prev2, days, days2 = sh["cur"], sh["prev"], sh["prev2"], sh["days"], sh["days2"]
@@ -510,13 +616,13 @@ def main():
     if args.orders and not orders:
         notes.append("File --orders không đọc được ngành hàng nào, bỏ qua tỷ lệ duyệt.")
 
-    rows, have_history, have_accel, excluded = score(cur, prev, days, args, prev2, days2, orders)
+    rows, have_history, have_accel, excluded = score(cur, prev, days, args, prev2, days2, orders, costmap)
     if args.level == 3 and not have_history:
         sys.exit("Cấp 3 cần lịch sử: ít nhất 2 snapshot cách nhau 5 ngày trở lên. "
                  "Hãy dùng Cấp 1 hoặc 2, hoặc chờ thêm một lần chạy.")
     dropped = 0
     if args.level == 3:
-        bad = ("đang chững/giảm", "rating thấp", "ngành hay bị hủy")
+        bad = ("đang chững/giảm", "rating thấp", "ngành hay bị hủy", "biên lợi nhuận thấp", "chỉ dẫn lạ")
         kept = [r for r in rows if not any(b in r["flags"] for b in bad)]
         dropped = len(rows) - len(kept)
         rows = kept
@@ -526,7 +632,7 @@ def main():
 
     if args.out:
         os.makedirs(args.out, exist_ok=True)
-        cols = ["score", "title", "price", "commission", "commission_vnd", "sold", "velocity", "accel",
+        cols = ["score", "title", "price", "commission", "commission_vnd", "margin", "sold", "velocity", "accel",
                 "growth_ratio", "rating", "reviews", "shop", "shop_rating", "creators", "category",
                 "approval", "flags", "url", "id"]
         with open(os.path.join(args.out, "ranked.csv"), "w", newline="", encoding="utf-8-sig") as f:
