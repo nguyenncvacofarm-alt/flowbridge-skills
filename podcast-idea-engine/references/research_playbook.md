@@ -18,7 +18,7 @@ Thêm một lượt "xu hướng đang nói nhiều" (tin tức, khảo sát, Go
 1. SEEDS thật của người dùng và bình luận kênh (loai = `seed`, có đồng ý, đã ẩn danh).
 2. Báo chí và khảo sát có ngày, có người chịu trách nhiệm (loai = `bao`).
 3. Bài đăng và bình luận công khai ở diễn đàn, mạng xã hội (loai = `cong-dong`): chỉ đọc để thấy mẫu chung.
-Một áp lực cần **ít nhất 2 nguồn độc lập** (khác tên miền), và ít nhất một nguồn trong 45 ngày gần nhất.
+Một áp lực cần **ít nhất 2 nguồn độc lập** (khác tên miền), và nên có ít nhất một nguồn trong 45 ngày gần nhất. Không có thì vẫn ghi được, nhưng script cảnh báo và dòng đó chỉ dùng như ý bền theo mùa (tối đa 2 ý mỗi 7 ngày), không tính vào 5 ý từ TIN_HIEU mỗi tuần.
 
 ## Cách ghi bằng chứng
 - `y`: diễn đạt lại bằng lời mình, tối đa 30 từ. Không chép nguyên văn câu của ai.

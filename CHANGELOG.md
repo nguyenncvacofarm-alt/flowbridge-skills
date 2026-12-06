@@ -29,6 +29,7 @@ Nguồn: Claude, chat ngày 06/12 — người dùng muốn skill tự nghiên c
 ### Lưu ý
 - Người dùng cần thêm tab TIN_HIEU vào Google Sheet (tiêu đề ở hàng 4: ID, Ngày tìm, Áp lực, Nhóm, Khoảnh khắc, Câu nói thầm, Bằng chứng, Độ mạnh (1-5), Cờ rủi ro, Trạng thái, Ghi chú)
 - Skill chạy trong phiên Claude có công cụ web; workflow n8n chưa tự gọi bước này
+- `tinhieu-check` cảnh báo khi dòng không có nguồn nào trong 45 ngày; dòng đó chỉ dùng như ý bền theo mùa (tối đa 2 ý mỗi 7 ngày)
 - `check` chỉ bắt trùng theo chữ; trùng theo nghĩa do agent đọc và so, theo SKILL.md
 - Chưa gồm 6 chuyên mục: đang chờ người dùng chốt
 

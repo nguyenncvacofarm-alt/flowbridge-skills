@@ -154,6 +154,8 @@ def tin_hieu_check(path, cand):
             if (today - d).days > EVIDENCE_MAX_DAYS: warn.append(f"bằng chứng {e.get('nguon')} cũ {(today-d).days} ngày")
             if len(str(e.get("y", "")).split()) > 30: err.append("phần 'y' của bằng chứng dài quá 30 từ (diễn đạt lại, không chép nguyên văn)")
             if e.get("loai") != "seed" and not e.get("url"): err.append(f"bằng chứng {e.get('nguon')} thiếu url")
+        if ev and not any(to_date(e.get("ngay")) and (today - to_date(e.get("ngay"))).days <= EVIDENCE_MAX_DAYS for e in ev):
+            warn.append(f"không có nguồn trong {EVIDENCE_MAX_DAYS} ngày: chỉ dùng như ý bền theo mùa, không tính vào 5 ý/tuần")
         blob = json.dumps(c, ensure_ascii=False)
         if re.search(r"[\w.+-]+@[\w-]+\.[\w.]+|(?<!\d)0\d{9,10}(?!\d)|(?<!\w)@\w{3,}", blob): err.append("có email, số điện thoại hoặc @tên: bỏ thông tin nhận diện")
         if re.search(r"(facebook|tiktok|instagram|threads)\.com/(?!watch|reel|video|hashtag|tag)[^\s\"]*", blob): err.append("link trang cá nhân: chỉ ghi nguồn chung, không ghi người")
