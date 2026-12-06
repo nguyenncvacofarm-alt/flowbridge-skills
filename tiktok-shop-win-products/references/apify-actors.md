@@ -45,3 +45,8 @@ Sau khi có ít nhất 2 lần chạy cách ≥5 ngày: tải cả Sheet về CS
 - Đã có tài khoản Apify và token chưa
 - Niche, từ khóa, khoảng giá
 - Ngân sách mỗi tháng cho dữ liệu (gói free quá nhỏ để chạy thật)
+
+## Lưu ý đã kiểm tra trên trang actor `lentic_clockss/tiktok-shop-scraper`
+- Giá theo dòng kết quả: $0,003 mỗi dòng (gói Free/Starter) cộng $0,005 mỗi lần chạy. 3 từ khóa × 50 dòng × 4 tuần ≈ $1,9/tháng, hơi cao hơn ước tính cũ $1,3. Gói Free ghi giới hạn 200 dòng mỗi lần chạy và 10 lần chạy, cần xem lại trên trang actor.
+- `keywordSearch` chạy được cho vn. Dòng kết quả có `rowType`; chỉ dòng `product` là sản phẩm (số bán nằm ở `soldCount`).
+- Run báo `FAILED` (HTTP 400 từ n8n) là actor tự lỗi, không phải lỗi token. Mở Apify Console → Runs → run đó → tab Log để xem lý do.
