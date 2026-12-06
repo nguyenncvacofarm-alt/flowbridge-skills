@@ -16,6 +16,15 @@ Nguồn: Claude, chat ngày 10/12
 
 ---
 
+## 2026-12-06 · tiktok-shop-win-products 1.1.1
+Nguồn: Claude, chat ngày 06/12 — người dùng đề xuất
+
+### Thêm
+- Workflow snapshot AccessTrade ghi sản phẩm tăng vọt vào tab `san_pham_tiem_nang` (thêm 2 node), ngoài việc báo Telegram. Một dòng mỗi sản phẩm, báo lại thì cập nhật, không trùng; cột `trang_thai` để người dùng tự ghi
+
+### Lưu ý
+- Cần tạo tab mới và chọn file Sheet ở node **Lưu vào danh sách tiềm năng**. Chưa chạy thử trên n8n thật
+
 ## 2026-12-06 · tiktok-shop-win-products 1.1
 Nguồn: Claude, chat ngày 06/12 — gộp bản nâng cấp (5 mô-đun) người dùng gửi vào bản 1.0 trong repo
 

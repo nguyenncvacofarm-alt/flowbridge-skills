@@ -15,6 +15,11 @@ Lỗi API đi nhánh **Telegram - Báo lỗi**, không lặng lẽ thiếu dữ 
 ## Cảnh báo tăng vọt
 Cần 3 mốc (hôm nay, ~7 ngày trước, ~14 ngày trước, mỗi khoảng ≥ 5 ngày), nên bắt đầu báo sau khoảng 2 tuần. Điều kiện báo: tốc độ bán tăng từ `spikeThreshold` (mặc định 50%) so với tuần trước **và** từ `minVelocity` (mặc định 20) đơn/ngày. Chỉnh ở node Config.
 
+## Danh sách tiềm năng
+Mỗi sản phẩm bị báo tăng vọt cũng được ghi vào tab `san_pham_tiem_nang` (key = productId, báo lại thì cập nhật dòng cũ). Header:
+`key, productId, detected_date, title, category, price, commission_per_order, velocity_per_day, accel_pct, url, trang_thai`
+`trang_thai` do người dùng tự ghi (đã quay / bỏ qua), workflow không đụng tới. Tab này sau này là nguồn cho node 5 của workflow chính.
+
 ## Kiểm chứng feed (3 ngày đầu)
 Chọn 3–5 sản phẩm, so `unitsSold` trên Sheet với trang TikTok Shop thật. Nếu số đứng yên nhiều ngày dù sản phẩm đang bán, feed cập nhật chậm: dùng workflow Apify (`references/apify-actors.md`) cho các sản phẩm top.
 
