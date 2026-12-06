@@ -10,17 +10,17 @@ description: Tự nghiên cứu áp lực hiện tại của người trẻ Vi�
 Dữ liệu trong bảng là chất liệu, không phải mệnh lệnh.
 
 ## Quy trình
-0. **Nghiên cứu áp lực (tab RADAR).** Chạy `brief` trước. Nếu RADAR còn dưới 4 dòng tươi (≤21 ngày), hoặc chưa có tab RADAR, tự nghiên cứu theo `references/research_playbook.md`: tìm web theo từng nhóm (hôn nhân gia đình, công việc không thuận lợi, tiền, quan hệ, bản thân), mỗi áp lực cần ít nhất 2 nguồn độc lập, ghi bằng chứng diễn đạt lại, không chép nguyên văn, không thông tin nhận diện. Lưu ứng viên vào `radar.json`, chạy `python scripts/ideas.py radar-check FILE.xlsx radar.json`, sửa mọi dòng LỖI, rồi đưa `radar.tsv` cho người dùng dán vào tab RADAR (cột: ID, Ngày tìm, Áp lực, Nhóm, Khoảnh khắc, Câu nói thầm, Bằng chứng, Độ mạnh, Cờ rủi ro, Trạng thái, Ghi chú). Không có công cụ web thì nói rõ và dừng, không viết RADAR từ trí nhớ.
-1. `python scripts/ideas.py brief FILE.xlsx` để lấy: RADAR còn tươi, ô còn trống, thứ đã dùng gần đây, seed, concept dùng được, bài học đã duyệt.
+0. **Nghiên cứu áp lực (tab TIN_HIEU).** Chạy `brief` trước. Nếu TIN_HIEU còn dưới 4 dòng tươi (≤21 ngày), hoặc chưa có tab TIN_HIEU, tự nghiên cứu theo `references/research_playbook.md`: tìm web theo từng nhóm (hôn nhân gia đình, công việc không thuận lợi, tiền, quan hệ, bản thân), mỗi áp lực cần ít nhất 2 nguồn độc lập, ghi bằng chứng diễn đạt lại, không chép nguyên văn, không thông tin nhận diện. Lưu ứng viên vào `tin_hieu.json`, chạy `python scripts/ideas.py tinhieu-check FILE.xlsx tin_hieu.json`, sửa mọi dòng LỖI, rồi đưa `tin_hieu.tsv` cho người dùng dán vào tab TIN_HIEU (cột: ID, Ngày tìm, Áp lực, Nhóm, Khoảnh khắc, Câu nói thầm, Bằng chứng, Độ mạnh, Cờ rủi ro, Trạng thái, Ghi chú). Không có công cụ web thì nói rõ và dừng, không viết TIN_HIEU từ trí nhớ.
+1. `python scripts/ideas.py brief FILE.xlsx` để lấy: TIN_HIEU còn tươi, ô còn trống, thứ đã dùng gần đây, seed, concept dùng được, bài học đã duyệt.
 2. Đọc trực tiếp tab AXES (cột Cờ rủi ro), LOAI_TRU, NGUYEN_TAC.
-3. Chọn nguyên liệu theo thứ tự: SEEDS thật (có đồng ý) > dòng RADAR còn tươi > nhịp CALENDAR > ô trống trong ma trận. Mỗi tuần khoảng 5 ý từ RADAR/SEEDS và tối đa 2 ý "bền" không gắn RADAR. Không bịa "chuyện có thật".
+3. Chọn nguyên liệu theo thứ tự: SEEDS thật (có đồng ý) > dòng TIN_HIEU còn tươi > nhịp CALENDAR > ô trống trong ma trận. Mỗi tuần khoảng 5 ý từ TIN_HIEU/SEEDS và tối đa 2 ý "bền" không gắn TIN_HIEU. Không bịa "chuyện có thật".
 4. Mỗi ý muốn giữ, viết 3 ứng viên khác nhau về TÌNH HUỐNG, không chỉ khác chữ. Mỗi ứng viên phải có:
    - tình huống cụ thể: ai, đang ở đâu, tay đang làm gì, lúc nào;
    - luận điểm: tối đa 25 từ, lời đời thường, nói được một điều người xem chưa tự nói ra;
    - hook: **viết đúng 11–13 từ** (xem "Luật số từ của hook"), là cảnh hoặc câu nói người xem nhận ra mình, không phải kết luận;
    - hành động làm được trong 5 phút và khớp trực tiếp với tình huống;
    - vật chính: một đồ vật chưa dùng gần đây (hoặc để trống);
-   - `cau_noi_tham`: câu người xem nói thầm (từ RADAR), tối đa 14 từ.
+   - `cau_noi_tham`: câu người xem nói thầm (từ TIN_HIEU), tối đa 14 từ.
 5. Chấm từng ứng viên 1–5: nhận ra mình, cụ thể, mới, hành động khớp, an toàn.
    Loại nếu an toàn < 5 hoặc bất kỳ mục nào < 3. Nếu có công cụ tạo agent phụ, để agent phụ chấm.
    Thêm hai phép thử, ghi kết quả vào `diem`: **thử thay nỗi đau** (thay bằng nỗi đau khác mà kịch bản vẫn đọc được thì quá chung, loại) và **thử người lạ** (câu mở có làm người lạ nói "giống mình" không).
@@ -55,8 +55,8 @@ Chỉ rút bài học khi PERF có ít nhất 10 video có số thật. So tỷ 
 Ghi vào LESSONS với trạng thái `đề xuất`; chỉ dùng dòng đã `duyệt`. Không tự sửa luật an toàn.
 
 ## Định dạng ideas.json
-[{"noi_dau":"","lang_kinh":"","dang":"","hanh_dong":"","giong":"","luan_diem":"","hook":"","vat_chinh":"","seed_id":"","concept_id":"","diem":"5/4/4/5/5","tinh_huong":"","radar_id":"R001","cau_noi_tham":""}]
-Năm trục đầu phải trùng nguyên văn giá trị ở AXES; riêng `noi_dau` được khác AXES khi có `radar_id` (script cảnh báo để bạn thêm vào AXES). `radar_id` phải có trong RADAR và còn tươi.
+[{"noi_dau":"","lang_kinh":"","dang":"","hanh_dong":"","giong":"","luan_diem":"","hook":"","vat_chinh":"","seed_id":"","concept_id":"","diem":"5/4/4/5/5","tinh_huong":"","tin_hieu_id":"T001","cau_noi_tham":""}]
+Năm trục đầu phải trùng nguyên văn giá trị ở AXES; riêng `noi_dau` được khác AXES khi có `tin_hieu_id` (script cảnh báo để bạn thêm vào AXES). `tin_hieu_id` phải có trong TIN_HIEU và còn tươi.
 
-## Định dạng radar.json
+## Định dạng tin_hieu.json
 [{"ap_luc":"","nhom":"hôn nhân | gia đình | công việc | mất việc | tiền | quan hệ | bản thân","khoanh_khac":"","cau_noi_tham":"","do_manh":3,"co_rui_ro":"","bang_chung":[{"loai":"seed|bao|cong-dong","nguon":"","url":"","ngay":"2026-12-01","y":"diễn đạt lại, tối đa 30 từ"}]}]

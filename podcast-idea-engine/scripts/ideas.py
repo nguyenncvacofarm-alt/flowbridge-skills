@@ -3,12 +3,12 @@ import sys, json, re, collections, datetime, openpyxl
 AXES = [("noi_dau","Nỗi đau"),("lang_kinh","Lăng kính"),("dang","Dạng postcard"),("hanh_dong","Hành động"),("giong","Giọng")]
 HOOK_MIN, HOOK_MAX = 10, 14  # chep tu flowbridge-policy-guard (healing_podcast, canh 4s); nguoi viet ep 11-13
 USABLE = {"đã kiểm", "neo khớp đoạn sách + người duyệt"}
-RADAR_FRESH_DAYS = 21   # ý dựa RADAR chỉ hợp lệ khi dòng RADAR được tìm trong 21 ngày
+TIN_HIEU_FRESH_DAYS = 21   # ý dựa TIN_HIEU chỉ hợp lệ khi dòng TIN_HIEU được tìm trong 21 ngày
 EVIDENCE_MAX_DAYS = 45  # bằng chứng cũ hơn 45 ngày thì không tính là "hiện tại"
 SENSITIVE = ("hôn nhân", "gia đình", "mất việc", "nợ", "mất mát", "sức khỏe")  # nhóm bắt buộc có cờ rủi ro
 POLICY_BAN = ["phật", "kinh", "nghiệp", "luân hồi", "giáo lý", "tu tập", "niết bàn", "chánh niệm", "quy y", "tẩy uế",
               "trầm cảm", "burnout", "rối loạn", "điều trị", "chữa khỏi", "bệnh tâm lý", "đầu tư", "lãi suất", "làm giàu", "vay thêm"]  # chép từ flowbridge-policy-guard
-RADAR_COLS = ["ID", "Ngày tìm", "Áp lực", "Nhóm", "Khoảnh khắc", "Câu nói thầm", "Bằng chứng", "Độ mạnh (1-5)", "Cờ rủi ro", "Trạng thái", "Ghi chú"]
+TIN_HIEU_COLS = ["ID", "Ngày tìm", "Áp lực", "Nhóm", "Khoảnh khắc", "Câu nói thầm", "Bằng chứng", "Độ mạnh (1-5)", "Cờ rủi ro", "Trạng thái", "Ghi chú"]
 
 def rows(wb, name, key):
     head, out = None, []
@@ -37,8 +37,8 @@ def domain(url):
 
 def has_word(text, w): return re.search(rf"(?<!\w){re.escape(w)}(?!\w)", text.lower()) is not None
 
-def radar_rows(wb):
-    return [r for r in rows(wb, "RADAR", "ID") if r.get("Trạng thái") not in ("ví dụ", "")]
+def tin_hieu_rows(wb):
+    return [r for r in rows(wb, "TIN_HIEU", "ID") if r.get("Trạng thái") not in ("ví dụ", "")]
 
 def load(path):
     wb = openpyxl.load_workbook(path, data_only=True)
@@ -57,13 +57,13 @@ def brief(path):
     print("Ô chưa có ý:", [(p, l) for p in pains for l in lens if not done[(p, l)]])
     print("Trạng thái:", dict(collections.Counter(i["Trạng thái"] for i in ideas)))
     print("Hook gần đây:", [i["Hook AI chọn"] for i in recent])
-    rd = radar_rows(wb); today = datetime.date.today()
-    if "RADAR" not in wb.sheetnames: print("RADAR: chưa có tab RADAR -> chạy bước 0 (nghiên cứu), rồi radar-check")
+    rd = tin_hieu_rows(wb); today = datetime.date.today()
+    if "TIN_HIEU" not in wb.sheetnames: print("TIN_HIEU: chưa có tab TIN_HIEU -> chạy bước 0 (nghiên cứu), rồi tinhieu-check")
     else:
-        fresh = [r for r in rd if r.get("Trạng thái") in ("mới", "dùng được") and to_date(r["Ngày tìm"]) and (today - to_date(r["Ngày tìm"])).days <= RADAR_FRESH_DAYS]
-        print(f"RADAR còn tươi (≤{RADAR_FRESH_DAYS} ngày): {len(fresh)}/{len(rd)}")
+        fresh = [r for r in rd if r.get("Trạng thái") in ("mới", "dùng được") and to_date(r["Ngày tìm"]) and (today - to_date(r["Ngày tìm"])).days <= TIN_HIEU_FRESH_DAYS]
+        print(f"TIN_HIEU còn tươi (≤{TIN_HIEU_FRESH_DAYS} ngày): {len(fresh)}/{len(rd)}")
         for r in fresh: print("  ", r["ID"], "|", r["Nhóm"], "|", r["Áp lực"], "| mạnh", r["Độ mạnh (1-5)"], "|", r["Câu nói thầm"])
-        if len(fresh) < 4: print("  -> RADAR gần cạn, cần nghiên cứu thêm trước khi viết ý")
+        if len(fresh) < 4: print("  -> TIN_HIEU gần cạn, cần nghiên cứu thêm trước khi viết ý")
     print("Seed dùng được:", [s for s in rows(wb, "SEEDS", "ID") if s["Đồng ý dùng ý tưởng"] == "Có" and "VÍ DỤ" not in str(s["Ghi chú"])])
     print("Concept dùng được:", [(c["ID"], c["Nguyên tắc (kim chỉ nam)"]) for c in rows(wb, "CONCEPTS", "ID") if c["Kiểm chứng"] in USABLE])
     print("Bài học đã duyệt:", [l["Bài học"] for l in rows(wb, "LESSONS", "ID") if l["Trạng thái"] == "duyệt"])
@@ -73,7 +73,7 @@ def brief(path):
 def check(path, cand):
     wb, ideas, hist = load(path)
     ax = rows(wb, "AXES", "Trục"); block = rows(wb, "LOAI_TRU", "ID")
-    radar = {r["ID"]: r for r in radar_rows(wb)}; today = datetime.date.today()
+    tin_hieu = {r["ID"]: r for r in tin_hieu_rows(wb)}; today = datetime.date.today()
     concepts = {c["ID"]: c for c in rows(wb, "CONCEPTS", "ID")}
     old = [(i["ID"], i["Hook AI chọn"], i["Luận điểm"]) for i in ideas] + [(h["Video ID"], h["Hook (câu mở)"], "") for h in hist]
     recent_text = " ".join(f'{i["Hook AI chọn"]} {i["Luận điểm"]} {i["Ghi chú"]}' for i in ideas[-14:]).lower()
@@ -81,12 +81,12 @@ def check(path, cand):
     out, seen, opener, failed = [], [], 0, 0
     for n, c in enumerate(json.load(open(cand, encoding="utf-8"))):
         err, warn = [], []
-        rid = c.get("radar_id", ""); rr = radar.get(rid)
-        if rid and "RADAR" in wb.sheetnames and not rr: err.append(f"radar_id {rid} không có trong RADAR")
+        rid = c.get("tin_hieu_id", ""); rr = tin_hieu.get(rid)
+        if rid and "TIN_HIEU" in wb.sheetnames and not rr: err.append(f"tin_hieu_id {rid} không có trong TIN_HIEU")
         if rr:
             d = to_date(rr["Ngày tìm"])
-            if not d or (today - d).days > RADAR_FRESH_DAYS: err.append(f"{rid} đã cũ quá {RADAR_FRESH_DAYS} ngày, nghiên cứu lại")
-        if not rid: warn.append("không dựa RADAR (chỉ chấp nhận ý bền, tối đa 2/7)")
+            if not d or (today - d).days > TIN_HIEU_FRESH_DAYS: err.append(f"{rid} đã cũ quá {TIN_HIEU_FRESH_DAYS} ngày, nghiên cứu lại")
+        if not rid: warn.append("không dựa TIN_HIEU (chỉ chấp nhận ý bền, tối đa 2/7)")
         for key, name in AXES:
             if c.get(key) not in [a["Giá trị"] for a in ax if a["Trục"] == name]:
                 if key == "noi_dau" and rid: warn.append(f"nỗi đau '{c.get(key)}' chưa có trong AXES, thêm vào nếu giữ")
@@ -122,23 +122,23 @@ def check(path, cand):
                 if w.strip() and re.search(rf"(?<!\w){re.escape(w.strip().lower())}(?!\w)", f"{hook} {thesis}".lower()): err.append(f"dùng từ cấm '{w.strip()}'")
             fit = str(con["Hợp nỗi đau (cách nhau bằng ;, trống = mọi nỗi đau)"]).strip()
             if fit and str(c.get("noi_dau") or "") not in fit:
-                (warn if rid and c.get("noi_dau") not in [a["Giá trị"] for a in ax if a["Trục"] == "Nỗi đau"] else err).append("concept không nằm trong 'Hợp nỗi đau'" + (" (áp lực mới từ RADAR, người duyệt tự xét concept)" if rid else ""))
+                (warn if rid and c.get("noi_dau") not in [a["Giá trị"] for a in ax if a["Trục"] == "Nỗi đau"] else err).append("concept không nằm trong 'Hợp nỗi đau'" + (" (áp lực mới từ TIN_HIEU, người duyệt tự xét concept)" if rid else ""))
             if c.get("noi_dau") and c["noi_dau"] in str(con["Không dùng với nỗi đau (cách nhau bằng ;)"]): err.append("concept không hợp nỗi đau")
         if c.get("noi_dau") == "Mất mát & chia ly": warn.append("bắt buộc duyệt tay")
         print(f"#{n+1}", "LỖI" if err else "ĐẠT", "|", hook, "|", "; ".join(err), "| CẢNH BÁO: " + "; ".join(warn) if warn else "")
         if err: failed += 1; continue
         seen.append((f"ứng viên #{n+1}", hook, thesis, scene))
-        note = f'Vật chính: {prop}. Tình huống: {scene}. Radar: {rid or "không"}. Nói thầm: {whisper}. Điểm: {c.get("diem","")}. {"; ".join(warn)}'
+        note = f'Vật chính: {prop}. Tình huống: {scene}. Tín hiệu: {rid or "không"}. Nói thầm: {whisper}. Điểm: {c.get("diem","")}. {"; ".join(warn)}'
         out.append({"prop": prop, "row": [f"I{next_id+len(out):03d}", str(datetime.date.today())] + [c[k] for k, _ in AXES] +
                     [thesis, "", c.get("seed_id", ""), c["concept_id"], "nháp", "", note, hook, ""]})
     with open("ideas.tsv", "w", encoding="utf-8") as f:
         for o in out: f.write("\t".join(str(v).replace("\t", " ").replace("\n", " ") for v in o["row"]) + "\n")
     print(f"{len(out)} đạt, {failed} lỗi -> ideas.tsv")
 
-def radar_check(path, cand):
+def tin_hieu_check(path, cand):
     wb, ideas, hist = load(path)
-    old = radar_rows(wb); today = datetime.date.today()
-    next_id = max([int(r["ID"][1:]) for r in old if re.fullmatch(r"R\d+", str(r["ID"]))] or [0]) + 1
+    old = tin_hieu_rows(wb); today = datetime.date.today()
+    next_id = max([int(r["ID"][1:]) for r in old if re.fullmatch(r"T\d+", str(r["ID"]))] or [0]) + 1
     out, seen, failed = [], [], 0
     for n, c in enumerate(json.load(open(cand, encoding="utf-8"))):
         err, warn = [], []
@@ -166,12 +166,12 @@ def radar_check(path, cand):
             if sim(key, ot) > 0.35: err.append(f"gần trùng {oid}"); break
         print(f"#{n+1}", "LỖI" if err else "ĐẠT", "|", c.get("ap_luc"), "|", "; ".join(err), "| CẢNH BÁO: " + "; ".join(warn) if warn else "")
         if err: failed += 1; continue
-        rid = f"R{next_id+len(out):03d}"; seen.append((f"ứng viên #{n+1}", key))
+        rid = f"T{next_id+len(out):03d}"; seen.append((f"ứng viên #{n+1}", key))
         evtxt = " | ".join(f'{e.get("loai")}: {e.get("nguon")} {e.get("url","")} ({e.get("ngay")}) {e.get("y","")}' for e in ev)
         out.append([rid, str(today), c["ap_luc"], c["nhom"], c["khoanh_khac"], c["cau_noi_tham"], evtxt, c.get("do_manh", 3), c.get("co_rui_ro", ""), "mới", "; ".join(warn)])
-    with open("radar.tsv", "w", encoding="utf-8") as f:
+    with open("tin_hieu.tsv", "w", encoding="utf-8") as f:
         for r in out: f.write("\t".join(str(v).replace("\t", " ").replace("\n", " ") for v in r) + "\n")
-    print(f"{len(out)} đạt, {failed} lỗi -> radar.tsv (cột: {', '.join(RADAR_COLS)})")
+    print(f"{len(out)} đạt, {failed} lỗi -> tin_hieu.tsv (cột: {', '.join(TIN_HIEU_COLS)})")
 
 if __name__ == "__main__":
-    {"brief": lambda: brief(sys.argv[2]), "check": lambda: check(sys.argv[2], sys.argv[3]), "radar-check": lambda: radar_check(sys.argv[2], sys.argv[3])}[sys.argv[1]]()
+    {"brief": lambda: brief(sys.argv[2]), "check": lambda: check(sys.argv[2], sys.argv[3]), "tinhieu-check": lambda: tin_hieu_check(sys.argv[2], sys.argv[3])}[sys.argv[1]]()

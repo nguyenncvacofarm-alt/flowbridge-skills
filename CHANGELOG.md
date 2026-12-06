@@ -22,12 +22,12 @@ Nguồn: Claude, chat ngày 06/12 — người dùng muốn skill tự nghiên c
 ### Thêm
 - Bước 0 trong SKILL.md: tự tìm web theo nhóm áp lực, mỗi áp lực cần ít nhất 2 nguồn độc lập, bằng chứng diễn đạt lại, không thông tin nhận diện
 - `references/research_playbook.md`: nhóm tìm kiếm, thứ tự nguồn, cách ghi bằng chứng, lằn ranh đỏ (không khuyên ly hôn hay bỏ việc, không đứng về một bên)
-- Tab mới RADAR (người dùng tự thêm vào Sheet): `radar-check` kiểm dòng RADAR rồi xuất `radar.tsv`; `brief` hiện RADAR còn tươi (≤21 ngày)
-- `check`: ý có `radar_id` phải còn tươi, có `cau_noi_tham` (câu người xem nói thầm, ≤14 từ); nỗi đau mới từ RADAR chỉ cảnh báo để thêm vào AXES; thêm kiểm trùng tình huống
+- Tab mới TIN_HIEU (người dùng tự thêm vào Sheet): `tinhieu-check` kiểm dòng TIN_HIEU rồi xuất `tin_hieu.tsv`; `brief` hiện TIN_HIEU còn tươi (≤21 ngày)
+- `check`: ý có `tin_hieu_id` phải còn tươi, có `cau_noi_tham` (câu người xem nói thầm, ≤14 từ); nỗi đau mới từ TIN_HIEU chỉ cảnh báo để thêm vào AXES; thêm kiểm trùng tình huống
 - Hai phép thử khi chấm: thay nỗi đau, và người lạ nói "giống mình"
 
 ### Lưu ý
-- Người dùng cần thêm tab RADAR vào Google Sheet (tiêu đề ở hàng 4: ID, Ngày tìm, Áp lực, Nhóm, Khoảnh khắc, Câu nói thầm, Bằng chứng, Độ mạnh (1-5), Cờ rủi ro, Trạng thái, Ghi chú)
+- Người dùng cần thêm tab TIN_HIEU vào Google Sheet (tiêu đề ở hàng 4: ID, Ngày tìm, Áp lực, Nhóm, Khoảnh khắc, Câu nói thầm, Bằng chứng, Độ mạnh (1-5), Cờ rủi ro, Trạng thái, Ghi chú)
 - Skill chạy trong phiên Claude có công cụ web; workflow n8n chưa tự gọi bước này
 - `check` chỉ bắt trùng theo chữ; trùng theo nghĩa do agent đọc và so, theo SKILL.md
 - Chưa gồm 6 chuyên mục: đang chờ người dùng chốt

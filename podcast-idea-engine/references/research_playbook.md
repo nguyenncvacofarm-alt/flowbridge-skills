@@ -1,9 +1,9 @@
 # Sổ tay nghiên cứu áp lực (Bước 0)
 
-Mục tiêu: tìm điều người trẻ Việt đang thật sự áp lực trong vài tuần gần đây, rồi biến thành dòng RADAR có bằng chứng. Skill không được tự đoán "giới trẻ đang áp lực gì" từ trí nhớ.
+Mục tiêu: tìm điều người trẻ Việt đang thật sự áp lực trong vài tuần gần đây, rồi biến thành dòng TIN_HIEU có bằng chứng. Skill không được tự đoán "giới trẻ đang áp lực gì" từ trí nhớ.
 
 ## Công cụ
-Dùng WebSearch (mode `standard`; chỉ dùng `extended` khi kết quả mỏng) và WebFetch. Không có công cụ web thì dừng bước 0 và nói rõ, không viết RADAR từ trí nhớ.
+Dùng WebSearch (mode `standard`; chỉ dùng `extended` khi kết quả mỏng) và WebFetch. Không có công cụ web thì dừng bước 0 và nói rõ, không viết TIN_HIEU từ trí nhớ.
 
 ## Nhóm tìm kiếm (mỗi nhóm một lượt riêng, gửi cùng lúc)
 Ghép với năm hiện tại và từ "giới trẻ" hoặc "người trẻ". Mẫu:
@@ -25,7 +25,7 @@ Một áp lực cần **ít nhất 2 nguồn độc lập** (khác tên miền),
 - Không ghi tên, tài khoản, số điện thoại, email, link trang cá nhân. Chỉ ghi nguồn chung ("bình luận dưới bài báo X").
 - Một người kể một chuyện riêng không phải áp lực chung. Chỉ lấy khi thấy lặp lại ở nguồn khác.
 
-## Từ một áp lực thành một dòng RADAR
+## Từ một áp lực thành một dòng TIN_HIEU
 Mỗi dòng phải có:
 - `ap_luc`: một câu đời thường, nói đúng áp lực (ví dụ "Cuối năm bị hỏi bao giờ cưới trong bữa cơm").
 - `khoanh_khac`: một cảnh cụ thể, có ai, ở đâu, tay đang làm gì.
