@@ -16,6 +16,19 @@ Nguồn: Claude, chat ngày 10/12
 
 ---
 
+## 2026-12-06 · tiktok-shop-win-products 1.2.0
+Nguồn: Claude, chat ngày 06/12 (cô nấm review, kênh reviewhub)
+### Thêm
+- Node "Chấm điểm top ngày" trong workflow snapshot: tự chấm điểm mỗi sáng, báo top lên Telegram, ghi tab `san_pham_tiem_nang` (cột mới `diem`, `nguon`).
+- `references/main-workflow-integration.md`: sửa bộ lọc node 3 (so khớp nguyên từ) và cách để node 5 đọc tab tiềm năng.
+- `apify-actors.md`: actor `cunning_soil` đã kiểm chứng khớp trang TikTok Shop thật ở VN; ghi nhận `lentic_clockss` bị FAILED.
+### Sửa
+- Workflow snapshot làm tròn `commissionAmount` (số nguyên) và `commissionRate` (4 số lẻ) để Sheet tiếng Việt không đọc sai số thập phân (gộp lại từ PR #11 chưa merge).
+- Ghi nhận kết quả kiểm chứng feed AccessTrade: đa số khớp thật, một sản phẩm lệch.
+### Lưu ý
+- Tab `san_pham_tiem_nang` cần thêm 2 cột cuối: `diem`, `nguon`. Đặt Google Sheet sang khu vực Hoa Kỳ.
+- Chấm điểm 1 mốc chỉ là sơ bộ. Chưa thử `main-workflow-integration.md` trên workflow thật.
+
 ## 2026-12-06 · tiktok-shop-win-products 1.1.4
 Nguồn: Claude, chat ngày 06/12 — người dùng chạy thử workflow Apify, cả 3 từ khóa báo actor FAILED
 

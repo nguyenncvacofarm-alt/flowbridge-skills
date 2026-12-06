@@ -17,11 +17,14 @@ Cần 3 mốc (hôm nay, ~7 ngày trước, ~14 ngày trước, mỗi khoảng �
 
 ## Danh sách tiềm năng
 Mỗi sản phẩm bị báo tăng vọt cũng được ghi vào tab `san_pham_tiem_nang` (key = productId, báo lại thì cập nhật dòng cũ). Header:
-`key, productId, detected_date, title, category, price, commission_per_order, velocity_per_day, accel_pct, url, trang_thai`
+`key, productId, detected_date, title, category, price, commission_per_order, velocity_per_day, accel_pct, url, trang_thai, diem, nguon`
 `trang_thai` do người dùng tự ghi (đã quay / bỏ qua), workflow không đụng tới. Tab này sau này là nguồn cho node 5 của workflow chính.
 
+## Chấm điểm top mỗi ngày (tự động)
+Node **Chấm điểm top ngày - reviewhub** chạy sau khi đọc tab `snapshots`: loại hàng rác và thời trang theo nguyên từ, lọc khoảng giá và hoa hồng tối thiểu (Config: `priceMin`, `priceMax`, `minCommission`, `topN`), chấm theo trọng số của `scoring.md` (sao, đánh giá, shop, tỷ lệ duyệt chưa có trong feed nên tính 0.5). Báo top N lên Telegram và ghi vào tab tiềm năng với `nguon = cham_diem` (cảnh báo tăng vọt ghi `tang_vot`). Cùng một sản phẩm thì dòng được cập nhật, cột `trang_thai` của người dùng không bị đụng. Độ tin cậy ghi ngay đầu tin: SƠ BỘ (1 mốc), chuẩn (2 mốc), đầy đủ (3 mốc).
+
 ## Kiểm chứng feed (3 ngày đầu)
-Chọn 3–5 sản phẩm, so `unitsSold` trên Sheet với trang TikTok Shop thật. Nếu số đứng yên nhiều ngày dù sản phẩm đang bán, feed cập nhật chậm: dùng workflow Apify (`references/apify-actors.md`) cho các sản phẩm top.
+Chọn 3–5 sản phẩm, so `unitsSold` trên Sheet với trang TikTok Shop thật. Đã thử 12/2026: đa số sản phẩm khớp trang thật, số đã bán tăng theo thời gian trong ngày; một sản phẩm (CeraVe) lệch khoảng 10 lần, chưa rõ nguyên nhân (nghi mã sản phẩm trong feed khác trang đã xem: so mã số cuối trong link). Sản phẩm lệch thì đối chiếu bằng Apify (`references/apify-actors.md`).
 
 ## Chấm điểm đầy đủ
 Tải tab `snapshots` về CSV, đưa cho skill chạy `--sheet`. Thêm `--orders` (API `order-list`) để tính tỷ lệ duyệt theo ngành.
