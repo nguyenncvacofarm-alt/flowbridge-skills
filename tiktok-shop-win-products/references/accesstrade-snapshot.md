@@ -3,9 +3,9 @@
 File: `assets/n8n-accesstrade-daily-snapshot.json`. Import vào n8n, làm theo ghi chú trong workflow.
 
 ## Luồng
-Hằng ngày 6h → Config → **AccessTrade - Lấy sản phẩm** (`GET https://api.accesstrade.vn/v2/tiktokshop_product_feeds?sort_field=BEST_SELLERS&limit=50`, tự lật trang bằng `page_token`, tối đa 5 trang = 250 sản phẩm) → chuẩn hóa + gắn ngày → ghi tab `snapshots` (key = ngày + productId, chạy lại trong ngày không trùng) → đọc lại toàn bộ tab → tìm sản phẩm tăng vọt → báo Telegram.
+Hằng ngày 6h → Config (mọi node có hậu tố ` - reviewhub` để khỏi lẫn với workflow khác) → **AccessTrade - Lấy sản phẩm - reviewhub** (`GET https://api.accesstrade.vn/v2/tiktokshop_product_feeds?sort_field=BEST_SELLERS&limit=50`, tự lật trang bằng `page_token`, tối đa 5 trang = 250 sản phẩm) → chuẩn hóa + gắn ngày → ghi tab `snapshots` (key = ngày + productId, chạy lại trong ngày không trùng) → đọc lại toàn bộ tab → tìm sản phẩm tăng vọt → báo Telegram.
 
-Lỗi API đi nhánh **Telegram - Báo lỗi**, không lặng lẽ thiếu dữ liệu.
+Lỗi API đi nhánh **Telegram - Báo lỗi - reviewhub**, không lặng lẽ thiếu dữ liệu.
 
 ## Cột tab `snapshots`
 `key, snapshot_date, productId, title, shopName, category, priceMin, originalPriceMin, unitsSold, commissionRate, commissionAmount, url`
