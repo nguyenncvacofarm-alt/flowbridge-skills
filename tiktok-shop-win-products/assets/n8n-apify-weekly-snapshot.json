@@ -1,0 +1,243 @@
+{
+  "name": "TikTok Shop - Weekly Product Snapshot (Apify)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Snapshot sản phẩm TikTok Shop mỗi tuần\n\n**Cài đặt:**\n1. Tạo credential **Header Auth** tên `Apify`: Name = `Authorization`, Value = `Bearer <APIFY_TOKEN>`\n2. Mở node **Config**: sửa `keywords` (cách nhau bằng dấu phẩy), `region`, `maxResults`, `actorId`\n3. Mở node **Apify - Run Actor**: đối chiếu tên trường input với trang actor trên Apify (mỗi actor đặt tên khác nhau)\n4. Tạo Google Sheet, tab `snapshots`, dòng 1 là header:\n`key, snapshot_date, keyword, productId, title, price, unitsSold, rating, reviewCount, shopName, shopRating, url, commission, creators`\n5. Chọn credential Google Sheets và file Sheet trong node cuối, chạy thử bằng **Execute workflow** rồi mới bật Active\n\nChạy lại trong cùng một ngày sẽ ghi đè dòng của ngày đó, không bị trùng.\n\n**Chi phí:** 3 từ khóa × 50 kết quả × 4 lần/tháng = 600 kết quả, khoảng $1.3/tháng (nằm trong $5 free). Muốn nhiều hơn thì tăng từ khóa hoặc đổi sang 2 lần/tuần, nhớ tính lại credit.\n\n**Cấp độ:** file này là Cấp 2 (Chuẩn). Cấp 3 (Sâu): đổi lịch chạy sang 2 đến 3 ngày, tăng lên 4 đến 5 từ khóa, tính lại credit. Cấp 1 không cần workflow.\n\n**Chấm điểm:** sau 2 lần chạy (cách ≥5 ngày), tải cả Sheet về CSV và đưa cho skill `tiktok-shop-win-products`, skill tự chọn 2 snapshot để so.",
+        "height": 520,
+        "width": 560
+      },
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "Ghi chú",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000002",
+      "name": "Hằng tuần T2 7h",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1",
+              "name": "keywords",
+              "value": "nấm, nấm linh chi, nấm đông cô",
+              "type": "string"
+            },
+            {
+              "id": "c2",
+              "name": "region",
+              "value": "vn",
+              "type": "string"
+            },
+            {
+              "id": "c3",
+              "name": "maxResults",
+              "value": 50,
+              "type": "number"
+            },
+            {
+              "id": "c4",
+              "name": "actorId",
+              "value": "lentic_clockss~tiktok-shop-scraper",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000003",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Tách danh sách từ khóa thành từng item để chạy actor riêng cho mỗi từ khóa\nconst cfg = $input.first().json;\nconst kws = String(cfg.keywords || '').split(',').map(s => s.trim()).filter(Boolean);\nreturn kws.map(k => ({ json: {\n  keyword: k,\n  region: cfg.region,\n  maxResults: Number(cfg.maxResults) || 50,\n  actorId: cfg.actorId\n}}));"
+      },
+      "id": "a1000000-0000-4000-8000-000000000004",
+      "name": "Split Keywords",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/{{ $json.actorId }}/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ mode: 'keywordSearch', region: $json.region, query: $json.keyword, maxResults: $json.maxResults }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000005",
+      "name": "Apify - Run Actor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        200
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 15000,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Apify"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Chuẩn hóa dữ liệu từ nhiều kiểu actor về cùng một bộ cột, thêm ngày snapshot\nconst today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }); // YYYY-MM-DD\nconst kwItems = $('Split Keywords').all();\n\nconst ALIAS = {\n  productId: ['productid','id','itemid','pid'],\n  title: ['title','name','productname','producttitle'],\n  price: ['price','salesprice','productsalesprice','currentprice','saleprice','priceamount','pricevalue','minprice'],\n  unitsSold: ['sold','soldcount','unitssold','unitsold','sales','salescount','totalsold','itemssold','totalsales','soldnumber'],\n  rating: ['rating','productrating','ratingscore','avgrating','averagerating'],\n  reviewCount: ['reviewcount','reviews','numreviews','ratingcount','totalreviews'],\n  shopName: ['shopname','sellername','storename','shop','seller','shoptitle'],\n  shopRating: ['shoprating','sellerrating','storerating','shopscore'],\n  url: ['url','producturl','link','detaillink','pdpurl'],\n  commission: ['commissionrate','commission','affiliatecommission'],\n  creators: ['creatorcount','creators','affiliatecount','numcreators'],\n};\nconst nk = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');\nfunction flat(o, p = '', out = {}) {\n  for (const [k, v] of Object.entries(o || {})) {\n    if (v && typeof v === 'object' && !Array.isArray(v)) flat(v, p + k, out);\n    else if (!(nk(p + k) in out)) out[nk(p + k)] = v;\n  }\n  return out;\n}\nfunction pick(f, names) {\n  for (const n of names) if (f[n] !== undefined && f[n] !== null && f[n] !== '') return f[n];\n  return '';\n}\n\nconst rows = new Map();\nfor (const it of $input.all()) {\n  const j = it.json;\n  if (!j || j.error) continue;              // bỏ dòng lỗi của actor\n  const f = flat(j);\n  const r = {};\n  for (const [field, names] of Object.entries(ALIAS)) r[field] = pick(f, names);\n  if (!r.productId && r.url) {\n    const m = String(r.url).match(/(\\d{10,})/);\n    if (m) r.productId = m[1];\n  }\n  if (!r.productId || !r.title) continue;   // thiếu id hoặc tên thì bỏ\n  const pi = Array.isArray(it.pairedItem) ? it.pairedItem[0] : it.pairedItem;\n  const keyword = pi && kwItems[pi.item] ? kwItems[pi.item].json.keyword : '';\n  const key = today + '_' + r.productId;\n  if (rows.has(key)) continue;              // cùng sản phẩm xuất hiện ở nhiều từ khóa: giữ bản đầu\n  rows.set(key, { json: { key, snapshot_date: today, keyword, ...r } });\n}\nif (rows.size === 0) {\n  throw new Error('Không có sản phẩm hợp lệ. Kiểm tra input/schema của actor và token Apify.');\n}\nreturn [...rows.values()];"
+      },
+      "id": "a1000000-0000-4000-8000-000000000006",
+      "name": "Chuẩn hóa + gắn ngày",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "snapshots",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "key"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000007",
+      "name": "Lưu vào Google Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1100,
+        200
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Hằng tuần T2 7h": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Split Keywords",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Keywords": {
+      "main": [
+        [
+          {
+            "node": "Apify - Run Actor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apify - Run Actor": {
+      "main": [
+        [
+          {
+            "node": "Chuẩn hóa + gắn ngày",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chuẩn hóa + gắn ngày": {
+      "main": [
+        [
+          {
+            "node": "Lưu vào Google Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Ho_Chi_Minh"
+  },
+  "pinData": {}
+}
