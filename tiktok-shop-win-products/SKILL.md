@@ -1,0 +1,62 @@
+---
+name: tiktok-shop-win-products
+version: 1.0
+description: Tìm và chấm điểm sản phẩm "win" (đang bán tăng nhanh, hoa hồng mỗi đơn tốt, chưa bão hòa) trên TikTok Shop Việt Nam từ snapshot AccessTrade hoặc Apify, rồi gợi ý góc content. Use whenever the user mentions sản phẩm win, tìm sản phẩm bán chạy TikTok Shop, product research, winning product, săn sản phẩm affiliate, chọn sản phẩm để làm video review, snapshot sản phẩm, AccessTrade TikTok Shop feed, Apify TikTok Shop actor, hoặc đưa file dữ liệu sản phẩm (JSON/CSV/export Google Sheet) và muốn xếp hạng, ngay cả khi họ không nói chữ "skill".
+---
+
+# Tìm sản phẩm win trên TikTok Shop
+
+Đứng đầu dây chuyền FlowBridge: chọn sản phẩm → `content-planner-engine` / Node 3b (hook) → kịch bản → `flowbridge-policy-guard`.
+
+Kết quả: danh sách sản phẩm đã xếp hạng kèm lý do, rủi ro và góc content. Điểm chỉ có ý nghĩa khi có **tốc độ tăng số đã bán**, nên cần ít nhất 2 snapshot cách nhau 5 đến 7 ngày; có 3 snapshot thì đo thêm được **độ tăng tốc** (sản phẩm bắt đầu bùng). Chỉ có 1 snapshot thì chỉ là điểm sơ bộ, không gọi là "win".
+
+## Nguồn dữ liệu (ưu tiên theo thứ tự)
+1. **AccessTrade TikTok Shop feed (mặc định, miễn phí).** API `v2/tiktokshop_product_feeds` trả số đã bán, giá, ngành hàng, % và tiền hoa hồng. Sản phẩm ở đây là sản phẩm **gắn được link affiliate**. Workflow chạy hằng ngày: `assets/n8n-accesstrade-daily-snapshot.json`, hướng dẫn ở `references/accesstrade-snapshot.md`.
+2. **Apify (tùy chọn, tốn credit).** Dùng khi cần sao/đánh giá/số creator, khi feed AccessTrade cập nhật chậm, hoặc tìm theo từ khóa ngoài danh sách AccessTrade: `assets/n8n-apify-weekly-snapshot.json`, chi tiết `references/apify-actors.md`.
+3. **Đơn hàng thật của người dùng** (API AccessTrade `order-list`): tính tỷ lệ duyệt đơn theo ngành bằng `--orders`.
+
+Claude không tự lấy dữ liệu TikTok Shop và không tự viết code scrape. Người dùng chạy workflow rồi gửi file (CSV tải từ Google Sheet) lên chat.
+
+## Chọn cấp độ
+Hỏi nếu người dùng chưa nói (câu hỏi bấm chọn nếu có, không thì 1 câu). Chi tiết: `references/levels.md`.
+
+| Cấp | Dùng khi | Snapshot | Script |
+|---|---|---|---|
+| 1 - Nhanh | khảo sát niche, lấy ý tưởng | 1 | `--level 1`, top 5, điểm sơ bộ |
+| 2 - Chuẩn (mặc định) | chọn sản phẩm để làm video | 2+ cách 5–7 ngày | `--level 2`, top 10 + góc content |
+| 3 - Sâu | quyết định lớn, theo dõi dài | 3+ và có file đơn hàng | `--level 3`, top 20, loại hàng chững / rating thấp / ngành hay hủy |
+
+Dữ liệu không đủ cho cấp đã chọn thì hạ cấp và nói rõ lý do.
+
+## Quy trình
+
+**1. Chốt đầu vào.** Kênh (Cô Nấm review đa ngành, Vua Nấm chỉ nấm...), khoảng giá (mặc định kênh review TikTok: **25.000–199.000đ**, vùng mua theo cảm hứng), mức hoa hồng tối thiểu mỗi đơn nếu có. Người dùng đã nói thì không hỏi lại; thiếu thì hỏi tối đa 2 câu.
+
+**2. Chấm điểm.**
+```bash
+# Khuyến nghị: CSV gộp nhiều ngày tải từ tab snapshots (có cột snapshot_date)
+python scripts/score_products.py --sheet snapshots.csv --price-min 25000 --price-max 199000 \
+    --min-commission 5000 --orders orders.json --out ./out
+
+# Hai file riêng, tên có ngày YYYY-MM-DD
+python scripts/score_products.py --current snap_2026-12-05.json --previous snap_2026-11-28.json
+```
+Script tự chọn snapshot mới nhất, mốc cách ~7 ngày (tối thiểu 5, chỉnh `--min-gap`, `--target-gap`) và mốc cũ hơn nữa để đo tăng tốc. Tự loại hàng rác và thời trang/phụ kiện điện thoại theo **nguyên từ** ("táo", "cháo" không bị nhầm là "áo"); `--keep-fashion` để giữ. Tùy chọn khác: `--level`, `--min-sold`, `--keyword` (lặp lại được), `--days`, `--top`. Script nhận nhiều kiểu tên cột và số dạng `1.2K`, `3,5k`, `2tr`, `45.000`; không đọc được sản phẩm nào thì xem vài dòng đầu file rồi bổ sung `ALIASES`. Cách tính điểm: `references/scoring.md`.
+
+**3. Kiểm chứng.** Top 5 đến 10: nhờ người dùng mở trang TikTok Shop thật đối chiếu số đã bán, giá, sao. Lệch lớn thì nói rõ và hạ độ tin cậy. Không khẳng định "chắc chắn win".
+
+**4. Báo cáo (tiếng Việt, ngắn).**
+1. Độ tin cậy: mấy snapshot, cách bao nhiêu ngày, cảnh báo script in ra, số hàng đã loại
+2. Top 5 đến 10: tên, giá, **hoa hồng mỗi đơn**, tăng/ngày, điểm, một dòng vì sao đang lên, một dòng rủi ro (cờ của script; ngành cần giấy phép như thực phẩm, mỹ phẩm; ngành nhạy cảm của TikTok Shop như thực phẩm chức năng)
+3. Hợp kênh: đánh giá bằng lời sản phẩm có hợp nhân vật/kênh không, có dễ quay cảnh demo bằng tay không (rót, mở nắp, thoa, thử kết cấu)
+4. Góc content cho 3 sản phẩm đầu: nỗi đau thật, hook 3 giây, cảnh demo, lời kêu gọi (theo luật kênh ở `flowbridge-policy-guard`, không dùng từ cấm)
+5. Việc tiếp theo: sản phẩm cần kiểm chứng, lần snapshot kế tiếp
+
+Không bịa số liệu không có trong dữ liệu.
+
+## Nguyên tắc
+- Cờ `đang chững/giảm`, `rating thấp`, `ngành hay bị hủy`, `ít đánh giá so với số bán` là lý do loại hoặc kiểm tra tay.
+- Tổng bán lớn nhưng không tăng thường đã bão hòa; `mới xuất hiện` thì theo dõi thêm một kỳ.
+- Snapshot cách nhau dưới 5 ngày cho tín hiệu nhiễu, nói rõ với người dùng.
+- Hoa hồng tính theo **tiền mỗi đơn**, không theo %: 5% của món 180.000đ lợi hơn 10% của món 30.000đ.
+- Chi phí Apify: gói free $5/tháng; không khuyên tạo nhiều tài khoản free (vi phạm điều khoản).

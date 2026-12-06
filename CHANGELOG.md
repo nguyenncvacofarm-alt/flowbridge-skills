@@ -16,6 +16,24 @@ Nguồn: Claude, chat ngày 10/12
 
 ---
 
+## 2026-12-05 · tiktok-shop-win-products 1.0 (skill mới)
+Nguồn: Claude, chat ngày 05/12 — gộp skill + workflow Apify người dùng gửi, góp ý rà soát workflow Cô Nấm và tài liệu hướng dẫn chọn sản phẩm affiliate
+
+### Thêm
+- Skill thứ 6, đứng đầu dây chuyền: chấm điểm sản phẩm "win" (tốc độ bán, độ tăng tốc, hoa hồng mỗi đơn, sao, shop, tỷ lệ duyệt đơn của ngành)
+- Workflow n8n **chụp số liệu AccessTrade hằng ngày, miễn phí** (`assets/n8n-accesstrade-daily-snapshot.json`): tự lật trang, báo lỗi qua Telegram, báo sản phẩm có tốc độ bán tăng từ 50% so với tuần trước
+- Đo **tăng tốc** khi có 3 snapshot; đọc file đơn hàng AccessTrade (`--orders`) để gắn cờ ngành hay bị hủy (duyệt dưới 75%)
+- Workflow Apify hằng tuần giữ lại làm nguồn bổ sung (`assets/n8n-apify-weekly-snapshot.json`)
+
+### Sửa (so với bản người dùng gửi)
+- Đọc số: `100 bình luận` không còn bị hiểu là 100 tỷ, `2 miếng` không còn là 2 triệu
+- Chấm theo **tiền hoa hồng mỗi đơn** thay vì % hoa hồng
+- Bộ lọc thời trang so khớp nguyên từ: "táo", "cháo", kem chống nắng không còn bị loại nhầm (cùng lỗi đang có ở node 3 của workflow Cô Nấm)
+- Khoảng giá gợi ý cho kênh review: 25.000–199.000đ
+
+### Cần để ý
+- Chưa kiểm chứng tốc độ cập nhật `units_sold` của feed AccessTrade. 3 ngày đầu nên so vài sản phẩm với trang TikTok Shop thật
+- Node 3 và node 5 của workflow Cô Nấm **chưa** được thay. Muốn chọn sản phẩm tự động theo điểm mới thì cần làm bước tiếp theo
 ## 2026-12-05 · flowbridge-policy-guard 3.5 · viral-hook-architect 2.2.1 · video-production-engine 1.2.1 · podcast-idea-engine 1.0.1
 Nguồn: Claude, chat ngày 05/12. Chủ repo xác nhận số từ của workflow podcast đang chạy là chuẩn
 ### Sửa (chỉ Healing podcast)

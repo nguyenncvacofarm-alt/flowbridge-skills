@@ -5,8 +5,8 @@ Bộ skill dùng chung cho dây chuyền sản xuất kịch bản video AI & Fl
 ## Dây chuyền
 
 ```
-content-planner-engine  →  evidence-content-engine  →  viral-hook-architect  →  video-production-engine
-   (lập lịch nội dung)       (nghiên cứu + Fact-Box)      (Hook 3 giây đầu)        (kịch bản + prompt Flow)
+tiktok-shop-win-products  →  content-planner-engine  →  evidence-content-engine  →  viral-hook-architect  →  video-production-engine
+   (chọn sản phẩm win)          (lập lịch nội dung)       (nghiên cứu + Fact-Box)      (Hook 3 giây đầu)        (kịch bản + prompt Flow)
                                                                                           │
                                                        flowbridge-policy-guard  ◀─────────┘
                                                        (kiểm duyệt + sửa cục bộ)
@@ -16,6 +16,7 @@ content-planner-engine  →  evidence-content-engine  →  viral-hook-architect 
 
 | Skill | Phiên bản | Vai trò |
 |---|---|---|
+| [tiktok-shop-win-products](tiktok-shop-win-products/) | 1.0 | Chấm điểm sản phẩm TikTok Shop đang bán tăng nhanh từ snapshot AccessTrade (miễn phí) hoặc Apify, kèm workflow n8n chụp số liệu hằng ngày và báo Telegram khi sản phẩm tăng vọt |
 | [content-planner-engine](content-planner-engine/) | 1.0 | Lập kế hoạch nội dung, chia trụ cột, cân bằng phễu TOFU/MOFU/BOFU, xuất lịch đăng bài |
 | [evidence-content-engine](evidence-content-engine/) | 1.1 | Nghiên cứu nguồn uy tín, chống bịa nguồn, tạo Fact-Box và nội dung |
 | [podcast-idea-engine](podcast-idea-engine/) | 1.0.1 | Sinh và chấm đề tài cho Podcast chữa lành |
