@@ -16,6 +16,16 @@ Nguồn: Claude, chat ngày 10/12
 
 ---
 
+## 2026-12-06 · tiktok-shop-win-products 1.1.4
+Nguồn: Claude, chat ngày 06/12 — người dùng chạy thử workflow Apify, cả 3 từ khóa báo actor FAILED
+
+### Sửa
+- Node chuẩn hóa của workflow Apify: bỏ qua dòng không phải sản phẩm (`rowType` khác `product`), và khi không có sản phẩm thì báo rõ lỗi gốc từ Apify (hoặc mẫu dòng nhận được) thay vì câu chung chung
+- Tài liệu Apify: ghi lại giá thật theo dòng, giới hạn gói Free, cách xem log run lỗi
+
+### Lưu ý
+- Nguyên nhân actor FAILED chưa biết, cần xem Log của run trên Apify Console
+
 ## 2026-12-06 · tiktok-shop-win-products 1.1.2
 Nguồn: Claude, chat ngày 06/12 — người dùng yêu cầu
 
