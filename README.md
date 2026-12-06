@@ -16,7 +16,7 @@ tiktok-shop-win-products  →  content-planner-engine  →  evidence-content-eng
 
 | Skill | Phiên bản | Vai trò |
 |---|---|---|
-| [tiktok-shop-win-products](tiktok-shop-win-products/) | 1.1.1 | Chấm điểm sản phẩm TikTok Shop đang bán tăng nhanh từ snapshot AccessTrade (miễn phí) hoặc Apify, kèm workflow n8n chụp số liệu hằng ngày và báo Telegram khi sản phẩm tăng vọt |
+| [tiktok-shop-win-products](tiktok-shop-win-products/) | 1.1.2 | Chấm điểm sản phẩm TikTok Shop đang bán tăng nhanh từ snapshot AccessTrade (miễn phí) hoặc Apify, kèm workflow n8n chụp số liệu hằng ngày và báo Telegram khi sản phẩm tăng vọt |
 | [content-planner-engine](content-planner-engine/) | 1.0 | Lập kế hoạch nội dung, chia trụ cột, cân bằng phễu TOFU/MOFU/BOFU, xuất lịch đăng bài |
 | [evidence-content-engine](evidence-content-engine/) | 1.1 | Nghiên cứu nguồn uy tín, chống bịa nguồn, tạo Fact-Box và nội dung |
 | [podcast-idea-engine](podcast-idea-engine/) | 1.0.1 | Sinh và chấm đề tài cho Podcast chữa lành |

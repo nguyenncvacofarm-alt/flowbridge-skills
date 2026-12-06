@@ -1,6 +1,6 @@
 ---
 name: tiktok-shop-win-products
-version: 1.1.1
+version: 1.1.2
 description: Tìm và chấm điểm sản phẩm "win" (đang bán tăng nhanh, hoa hồng mỗi đơn tốt, chưa bão hòa) trên TikTok Shop Việt Nam từ snapshot AccessTrade hoặc Apify, rồi gợi ý góc content. Use whenever the user mentions sản phẩm win, tìm sản phẩm bán chạy TikTok Shop, product research, winning product, săn sản phẩm affiliate, chọn sản phẩm để làm video review, snapshot sản phẩm, AccessTrade TikTok Shop feed, Apify TikTok Shop actor, hoặc đưa file dữ liệu sản phẩm (JSON/CSV/export Google Sheet) và muốn xếp hạng, ngay cả khi họ không nói chữ "skill".
 ---
 

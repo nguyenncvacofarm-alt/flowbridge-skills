@@ -16,6 +16,15 @@ Nguồn: Claude, chat ngày 10/12
 
 ---
 
+## 2026-12-06 · tiktok-shop-win-products 1.1.2
+Nguồn: Claude, chat ngày 06/12 — người dùng yêu cầu
+
+### Sửa
+- Workflow snapshot AccessTrade: thêm hậu tố ` - reviewhub` vào tên mọi node (giống quy ước workflow Cô Nấm), cập nhật các chỗ gọi tên node trong biểu thức và code, kiểm tra không còn tham chiếu sai
+
+### Lưu ý
+- Import bản mới thành workflow mới, xóa bản cũ nếu đã import. Chọn lại file Sheet ở 3 node Google Sheets
+
 ## 2026-12-06 · tiktok-shop-win-products 1.1.1
 Nguồn: Claude, chat ngày 06/12 — người dùng đề xuất
 

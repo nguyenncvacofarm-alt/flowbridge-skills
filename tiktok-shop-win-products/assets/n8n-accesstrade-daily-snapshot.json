@@ -1,9 +1,9 @@
 {
-  "name": "TikTok Shop - Daily Snapshot (AccessTrade)",
+  "name": "TikTok Shop - Daily Snapshot (AccessTrade) - reviewhub",
   "nodes": [
     {
       "parameters": {
-        "content": "## Snapshot AccessTrade TikTok Shop mỗi ngày (miễn phí)\n\nLấy số đã bán, giá, hoa hồng của sản phẩm TikTok Shop qua API AccessTrade (cùng nguồn workflow Cô Nấm đang dùng), ghi vào Google Sheet để tính tốc độ bán và độ tăng tốc. Không tốn credit Apify.\n\n**Cài đặt:**\n1. Credential `Accesstrade Api` (Header Auth) và `Telegram vidobot` dùng lại của workflow chính.\n2. Tạo tab `snapshots` trong Google Sheet, dòng 1 là header:\n`key, snapshot_date, productId, title, shopName, category, priceMin, originalPriceMin, unitsSold, commissionRate, commissionAmount, url`\n3. Chọn file Sheet ở 2 node Google Sheets, chạy thử **Execute workflow**, xem tab đã có dữ liệu thì bật Active.\n4. Node **AccessTrade - Lấy sản phẩm**: mặc định 5 trang × 50 = 250 sản phẩm/ngày. Nếu chỉ thấy 1 trang, kiểm tra tên tham số phân trang (`page_token`) trên tài liệu AccessTrade.\n\n**Kiểm tra số liệu (làm trong 3 ngày đầu):** chọn 3-5 sản phẩm, so `unitsSold` trên Sheet với trang TikTok Shop thật. Nếu số đứng yên nhiều ngày dù sản phẩm đang bán, feed cập nhật chậm: chuyển sang workflow Apify.\n\n**Danh sách tiềm năng:** mỗi sản phẩm bị báo tăng vọt được ghi thêm vào tab `san_pham_tiem_nang` (một dòng mỗi sản phẩm, báo lại thì cập nhật dòng cũ, không trùng). Tạo tab với dòng 1:\n`key, productId, detected_date, title, category, price, commission_per_order, velocity_per_day, accel_pct, url, trang_thai`\nCột `trang_thai` để bạn tự ghi (đã quay / bỏ qua...), workflow không đụng tới. Chọn file Sheet ở node **Lưu vào danh sách tiềm năng**.\n\n**Cảnh báo Telegram:** sau khoảng 14 ngày (đủ 3 mốc), mỗi sáng báo sản phẩm có tốc độ bán tăng từ 50% so với tuần trước và từ 20 đơn/ngày. Chỉnh ở node Config.\n\n**Dung lượng:** khoảng 250 dòng/ngày. Sau 3 tháng nên xóa bớt các ngày cũ hơn 60 ngày cho Sheet nhẹ.",
+        "content": "## Snapshot AccessTrade TikTok Shop mỗi ngày (miễn phí)\n\nLấy số đã bán, giá, hoa hồng của sản phẩm TikTok Shop qua API AccessTrade (cùng nguồn workflow Cô Nấm đang dùng), ghi vào Google Sheet để tính tốc độ bán và độ tăng tốc. Không tốn credit Apify.\n\n**Cài đặt:**\n1. Credential `Accesstrade Api` (Header Auth) và `Telegram vidobot` dùng lại của workflow chính.\n2. Tạo tab `snapshots` trong Google Sheet, dòng 1 là header:\n`key, snapshot_date, productId, title, shopName, category, priceMin, originalPriceMin, unitsSold, commissionRate, commissionAmount, url`\n3. Chọn file Sheet ở 2 node Google Sheets, chạy thử **Execute workflow**, xem tab đã có dữ liệu thì bật Active.\n4. Node **AccessTrade - Lấy sản phẩm - reviewhub**: mặc định 5 trang × 50 = 250 sản phẩm/ngày. Nếu chỉ thấy 1 trang, kiểm tra tên tham số phân trang (`page_token`) trên tài liệu AccessTrade.\n\n**Kiểm tra số liệu (làm trong 3 ngày đầu):** chọn 3-5 sản phẩm, so `unitsSold` trên Sheet với trang TikTok Shop thật. Nếu số đứng yên nhiều ngày dù sản phẩm đang bán, feed cập nhật chậm: chuyển sang workflow Apify.\n\n**Danh sách tiềm năng:** mỗi sản phẩm bị báo tăng vọt được ghi thêm vào tab `san_pham_tiem_nang` (một dòng mỗi sản phẩm, báo lại thì cập nhật dòng cũ, không trùng). Tạo tab với dòng 1:\n`key, productId, detected_date, title, category, price, commission_per_order, velocity_per_day, accel_pct, url, trang_thai`\nCột `trang_thai` để bạn tự ghi (đã quay / bỏ qua...), workflow không đụng tới. Chọn file Sheet ở node **Lưu vào danh sách tiềm năng - reviewhub**.\n\n**Cảnh báo Telegram:** sau khoảng 14 ngày (đủ 3 mốc), mỗi sáng báo sản phẩm có tốc độ bán tăng từ 50% so với tuần trước và từ 20 đơn/ngày. Chỉnh ở node Config.\n\n**Dung lượng:** khoảng 250 dòng/ngày. Sau 3 tháng nên xóa bớt các ngày cũ hơn 60 ngày cho Sheet nhẹ.",
         "height": 680,
         "width": 620
       },
@@ -29,7 +29,7 @@
         }
       },
       "id": "b2000000-0000-4000-8000-000000000002",
-      "name": "Hằng ngày 6h",
+      "name": "Hằng ngày 6h - reviewhub",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
@@ -64,7 +64,7 @@
         "options": {}
       },
       "id": "b2000000-0000-4000-8000-000000000003",
-      "name": "Config",
+      "name": "Config - reviewhub",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
@@ -113,7 +113,7 @@
         }
       },
       "id": "b2000000-0000-4000-8000-000000000004",
-      "name": "AccessTrade - Lấy sản phẩm",
+      "name": "AccessTrade - Lấy sản phẩm - reviewhub",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
@@ -136,7 +136,7 @@
         "jsCode": "// Gom các trang AccessTrade (TikTok Shop feed) thành dòng snapshot, gắn ngày, bỏ trùng\nconst today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }); // YYYY-MM-DD\nconst rows = new Map();\nfor (const page of $input.all()) {\n  const products = (page.json.data && page.json.data.products) || [];\n  for (const p of products) {\n    if (!p || !p.id) continue;\n    // AccessTrade chỉ trả sales_price khi đang sale, không sale thì dùng original_price\n    const sale = p.sales_price ? p.sales_price.minimum_amount : null;\n    const orig = p.original_price ? p.original_price.minimum_amount : null;\n    const chain = p.category_chains || [];\n    const key = today + '_' + p.id;\n    if (rows.has(key)) continue;\n    rows.set(key, { json: {\n      key,\n      snapshot_date: today,\n      productId: String(p.id),\n      title: p.title || '',\n      shopName: (p.shop && p.shop.name) || '',\n      category: chain.length ? chain[chain.length - 1].local_name : '',\n      priceMin: sale || orig || '',\n      originalPriceMin: orig || '',\n      unitsSold: p.units_sold ?? '',\n      commissionRate: p.commission ? p.commission.rate : '',\n      commissionAmount: p.commission ? p.commission.amount : '',\n      url: p.detail_link || ''\n    }});\n  }\n}\nif (rows.size === 0) {\n  throw new Error('AccessTrade không trả về sản phẩm nào. Kiểm tra credential \"Accesstrade Api\" và endpoint.');\n}\nreturn [...rows.values()];"
       },
       "id": "b2000000-0000-4000-8000-000000000005",
-      "name": "Chuẩn hóa + gắn ngày",
+      "name": "Chuẩn hóa + gắn ngày - reviewhub",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
@@ -168,7 +168,7 @@
         "options": {}
       },
       "id": "b2000000-0000-4000-8000-000000000006",
-      "name": "Lưu snapshot vào Sheet",
+      "name": "Lưu snapshot vào Sheet - reviewhub",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
@@ -204,7 +204,7 @@
         }
       },
       "id": "b2000000-0000-4000-8000-000000000007",
-      "name": "Đọc toàn bộ snapshot",
+      "name": "Đọc toàn bộ snapshot - reviewhub",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
@@ -221,10 +221,10 @@
     },
     {
       "parameters": {
-        "jsCode": "// So snapshot hôm nay với ~7 ngày trước và ~14 ngày trước, tìm sản phẩm có tốc độ bán tăng vọt.\n// Cần ít nhất 3 mốc cách nhau >= 5 ngày, chưa đủ thì không báo gì.\nconst cfg = $('Config').first().json;\nconst MIN_GAP = 5, TARGET = 7;\nconst THRESHOLD = Number(cfg.spikeThreshold) || 0.5;   // +50% so với tuần trước\nconst MIN_VEL = Number(cfg.minVelocity) || 20;          // tối thiểu 20 đơn/ngày mới đáng báo\nconst num = (v) => {\n  let s = String(v ?? '').trim();\n  if (!s) return null;\n  if (/^\\d{1,3}([.,]\\d{3})+$/.test(s)) s = s.replace(/[.,]/g, ''); // 45.000 hoặc 45,000\n  const n = Number(s.replace(/[^\\d.]/g, ''));\n  return Number.isFinite(n) ? n : null;\n};\n\nconst byDate = {};\nfor (const it of $input.all()) {\n  const r = it.json;\n  const d = String(r.snapshot_date || '').slice(0, 10);\n  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(d) || !r.productId) continue;\n  (byDate[d] = byDate[d] || {})[String(r.productId)] = r;\n}\nconst dates = Object.keys(byDate).sort();\nconst days = (a, b) => Math.round((new Date(a) - new Date(b)) / 86400000);\nconst nearestBefore = (ref) => {\n  const ok = dates.filter((d) => d < ref && days(ref, d) >= MIN_GAP);\n  return ok.length ? ok.reduce((x, y) => Math.abs(days(ref, y) - TARGET) < Math.abs(days(ref, x) - TARGET) ? y : x) : null;\n};\nconst d0 = dates[dates.length - 1];\nconst d1 = d0 ? nearestBefore(d0) : null;\nconst d2 = d1 ? nearestBefore(d1) : null;\nif (!d0 || !d1 || !d2) return [];\n\nconst g1 = days(d0, d1), g2 = days(d1, d2);\nconst spikes = [];\nfor (const [id, r] of Object.entries(byDate[d0])) {\n  const a = byDate[d1][id], b = byDate[d2][id];\n  if (!a || !b) continue;\n  const s0 = num(r.unitsSold), s1 = num(a.unitsSold), s2 = num(b.unitsSold);\n  if (s0 === null || s1 === null || s2 === null) continue;\n  const vNow = (s0 - s1) / g1, vOld = (s1 - s2) / g2;\n  if (vOld < 1 || vNow < MIN_VEL) continue;\n  const accel = (vNow - vOld) / vOld;\n  if (accel < THRESHOLD) continue;\n  const price = num(r.priceMin), rate = num(r.commissionRate);\n  const pct = rate === null ? null : (rate <= 1 ? rate * 100 : rate);\n  const money = num(r.commissionAmount) ?? (price !== null && pct !== null ? price * pct / 100 : null);\n  spikes.push({ productId: String(r.productId), title: r.title, category: r.category || '', price, money, vNow, accel, url: r.url });\n}\nif (!spikes.length) return [];\nspikes.sort((x, y) => y.accel - x.accel);\nconst f = (n) => n === null ? '-' : Math.round(n).toLocaleString('vi-VN');\nconst lines = spikes.slice(0, 10).map((s, i) =>\n  `${i + 1}. ${String(s.title).slice(0, 70)}\\n   Giá ${f(s.price)}đ · HH/đơn ${f(s.money)}đ · ${f(s.vNow)} đơn/ngày (+${Math.round(s.accel * 100)}%)\\n   ${s.url}`);\nreturn [{ json: {\n  count: spikes.length,\n  detectedDate: d0,\n  products: spikes.slice(0, 10).map((s) => ({\n    key: s.productId,\n    productId: s.productId,\n    detected_date: d0,\n    title: s.title,\n    category: s.category,\n    price: s.price,\n    commission_per_order: s.money === null ? '' : Math.round(s.money),\n    velocity_per_day: Math.round(s.vNow),\n    accel_pct: Math.round(s.accel * 100),\n    url: s.url\n  })),\n  text: `🔥 Sản phẩm TikTok Shop đang tăng tốc (${d0} so với ${d1})\\n\\n${lines.join('\\n\\n')}\\n\\nTải tab snapshots về CSV và đưa cho skill tiktok-shop-win-products để chấm điểm đầy đủ.`\n}}];"
+        "jsCode": "// So snapshot hôm nay với ~7 ngày trước và ~14 ngày trước, tìm sản phẩm có tốc độ bán tăng vọt.\n// Cần ít nhất 3 mốc cách nhau >= 5 ngày, chưa đủ thì không báo gì.\nconst cfg = $('Config - reviewhub').first().json;\nconst MIN_GAP = 5, TARGET = 7;\nconst THRESHOLD = Number(cfg.spikeThreshold) || 0.5;   // +50% so với tuần trước\nconst MIN_VEL = Number(cfg.minVelocity) || 20;          // tối thiểu 20 đơn/ngày mới đáng báo\nconst num = (v) => {\n  let s = String(v ?? '').trim();\n  if (!s) return null;\n  if (/^\\d{1,3}([.,]\\d{3})+$/.test(s)) s = s.replace(/[.,]/g, ''); // 45.000 hoặc 45,000\n  const n = Number(s.replace(/[^\\d.]/g, ''));\n  return Number.isFinite(n) ? n : null;\n};\n\nconst byDate = {};\nfor (const it of $input.all()) {\n  const r = it.json;\n  const d = String(r.snapshot_date || '').slice(0, 10);\n  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(d) || !r.productId) continue;\n  (byDate[d] = byDate[d] || {})[String(r.productId)] = r;\n}\nconst dates = Object.keys(byDate).sort();\nconst days = (a, b) => Math.round((new Date(a) - new Date(b)) / 86400000);\nconst nearestBefore = (ref) => {\n  const ok = dates.filter((d) => d < ref && days(ref, d) >= MIN_GAP);\n  return ok.length ? ok.reduce((x, y) => Math.abs(days(ref, y) - TARGET) < Math.abs(days(ref, x) - TARGET) ? y : x) : null;\n};\nconst d0 = dates[dates.length - 1];\nconst d1 = d0 ? nearestBefore(d0) : null;\nconst d2 = d1 ? nearestBefore(d1) : null;\nif (!d0 || !d1 || !d2) return [];\n\nconst g1 = days(d0, d1), g2 = days(d1, d2);\nconst spikes = [];\nfor (const [id, r] of Object.entries(byDate[d0])) {\n  const a = byDate[d1][id], b = byDate[d2][id];\n  if (!a || !b) continue;\n  const s0 = num(r.unitsSold), s1 = num(a.unitsSold), s2 = num(b.unitsSold);\n  if (s0 === null || s1 === null || s2 === null) continue;\n  const vNow = (s0 - s1) / g1, vOld = (s1 - s2) / g2;\n  if (vOld < 1 || vNow < MIN_VEL) continue;\n  const accel = (vNow - vOld) / vOld;\n  if (accel < THRESHOLD) continue;\n  const price = num(r.priceMin), rate = num(r.commissionRate);\n  const pct = rate === null ? null : (rate <= 1 ? rate * 100 : rate);\n  const money = num(r.commissionAmount) ?? (price !== null && pct !== null ? price * pct / 100 : null);\n  spikes.push({ productId: String(r.productId), title: r.title, category: r.category || '', price, money, vNow, accel, url: r.url });\n}\nif (!spikes.length) return [];\nspikes.sort((x, y) => y.accel - x.accel);\nconst f = (n) => n === null ? '-' : Math.round(n).toLocaleString('vi-VN');\nconst lines = spikes.slice(0, 10).map((s, i) =>\n  `${i + 1}. ${String(s.title).slice(0, 70)}\\n   Giá ${f(s.price)}đ · HH/đơn ${f(s.money)}đ · ${f(s.vNow)} đơn/ngày (+${Math.round(s.accel * 100)}%)\\n   ${s.url}`);\nreturn [{ json: {\n  count: spikes.length,\n  detectedDate: d0,\n  products: spikes.slice(0, 10).map((s) => ({\n    key: s.productId,\n    productId: s.productId,\n    detected_date: d0,\n    title: s.title,\n    category: s.category,\n    price: s.price,\n    commission_per_order: s.money === null ? '' : Math.round(s.money),\n    velocity_per_day: Math.round(s.vNow),\n    accel_pct: Math.round(s.accel * 100),\n    url: s.url\n  })),\n  text: `🔥 Sản phẩm TikTok Shop đang tăng tốc (${d0} so với ${d1})\\n\\n${lines.join('\\n\\n')}\\n\\nTải tab snapshots về CSV và đưa cho skill tiktok-shop-win-products để chấm điểm đầy đủ.`\n}}];"
       },
       "id": "b2000000-0000-4000-8000-000000000008",
-      "name": "Tìm sản phẩm tăng vọt",
+      "name": "Tìm sản phẩm tăng vọt - reviewhub",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
@@ -234,14 +234,14 @@
     },
     {
       "parameters": {
-        "chatId": "={{ $('Config').first().json.telegramChatId }}",
+        "chatId": "={{ $('Config - reviewhub').first().json.telegramChatId }}",
         "text": "={{ $json.text }}",
         "additionalFields": {
           "disable_web_page_preview": true
         }
       },
       "id": "b2000000-0000-4000-8000-000000000009",
-      "name": "Telegram - Báo tăng vọt",
+      "name": "Telegram - Báo tăng vọt - reviewhub",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
@@ -257,12 +257,12 @@
     },
     {
       "parameters": {
-        "chatId": "={{ $('Config').first().json.telegramChatId }}",
+        "chatId": "={{ $('Config - reviewhub').first().json.telegramChatId }}",
         "text": "=🔴 Snapshot AccessTrade lỗi: {{ $json.error?.message || $json.error || 'không rõ' }}",
         "additionalFields": {}
       },
       "id": "b2000000-0000-4000-8000-000000000010",
-      "name": "Telegram - Báo lỗi",
+      "name": "Telegram - Báo lỗi - reviewhub",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
@@ -281,7 +281,7 @@
         "jsCode": "// Tách danh sách sản phẩm tiềm năng thành từng dòng để ghi vào Sheet\nreturn ($input.first().json.products || []).map((p) => ({ json: p }));"
       },
       "id": "b2000000-0000-4000-8000-000000000011",
-      "name": "Tách từng sản phẩm",
+      "name": "Tách từng sản phẩm - reviewhub",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
@@ -313,7 +313,7 @@
         "options": {}
       },
       "id": "b2000000-0000-4000-8000-000000000012",
-      "name": "Lưu vào danh sách tiềm năng",
+      "name": "Lưu vào danh sách tiềm năng - reviewhub",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
@@ -329,100 +329,100 @@
     }
   ],
   "connections": {
-    "Hằng ngày 6h": {
+    "Hằng ngày 6h - reviewhub": {
       "main": [
         [
           {
-            "node": "Config",
+            "node": "Config - reviewhub",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Config": {
+    "Config - reviewhub": {
       "main": [
         [
           {
-            "node": "AccessTrade - Lấy sản phẩm",
+            "node": "AccessTrade - Lấy sản phẩm - reviewhub",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "AccessTrade - Lấy sản phẩm": {
+    "AccessTrade - Lấy sản phẩm - reviewhub": {
       "main": [
         [
           {
-            "node": "Chuẩn hóa + gắn ngày",
+            "node": "Chuẩn hóa + gắn ngày - reviewhub",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Telegram - Báo lỗi",
+            "node": "Telegram - Báo lỗi - reviewhub",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Chuẩn hóa + gắn ngày": {
+    "Chuẩn hóa + gắn ngày - reviewhub": {
       "main": [
         [
           {
-            "node": "Lưu snapshot vào Sheet",
+            "node": "Lưu snapshot vào Sheet - reviewhub",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Lưu snapshot vào Sheet": {
+    "Lưu snapshot vào Sheet - reviewhub": {
       "main": [
         [
           {
-            "node": "Đọc toàn bộ snapshot",
+            "node": "Đọc toàn bộ snapshot - reviewhub",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Đọc toàn bộ snapshot": {
+    "Đọc toàn bộ snapshot - reviewhub": {
       "main": [
         [
           {
-            "node": "Tìm sản phẩm tăng vọt",
+            "node": "Tìm sản phẩm tăng vọt - reviewhub",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Tìm sản phẩm tăng vọt": {
+    "Tìm sản phẩm tăng vọt - reviewhub": {
       "main": [
         [
           {
-            "node": "Telegram - Báo tăng vọt",
+            "node": "Telegram - Báo tăng vọt - reviewhub",
             "type": "main",
             "index": 0
           },
           {
-            "node": "Tách từng sản phẩm",
+            "node": "Tách từng sản phẩm - reviewhub",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Tách từng sản phẩm": {
+    "Tách từng sản phẩm - reviewhub": {
       "main": [
         [
           {
-            "node": "Lưu vào danh sách tiềm năng",
+            "node": "Lưu vào danh sách tiềm năng - reviewhub",
             "type": "main",
             "index": 0
           }
