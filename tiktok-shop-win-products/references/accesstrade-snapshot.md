@@ -20,6 +20,12 @@ Mỗi sản phẩm bị báo tăng vọt cũng được ghi vào tab `san_pham_t
 `key, productId, detected_date, title, category, price, commission_per_order, velocity_per_day, accel_pct, url, trang_thai`
 `trang_thai` do người dùng tự ghi (đã quay / bỏ qua), workflow không đụng tới. Tab này sau này là nguồn cho node 5 của workflow chính.
 
+## Lưu ý khi đối chiếu với trang TikTok Shop thật
+- **Số đã bán lệch cỡ ~10 lần** ở sản phẩm thử đầu tiên (feed 27.404, app 285,2K). Vì vậy chỉ dùng feed để đo **mức thay đổi theo ngày**, không dùng làm số tuyệt đối. Ngưỡng "tối thiểu bán" cũng tính theo số của feed.
+- **Giá trong feed là giá niêm yết**, chưa gồm giảm thêm của chiến dịch (ví dụ 12.12 giảm thêm 10%: 354.050 → 318.645).
+- Hoa hồng được làm tròn trước khi ghi Sheet, vì Sheet ngôn ngữ Việt hiểu dấu chấm thập phân là dấu ngăn nghìn (27536.45 thành 2.753.645.117). Nên đặt ngôn ngữ Sheet là United States nếu thấy số lạ.
+- Cột `category` có thể trống nếu feed không trả ngành hàng; khi đó tỷ lệ duyệt theo ngành không tính được.
+
 ## Kiểm chứng feed (3 ngày đầu)
 Chọn 3–5 sản phẩm, so `unitsSold` trên Sheet với trang TikTok Shop thật. Nếu số đứng yên nhiều ngày dù sản phẩm đang bán, feed cập nhật chậm: dùng workflow Apify (`references/apify-actors.md`) cho các sản phẩm top.
 

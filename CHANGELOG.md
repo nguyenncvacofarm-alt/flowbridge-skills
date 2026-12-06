@@ -16,6 +16,16 @@ Nguồn: Claude, chat ngày 10/12
 
 ---
 
+## 2026-12-06 · tiktok-shop-win-products 1.1.3
+Nguồn: Claude, chat ngày 06/12 — người dùng so số liệu feed với trang TikTok Shop thật (CeraVe Blemish Control Cleanser)
+
+### Sửa
+- Workflow snapshot: làm tròn `commissionRate` (2 số lẻ) và `commissionAmount` (số nguyên) trước khi ghi Sheet. Trước đó 27536.45 bị Sheet ngôn ngữ Việt đọc thành 2.753.645.117 và làm sai tiền hoa hồng mỗi đơn
+
+### Phát hiện (chưa sửa được)
+- `units_sold` của feed AccessTrade thấp hơn trang TikTok Shop khoảng 10 lần (27.404 so với 285,2K) trên 1 sản phẩm: không phải độ trễ. Cần theo dõi mức thay đổi theo ngày để biết có dùng được cho tốc độ bán
+- Giá feed là giá niêm yết, chưa gồm giảm thêm của chiến dịch (318.645 = 354.050 × 0,9)
+
 ## 2026-12-06 · tiktok-shop-win-products 1.1.2
 Nguồn: Claude, chat ngày 06/12 — người dùng yêu cầu
 
