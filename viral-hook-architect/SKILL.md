@@ -1,6 +1,6 @@
 ---
 name: viral-hook-architect
-version: 2.3.1
+version: 2.3.2
 description: Trạm chế tác Hook 3 giây đầu đa tầng (4-Layer 3-Second Retention Engine) nằm giữa evidence-content-engine và video-production-engine trong hệ sinh thái flowbridge-skills. Tích hợp vòng lặp học từ chỉ số retention thực tế (winning_hooks), khóa chống lặp (used_hooks & hook_signature), đồng bộ 4 tầng tín hiệu (Voice TTS + Thumbnail Text + Visual Cue khung dọc 9:16 liền mạch + Audio SFX Cue), lọc công thức theo bản sắc từng kênh và xuất JSON chuẩn bàn giao sang video-production-engine.
 ---
 
@@ -27,6 +27,7 @@ Trước khi thực thi, đọc và áp dụng 3 file trong thư mục `referenc
 3. **Nạp luật kênh (`channel_id`):** Tra cứu `references/channel_hook_rules.md` và `references/hook_frameworks.md` để khóa cứng:
    - Thời lượng `S01` (cố định theo kênh) và **khoảng số từ tối thiểu–tối đa** tính trên `spoken_hook_tts`.
    - Danh sách công thức Hook được phép dùng cho kênh đó (ví dụ: `vua-nam` cấm dùng hài hước/meme; bắt buộc **100% B-roll khoa học, ZERO nhân vật người**).
+   - Nếu `channel_id` thiếu, lạ, hoặc là `co-nam-review` (đã thành nhân vật, không còn là kênh): **dừng và hỏi**, không đoán kênh.
    - Nếu `channel_id == "healing-podcast"`: Tự động kích hoạt chế độ *Soft Contemplative Hook* (nhịp chậm chiêm nghiệm, **10–14 từ** TTS cho cảnh `4s`).
 
 ### Bước 2: Chế tác 3 Phương án Hook 4 tầng (4-Layer Multi-Sensory Hooks)
@@ -41,9 +42,10 @@ Mỗi phương án BẮT BUỘC đồng bộ đủ **4 tầng tín hiệu** tron
    - Cụm từ ngắn **4–6 từ** tạo độ tương phản hoặc tò mò cao, đặt cố định tại vùng an toàn **`upper-center`** (chỉ dùng cho hậu kỳ Remotion/FFmpeg/CapCut, không nhúng vào prompt Google Flow).
 3. **Tầng Thị giác (`visual_hook_cue`):**
    - Mô tả bằng **tiếng Anh điện ảnh** 1 chuyển động hoặc khung hình tương phản ngay 2–3 giây đầu trong **một khung hình dọc `9:16` liền mạch** (`single cohesive vertical 9:16 frame`).
+   - `visual_hook_cue` mô tả **ý hình** (đối tượng, hành động, tương phản). Bối cảnh, chuyển động máy và bảng màu do `video-production-engine` quyết theo `format_id`, nên đừng khóa cứng một bối cảnh cụ thể.
    - **Cấm dùng `split-screen`** để tránh Google Flow tạo đường cắt thô hoặc viền đen.
 4. **Tầng Âm thanh (`audio_hook_cue`):**
-   - Chốt 1 hiệu ứng âm thanh đặc trưng hoặc tiếng ngắt nhịp trong 2 giây đầu (ví dụ: tiếng nước sôi rót vào thủy tinh, tiếng cắt giòn, tiếng *whoosh/ding* nhẹ) để truyền sang `audio_sfx_bgm` của Scene 1.
+   - Chốt 1 hiệu ứng âm thanh đặc trưng hoặc tiếng ngắt nhịp trong 2 giây đầu (ví dụ: tiếng máy phun sương nhẹ, tiếng cắt giòn, tiếng *whoosh/ding* nhẹ) để truyền sang `audio_sfx_bgm` của Scene 1.
 
 ### Bước 3: Kiểm duyệt trung thực & Tuân thủ (Anti-Clickbait & Compliance)
 Quét cả 3 phương án qua 3 chốt chặn:

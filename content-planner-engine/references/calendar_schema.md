@@ -32,18 +32,19 @@ Khi người dùng yêu cầu xuất JSON (hoặc dùng trong quy trình tự đ
   "items": [
     {
       "post_id": "P01",
+      "channel_id": "vua-nam",
       "schedule_slot": "W1-T2",
-      "series_name": "Hướng dẫn dùng Đông trùng hạ thảo",
-      "topic_title": "Nhiệt độ nước pha trà giữ tối đa hoạt chất",
-      "core_question": "Pha trà Đông trùng hạ thảo bằng nước bao nhiêu độ và hãm bao lâu để giữ tối đa Cordycepin?",
+      "series_name": "Khoa học Đông trùng hạ thảo",
+      "topic_title": "Vì sao quả thể đông trùng hạ thảo có màu cam rực",
+      "core_question": "Điều gì tạo nên màu cam của quả thể Cordyceps militaris và ánh sáng đóng vai trò gì khi nuôi trồng?",
       "funnel_stage": "TOFU",
       "pillar": "Educate",
-      "angle": "Myth-Busting",
-      "hook_pattern": "Câu hỏi ngược",
+      "angle": "Mechanism",
+      "hook_pattern": "Câu hỏi khơi tò mò",
       "format": "Short Video 30s",
       "cta": "Lưu lại để áp dụng",
-      "search_hint": "Cordyceps militaris cordycepin extraction temperature thermal stability",
-      "dedup_key": "dong-trung-ha-thao|nhiet-do-pha-tra|myth-busting",
+      "search_hint": "Cordyceps militaris carotenoid fruiting body pigmentation light",
+      "dedup_key": "dong-trung-ha-thao|mau-sac-qua-the|mechanism",
       "status": "PLANNED"
     }
   ]
@@ -52,6 +53,7 @@ Khi người dùng yêu cầu xuất JSON (hoặc dùng trong quy trình tự đ
 
 ### Quy ước các trường kỹ thuật trong `items`
 - `post_id`: Mã định danh duy nhất trong kỳ (`P01`, `P02`...).
+- `channel_id`: Mã kênh chạy chuỗi (`vua-nam`, `tiktok-shop-affiliate`, `healing-podcast`...). Truyền nguyên xuống `evidence-content-engine` và các skill sau, không tự đoán.
 - `schedule_slot`: Ký hiệu lịch gọn (`W1-T2`, `W1-T4` hoặc `YYYY-MM-DD` nếu người dùng chốt ngày bắt đầu).
 - `core_question`: Câu hỏi trung tâm duy nhất — truyền thẳng vào Bước 1 của Skill `evidence-content-engine`.
 - `search_hint`: Gợi ý từ khóa chuyên ngành (tiếng Anh hoặc tiếng Việt chuẩn) để bước research tìm nguồn chính xác ngay lần đầu.
@@ -63,3 +65,5 @@ Khi người dùng yêu cầu xuất JSON (hoặc dùng trong quy trình tự đ
 ## 3. Quy tắc bàn giao (Handoff)
 - **Chế độ thủ công:** Cuối bản kế hoạch, nhắc người dùng chọn mã bài (ví dụ: *"Triển khai mã P01"*) để đẩy sang Skill `evidence-content-engine`.
 - **Chế độ tự động (n8n):** Node `Split Out` tách mảng `items` -> Node `Google Sheets (Append or Update)` dùng `dedup_key` làm cột đối chiếu để tránh ghi đè hoặc tạo dòng trùng.
+
+> Chủ đề trong ví dụ chỉ để minh họa cấu trúc. Chọn chủ đề thật theo mục tiêu của kênh, đừng lặp lại chủ đề, lát cắt hay góc của ví dụ.

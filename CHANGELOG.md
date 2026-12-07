@@ -16,6 +16,25 @@ Nguồn: Claude, chat ngày 10/12
 
 ---
 
+## 2026-12-07 · video-production-engine 1.4.0 · viral-hook-architect 2.3.2 · evidence-content-engine 1.2.1 · content-planner-engine 1.1.1 · flowbridge-policy-guard 3.8.1 · tiktok-shop-win-products 1.2.1
+Nguồn: Claude, chat ngày 07/12. Ghép công việc rà logic ngày 06/12 (bản zip `flowbridge-skills-1206`, làm trên bản `main` cũ) vào `main` hiện tại, giữ nguyên phần podcast và reviewhub đã Merge sau đó. Số phiên bản đánh lại theo `main` (bản zip ghi 1.5.0 cho video-production-engine).
+### Thêm
+- `video-production-engine`: chia 3 tầng. Lõi dùng chung (`references/`, thêm `word_counting.md`), nhân vật (`characters/co-nam-review.md`), hồ sơ từng kênh (`channels/*.md`, bảng tra và luật nạp ở `channels/README.md`). Chỉ nạp đúng một file kênh theo `channel_id`; thiếu hoặc lạ thì dừng và hỏi. `channels/radar-tai-chinh.md` giữ chỗ, chưa kích hoạt.
+- Thư viện kiểu hình `format_id` mỗi kênh (vua-nam 7, tiktok-shop-affiliate 7, healing-podcast 6) và bước 2.5 chống nhàm: không trùng `recent_formats`, khác video gần nhất ít nhất 2 trong 4 yếu tố. Đầu vào tùy chọn `recent_formats`, đầu ra `meta.format_id` (không bắt buộc, policy-guard bỏ qua).
+- `video-production-engine` nhận gói `HOOK_READY` của `viral-hook-architect`; thứ tự ưu tiên Scene 1: luật kênh, `selected_hook`, `format_id`, bảng góc hình. `channel_id` đi xuyên chuỗi (`calendar_schema.md`, `output_schema.md`).
+### Sửa
+- Xóa `references/channel_profiles.md`; số cảnh, số từ và đạo diễn hình ảnh reviewhub (Master Prompt 3.2) chuyển nguyên sang `channels/*.md`. Luật podcast cảnh 1 không ép host (PR #17) giữ nguyên trong `channels/healing-podcast.md`.
+- `co-nam-review` không còn là kênh: bỏ khỏi bảng luật hook, ma trận công thức, README của `viral-hook-architect`; gặp `channel_id` này thì dừng và hỏi.
+- Đổi ví dụ hãm trà, nước sôi, nhiệt kế sang chủ đề màu sắc quả thể ở mọi schema và ví dụ hook; nguồn trích mẫu để chỗ trống `[Tên tạp chí] ([năm])`. `visual_hook_cue` chỉ mô tả ý hình.
+- `flowbridge-policy-guard/SKILL.md`: ghi chú `conam_review` là profile cũ. `tiktok-shop-win-products`: gọi đúng "reviewhub với nhân vật Cô Nấm Review". `CLAUDE.md`: ghi đúng 7 skill, trỏ sang `channels/*.md`.
+### Lưu ý
+- Giữ nguyên số trần thumbnail của `main` (4–6 từ; reviewhub và podcast 4–5), không lấy 3–6 và 3–5 của bản zip. Khoảng số từ các kênh đã đối chiếu khớp với `main` trước khi ghép.
+- Chưa sửa `gatekeeper.js` (profile `conam_review`, `outfit_lock` mọi cảnh, `@product`): chờ đối chiếu workflow n8n. JSON đầu ra không đổi.
+- Workflow n8n cần lưu `format_id` mỗi video và truyền `recent_formats` vào skill thì bước chống lặp mới có dữ liệu. Workflow reviewhub đang chạy dùng Master Prompt và Node 3b, không qua skill này.
+- `radar-tai-chinh` cần thêm profile vào `flowbridge-policy-guard` trước khi dùng.
+
+---
+
 ## 2026-12-07 · Nhánh podcast: content-planner-engine 1.1, evidence-content-engine 1.2, podcast-idea-engine 1.2.0, video-production-engine 1.3.1, viral-hook-architect 2.3.1
 Nguồn: Claude, chat ngày 07/12. Người dùng muốn hai skill planner và evidence có nhánh riêng cho Podcast chữa lành, và cảnh 1 không ép phải có host.
 

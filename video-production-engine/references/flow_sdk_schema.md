@@ -9,7 +9,7 @@ Mỗi cảnh trong mảng `scenes` BẮT BUỘC có đủ 16 trường cốt lõ
 
 ### Nhóm A — Gửi lên Google Flow (Viết tiếng Anh điện ảnh, khung dọc 9:16, CẤM chèn chữ)
 1. `scene_id`: Mã cảnh (`S01`, `S02`...).
-2. `duration_sec`: Thời lượng đúng theo cấu trúc cảnh cố định của kênh (xem `channel_profiles.md`).
+2. `duration_sec`: Thời lượng đúng theo cấu trúc cảnh cố định của kênh (xem file kênh trong `channels/`).
 3. `visual_type`: Loại hình ảnh (`B-ROLL_SCIENTIFIC`, `HOST_TALKING`, `PRODUCT_DEMO`, `MACRO_LAB`, `COMPARISON_SIDE_BY_SIDE`). Cảnh so sánh luôn đặt hai đối tượng cạnh nhau trong **một khung hình dọc liền mạch**, không chia đôi màn hình (split-screen).
 4. `subject`: Chủ thể chính của cảnh (nêu rõ `Zero human characters` nếu là Scene 1 của `vua-nam`).
 5. `action`: 1 chuyển động rõ ràng phù hợp với `duration_sec` (tránh nhồi nhiều hành động gây vỡ hình AI).
@@ -36,10 +36,11 @@ Khi chạy trong quy trình tự động hóa, trả về duy nhất 1 khối ` 
 {
   "meta": {
     "post_id": "P01",
-    "dedup_key": "dong-trung-ha-thao|nhiet-do-pha-tra|myth-busting",
+    "dedup_key": "dong-trung-ha-thao|mau-sac-qua-the|mechanism",
     "channel_id": "vua-nam",
     "aspect_ratio": "9:16",
-    "angle_used": "Myth-Busting",
+    "angle_used": "Mechanism",
+    "format_id": "vn-grow-room",
     "total_duration_sec": 28,
     "scene_count": 4,
     "status": "READY_FOR_POLICY_GUARD",
@@ -47,10 +48,10 @@ Khi chạy trong quy trình tự động hóa, trả về duy nhất 1 khối ` 
   },
   "video_bible": {
     "aspect_ratio": "9:16",
-    "thumbnail_hook_text": "Nước sôi làm hỏng nấm?",
+    "thumbnail_hook_text": "Vì sao quả thể cam rực?",
     "thumbnail_safe_zone": "upper-center",
-    "identity_outfit_lock": "None in Scene 1; if host appears in later scenes: Vietnamese male researcher, 32yo, clean navy lab coat over white shirt.",
-    "visual_spec_lock": "Cordyceps militaris fruiting bodies: slender bright orange club-shaped stromata with slightly swollen granular tips, clean glass laboratory beaker.",
+    "identity_outfit_lock": "None in Scene 1; in later scenes where the character Cô Nấm Review appears, use her by name and repeat this video's single outfit description verbatim.",
+    "visual_spec_lock": "Cordyceps militaris fruiting bodies: slender bright orange club-shaped stromata with slightly swollen granular tips.",
     "avoid_lock": "no human characters in Scene 1, no text, no subtitles, no watermarks, no white button mushrooms, no caterpillar larvae"
   },
   "scenes": [
@@ -58,22 +59,30 @@ Khi chạy trong quy trình tự động hóa, trả về duy nhất 1 khối ` 
       "scene_id": "S01",
       "duration_sec": 6,
       "visual_type": "B-ROLL_SCIENTIFIC",
-      "subject": "Vibrant orange Cordyceps militaris fruiting bodies inside a clear borosilicate glass beaker, zero human characters",
-      "action": "Hot water pours gently over the orange mushroom strands as golden-amber liquid slowly diffuses outward in slow motion",
-      "environment": "Minimalist modern food science laboratory bench with clean dark slate background",
-      "camera_shot": "Vertical 9:16 extreme macro close-up, slow smooth dolly-in",
-      "lighting": "Crisp backlight illuminating rising steam and golden infusion, soft studio fill light",
-      "color_palette": "Deep slate, luminous amber gold, bright natural orange",
+      "subject": "Vibrant orange Cordyceps militaris fruiting bodies growing on a clean cultivation tray, zero human characters",
+      "action": "Time-lapse of slender orange club-shaped fruiting bodies slowly rising and deepening in color",
+      "environment": "Clean modern mushroom cultivation room with neat shelves and a faint humid haze",
+      "camera_shot": "Vertical 9:16 macro close-up, slow smooth push-in",
+      "lighting": "Soft warm-white LED grow light with a gentle rim light",
+      "color_palette": "Deep green-grey, luminous orange, soft white",
       "style_aesthetic": "4K scientific documentary cinematography, photorealistic, razor-sharp focus, shallow depth of field",
       "visual_spec_lock": "Slender bright orange club-shaped Cordyceps militaris fruiting bodies with fine granular tips",
       "avoid_lock": "no human hands, no faces, no text, no subtitles, no watermarks, no brown shiitake mushrooms",
-      "voiceover_display": "Nước sôi 100°C có làm hỏng hoạt chất trong nấm đông trùng hạ thảo không?",
-      "voiceover_tts": "Nước sôi trăm độ có làm hỏng hoạt chất trong nấm đông trùng hạ thảo không?",
+      "voiceover_display": "Vì sao quả thể đông trùng hạ thảo lại có màu cam rực rỡ như thế?",
+      "voiceover_tts": "Vì sao quả thể đông trùng hạ thảo lại có màu cam rực rỡ như thế?",
       "word_count_tts": 16,
       "estimated_speech_sec": 5.3,
-      "on_screen_text": "Nước sôi làm hỏng nấm?",
-      "audio_sfx_bgm": "Gentle water pouring SFX, subtle scientific documentary ambient pulse"
+      "on_screen_text": "Vì sao quả thể cam rực?",
+      "audio_sfx_bgm": "Soft grow-room ambient hum, gentle documentary pulse"
     }
   ]
 }
 ```
+
+---
+
+## 3. Trường bổ sung chống nhàm (tùy chọn, không phá tương thích)
+- **Đầu vào `recent_formats`:** mảng `format_id` của vài video gần nhất cùng kênh, mới nhất trước (ví dụ `["vn-lab-macro", "vn-lab-macro", "vn-kitchen-science"]`). Workflow tự lưu và truyền vào. Không có thì bỏ qua.
+- **Đầu vào chính:** gói `HOOK_READY` của `viral-hook-architect`. `selected_hook` quyết lời, thumbnail và ý hình Scene 1; `fact_box_passthrough` được đọc như `fact_box` (xem Bước 1 và 2 trong `SKILL.md`).
+- **Đầu ra `meta.format_id`:** kiểu hình đã chọn, thuộc thư viện trong `channels/<channel_id>.md`. `flowbridge-policy-guard` bỏ qua trường này, workflow dùng nó để lưu lịch sử.
+- JSON ở mục 2 chỉ là **ví dụ minh họa**: chủ đề, bối cảnh và hình ảnh trong đó không phải mặc định của kênh.

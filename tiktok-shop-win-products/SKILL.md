@@ -1,6 +1,6 @@
 ---
 name: tiktok-shop-win-products
-version: 1.2.0
+version: 1.2.1
 description: Tìm và chấm điểm sản phẩm "win" (đang bán tăng nhanh, hoa hồng mỗi đơn tốt, chưa bão hòa) trên TikTok Shop Việt Nam từ snapshot AccessTrade hoặc Apify, rồi gợi ý góc content. Use whenever the user mentions sản phẩm win, tìm sản phẩm bán chạy TikTok Shop, product research, winning product, săn sản phẩm affiliate, chọn sản phẩm để làm video review, snapshot sản phẩm, AccessTrade TikTok Shop feed, Apify TikTok Shop actor, hoặc đưa file dữ liệu sản phẩm (JSON/CSV/export Google Sheet) và muốn xếp hạng, ngay cả khi họ không nói chữ "skill".
 ---
 
@@ -35,7 +35,7 @@ Dữ liệu không đủ cho cấp đã chọn thì hạ cấp và nói rõ lý 
 
 ## Quy trình
 
-**1. Chốt đầu vào.** Kênh (Cô Nấm review đa ngành, Vua Nấm chỉ nấm...), khoảng giá (mặc định kênh review TikTok: **25.000–199.000đ**, vùng mua theo cảm hứng), mức hoa hồng tối thiểu mỗi đơn nếu có. Người dùng đã nói thì không hỏi lại; thiếu thì hỏi tối đa 2 câu.
+**1. Chốt đầu vào.** Kênh (reviewhub với nhân vật Cô Nấm Review đa ngành, Vua Nấm chỉ nấm...), khoảng giá (mặc định kênh review TikTok: **25.000–199.000đ**, vùng mua theo cảm hứng), mức hoa hồng tối thiểu mỗi đơn nếu có. Người dùng đã nói thì không hỏi lại; thiếu thì hỏi tối đa 2 câu.
 
 **2. Chấm điểm.**
 ```bash

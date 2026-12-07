@@ -10,18 +10,19 @@ Mọi Hook xuất ra ở Bước 2 BẮT BUỘC tuân thủ bảng thông số d
 
 | `channel_id` | Thời lượng `S01` (cố định) | Khoảng số từ `spoken_hook_tts` | Trần từ `thumbnail_hook_text` | Ràng buộc Thị giác & Âm thanh `S01` |
 | :--- | :---: | :---: | :---: | :--- |
-| **`vua-nam`** | `6s` | **15–18 từ** (mục tiêu 16) | **4 – 6 từ** (`upper-center`) | **100% B-roll khoa học, ZERO nhân vật người**, khung `9:16` liền mạch; SFX tự nhiên (nước rót, kính thủy tinh, ambient khoa học). |
-| **`co-nam-review`** | `6s` | **15–18 từ** (mục tiêu 16) | **4 – 6 từ** (`upper-center`) | Cận cảnh thành phẩm/nguyên liệu hoặc thao tác bếp; SFX bếp thực tế (tiếng cắt giòn, tiếng sôi nhẹ). |
+| **`vua-nam`** | `6s` | **15–18 từ** (mục tiêu 16) | **4 – 6 từ** (`upper-center`) | **100% B-roll khoa học, ZERO nhân vật người**, khung `9:16` liền mạch; SFX tự nhiên theo bối cảnh (ambient phòng nuôi, tiếng quạt khẽ, kính thủy tinh, ambient khoa học). |
 | **`tiktok-shop-affiliate`** | `4s` | **11–14 từ** (mục tiêu 12) | **4 – 5 từ** (`upper-center`) | Chuyển động rõ sản phẩm hoặc tình huống nỗi đau; SFX ngắt nhịp nhanh (*whoosh / crisp pop*). |
 | **`healing-podcast`** | `4s` | **10–14 từ** (mục tiêu 12) | **4 – 5 từ** (`upper-center`) | Góc máy tĩnh/dolly cực chậm, tông ấm; hình tuỳ chủ đề (vật, khoảnh khắc đời thường hoặc host), không ép host; SFX dịu nhẹ (tiếng mưa nhỏ, tiếng rót trà, chuông gió). |
+
+> `co-nam-review` không còn là kênh riêng: Cô Nấm Review là nhân vật của `vua-nam` và `tiktok-shop-affiliate`. Nhận `channel_id` này thì dừng và hỏi chọn một trong hai (khớp `video-production-engine/channels/README.md`).
 
 ---
 
 ## 2. Quy tắc kỹ thuật bắt buộc
 1. **Đếm từ sau khi phiên âm (`spoken_hook_tts`):**
    - Bung toàn bộ con số, ký hiệu nhiệt độ, phần trăm và tên khoa học sang cách đọc tiếng Việt, **viết phiên âm cách nhau bằng khoảng trắng** (không dùng gạch ngang), rồi đếm **mỗi tiếng là 1 từ**.
-   - *Sai:* `"Pha trà coóc-đi-xép mi-li-ta-rít bằng nước một trăm độ xê có làm hỏng hoạt chất?"` — trông như 15 từ nhưng giọng đọc đọc thành **20 tiếng**, vượt mức 18 của cảnh `6s` `vua-nam`.
-   - *Đúng:* `"Nước sôi trăm độ có làm hỏng hoạt chất trong nấm đông trùng hạ thảo không?"` = **16 từ** (đúng mục tiêu cảnh `6s` của `vua-nam`).
+   - *Sai:* `"Màu cam của quả thể coóc-đi-xép mi-li-ta-rít đến từ sắc tố ca-rô-tê-noít không?"` — trông như 13 từ nhưng giọng đọc đọc thành **21 tiếng**, vượt mức 18 của cảnh `6s` `vua-nam`.
+   - *Đúng:* `"Điều gì làm quả thể đông trùng hạ thảo có màu cam rực rỡ đến vậy?"` = **16 từ** (đúng mục tiêu cảnh `6s` của `vua-nam`).
    - Câu **ngắn hơn mức tối thiểu cũng bị đánh rớt**, vì clip sẽ bị trống tiếng.
 2. **Khung dọc `9:16` liền mạch (`No Split-Screen`):**
    - Khi viết `visual_hook_cue` có yếu tố so sánh đối lập, bắt buộc đặt hai mẫu vật/hai cốc **cạnh nhau trong cùng một khung hình dọc liền mạch** (`side-by-side in a single cohesive vertical 9:16 frame`), tuyệt đối không dùng `split-screen`.
