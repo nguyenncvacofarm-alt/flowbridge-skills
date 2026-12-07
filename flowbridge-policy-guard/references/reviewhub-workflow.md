@@ -47,7 +47,7 @@
 
 ### LLM Chain và Chat Model
 - Cả hai node LLM Chain dùng user message `{{ $json.llm_user_prompt }}`, bật thử lại tối đa 3 lần, khi lỗi vẫn đi tiếp (`continueRegularOutput`).
-- Model đọc từ file xuất ngày 06/12 (nên kiểm lại trên n8n trước khi coi là chuẩn):
+- Model đọc từ file xuất ngày 06/12. Lựa chọn này là **chủ ý**: ban đầu dùng model mới nhất cho chất lượng, nhưng khi test model hay quá tải và hết quota nên chủ kênh đổi sang model hiện tại. Không tự đổi lại về model mới nhất nếu chưa hỏi:
 
 | Node | Model | Temp | Top P |
 |---|---|---|---|

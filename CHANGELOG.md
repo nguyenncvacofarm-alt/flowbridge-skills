@@ -30,7 +30,7 @@ Nguồn: Claude, chat ngày 06/12 đến 07/12 (đối chiếu workflow đang ch
 - n8n đang chạy node Parse v3.1.1. Sau khi Merge, dán `scripts/gatekeeper.js` (v3.6) vào node **Code: Parse va kiem tra - reviewhub**. Node ghi Sheet chỉ lấy 10 cột cố định nên trường mới không gây lỗi.
 - Từ bản này lời thoại có gạch ngang (ví dụ `coóc-đi-xép`) bị báo lỗi và đưa vào repair, phiên âm phải viết cách bằng khoảng trắng. Quy tắc ký hiệu áp dụng cho cả 4 kênh; kênh healing_podcast nên chạy thử một lượt trước khi dán vào workflow podcast.
 - Workflow reviewhub để `AUTO_APPROVE = true` là **chủ ý thiết kế**: policy guard ép đúng cấu trúc đầu ra và node kiểm duyệt chặn theo ngưỡng số từ (tối đa N+1), nên prompt qua được là tự render, không cần duyệt tay. Đã ghi lý do này vào `references/reviewhub-workflow.md`.
-- Tên model (`gemini-4-hydrogen`, `gemini-3.5-flash-lite`) chép từ file xuất, chưa xác minh được; nên kiểm lại trên n8n.
+- Model đang dùng (`gemini-4-hydrogen` cho Master Prompt, `gemini-3.5-flash-lite` cho Repair) là chủ ý: ban đầu dùng model mới nhất cho chất lượng nhưng khi test hay quá tải và hết quota nên đã đổi. Đã ghi vào `references/reviewhub-workflow.md`.
 
 ## 2026-12-06 · tiktok-shop-win-products 1.2.0
 Nguồn: Claude, chat ngày 06/12 (cô nấm review, kênh reviewhub)
