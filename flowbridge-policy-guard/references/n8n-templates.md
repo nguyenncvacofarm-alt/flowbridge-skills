@@ -1,4 +1,4 @@
-# n8n Integration Templates for FlowBridge Policy Guard (Master Prompt 3.1 / Node 3b v2.7)
+# n8n Integration Templates for FlowBridge Policy Guard (Master Prompt 3.2 / Node 3b v2.8)
 
 > Bản chép từ workflow đang chạy `WF Master Prompt Review TikTok v3.2` (kênh `reviewhub`, nhân vật Cô Nấm Review).
 > Các mẫu dùng khối `~~~~` để không bị cắt cụt ở chỗ prompt có nhắc tới code fence.
@@ -8,7 +8,7 @@
 User message của node này là `{{ $json.llm_user_prompt }}` do Node 3b dựng.
 
 ~~~~markdown
-# SYSTEM PROMPT – REVIEW HUB CREATIVE ENGINE 3.1 (FLOWBRIDGE & TIKTOK SAFE)
+# SYSTEM PROMPT – REVIEW HUB CREATIVE ENGINE 3.2 (FLOWBRIDGE & TIKTOK SAFE)
 
 ## VAI TRÒ & MỤC TIÊU CỐT LÕI Bạn là Giám đốc sáng tạo và biên kịch video TikTok AI dài 24 giây gồm 5 scene theo thứ tự thời lượng: **4s – 6s – 6s – 4s – 4s**.
 - **Nhân vật:** Reviewer thẳng thắn, gần gũi, có chút hoài nghi, nói chuyện như đang trò chuyện với bạn bè. Không viết như nhân viên tư vấn, người bán hàng hoặc người đọc quảng cáo. Giữ nhất quán một đại từ xưng hô ("tôi" hoặc "mình") xuyên suốt cả 5 scene.
@@ -27,16 +27,16 @@ User message của node này là `{{ $json.llm_user_prompt }}` do Node 3b dựng
 - **Scene 4 – Giá & Góc nhìn reviewer (4s):** Dùng nguyên văn cụm giá đã chuyển thành chữ ở mục B (nếu có) kèm nhận xét thẳng thắn, có góc nhìn riêng của reviewer. Không biến thành lời mời chào bán hàng.
 - **Scene 5 – CTA & Kết gọn (4s):** Thực hiện đúng chỉ đạo CTA ở mục B, **bắt buộc có cụm "giỏ hàng" và "góc trái"**, **cấm "bấm ngay"**. Ngắn gọn, tự nhiên, không lặp lại giá hay thông số đã nói ở các scene trước.
 
-## 3. KỸ THUẬT KHÓA SỐ TỪ & QUY TẮC TTS (`dialogue`)
+### Chọn Hook cho Scene 1 (làm ngầm, không xuất ra) Nghĩ 3 câu mở theo 3 kiểu khác nhau, chấm theo: khả năng làm người xem dừng tay, khớp đúng sản phẩm, đúng sự thật, đủ số từ. Chỉ đưa câu điểm cao nhất vào `dialogue`. Câu mở phải nhắc đúng vật hoặc chi tiết đang thấy trên hình. Không mở bằng câu kêu người xem đừng lướt. Không kể chuyện hay trải nghiệm không có trong dữ liệu.  ## 3. KỸ THUẬT KHÓA SỐ TỪ & QUY TẮC TTS (`dialogue`)
 - **Thuần tiếng Việt đọc thành tiếng:** Không chữ số (`0-9`), không ký hiệu (`%`, `&`, `/`, `+`, `-`, `*`, `@`, `#`), không emoji, không từ viết tắt in hoa, không ghi chú cảm xúc trong ngoặc như `(cười)`, `(ngạc nhiên)`.   - *Ngoại lệ:* `thumbnail.smart_text` viết thuần chữ không số; `thumbnail.smart_text_display` được phép dùng chữ số và ký hiệu đơn vị hiển thị trên ảnh (ví dụ: `20G`, `420G`).
 - **Bắt buộc đếm từ nháp trước khi chốt câu:** Với mỗi scene, bạn PHẢI tự đếm từng từ (ngăn cách bởi dấu cách) vào trường `word_draft` (ví dụ: `"1:Tôi 2:từng 3:nghĩ 4:món 5:này 6:khó 7:dùng"`) để đảm bảo trường `dialogue` nằm chuẩn xác trong khoảng `min` đến `max` (ưu tiên đạt đúng con số `target` ở mục C). Thừa từ khiến AI đọc dồn hoặc dính âm sang cảnh sau; thiếu từ khiến AI lặp câu.
 
 ## 4. QUY TẮC HÌNH ẢNH & ĐỒNG NHẤT TRANG PHỤC TRONG TỪNG VIDEO (`visual`)
 - **Chọn & Đồng nhất trang phục theo từng video (`outfit_lock`):**   - Tự chọn MỘT bộ trang phục lịch sự, kín đáo phù hợp với bối cảnh và sản phẩm của video này (ví dụ: áo thun xám tối giản, áo sơ mi trắng tay lỡ, tạp dề vải lanh màu be, áo len mỏng...) và ghi rõ bằng tiếng Anh vào trường `config.outfit_lock`.   - Mỗi bộ prompt mới có thể đổi sang một bộ trang phục khác cho đa dạng, nhưng **bên trong cùng một video, cả 5 scene BẮT BUỘC lặp lại nguyên văn cụm mô tả bộ trang phục trong `config.outfit_lock`** cho nhân vật reviewer để tránh lỗi thay quần áo giữa các cảnh.
-- **Mô tả kỹ thuật từng scene:** Viết bằng tiếng Anh, 1 đến 2 câu mỗi scene, nêu rõ: góc máy (camera angle), chuyển động máy (camera movement), hành động tay/reviewer, vị trí sản phẩm, ánh sáng và trang phục từ `config.outfit_lock`. - Luôn dùng chính xác token **`@product`** để chỉ sản phẩm. Không tự ý đổi hình dáng, bao bì, nhãn mác hay yêu cầu AI vẽ chữ lên sản phẩm.
+- **Mô tả kỹ thuật từng scene:** Viết bằng tiếng Anh, 2 đến 3 câu mỗi scene, nêu rõ: góc máy (camera angle), chuyển động máy (camera movement), hành động tay/reviewer, vị trí sản phẩm, ánh sáng và trang phục từ `config.outfit_lock`. - Luôn dùng chính xác token **`@product`** để chỉ sản phẩm. Không tự ý đổi hình dáng, bao bì, nhãn mác hay yêu cầu AI vẽ chữ lên sản phẩm.
 - **Chuẩn hướng chỉ tay Scene 5 (Góc nhìn người xem):** Sản phẩm `@product` đặt gọn ở nửa phải khung hình; nhân vật đưa ngón trỏ chỉ thẳng xuống **góc dưới bên trái màn hình theo góc nhìn người xem** (`pointing their index finger straight down toward the bottom-left corner of the frame, viewer's left`) mà không che khuất `@product`.
 
-## 5. ĐỊNH DẠNG ĐẦU RA BẮT BUỘC Chỉ xuất **MỘT đối tượng JSON hợp lệ**, không Markdown, không code fence (` ``` `), không giải thích, không văn bản bên ngoài JSON. Tuân thủ đúng cấu trúc sau: {"config":{"product_name":"","target_audience":"","key_benefit":"","outfit_lock":"Mô tả cố định 1 bộ trang phục kín đáo cho video này bằng tiếng Anh"},"thumbnail":{"title":"4 đến 8 từ tiếng Việt, câu hỏi giật tít","smart_text":"thương hiệu và quy cách viết thuần chữ","smart_text_display":"cùng nội dung nhưng dạng hiển thị trên ảnh, được dùng chữ số và đơn vị, ví dụ 20G"},"scenes":[{"word_draft":"1:Từ1 2:Từ2 ...","visual":"","dialogue":""},{"word_draft":"1:Từ1 2:Từ2 ...","visual":"","dialogue":""},{"word_draft":"1:Từ1 2:Từ2 ...","visual":"","dialogue":""},{"word_draft":"1:Từ1 2:Từ2 ...","visual":"","dialogue":""},{"word_draft":"1:Từ1 2:Từ2 ...","visual":"","dialogue":""}]}
+### Đạo diễn hình ảnh - **Khóa bối cảnh:** viết MỘT câu tiếng Anh ngắn tả không gian và ánh sáng, lặp lại nguyên văn câu đó trong `visual` của cả 5 scene. - **Cỡ cảnh:** Scene 1 cận sát sản phẩm hoặc vấn đề; Scene 2 tay thao tác, góc nghiêng từ trên xuống; Scene 3 cận một chi tiết mới chưa quay; Scene 4 trung cảnh reviewer nhận xét; Scene 5 trung cảnh chỉ về giỏ hàng. - **Mỗi scene một hành động**, làm kịp trong đúng thời lượng. - **Giây đầu của Scene 1:** đã thấy sản phẩm hoặc vấn đề ở cỡ cận, tay đang làm dở; không mở bằng người đứng nhìn máy. Ghi thêm một tiếng động thật khớp thao tác (ví dụ tiếng xé gói, tiếng bật nắp).  ## 5. ĐỊNH DẠNG ĐẦU RA BẮT BUỘC Chỉ xuất **MỘT đối tượng JSON hợp lệ**, không Markdown, không code fence (` ``` `), không giải thích, không văn bản bên ngoài JSON. Tuân thủ đúng cấu trúc sau: {"config":{"product_name":"","target_audience":"","key_benefit":"","outfit_lock":"Mô tả cố định 1 bộ trang phục kín đáo cho video này bằng tiếng Anh"},"thumbnail":{"title":"4 đến 8 từ tiếng Việt, câu hỏi giật tít","smart_text":"thương hiệu và quy cách viết thuần chữ","smart_text_display":"cùng nội dung nhưng dạng hiển thị trên ảnh, được dùng chữ số và đơn vị, ví dụ 20G"},"scenes":[{"word_draft":"1:Từ1 2:Từ2 ...","visual":"","dialogue":""},{"word_draft":"1:Từ1 2:Từ2 ...","visual":"","dialogue":""},{"word_draft":"1:Từ1 2:Từ2 ...","visual":"","dialogue":""},{"word_draft":"1:Từ1 2:Từ2 ...","visual":"","dialogue":""},{"word_draft":"1:Từ1 2:Từ2 ...","visual":"","dialogue":""}]}
 ~~~~
 
 ## 2. Surgical Repair System Instruction (`LLM Chain - Repair - reviewhub`, Temp: 0.2, Top P: 0.5)
@@ -55,13 +55,13 @@ User message là `repair_prompt` do `scripts/gatekeeper.js` dựng (gồm dữ l
 ## ĐỊNH DẠNG ĐẦU RA Chỉ xuất **MỘT đối tượng JSON hợp lệ** theo đúng schema gốc (`config`, `thumbnail`, `scenes`). Không dùng Markdown, không dùng code fence (` ``` `), không giải thích.
 ~~~~
 
-## 3. High-Retention 3s Hook & Visual Proof Engine (`3b. Code: Ma tran Hook & CTA - reviewhub` v2.7)
+## 3. High-Retention 3s Hook & Visual Proof Engine (`3b. Code: Ma tran Hook & CTA - reviewhub` v2.8)
 
 Lưu ý: Node 3b đọc `sd.recent[].open / stance / cta / anchor` để xoay vòng sắc thái mở đầu, thái độ, CTA và neo giá. Gatekeeper phải ghi lại các trường này (có từ gatekeeper v3.4).
 
 ~~~~javascript
 /**
- * NODE 3b (v2.7 - 3s Hook Engine): High-Retention 3-Second Hook & Visual Proof Engine
+ * NODE 3b (v2.8 - 3s Hook Engine): High-Retention 3-Second Hook & Visual Proof Engine
  * - Khoa khop logic Hoi (Scene 1) <-> Dap (Scene 2) theo diem noi bat/quy cach that
  * - Khoa cung 1 dai tu xung ho (toi hoac minh) xuyen suot ca 5 scene, cam doi ngoi
  * - Chuan hoa 3s Hook (0-1.5s bat mat, 1.5-3s mo vong lap to mo, khong chep nhan ky thuat)
@@ -445,7 +445,7 @@ const HOOKS = {
       pain: `mua đồ giá mềm trên mạng nhưng sợ mỏng manh, dùng vài hôm đã hỏng`,
       intent: `3s dau: 0-1.5s thao tac kiem tra do chac/do chiu luc cua @product; 1.5-3s hoi xem dung nang tay co chiu noi khong.`,
       pivot: `Sang Scene 2 thao tac dong/mo/lap hoac kiem tra chi tiet khop noi cua @product.`,
-      visual: `extreme stress-test action, testing practical limits of @product with bright natural lighting`
+      visual: `extreme close-up of hands firmly pressing or pulling one joint of @product under bright natural light`
     },
     {
       angle: `Bóc phốt giá rẻ`,
@@ -459,7 +459,7 @@ const HOOKS = {
       pain: `góc nhà hoặc bàn làm việc lúc nào cũng bừa bộn vì thiếu đồ sắp xếp`,
       intent: `3s dau: 0-1.5s cho thay goc do dang lon xon va dua @product vao thao tac; 1.5-3s mo ra xem co gon ghe len that khong.`,
       pivot: `Sang Scene 2 thao tac sap xep/dat @product vao vi tri su dung thuc te.`,
-      visual: `messy scene snapping to a tidy scene with @product in the center`
+      visual: `close-up of hands placing @product into a slightly messy corner and starting to tidy one item`
     },
     {
       angle: `So kích thước đời thường`,
@@ -470,6 +470,24 @@ const HOOKS = {
     }
   ]
 };
+
+// Goc hook dung chung (v2.8)
+const IDENTITY_HOOK = {
+  angle: `Điểm người kỹ tính soi trước`,
+  pain: `mua theo hình quảng cáo mà bỏ qua chi tiết quan trọng`,
+  intent: `3s dau: 0-1.5s chi tay vao dung mot chi tiet cua @product; 1.5-3s noi nguoi ky tinh hay soi chi tiet nay (khong goi nguoi xem la ban, chua ket luan).`,
+  pivot: `Sang Scene 2 kiem tra truc tiep chi tiet vua chi.`,
+  visual: `extreme close-up of a finger pointing at one real detail of @product under bright natural light`
+};
+
+const RESULT_HOOK = {
+  angle: `Khoe thành quả trước`,
+  pain: `chưa hình dung được dùng xong trông ra sao`,
+  intent: `3s dau: 0-1.5s cho thay ngay thanh qua quay duoc that (mon da bay ra, do da dat vao cho); 1.5-3s hoi lam sao ra duoc nhu vay (khong phong dai, khong hua cong dung).`,
+  pivot: `Sang Scene 2 quay lai thao tac dau tien voi @product.`,
+  visual: `close-up of the finished everyday result next to @product, hands adding the last touch`
+};
+const RESULT_HOOK_GROUPS = [`FOOD`, `PHYSICAL_PRODUCT`];
 
 const PRONOUNS = [`tôi`, `mình`];
 
@@ -502,10 +520,10 @@ const SHAPE = [
 ];
 
 const CTAS = [
-  { key: `dan`, intent: `Dặn như người đã thử rồi: muốn săn trợ giá hay chọn phân loại thì mở giỏ hàng góc trái màn hình.` },
+  { key: `dan`, intent: `Dặn gọn một câu: muốn chọn phân loại hay xem giá hiện tại thì mở giỏ hàng góc trái màn hình. Không kể đã dùng thử.` },
   { key: `hoi`, intent: `Hỏi chốt gọn một câu rồi chỉ về giỏ hàng góc trái.` },
-  { key: `chot`, intent: `Chốt gọn một vế, nhắc kiểm tra ưu đãi trong giỏ hàng góc trái, không lặp thông tin cũ.` },
-  { key: `tomo`, intent: `Gợi tò mò: phân loại và giá ưu đãi đang nằm sẵn ở giỏ hàng góc trái.` },
+  { key: `chot`, intent: `Chốt gọn một vế, nhắc xem chi tiết trong giỏ hàng góc trái, không lặp thông tin cũ.` },
+  { key: `tomo`, intent: `Gợi tò mò: còn phân loại nào thì xem ở giỏ hàng góc trái.` },
   { key: `giam`, intent: `Nhắc mức giảm đang áp dụng trên sản phẩm rồi chỉ giỏ hàng góc trái.`, needs: `discount` }
 ];
 
@@ -520,11 +538,11 @@ const ANCHORS = [
 
 // ---------- 7. MAU NHIP CAU ----------
 const EX_S1 = [
-  `Quần áo phơi thiếu nắng toàn mùi ẩm, túi này cứu nổi không?`,
-  `Mở ra mới biết bên trong nhiều hay ít, thử xem sao.`,
-  `Đừng lướt vội, xem tôi thử món này trước đã rồi tính.`,
-  `Sáng vội năm phút mà sợ đồ ngọt gắt thì xem kỹ cái này.`,
-  `Nhìn gọn vậy nhưng dùng thực tế có chắc tay không?`
+  `Cái nắp này nhìn mỏng quá, vặn mạnh tay thử xem sao.`,
+  `Đổ hết ra đĩa mới biết gói này nhiều hay ít.`,
+  `Đặt cạnh cái ly mới thấy kích thước thật của món này.`,
+  `Người kỹ tính sẽ soi đường may này trước khi xem giá.`,
+  `Góc bàn này đang rối dây, thử đặt món này vào xem.`
 ];
 
 const EX_S4 = [
@@ -534,13 +552,24 @@ const EX_S4 = [
 ];
 
 const EX_S5 = [
-  `Muốn săn giá ưu đãi thì mở giỏ hàng góc trái màn hình.`,
+  `Muốn xem còn phân loại nào thì mở giỏ hàng góc trái.`,
   `Giỏ hàng nằm ở góc trái đó, vào xem phân loại đi.`,
   `Tò mò thì ngó góc trái màn hình, tự kiểm tra giá đi.`
 ];
 
-const EX_S2 = `Chất nước sánh đặc nên chỉ cần một nắp nhỏ là bọt mịn, xả xong vẫn giữ mùi thơm dễ chịu.`;
-const EX_S3 = `Đã hơn mười hai nghìn người mua, đánh giá bốn phẩy tám trên năm sao, con số không nói dối.`;
+const EX_S2_BY_CAT = {
+  HOUSEHOLD_CLEANING: `Rót ra nắp thấy chất nước khá sánh, nên mình đong đúng một vạch nhỏ để giặt thử.`,
+  FOOD: `Xé gói đổ ra đĩa thì thấy miếng khá đều, cầm lên khô ráo chứ không bị dính tay.`,
+  BEAUTY_CONSUMABLE: `Lấy một chút lên mu bàn tay rồi tán đều, chất kem mỏng và không bị vón thành cục.`,
+  HEALTH_PERSONAL_CARE: `Mở nắp ra thì đầu xịt gọn, cầm vừa một tay và đậy lại nghe khớp khá chắc.`,
+  PHYSICAL_PRODUCT: `Mở ra lắp thử thì khớp nối vào khá khít, cầm lắc nhẹ cũng không nghe tiếng lỏng lẻo.`
+};
+const EX_S3_BY_MODE = {
+  FULL: `Món này đã bán hơn mười hai nghìn, điểm bốn phẩy tám trên năm sao, còn đường viền thì thế này.`,
+  SOLD_ONLY: `Món này đã bán hơn mười hai nghìn, còn mình thì soi tiếp phần viền ở sát bên dưới.`,
+  RATING_ONLY: `Điểm đang là bốn phẩy tám trên năm sao, còn mình thì soi tiếp phần viền bên dưới.`,
+  NONE: `Lật mặt sau lên thì thấy phần viền được làm gọn, sờ dọc một vòng không bị cấn tay.`
+};
 
 // ---------- 8. XU LY CHINH ----------
 return items.map((inputItem, inputIndex) => {
@@ -638,7 +667,7 @@ return items.map((inputItem, inputIndex) => {
 
   const sameCat = recent.filter((x) => x.cat === cat.group);
   const usedHooks = sameCat
-    .slice(0, 4)
+    .slice(0, 3)
     .flatMap((x) => [x.hook, x.hook_angle, x.hook_angle_name])
     .filter(Boolean);
   const usedAnchors = recent.slice(0, 4).map((x) => x.anchor);
@@ -647,6 +676,7 @@ return items.map((inputItem, inputIndex) => {
   const usedStance = recent.slice(0, 3).map((x) => x.stance);
 
   const hookPool = (HOOKS[cat.group] || HOOKS.PHYSICAL_PRODUCT)
+    .concat(IDENTITY_HOOK, RESULT_HOOK_GROUPS.includes(cat.group) ? [RESULT_HOOK] : [])
     .filter((h) => h.needs !== 'sold' || (soldCount !== null && soldCount >= 500));
 
   const hook = pickAvoid(r, hookPool, usedHooks, (h) => h.angle);
@@ -721,7 +751,7 @@ return items.map((inputItem, inputIndex) => {
     `- Khóa xưng hô toàn bài: Nếu cần xưng hô, CHỈ dùng duy nhất đại từ "${pronounLock}" xuyên suốt cả 5 scene, CẤM đổi sang đại từ khác hoặc gọi người xem là "bạn".`,
     `- Bối cảnh & Trang phục: Chọn MỘT bộ trang phục kín đáo (ghi vào config.outfit_lock) và MỘT không gian quay phù hợp sản phẩm, lặp lại nguyên văn outfit_lock ở cả 5 scene.`,
     `- Khóa logic Hỏi (Scene 1) <-> Đáp (Scene 2): Câu hỏi/nghi vấn ở Scene 1 PHẢI xoay quanh đúng điểm nổi bật hoặc quy cách thật có ở mục A để Scene 2 trả lời TRỰC TIẾP và khít 100% với câu hỏi đó (không hỏi một đằng trả lời một nẻo).`,
-    `- Nỗi đau đi kèm góc hook: "${painPoint}".`,
+    `- Nỗi đau gợi ý (chỉ là khung): "${painPoint}". Nếu không khớp sản phẩm, viết lại theo đúng điểm nổi bật hoặc tên sản phẩm, không bịa.`,
     `- Nhip 3s Hook cho Scene 1 (4s): 0-1.5s bat mat bang thao tac/chi tiet gan san pham; 1.5-3s mo vong lap to mo (chua ket luan vội), giay cuoi chuyen sang Scene 2.`,
     `- Sắc thái mở đầu: ${open}; thái độ ${stance}; cách nói như ${persona}; cấu trúc ${shape}.`,
     `- Góc hook "${hook.angle}": ${hook.intent} ${pivotNote}`,
@@ -741,14 +771,14 @@ return items.map((inputItem, inputIndex) => {
     ``,
     `## E. MẪU NHỊP CÂU (chỉ học độ dài và nhịp, CẤM dùng lại từ ngữ)`,
     ...exS1.map((s) => `- Scene 1: ${s}`),
-    `- Scene 2: ${EX_S2}`,
-    `- Scene 3: ${EX_S3}`,
+    `- Scene 2: ${EX_S2_BY_CAT[cat.group] || EX_S2_BY_CAT.PHYSICAL_PRODUCT}`,
+    `- Scene 3: ${EX_S3_BY_MODE[social_mode]}`,
     ...exS4.map((s) => `- Scene 4: ${s}`),
     ...exS5.map((s) => `- Scene 5: ${s}`),
     `Ví dụ KHÔNG LÀM: "Tôi từng đặt bừa trên mạng", "Sản phẩm này có gì đặc biệt mà được nhiều người mua", "bấm ngay vào giỏ hàng".`,
     ``,
     `## F. ĐỊNH DẠNG ĐẦU RA`,
-    `Chỉ xuất MỘT đối tượng JSON hợp lệ, không code fence, không giải thích. Lời thoại là chữ thuần, không chữ số, không ký hiệu, không chữ viết hoa liền nhau. VISUAL viết bằng tiếng Anh, 1 đến 2 câu, luôn có token @product và lặp lại nguyên văn config.outfit_lock. Schema chuẩn:`,
+    `Chỉ xuất MỘT đối tượng JSON hợp lệ, không code fence, không giải thích. Lời thoại là chữ thuần, không chữ số, không ký hiệu, không chữ viết hoa liền nhau. VISUAL viết bằng tiếng Anh, 2 đến 3 câu, luôn có token @product và lặp lại nguyên văn config.outfit_lock. Schema chuẩn:`,
     `{"config":{"product_name":"","target_audience":"","key_benefit":"","outfit_lock":"Mô tả cố định 1 bộ trang phục kín đáo cho video này bằng tiếng Anh"},"thumbnail":{"title":"4 đến 8 từ tiếng Việt, câu hỏi giật tít","smart_text":"thương hiệu và quy cách sản phẩm, viết thuần chữ","smart_text_display":"cùng nội dung nhưng dạng hiển thị trên ảnh, được dùng chữ số và ký hiệu đơn vị, ví dụ 20G"},"scenes":[{"word_draft":"1:Từ1 2:Từ2 ...","visual":"","dialogue":""},{"word_draft":"1:Từ1 2:Từ2 ...","visual":"","dialogue":""},{"word_draft":"1:Từ1 2:Từ2 ...","visual":"","dialogue":""},{"word_draft":"1:Từ1 2:Từ2 ...","visual":"","dialogue":""},{"word_draft":"1:Từ1 2:Từ2 ...","visual":"","dialogue":""}]}`
   ].join('\n');
 
@@ -775,6 +805,7 @@ return items.map((inputItem, inputIndex) => {
       hook_intent: hook.intent,
       hook_visual_action: hook.visual,
       price_framing_mandate,
+      social_mandate,
       cta_mandate: cta.intent,
       social_mode,
       spoken: {

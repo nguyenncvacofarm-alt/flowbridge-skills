@@ -10,10 +10,10 @@ Mọi Hook xuất ra ở Bước 2 BẮT BUỘC tuân thủ bảng thông số d
 
 | `channel_id` | Thời lượng `S01` (cố định) | Khoảng số từ `spoken_hook_tts` | Trần từ `thumbnail_hook_text` | Ràng buộc Thị giác & Âm thanh `S01` |
 | :--- | :---: | :---: | :---: | :--- |
-| **`vua-nam`** | `6s` | **15–18 từ** (mục tiêu 16) | **3 – 6 từ** (`upper-center`) | **100% B-roll khoa học, ZERO nhân vật người**, khung `9:16` liền mạch; SFX tự nhiên (nước rót, kính thủy tinh, ambient khoa học). |
-| **`co-nam-review`** | `6s` | **15–18 từ** (mục tiêu 16) | **3 – 6 từ** (`upper-center`) | Cận cảnh thành phẩm/nguyên liệu hoặc thao tác bếp; SFX bếp thực tế (tiếng cắt giòn, tiếng sôi nhẹ). |
-| **`tiktok-shop-affiliate`** | `4s` | **11–14 từ** (mục tiêu 12) | **3 – 5 từ** (`upper-center`) | Chuyển động rõ sản phẩm hoặc tình huống nỗi đau; SFX ngắt nhịp nhanh (*whoosh / crisp pop*). |
-| **`healing-podcast`** | `4s` | **10–14 từ** (mục tiêu 12) | **3 – 5 từ** (`upper-center`) | Góc máy tĩnh/dolly cực chậm, tông ấm; SFX dịu nhẹ (tiếng mưa nhỏ, tiếng rót trà, chuông gió). |
+| **`vua-nam`** | `6s` | **15–18 từ** (mục tiêu 16) | **4 – 6 từ** (`upper-center`) | **100% B-roll khoa học, ZERO nhân vật người**, khung `9:16` liền mạch; SFX tự nhiên (nước rót, kính thủy tinh, ambient khoa học). |
+| **`co-nam-review`** | `6s` | **15–18 từ** (mục tiêu 16) | **4 – 6 từ** (`upper-center`) | Cận cảnh thành phẩm/nguyên liệu hoặc thao tác bếp; SFX bếp thực tế (tiếng cắt giòn, tiếng sôi nhẹ). |
+| **`tiktok-shop-affiliate`** | `4s` | **11–14 từ** (mục tiêu 12) | **4 – 5 từ** (`upper-center`) | Chuyển động rõ sản phẩm hoặc tình huống nỗi đau; SFX ngắt nhịp nhanh (*whoosh / crisp pop*). |
+| **`healing-podcast`** | `4s` | **10–14 từ** (mục tiêu 12) | **4 – 5 từ** (`upper-center`) | Góc máy tĩnh/dolly cực chậm, tông ấm; SFX dịu nhẹ (tiếng mưa nhỏ, tiếng rót trà, chuông gió). |
 
 ---
 
@@ -27,3 +27,14 @@ Mọi Hook xuất ra ở Bước 2 BẮT BUỘC tuân thủ bảng thông số d
    - Khi viết `visual_hook_cue` có yếu tố so sánh đối lập, bắt buộc đặt hai mẫu vật/hai cốc **cạnh nhau trong cùng một khung hình dọc liền mạch** (`side-by-side in a single cohesive vertical 9:16 frame`), tuyệt đối không dùng `split-screen`.
 3. **Rào chắn từ cấm tuyệt đối:**
    - Cấm dùng trong cả `spoken_hook` lẫn `thumbnail_hook_text`: *chữa khỏi, đặc trị, trị dứt điểm, thay thế thuốc, tiêu diệt tế bào ung thư, cam kết 100%, thần dược, chắc chắn khỏi*.
+
+---
+
+## 3. Riêng kênh `reviewhub` (`tiktok-shop-affiliate`)
+Khớp với workflow n8n đang chạy (Node 3b v2.8, Master Prompt 3.2). Chỉ áp dụng cho kênh này.
+- Nghĩ 3 câu mở theo 3 kiểu, chấm theo: dừng tay lướt, khớp sản phẩm, đúng sự thật, đủ số từ; chỉ dùng câu thắng.
+- Giây 0 đã thấy sản phẩm hoặc vấn đề ở cỡ cận, tay đang làm dở; có một tiếng động thật khớp thao tác.
+- Câu mở nhắc đúng vật đang thấy trên hình.
+- Góc "điểm người kỹ tính soi trước" dùng cho mọi nhóm hàng; góc "khoe thành quả trước" chỉ cho đồ ăn và đồ dùng.
+- Nỗi đau có sẵn chỉ là khung, không khớp thì viết lại theo dữ liệu sản phẩm.
+- Không kể chuyện hay trải nghiệm không có thật; không mở bằng câu kêu người xem đừng lướt.

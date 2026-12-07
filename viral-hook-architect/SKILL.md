@@ -1,6 +1,6 @@
 ---
 name: viral-hook-architect
-version: 2.2.1
+version: 2.3
 description: Trạm chế tác Hook 3 giây đầu đa tầng (4-Layer 3-Second Retention Engine) nằm giữa evidence-content-engine và video-production-engine trong hệ sinh thái flowbridge-skills. Tích hợp vòng lặp học từ chỉ số retention thực tế (winning_hooks), khóa chống lặp (used_hooks & hook_signature), đồng bộ 4 tầng tín hiệu (Voice TTS + Thumbnail Text + Visual Cue khung dọc 9:16 liền mạch + Audio SFX Cue), lọc công thức theo bản sắc từng kênh và xuất JSON chuẩn bàn giao sang video-production-engine.
 ---
 
@@ -38,7 +38,7 @@ Mỗi phương án BẮT BUỘC đồng bộ đủ **4 tầng tín hiệu** tron
    - `spoken_hook_tts`: Bản đã bung toàn bộ con số, đơn vị, tên Latin sang chữ đọc tiếng Việt tự nhiên cho VieNeu-TTS. Phiên âm viết cách bằng khoảng trắng (`coóc đi xép`), không dùng gạch ngang.
    - **Đếm từ bắt buộc trên `spoken_hook_tts`:** Mỗi tiếng đọc là 1 từ, và số từ **PHẢI NẰM TRONG KHOẢNG tối thiểu–tối đa** của kênh (quá dài hay quá ngắn đều bị `flowbridge-policy-guard` đánh rớt).
 2. **Tầng Chữ màn hình (`thumbnail_hook_text`):**
-   - Cụm từ ngắn **3–6 từ** tạo độ tương phản hoặc tò mò cao, đặt cố định tại vùng an toàn **`upper-center`** (chỉ dùng cho hậu kỳ Remotion/FFmpeg/CapCut, không nhúng vào prompt Google Flow).
+   - Cụm từ ngắn **4–6 từ** tạo độ tương phản hoặc tò mò cao, đặt cố định tại vùng an toàn **`upper-center`** (chỉ dùng cho hậu kỳ Remotion/FFmpeg/CapCut, không nhúng vào prompt Google Flow).
 3. **Tầng Thị giác (`visual_hook_cue`):**
    - Mô tả bằng **tiếng Anh điện ảnh** 1 chuyển động hoặc khung hình tương phản ngay 2–3 giây đầu trong **một khung hình dọc `9:16` liền mạch** (`single cohesive vertical 9:16 frame`).
    - **Cấm dùng `split-screen`** để tránh Google Flow tạo đường cắt thô hoặc viền đen.

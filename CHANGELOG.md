@@ -16,6 +16,34 @@ Nguồn: Claude, chat ngày 10/12
 
 ---
 
+## 2026-12-07 · flowbridge-policy-guard 3.8 · viral-hook-architect 2.3 · video-production-engine 1.3
+Nguồn: Claude, chat ngày 07/12 — nâng hook, hình ảnh và lời thoại kênh reviewhub
+### Thêm
+- Chọn 1 trong 3 hook; khóa bối cảnh; phân cỡ cảnh; mỗi cảnh một hành động; tiếng động mở đầu.
+- Hai góc hook: người kỹ tính soi trước, khoe thành quả trước. Câu mẫu theo nhóm hàng.
+### Sửa
+- Tránh 3 góc hook gần nhất (trước là 4, dễ lặp ngay). Bỏ lời kêu gọi ngụ ý đã dùng thử hoặc có ưu đãi.
+### Lưu ý
+- Cập nhật n8n: node 3b và node LLM Chain - Master Prompt. JSON đầu ra và gatekeeper không đổi.
+
+## 2026-12-07 · flowbridge-policy-guard 3.7
+Nguồn: Claude, chat ngày 07/12 — chủ kênh chốt chặn hết vì luật TikTok nghiêm
+### Sửa
+- `gatekeeper.js`: `tuyệt đối`, `an toàn tuyệt đối`, `diệt khuẩn`, `thay thế thuốc`, `khỏi bệnh`, `thuốc` bị chặn với mọi sản phẩm, không chỉ nhóm nhạy cảm.
+### Lưu ý
+- Dán lại `gatekeeper.js` vào node Parse trên n8n.
+- Sản phẩm có chữ `thuốc` trong tên (ví dụ hộp đựng thuốc) phải viết lời thoại tránh chữ này.
+
+## 2026-12-07 · flowbridge-policy-guard 3.6.1 · viral-hook-architect 2.2.2 · video-production-engine 1.2.2
+Nguồn: Claude, chat ngày 07/12 (rà soát skill với file xuất workflow reviewhub)
+### Sửa
+- Node 3b trong `n8n-templates.md`: xuất thêm `social_mandate` để prompt sửa lỗi giữ được chỉ đạo Scene 3.
+- Tiêu đề thumbnail: tối thiểu 4 từ (trước ghi 3), khớp mức gatekeeper đang chặn (4 đến 8 từ).
+- `flowbridge-policy-guard/SKILL.md`: bỏ tên `PAIN_POINTS_BY_CAT` không còn trong code.
+### Lưu ý
+- Trên n8n: thêm `social_mandate,` vào node 3b; node Parse dán `gatekeeper.js` v3.6.
+- Còn mở: JSON đầu ra của `video-production-engine` chưa có `config` và `thumbnail` mà gatekeeper đòi, nên chưa nối thẳng được.
+
 ## 2026-12-06 · podcast-idea-engine 1.1.0
 Nguồn: Claude, chat ngày 06/12 — người dùng muốn skill tự nghiên cứu áp lực thật của người trẻ (hôn nhân gia đình, công việc không thuận lợi) thay vì xoay quanh danh sách nỗi đau cố định
 

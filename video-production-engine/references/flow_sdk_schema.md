@@ -24,7 +24,7 @@ Mỗi cảnh trong mảng `scenes` BẮT BUỘC có đủ 16 trường cốt lõ
 ### Nhóm B — Dùng cho VieNeu-TTS & Hậu kỳ (Remotion / FFmpeg / CapCut — KHÔNG gửi lên Google Flow)
 13. `voiceover_display`: Lời bình hiển thị phụ đề tiếng Việt chuẩn chính tả/tên khoa học.
 14. `voiceover_tts`: Lời bình đã phiên âm tiếng Việt tự nhiên cho VieNeu-TTS (đếm từ kiểm duyệt trên trường này).
-15. `on_screen_text`: Chữ hiển thị hậu kỳ (Scene 1 đặt tại `upper-center`, 3–6 từ; các cảnh sau ngắn gọn hoặc để trống `""`). **KHÔNG gộp vào prompt gửi Google Flow.**
+15. `on_screen_text`: Chữ hiển thị hậu kỳ (Scene 1 đặt tại `upper-center`, 4–6 từ; các cảnh sau ngắn gọn hoặc để trống `""`). **KHÔNG gộp vào prompt gửi Google Flow.**
 16. `audio_sfx_bgm`: Gợi ý hiệu ứng âm thanh nền và nhạc nền khớp giọng điệu kênh.
 
 ---

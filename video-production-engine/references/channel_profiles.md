@@ -33,7 +33,7 @@ Chọn đúng 1 hồ sơ kênh ở Bước 1.
 - **Cấu trúc cảnh:** 4 cảnh `[6s, 8s, 8s, 6s]` (Mở đầu → Cơ chế → Bằng chứng → Điều rút ra).
 - **Luật cứng Scene 1:** **100% B-roll khoa học** (mẫu vật nấm, cận cảnh cấu trúc sợi/bào tử, kính hiển vi, phòng lab/chiết xuất) với **ZERO nhân vật người xuất hiện**.
 - **Khóa hình thái (`Visual_Spec_Lock`):** Bắt buộc mô tả chuẩn hình thái sinh học loài nấm (ví dụ *Cordyceps militaris*: quả thể hình chùy màu cam sáng mọc thẳng, đầu hơi phình có nốt nhỏ; *Avoid_Lock*: không vẽ thành nấm mỡ/nấm hương hoặc sâu bướm bị biến dạng).
-- **Thumbnail Hook:** Chữ gọn 3–6 từ, đặt tại `upper-center` (hậu kỳ).
+- **Thumbnail Hook:** Chữ gọn 4–6 từ, đặt tại `upper-center` (hậu kỳ).
 
 ---
 
@@ -59,3 +59,8 @@ Chọn đúng 1 hồ sơ kênh ở Bước 1.
 - **Cấu trúc cảnh:** 5 cảnh `[4s, 6s, 6s, 4s, 4s]` = 24s (Hook → Giới thiệu → Bằng chứng → Giá → Kêu gọi).
 - **Luật Scene 1 (4s):** Bắt buộc đánh thẳng Hook 3 giây đầu bằng chuyển động rõ nét của sản phẩm hoặc tình huống nỗi đau thực tế; **11–14 từ TTS**.
 - **Lưu ý TTS & Chính sách:** Định dạng toàn bộ con số giá/khối lượng sang dạng đọc tự nhiên tiếng Việt; giá chỉ nói ở cảnh 4; cảnh 5 phải có "giỏ hàng" và "góc trái"; loại bỏ hoàn toàn từ cấm sàn thương mại điện tử trước khi chuyển sang `flowbridge-policy-guard`.
+
+### Đạo diễn hình ảnh cho kênh `reviewhub` (khớp workflow n8n, Master Prompt 3.2)
+- Một câu tả không gian và ánh sáng, lặp nguyên văn ở cả 5 cảnh.
+- Cỡ cảnh: cận sát → tay thao tác góc nghiêng từ trên → cận chi tiết mới → trung cảnh nhận xét → trung cảnh chỉ giỏ hàng.
+- Mỗi cảnh một hành động, làm kịp trong đúng thời lượng.
