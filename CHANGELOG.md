@@ -16,6 +16,25 @@ Nguồn: Claude, chat ngày 10/12
 
 ---
 
+## 2026-12-06 · podcast-idea-engine 1.1.0
+Nguồn: Claude, chat ngày 06/12 — người dùng muốn skill tự nghiên cứu áp lực thật của người trẻ (hôn nhân gia đình, công việc không thuận lợi) thay vì xoay quanh danh sách nỗi đau cố định
+
+### Thêm
+- Bước 0 trong SKILL.md: tự tìm web theo nhóm áp lực, mỗi áp lực cần ít nhất 2 nguồn độc lập, bằng chứng diễn đạt lại, không thông tin nhận diện
+- `references/research_playbook.md`: nhóm tìm kiếm, thứ tự nguồn, cách ghi bằng chứng, lằn ranh đỏ (không khuyên ly hôn hay bỏ việc, không đứng về một bên)
+- Tab mới TIN_HIEU (người dùng tự thêm vào Sheet): `tinhieu-check` kiểm dòng TIN_HIEU rồi xuất `tin_hieu.tsv`; `brief` hiện TIN_HIEU còn tươi (≤21 ngày)
+- `check`: ý có `tin_hieu_id` phải còn tươi, có `cau_noi_tham` (câu người xem nói thầm, ≤14 từ); nỗi đau mới từ TIN_HIEU chỉ cảnh báo để thêm vào AXES; thêm kiểm trùng tình huống
+- Hai phép thử khi chấm: thay nỗi đau, và người lạ nói "giống mình"
+
+### Lưu ý
+- Người dùng cần thêm tab TIN_HIEU vào Google Sheet (tiêu đề ở hàng 4: ID, Ngày tìm, Áp lực, Nhóm, Khoảnh khắc, Câu nói thầm, Bằng chứng, Độ mạnh (1-5), Cờ rủi ro, Trạng thái, Ghi chú)
+- Skill chạy trong phiên Claude có công cụ web; workflow n8n chưa tự gọi bước này
+- `tinhieu-check` cảnh báo khi dòng không có nguồn nào trong 45 ngày; dòng đó chỉ dùng như ý bền theo mùa (tối đa 2 ý mỗi 7 ngày)
+- `check` chỉ bắt trùng theo chữ; trùng theo nghĩa do agent đọc và so, theo SKILL.md
+- Chưa gồm 6 chuyên mục: đang chờ người dùng chốt
+
+---
+
 ## 2026-12-07 · flowbridge-policy-guard 3.6
 Nguồn: Claude, chat ngày 06/12 đến 07/12 (đối chiếu workflow đang chạy kênh reviewhub / Cô Nấm Review với git)
 ### Thêm
