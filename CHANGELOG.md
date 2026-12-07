@@ -16,6 +16,22 @@ Nguồn: Claude, chat ngày 10/12
 
 ---
 
+## 2026-12-07 · flowbridge-policy-guard 3.6
+Nguồn: Claude, chat ngày 06/12 đến 07/12 (đối chiếu workflow đang chạy kênh reviewhub / Cô Nấm Review với git)
+### Thêm
+- `references/reviewhub-workflow.md`: sơ đồ và mô tả 11 node của workflow reviewhub chưa có trong git (lịch 5h30, lọc dòng, kiểm tra dữ liệu, repair từ Sheet, dựng hàng PRODUCTION_WIDE, ghi Sheet), kèm model đang dùng.
+- `gatekeeper.js` (v3.6): chặn ký hiệu `& / + * @ # - – — _ = < > | ~ ^`, dấu ngoặc và emoji trong lời thoại (trước đây prompt cấm nhưng code không kiểm). Dấu chấm, phẩy, hỏi, than vẫn được. Repair prompt có thêm quy tắc sửa lỗi này.
+### Sửa
+- `gatekeeper.js`: kênh reviewhub bắt buộc có `thumbnail.smart_text_display` (giống bản đang chạy v3.1.1; v3.5 lỡ cho qua và lấy `smart_text` thay).
+- `SKILL.md`: sửa chỗ ghi gatekeeper là v3.3 thành v3.6.
+### Đối chiếu (không cần sửa)
+- Master Prompt, Repair Prompt và Node 3b (v2.7) trên n8n giống hệt bản trong `n8n-templates.md`.
+### Lưu ý
+- n8n đang chạy node Parse v3.1.1. Sau khi Merge, dán `scripts/gatekeeper.js` (v3.6) vào node **Code: Parse va kiem tra - reviewhub**. Node ghi Sheet chỉ lấy 10 cột cố định nên trường mới không gây lỗi.
+- Từ bản này lời thoại có gạch ngang (ví dụ `coóc-đi-xép`) bị báo lỗi và đưa vào repair, phiên âm phải viết cách bằng khoảng trắng. Quy tắc ký hiệu áp dụng cho cả 4 kênh; kênh healing_podcast nên chạy thử một lượt trước khi dán vào workflow podcast.
+- Workflow reviewhub để `AUTO_APPROVE = true` là **chủ ý thiết kế**: policy guard ép đúng cấu trúc đầu ra và node kiểm duyệt chặn theo ngưỡng số từ (tối đa N+1), nên prompt qua được là tự render, không cần duyệt tay. Đã ghi lý do này vào `references/reviewhub-workflow.md`.
+- Model đang dùng (`gemini-4-hydrogen` cho Master Prompt, `gemini-3.5-flash-lite` cho Repair) là chủ ý: ban đầu dùng model mới nhất cho chất lượng nhưng khi test hay quá tải và hết quota nên đã đổi. Đã ghi vào `references/reviewhub-workflow.md`.
+
 ## 2026-12-06 · tiktok-shop-win-products 1.2.0
 Nguồn: Claude, chat ngày 06/12 (cô nấm review, kênh reviewhub)
 ### Thêm

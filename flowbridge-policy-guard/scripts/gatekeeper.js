@@ -1,6 +1,8 @@
 /**
- * NODE: Universal Multi-Channel Parse + Validate (v3.5 - Multi-Channel Profiles + Visual Identity Lock)
+ * NODE: Universal Multi-Channel Parse + Validate (v3.6 - Multi-Channel Profiles + Visual Identity Lock)
  * Ho tro da kenh: reviewhub (5 canh 24s), conam_review (4 canh 28s), vua_nam (4 canh 28s), healing_podcast (4 canh 30s)
+ * v3.6: reviewhub bat buoc co thumbnail.smart_text_display (giong ban dang chay v3.1.1);
+ *       loi thoai khong duoc chua ky hieu (& / + * @ # - dau ngoac) hoac emoji, vi giong doc TTS se doc sai.
  * v3.5: healing_podcast dung so tu theo workflow dang chay.
  * v3.3: nhan ca ten kenh gach ngang (vua-nam, co-nam-review, healing-podcast, tiktok-shop-affiliate),
  *       bao loi khi ten kenh la thay vi lang le dung reviewhub, healing_podcast doi sang [4, 10, 10, 6],
@@ -35,6 +37,7 @@ const CHANNEL_PROFILES = {
     requirePriceScene: 4,
     requireCartCta: true,
     requireOutfitLock: true,
+    requireSmartDisplay: true,
     charRefs: ['https://drive.google.com/file/d/1Gqhi58MVXXZd4-8JSVg-sEzkQbsWdVgW/view?usp=sharing']
   },
   conam_review: {
@@ -134,6 +137,9 @@ const jaccard = (a, b) => {
   return i / (a.size + b.size - i || 1);
 };
 
+// Ky hieu / emoji / dau ngoac khong duoc xuat hien trong loi thoai (dau cham, phay, hoi, than van duoc phep)
+const TTS_BAD_SYMBOLS = /[&\/+*@#\-–—_=<>|~^()\[\]{}]|\p{Extended_Pictographic}/gu;
+
 // Bo tu cam TikTok Shop & Y te (Tieng Viet)
 const BANNED = [
   'không thể bỏ lỡ', 'đừng bỏ lỡ', 'chốt đơn', 'bấm ngay', 'siêu phẩm', 'chân ái', 'hoàn hảo',
@@ -202,6 +208,9 @@ if (parsed) {
   if (!title) errors.push('Thumbnail thiếu title.');
   else if (tw < 4 || tw > 8) errors.push(`Thumbnail title có ${tw} từ, cần 4 đến 8 từ.`);
   if (!smart) errors.push('Thumbnail thiếu smart_text.');
+  if (profile.requireSmartDisplay && !String(t.smart_text_display || '').trim()) {
+    errors.push('Thumbnail thiếu smart_text_display (dạng hiển thị trên ảnh, được dùng chữ số, ví dụ 20G).');
+  }
   thumbnail = {
     titleHook: title,
     smartText: smart,
@@ -264,6 +273,9 @@ if (parsed) {
       if (wc < b.min) perr.push(`Thiếu ${b.min - wc} từ (hiện ${wc} từ, cần ${b.min}-${b.max} từ, mục tiêu ${b.target} từ)`);
       if (wc > b.max) perr.push(`Thừa ${wc - b.max} từ (hiện ${wc} từ, cần ${b.min}-${b.max} từ, mục tiêu ${b.target} từ)`);
       if (/[0-9%]|\b[A-Z]{2,}\b/.test(dialogue)) perr.push('Lời thoại có chữ số hoặc chữ viết hoa liền nhau, phải viết thành chữ');
+      // Giong doc TTS doc sai ky hieu, emoji va ghi chu trong ngoac (vd "(cuoi)"): chi cho phep chu, dau cau thuong
+      const badSymbols = dialogue.match(TTS_BAD_SYMBOLS);
+      if (badSymbols) perr.push(`Lời thoại có ký hiệu, emoji hoặc ghi chú trong ngoặc [${[...new Set(badSymbols)].join(' ')}], phải viết thuần chữ (phiên âm viết cách bằng khoảng trắng, không dùng gạch ngang)`);
       const low = dialogue.toLowerCase();
       const hit = banned.filter((w) => hasWord(low, w));
       if (hit.length) perr.push(`Có từ cấm TikTok/Y tế: [${hit.join(', ')}]`);
@@ -364,7 +376,8 @@ if (needsRepair) {
     `2. Lỗi từ cấm TikTok/Y tế hoặc Google Flow: thay bằng ngôn ngữ tự nhiên, an toàn; nhân vật trưởng thành, trang phục kín đáo.`,
     profile.requireOutfitLock ? `3. Lỗi trang phục: mọi scene lặp lại nguyên văn config.outfit_lock.` : '',
     profile.requireCartCta ? `4. Scene ${SCENE_SECONDS.length}: có "giỏ hàng" và "góc trái", ngón tay chỉ xuống "bottom-left corner of the frame, viewer's left".` : '',
-    `5. Chỉ xuất MỘT đối tượng JSON hoàn chỉnh theo đúng schema gốc, không giải thích, không code fence.`
+    `5. Lỗi ký hiệu/emoji/ngoặc trong lời thoại: viết lại thuần chữ, phiên âm viết cách bằng khoảng trắng (ví dụ "coóc đi xép"), không dùng gạch ngang hay ghi chú trong ngoặc.`,
+    `6. Chỉ xuất MỘT đối tượng JSON hoàn chỉnh theo đúng schema gốc, không giải thích, không code fence.`
   ].filter(Boolean).join('\n');
 }
 
