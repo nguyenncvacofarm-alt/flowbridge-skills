@@ -1,10 +1,10 @@
 ---
 name: flowbridge-policy-guard
-version: 3.5
+version: 3.6
 description: Master policy guardrail, dynamic word-count controller, and surgical self-healing editor for AI video scripts and FlowBridge prompts across all channels (Vua Nam, Co Nam Review, Healing Podcast, TikTok Shop). Use when generating, auditing, or repairing multi-scene video scripts (4s/6s/8s/10s), enforcing Google Flow and TikTok Shop compliance, preventing word-count overflow, locking per-video outfit/identity, or building n8n Gatekeeper, Hook Matrix, and Repair nodes.
 ---
 
-# FlowBridge Policy Guard & Self-Healing Script Producer (v3.5 Multi-Channel)
+# FlowBridge Policy Guard & Self-Healing Script Producer (v3.6 Multi-Channel)
 
 A unified compliance, multi-channel word-budget, visual identity lock, and surgical repair engine shared across `reviewhub`, `conam_review`, `vua_nam`, and `healing_podcast` to prevent Google Flow (Veo) rejections, TikTok Shop policy violations, outfit/facial drift, and voiceover word-count overflow from the first generation pass.
 
@@ -66,7 +66,8 @@ Apply strict compliance across both Vietnamese dialogue/voiceover (`dialogue` / 
   - Ban trigger keywords: `medicine`, `drug`, `cure`, `healing`, `patient`, `hospital`, `blood`, `disease`, `tumor`, `cancer`, `supplement`, `pill`, `capsule`, `child`, `kid`, `baby`, `pregnant`, `bare skin`, `cleavage`, `tight outfit`, `nude`, `naked`, `sexy`, `violence`, `celebrity`, `trademark`, `logo`.
   - Enforce modest adult attire in bright, natural everyday settings.
 - **TTS Phonetic Safety:**
-  - Pure Vietnamese words only in dialogue: no digits (`0-9`), no symbols (`%`, `&`, `/`, `+`, `-`, `*`, `@`, `#`), no emojis, no uppercase acronyms, no parenthetical stage directions.
+  - Pure Vietnamese words only in dialogue: no digits (`0-9`), no symbols (`%`, `&`, `/`, `+`, `-`, `*`, `@`, `#`), no emojis, no uppercase acronyms, no parenthetical stage directions. The gatekeeper enforces this (v3.6): any of `& / + * @ # - – — _ = < > | ~ ^ ( ) [ ] { }` or an emoji in `dialogue` fails the scene; `. , ? !` stay allowed.
+  - `reviewhub` also requires `thumbnail.smart_text_display` (the on-image form that may contain digits, e.g. `20G`).
 
 ### 3. Visual Identity, Per-Video Outfit Lock & Scene 5 Pointing Lock
 
@@ -115,7 +116,8 @@ When `status` is `"FAIL"`:
 
 ## Bundled Resources
 
-- `scripts/gatekeeper.js`: Universal multi-channel n8n Code node script (`v3.3`) supporting `reviewhub`, `conam_review`, `vua_nam`, and `healing_podcast` with deterministic word counting, bilingual policy checking, outfit lock validation, and visual identity suffix locking.
+- `scripts/gatekeeper.js`: Universal multi-channel n8n Code node script (`v3.6`) supporting `reviewhub`, `conam_review`, `vua_nam`, and `healing_podcast` with deterministic word counting, bilingual policy checking, outfit lock validation, and visual identity suffix locking, and a TTS symbol/emoji/parenthesis ban in dialogue.
+- `references/reviewhub-workflow.md`: Flow of the whole live `reviewhub` n8n workflow (20 nodes): schedule, row filter, data check, repair-from-Sheet, `PRODUCTION_WIDE` row builder (`AUTO_APPROVE`, credits, character/voice), Sheet write columns.
 - `references/n8n-templates.md`: Complete copy-paste templates for n8n (`Node 3b v2.7` 3s Hook & Visual Proof Engine, `Master Prompt v3.1`, and `Surgical Repair v3.1`, copied verbatim from the live workflow).
 
 ## Gotchas

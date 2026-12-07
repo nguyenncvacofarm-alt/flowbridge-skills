@@ -1,6 +1,6 @@
 ---
 name: tiktok-shop-win-products
-version: 1.1.2
+version: 1.2.0
 description: Tìm và chấm điểm sản phẩm "win" (đang bán tăng nhanh, hoa hồng mỗi đơn tốt, chưa bão hòa) trên TikTok Shop Việt Nam từ snapshot AccessTrade hoặc Apify, rồi gợi ý góc content. Use whenever the user mentions sản phẩm win, tìm sản phẩm bán chạy TikTok Shop, product research, winning product, săn sản phẩm affiliate, chọn sản phẩm để làm video review, snapshot sản phẩm, AccessTrade TikTok Shop feed, Apify TikTok Shop actor, hoặc đưa file dữ liệu sản phẩm (JSON/CSV/export Google Sheet) và muốn xếp hạng, ngay cả khi họ không nói chữ "skill".
 ---
 
@@ -15,7 +15,12 @@ Kết quả: danh sách sản phẩm đã xếp hạng kèm lý do, rủi ro và
 2. **Apify (tùy chọn, tốn credit).** Dùng khi cần sao/đánh giá/số creator, khi feed AccessTrade cập nhật chậm, hoặc tìm theo từ khóa ngoài danh sách AccessTrade: `assets/n8n-apify-weekly-snapshot.json`, chi tiết `references/apify-actors.md`.
 3. **Đơn hàng thật của người dùng** (API AccessTrade `order-list`): tính tỷ lệ duyệt đơn theo ngành bằng `--orders`.
 
+**Kiểm chứng đã làm (12/2026):** vài sản phẩm so với trang TikTok Shop thật cho kết quả khớp (ví dụ 228.273 so với 228.281 đơn), chỉ một sản phẩm lệch lớn. Vậy feed AccessTrade đáng tin ở đa số sản phẩm; sản phẩm nào lệch thì đối chiếu tay hoặc dùng Apify actor `cunning_soil` (lấy theo ID, VN, có `sales_count` chính xác, sao và số đánh giá).
+
 Claude không tự lấy dữ liệu TikTok Shop và không tự viết code scrape. Người dùng chạy workflow rồi gửi file (CSV tải từ Google Sheet) lên chat.
+
+## Chạy tự động mỗi ngày (không cần gửi file)
+Workflow snapshot có node **Chấm điểm top ngày**: mỗi sáng tự chấm điểm, báo top sản phẩm lên Telegram, ghi vào tab `san_pham_tiem_nang` (cột `diem`, `nguon`). Một mốc dữ liệu chỉ là điểm **sơ bộ**; từ 2 mốc cách ≥ 5 ngày mới là điểm chuẩn. Node 3 và node 5 của workflow chính dùng lại kết quả này: `references/main-workflow-integration.md`. Người dùng gửi CSV chỉ khi cần chấm sâu (cấp 3, review, video).
 
 ## Chọn cấp độ
 Hỏi nếu người dùng chưa nói (câu hỏi bấm chọn nếu có, không thì 1 câu). Chi tiết: `references/levels.md`.

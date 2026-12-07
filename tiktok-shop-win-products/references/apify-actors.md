@@ -4,7 +4,17 @@
 
 Thông tin tổng hợp từ trang Apify Store tháng 12/2026. Giá, giới hạn gói free và schema do tác giả actor quyết định và có thể đổi: luôn mở trang actor kiểm tra lại trước khi chạy. Đây là actor cộng đồng, không phải API chính thức của TikTok, có thể hỏng khi TikTok đổi giao diện, và việc thu thập dữ liệu có thể trái điều khoản dịch vụ của TikTok.
 
-## Ứng viên (thử theo thứ tự)
+## Actor đã chạy được ở Việt Nam: `cunning_soil` (mobile API)
+Lấy **từng sản phẩm theo ID**, không tìm theo từ khóa. Input dùng trong workflow Cô Nấm:
+```json
+{ "productInput": "https://shop.tiktok.com/view/product/<productId>", "region": "VN", "outputMode": "full_readable" }
+```
+Kết quả có `sales_count` (số nguyên chính xác), `review_score`, `review_count`, `store_rating`, giá bán/giá gốc, `stock`. Đã kiểm 12/2026: 228.281 đơn, 4,7 sao, 9.468 đánh giá, khớp trang TikTok Shop thật (228,9K, 4,7, 9,5K). Dùng để kiểm chứng top 10–20 sản phẩm mỗi ngày, rồi đánh dấu sản phẩm lệch hơn 20% so với feed AccessTrade. Chưa kiểm tra giá mỗi lần chạy: xem trang actor trước khi lên lịch.
+Link rút gọn: bước giải mã bằng HTTP bị TikTok chặn (trang Security Check), `productId` lấy từ feed AccessTrade nên không cần bước này; nếu cần, tắt Follow Redirect và đọc header `location` (chưa thử).
+
+`lentic_clockss/tiktok-shop-scraper` chạy FAILED cả 3 từ khóa (12/2026), chưa rõ lý do. `locaihost/tiktok-shop` không tìm từ khóa được ở VN (chỉ theo danh mục, bản beta, free tối đa 100 sản phẩm/lần, có `soldCount`, `soldPerDay`).
+
+## Ứng viên tìm theo từ khóa (thử theo thứ tự)
 
 | Actor | Ghi chú |
 |---|---|
