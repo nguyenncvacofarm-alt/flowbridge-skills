@@ -1,6 +1,6 @@
 ---
 name: content-planner-engine
-version: 1.0
+version: 1.1
 description: Hệ thống lập kế hoạch nội dung đa lĩnh vực và đa nền tảng. Tự động phân bổ trụ cột nội dung (Content Pillars), cân bằng phễu chuyển đổi (TOFU/MOFU/BOFU), chia nhỏ thành các series không trùng lặp và xuất lịch đăng bài (Markdown Table hoặc JSON chuẩn cho n8n/Google Sheets) kèm brief sẵn sàng bàn giao sang evidence-content-engine.
 ---
 
@@ -13,6 +13,9 @@ Trước khi lập kế hoạch, đọc và áp dụng 3 file trong thư mục `
 1. `references/funnel_matrix.md`: Tỷ lệ phân bổ phễu (TOFU / MOFU / BOFU) theo mục tiêu kênh.
 2. `references/content_pillars.md`: Khung 4 trụ cột nội dung chuẩn và quy tắc xoay vòng góc nhìn.
 3. `references/calendar_schema.md`: Cấu trúc bảng lịch đầu ra (Markdown Table & JSON chuẩn cho n8n/Google Sheets) và quy tắc bàn giao sang khâu viết bài.
+
+### Nhánh kênh podcast
+Nếu kênh là `healing-podcast` (Podcast chữa lành), đọc thêm `references/podcast_profile.md` và làm theo đó thay cho phễu và 4 trụ cột chung ở Bước 2. Việc sinh ý hằng ngày dùng skill `podcast-idea-engine`.
 
 ---
 

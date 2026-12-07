@@ -48,8 +48,8 @@ Chọn đúng 1 hồ sơ kênh ở Bước 1.
 ## 3. `healing-podcast` (Podcast chữa lành / Nam-podcast)
 - **Giọng điệu (Tone):** Trầm ấm, chậm rãi, chiêm nghiệm, giàu cảm xúc, có khoảng lặng tự nhiên.
 - **Cấu trúc cảnh:** 4 cảnh `[4s, 10s, 10s, 6s]` = 30s (Mở đầu → Chiêm nghiệm → Điều nhận ra → Kết). Tổng khoảng **61 từ TTS** (tối đa 69).
-- **Luật Scene 1:** Góc máy tĩnh hoặc dolly cực chậm (host Nam-podcast, đạo cụ biểu tượng, micro studio ánh sáng ấm, tách trà bốc khói hoặc không gian yên bình).
-- **Khóa nhất quán:** Giữ nguyên tông màu ấm (warm cinematic), trang phục tối giản của host và đạo cụ xuyên suốt toàn tập.
+- **Luật Scene 1:** Góc máy tĩnh hoặc dolly cực chậm. **Không ép cảnh nào phải có host.** Tuỳ chủ đề mà chọn: một vật hoặc khoảnh khắc đời thường, không gian yên bình, đạo cụ, hoặc host Nam-podcast. Mặt, tay và người có thể xuất hiện ở bất kỳ cảnh nào nếu câu chuyện cần, không ép có hoặc không. Khi nhân vật lộ mặt, giữ đúng ngoại hình theo ảnh tham chiếu. Host và micro studio chỉ là một lựa chọn, không phải mặc định.
+- **Khóa nhất quán:** Giữ nguyên tông màu ấm (warm cinematic) xuyên suốt toàn tập; nếu host xuất hiện thì giữ nguyên trang phục tối giản, nếu có đạo cụ thì giữ đúng đạo cụ đó.
 - **Lưu ý prompt hình ảnh:** Không dùng từ `healing` trong prompt tiếng Anh (Google Flow chặn từ này). Dùng `calm`, `peaceful`, `reflective`.
 
 ---

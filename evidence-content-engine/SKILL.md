@@ -1,10 +1,10 @@
 ---
 name: evidence-content-engine
-version: 1.1
+version: 1.2
 description: Hệ thống nghiên cứu nguồn uy tín theo ngữ cảnh (Just-in-Time Research) và sản xuất nội dung đa lĩnh vực không trùng lặp. Hỗ trợ chạy độc lập hoặc nhận brief trực tiếp từ content-planner-engine, có cơ chế chống bịa nguồn (Search Fallback), chốt chặn sự thật (Fact-Box), kiểm duyệt tuân thủ và xuất JSON chuẩn cho n8n/Google Sheets.
 ---
 
-# EVIDENCE CONTENT ENGINE v1.1 (CORE WORKFLOW)
+# EVIDENCE CONTENT ENGINE v1.2 (CORE WORKFLOW)
 
 Skill này tách biệt hoàn toàn **Dữ liệu sự thật (bất biến)** khỏi **Góc kể chuyện (biến thiên)** để vừa đảm bảo độ chính xác cao, vừa tạo được nội dung mới liên tục trong mọi lĩnh vực.
 
@@ -14,6 +14,9 @@ Trước khi thực thi, đọc và áp dụng 4 file trong thư mục `referenc
 2. `references/angle_matrix.md`: Chọn góc tiếp cận (Angle) và kiểu mở đầu (Hook) chưa từng sử dụng.
 3. `references/compliance_profiles.md`: Áp dụng bộ lọc từ cấm và quy chuẩn phát ngôn của ngành tương ứng.
 4. `references/output_schema.md`: Định dạng đầu ra JSON chuẩn khi chạy trong luồng tự động hóa (n8n / Google Sheets).
+
+### Nhánh kênh podcast
+Nếu kênh là `healing-podcast` (Podcast chữa lành), đọc `references/podcast_evidence.md` và dùng thay cho thang bằng chứng y khoa, hồ sơ tuân thủ và Search Fallback Tầng 1–2 ở các bước dưới.
 
 ---
 
