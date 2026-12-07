@@ -27,3 +27,14 @@ Mọi Hook xuất ra ở Bước 2 BẮT BUỘC tuân thủ bảng thông số d
    - Khi viết `visual_hook_cue` có yếu tố so sánh đối lập, bắt buộc đặt hai mẫu vật/hai cốc **cạnh nhau trong cùng một khung hình dọc liền mạch** (`side-by-side in a single cohesive vertical 9:16 frame`), tuyệt đối không dùng `split-screen`.
 3. **Rào chắn từ cấm tuyệt đối:**
    - Cấm dùng trong cả `spoken_hook` lẫn `thumbnail_hook_text`: *chữa khỏi, đặc trị, trị dứt điểm, thay thế thuốc, tiêu diệt tế bào ung thư, cam kết 100%, thần dược, chắc chắn khỏi*.
+
+---
+
+## 3. Riêng kênh `reviewhub` (`tiktok-shop-affiliate`)
+Khớp với workflow n8n đang chạy (Node 3b v2.8, Master Prompt 3.2). Chỉ áp dụng cho kênh này.
+- Nghĩ 3 câu mở theo 3 kiểu, chấm theo: dừng tay lướt, khớp sản phẩm, đúng sự thật, đủ số từ; chỉ dùng câu thắng.
+- Giây 0 đã thấy sản phẩm hoặc vấn đề ở cỡ cận, tay đang làm dở; có một tiếng động thật khớp thao tác.
+- Câu mở nhắc đúng vật đang thấy trên hình.
+- Góc "điểm người kỹ tính soi trước" dùng cho mọi nhóm hàng; góc "khoe thành quả trước" chỉ cho đồ ăn và đồ dùng.
+- Nỗi đau có sẵn chỉ là khung, không khớp thì viết lại theo dữ liệu sản phẩm.
+- Không kể chuyện hay trải nghiệm không có thật; không mở bằng câu kêu người xem đừng lướt.

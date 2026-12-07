@@ -1,6 +1,6 @@
 ---
 name: flowbridge-policy-guard
-version: 3.7
+version: 3.8
 description: Master policy guardrail, dynamic word-count controller, and surgical self-healing editor for AI video scripts and FlowBridge prompts across all channels (Vua Nam, Co Nam Review, Healing Podcast, TikTok Shop). Use when generating, auditing, or repairing multi-scene video scripts (4s/6s/8s/10s), enforcing Google Flow and TikTok Shop compliance, preventing word-count overflow, locking per-video outfit/identity, or building n8n Gatekeeper, Hook Matrix, and Repair nodes.
 ---
 
@@ -76,7 +76,7 @@ Apply strict compliance across both Vietnamese dialogue/voiceover (`dialogue` / 
   `"Keep exact original packaging colors and text of @product, never print channel names on the product, and maintain the exact facial identity and hairstyle of the reference character."`
 - **Viewer-Perspective Pointing (`viewer's left`):** In affiliate CTA scenes, place `@product` on the right half of the frame and instruct the reviewer to point straight down toward the bottom-left corner from the viewer's perspective (`"pointing their index finger straight down toward the bottom-left corner of the frame, viewer's left"`).
 
-### 4. High-Retention 3s Hook & Visual Proof (Node 3b v2.7)
+### 4. High-Retention 3s Hook & Visual Proof (Node 3b v2.8)
 
 - Categorize products into `HOUSEHOLD_CLEANING`, `FOOD`, `BEAUTY_CONSUMABLE`, `HEALTH_PERSONAL_CARE`, or `PHYSICAL_PRODUCT`.
 - Anchor Scene 1 hooks in category-specific real pain points (`pain` of each entry in `HOOKS`) rather than generic complaints.
@@ -118,7 +118,7 @@ When `status` is `"FAIL"`:
 
 - `scripts/gatekeeper.js`: Universal multi-channel n8n Code node script (`v3.7`) supporting `reviewhub`, `conam_review`, `vua_nam`, and `healing_podcast` with deterministic word counting, bilingual policy checking, outfit lock validation, and visual identity suffix locking, and a TTS symbol/emoji/parenthesis ban in dialogue.
 - `references/reviewhub-workflow.md`: Flow of the whole live `reviewhub` n8n workflow (20 nodes): schedule, row filter, data check, repair-from-Sheet, `PRODUCTION_WIDE` row builder (`AUTO_APPROVE`, credits, character/voice), Sheet write columns.
-- `references/n8n-templates.md`: Complete copy-paste templates for n8n (`Node 3b v2.7` 3s Hook & Visual Proof Engine, `Master Prompt v3.1`, and `Surgical Repair v3.1`, copied verbatim from the live workflow).
+- `references/n8n-templates.md`: Complete copy-paste templates for n8n (`Node 3b v2.8` 3s Hook & Visual Proof Engine, `Master Prompt v3.2`, and `Surgical Repair v3.1`, copied verbatim from the live workflow).
 
 ## Gotchas
 

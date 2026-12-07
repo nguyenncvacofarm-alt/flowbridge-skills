@@ -59,3 +59,8 @@ Chọn đúng 1 hồ sơ kênh ở Bước 1.
 - **Cấu trúc cảnh:** 5 cảnh `[4s, 6s, 6s, 4s, 4s]` = 24s (Hook → Giới thiệu → Bằng chứng → Giá → Kêu gọi).
 - **Luật Scene 1 (4s):** Bắt buộc đánh thẳng Hook 3 giây đầu bằng chuyển động rõ nét của sản phẩm hoặc tình huống nỗi đau thực tế; **11–14 từ TTS**.
 - **Lưu ý TTS & Chính sách:** Định dạng toàn bộ con số giá/khối lượng sang dạng đọc tự nhiên tiếng Việt; giá chỉ nói ở cảnh 4; cảnh 5 phải có "giỏ hàng" và "góc trái"; loại bỏ hoàn toàn từ cấm sàn thương mại điện tử trước khi chuyển sang `flowbridge-policy-guard`.
+
+### Đạo diễn hình ảnh cho kênh `reviewhub` (khớp workflow n8n, Master Prompt 3.2)
+- Một câu tả không gian và ánh sáng, lặp nguyên văn ở cả 5 cảnh.
+- Cỡ cảnh: cận sát → tay thao tác góc nghiêng từ trên → cận chi tiết mới → trung cảnh nhận xét → trung cảnh chỉ giỏ hàng.
+- Mỗi cảnh một hành động, làm kịp trong đúng thời lượng.

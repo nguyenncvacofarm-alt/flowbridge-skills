@@ -16,6 +16,16 @@ Nguồn: Claude, chat ngày 10/12
 
 ---
 
+## 2026-12-07 · flowbridge-policy-guard 3.8 · viral-hook-architect 2.3 · video-production-engine 1.3
+Nguồn: Claude, chat ngày 07/12 — nâng hook, hình ảnh và lời thoại kênh reviewhub
+### Thêm
+- Chọn 1 trong 3 hook; khóa bối cảnh; phân cỡ cảnh; mỗi cảnh một hành động; tiếng động mở đầu.
+- Hai góc hook: người kỹ tính soi trước, khoe thành quả trước. Câu mẫu theo nhóm hàng.
+### Sửa
+- Tránh 3 góc hook gần nhất (trước là 4, dễ lặp ngay). Bỏ lời kêu gọi ngụ ý đã dùng thử hoặc có ưu đãi.
+### Lưu ý
+- Cập nhật n8n: node 3b và node LLM Chain - Master Prompt. JSON đầu ra và gatekeeper không đổi.
+
 ## 2026-12-07 · flowbridge-policy-guard 3.7
 Nguồn: Claude, chat ngày 07/12 — chủ kênh chốt chặn hết vì luật TikTok nghiêm
 ### Sửa
