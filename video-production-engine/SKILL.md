@@ -1,6 +1,6 @@
 ---
 name: video-production-engine
-version: 1.2.1
+version: 1.2.2
 description: Động cơ đạo diễn và chuyển thể video đa kênh cho hệ sinh thái FlowBridge. Nhận đầu vào chuẩn hóa từ evidence-content-engine (Fact-Box, Angle, Hook), áp dụng bản sắc kênh, cấu trúc cảnh cố định & khoảng số từ (đồng bộ với flowbridge-policy-guard) từ channel_profiles.md, khóa tỷ lệ 9:16, tách bạch chữ hậu kỳ khỏi prompt Google Flow, hỗ trợ chế độ Sửa cục bộ (Surgical Repair Mode) khi flowbridge-policy-guard trả lỗi và xuất chuẩn 16 trường Flow SDK.
 ---
 
@@ -39,7 +39,7 @@ Trước khi viết từng cảnh, lập khối **Video Bible** cố định cho
 2. **Khóa hình ảnh xuyên suốt:**
    - `Identity_Lock` & `Outfit_Lock`: Khóa chặt trang phục, kiểu tóc, độ tuổi nhân vật (nếu kênh có nhân vật) trên mọi cảnh xuất hiện.
    - `Visual_Spec_Lock` & `Avoid_Lock`: Mô tả chính xác đặc điểm hình thái (ví dụ: hình dáng quả thể nấm, màu sắc, kết cấu) và liệt kê rõ các lỗi hình ảnh AI cần tránh.
-3. **Khóa Thumbnail Hook:** Thiết kế 1 câu tiêu đề ngắn (3–6 từ) đặt tại **vùng an toàn giữa-trên (`upper-center`)** để hậu kỳ ghép chữ không bị che bởi giao diện TikTok/Reels.
+3. **Khóa Thumbnail Hook:** Thiết kế 1 câu tiêu đề ngắn (4–6 từ) đặt tại **vùng an toàn giữa-trên (`upper-center`)** để hậu kỳ ghép chữ không bị che bởi giao diện TikTok/Reels.
 4. **Đa dạng hóa Scene 1:** Tra cứu `angle_used` trong `references/visual_angle_mapper.md` để chọn bối cảnh mở đầu phù hợp (vẫn tuân thủ tuyệt đối luật riêng của kênh, ví dụ `vua-nam` cấm người ở Scene 1).
 
 ### Bước 3: Chia cảnh, Khóa Trần Từ & Phiên âm TTS (Pacing & Hard Cap)

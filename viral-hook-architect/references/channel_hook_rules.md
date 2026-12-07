@@ -10,10 +10,10 @@ Mọi Hook xuất ra ở Bước 2 BẮT BUỘC tuân thủ bảng thông số d
 
 | `channel_id` | Thời lượng `S01` (cố định) | Khoảng số từ `spoken_hook_tts` | Trần từ `thumbnail_hook_text` | Ràng buộc Thị giác & Âm thanh `S01` |
 | :--- | :---: | :---: | :---: | :--- |
-| **`vua-nam`** | `6s` | **15–18 từ** (mục tiêu 16) | **3 – 6 từ** (`upper-center`) | **100% B-roll khoa học, ZERO nhân vật người**, khung `9:16` liền mạch; SFX tự nhiên (nước rót, kính thủy tinh, ambient khoa học). |
-| **`co-nam-review`** | `6s` | **15–18 từ** (mục tiêu 16) | **3 – 6 từ** (`upper-center`) | Cận cảnh thành phẩm/nguyên liệu hoặc thao tác bếp; SFX bếp thực tế (tiếng cắt giòn, tiếng sôi nhẹ). |
-| **`tiktok-shop-affiliate`** | `4s` | **11–14 từ** (mục tiêu 12) | **3 – 5 từ** (`upper-center`) | Chuyển động rõ sản phẩm hoặc tình huống nỗi đau; SFX ngắt nhịp nhanh (*whoosh / crisp pop*). |
-| **`healing-podcast`** | `4s` | **10–14 từ** (mục tiêu 12) | **3 – 5 từ** (`upper-center`) | Góc máy tĩnh/dolly cực chậm, tông ấm; SFX dịu nhẹ (tiếng mưa nhỏ, tiếng rót trà, chuông gió). |
+| **`vua-nam`** | `6s` | **15–18 từ** (mục tiêu 16) | **4 – 6 từ** (`upper-center`) | **100% B-roll khoa học, ZERO nhân vật người**, khung `9:16` liền mạch; SFX tự nhiên (nước rót, kính thủy tinh, ambient khoa học). |
+| **`co-nam-review`** | `6s` | **15–18 từ** (mục tiêu 16) | **4 – 6 từ** (`upper-center`) | Cận cảnh thành phẩm/nguyên liệu hoặc thao tác bếp; SFX bếp thực tế (tiếng cắt giòn, tiếng sôi nhẹ). |
+| **`tiktok-shop-affiliate`** | `4s` | **11–14 từ** (mục tiêu 12) | **4 – 5 từ** (`upper-center`) | Chuyển động rõ sản phẩm hoặc tình huống nỗi đau; SFX ngắt nhịp nhanh (*whoosh / crisp pop*). |
+| **`healing-podcast`** | `4s` | **10–14 từ** (mục tiêu 12) | **4 – 5 từ** (`upper-center`) | Góc máy tĩnh/dolly cực chậm, tông ấm; SFX dịu nhẹ (tiếng mưa nhỏ, tiếng rót trà, chuông gió). |
 
 ---
 

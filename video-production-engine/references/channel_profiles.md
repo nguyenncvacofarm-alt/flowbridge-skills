@@ -33,7 +33,7 @@ Chọn đúng 1 hồ sơ kênh ở Bước 1.
 - **Cấu trúc cảnh:** 4 cảnh `[6s, 8s, 8s, 6s]` (Mở đầu → Cơ chế → Bằng chứng → Điều rút ra).
 - **Luật cứng Scene 1:** **100% B-roll khoa học** (mẫu vật nấm, cận cảnh cấu trúc sợi/bào tử, kính hiển vi, phòng lab/chiết xuất) với **ZERO nhân vật người xuất hiện**.
 - **Khóa hình thái (`Visual_Spec_Lock`):** Bắt buộc mô tả chuẩn hình thái sinh học loài nấm (ví dụ *Cordyceps militaris*: quả thể hình chùy màu cam sáng mọc thẳng, đầu hơi phình có nốt nhỏ; *Avoid_Lock*: không vẽ thành nấm mỡ/nấm hương hoặc sâu bướm bị biến dạng).
-- **Thumbnail Hook:** Chữ gọn 3–6 từ, đặt tại `upper-center` (hậu kỳ).
+- **Thumbnail Hook:** Chữ gọn 4–6 từ, đặt tại `upper-center` (hậu kỳ).
 
 ---
 

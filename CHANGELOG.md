@@ -16,6 +16,16 @@ Nguồn: Claude, chat ngày 10/12
 
 ---
 
+## 2026-12-07 · flowbridge-policy-guard 3.6.1 · viral-hook-architect 2.2.2 · video-production-engine 1.2.2
+Nguồn: Claude, chat ngày 07/12 (rà soát skill với file xuất workflow reviewhub)
+### Sửa
+- Node 3b trong `n8n-templates.md`: xuất thêm `social_mandate` để prompt sửa lỗi giữ được chỉ đạo Scene 3.
+- Tiêu đề thumbnail: tối thiểu 4 từ (trước ghi 3), khớp mức gatekeeper đang chặn (4 đến 8 từ).
+- `flowbridge-policy-guard/SKILL.md`: bỏ tên `PAIN_POINTS_BY_CAT` không còn trong code.
+### Lưu ý
+- Trên n8n: thêm `social_mandate,` vào node 3b; node Parse dán `gatekeeper.js` v3.6.
+- Còn mở: JSON đầu ra của `video-production-engine` chưa có `config` và `thumbnail` mà gatekeeper đòi, nên chưa nối thẳng được.
+
 ## 2026-12-06 · podcast-idea-engine 1.1.0
 Nguồn: Claude, chat ngày 06/12 — người dùng muốn skill tự nghiên cứu áp lực thật của người trẻ (hôn nhân gia đình, công việc không thuận lợi) thay vì xoay quanh danh sách nỗi đau cố định
 

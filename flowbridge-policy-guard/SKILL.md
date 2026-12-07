@@ -1,6 +1,6 @@
 ---
 name: flowbridge-policy-guard
-version: 3.6
+version: 3.6.1
 description: Master policy guardrail, dynamic word-count controller, and surgical self-healing editor for AI video scripts and FlowBridge prompts across all channels (Vua Nam, Co Nam Review, Healing Podcast, TikTok Shop). Use when generating, auditing, or repairing multi-scene video scripts (4s/6s/8s/10s), enforcing Google Flow and TikTok Shop compliance, preventing word-count overflow, locking per-video outfit/identity, or building n8n Gatekeeper, Hook Matrix, and Repair nodes.
 ---
 
@@ -79,7 +79,7 @@ Apply strict compliance across both Vietnamese dialogue/voiceover (`dialogue` / 
 ### 4. High-Retention 3s Hook & Visual Proof (Node 3b v2.7)
 
 - Categorize products into `HOUSEHOLD_CLEANING`, `FOOD`, `BEAUTY_CONSUMABLE`, `HEALTH_PERSONAL_CARE`, or `PHYSICAL_PRODUCT`.
-- Anchor Scene 1 hooks in category-specific real pain points (`PAIN_POINTS_BY_CAT`) rather than generic complaints.
+- Anchor Scene 1 hooks in category-specific real pain points (`pain` of each entry in `HOOKS`) rather than generic complaints.
 - **3s hook rhythm (Scene 1, 4s):** 0–1.5s grab attention with a hands-on product action/detail; 1.5–3s open a curiosity loop without giving the verdict; last second hands off to Scene 2. Never copy technical labels or timing notes into the dialogue.
 - **Question ↔ Answer lock:** the Scene 1 question must be about a real highlight/spec from the product data so Scene 2 answers it directly.
 - **Pronoun lock:** one pronoun (`tôi` or `mình`) for all 5 scenes; never switch or address the viewer as `bạn`.

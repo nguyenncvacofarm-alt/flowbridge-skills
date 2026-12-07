@@ -20,9 +20,9 @@ tiktok-shop-win-products  →  content-planner-engine  →  evidence-content-eng
 | [content-planner-engine](content-planner-engine/) | 1.0 | Lập kế hoạch nội dung, chia trụ cột, cân bằng phễu TOFU/MOFU/BOFU, xuất lịch đăng bài |
 | [evidence-content-engine](evidence-content-engine/) | 1.1 | Nghiên cứu nguồn uy tín, chống bịa nguồn, tạo Fact-Box và nội dung |
 | [podcast-idea-engine](podcast-idea-engine/) | 1.1.0 | Tự nghiên cứu áp lực hiện tại của người trẻ (tab TIN_HIEU), rồi sinh và chấm đề tài cho Podcast chữa lành |
-| [viral-hook-architect](viral-hook-architect/) | 2.2.1 | Tạo 3 phương án Hook 4 tầng, chọn hook thắng cho Scene 1 |
-| [video-production-engine](video-production-engine/) | 1.2.1 | Chuyển thể thành kịch bản chia cảnh, Video Bible, prompt 16 trường Flow SDK |
-| [flowbridge-policy-guard](flowbridge-policy-guard/) | 3.6 | Kiểm duyệt tuân thủ Google Flow / TikTok Shop, giới hạn số từ, sửa lỗi cục bộ. **Nguồn chuẩn** cho tên kênh, số cảnh và số chữ |
+| [viral-hook-architect](viral-hook-architect/) | 2.2.2 | Tạo 3 phương án Hook 4 tầng, chọn hook thắng cho Scene 1 |
+| [video-production-engine](video-production-engine/) | 1.2.2 | Chuyển thể thành kịch bản chia cảnh, Video Bible, prompt 16 trường Flow SDK |
+| [flowbridge-policy-guard](flowbridge-policy-guard/) | 3.6.1 | Kiểm duyệt tuân thủ Google Flow / TikTok Shop, giới hạn số từ, sửa lỗi cục bộ. **Nguồn chuẩn** cho tên kênh, số cảnh và số chữ |
 
 ## Quy tắc khi update
 

@@ -775,6 +775,7 @@ return items.map((inputItem, inputIndex) => {
       hook_intent: hook.intent,
       hook_visual_action: hook.visual,
       price_framing_mandate,
+      social_mandate,
       cta_mandate: cta.intent,
       social_mode,
       spoken: {
