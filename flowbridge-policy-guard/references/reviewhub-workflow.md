@@ -63,7 +63,7 @@ Các hằng số đầu node:
 |---|---|---|
 | `CHAR_NAME` | `Cô Nấm Review` | Nhân vật cài sẵn trong thư viện Flow (`nv:`) |
 | `VOICE_NAME` | `Cô Nấm Review` | Giọng cài sẵn (`gn:`) |
-| `AUTO_APPROVE` | `true` | `true`: `Approved=TRUE`, `Status=PENDING`, **render tự chạy, không chờ duyệt**. `false`: `Approved=FALSE`, `Status=PROMPT_READY`, chờ duyệt tay |
+| `AUTO_APPROVE` | `true` (chủ ý) | `true`: `Approved=TRUE`, `Status=PENDING`, render tự chạy. `false`: `Approved=FALSE`, `Status=PROMPT_READY`, chờ duyệt tay. Giữ `true` vì chốt duyệt nằm ở `flowbridge-policy-guard`: bắt buộc đúng cấu trúc đầu ra, và node Parse chặn khi số từ vượt ngưỡng trên (N+1) hoặc dưới ngưỡng dưới. Chỉ prompt đã PASS mới tới được 5b |
 | `CREDIT` | 4s=12, 6s=18, 8s=24, 10s=30 | 3 tín dụng mỗi giây (mốc 10s là suy ra, chưa kiểm chứng) |
 | `ADD_FORMAT_TAIL` | `true` | Thêm đuôi `Vertical 9:16, N seconds.` vào mỗi prompt cảnh |
 
