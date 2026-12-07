@@ -16,6 +16,27 @@ Nguồn: Claude, chat ngày 10/12
 
 ---
 
+## 2026-12-07 · Nhánh podcast: content-planner-engine 1.1, evidence-content-engine 1.2, podcast-idea-engine 1.2.0, video-production-engine 1.3.1, viral-hook-architect 2.3.1
+Nguồn: Claude, chat ngày 07/12. Người dùng muốn hai skill planner và evidence có nhánh riêng cho Podcast chữa lành, và cảnh 1 không ép phải có host.
+
+### Thêm
+- `content-planner-engine/references/podcast_profile.md`: bỏ phễu bán hàng, lịch 7 ngày theo nhóm áp lực (khoảng 5 ý từ tín hiệu, tối đa 2 ý bền), không nhóm nào liền nhau.
+- `evidence-content-engine/references/podcast_evidence.md`: nguồn cho tín hiệu áp lực (2 tên miền, nên có nguồn trong 45 ngày), Fact-Box rút gọn, điều lời đọc không được có, thẻ sách là Tầng 3.
+- `podcast-idea-engine/references/n8n_tin_hieu.md`: cách tab TIN_HIEU nối vào workflow n8n v6.
+- SKILL.md của hai skill trên trỏ tới nhánh podcast.
+
+### Sửa
+- `video-production-engine/references/channel_profiles.md`: Luật Scene 1 của podcast không ép host, tuỳ chủ đề; cảnh 1 đến 3 không lộ mặt.
+- `viral-hook-architect/references/channel_hook_rules.md`: dòng healing-podcast ghi "hình tuỳ chủ đề, không ép host".
+
+### Lưu ý
+- Không đổi con số nào trong `flowbridge-policy-guard`, nên không cần dán lại `gatekeeper.js`.
+- Workflow n8n v6 (đã nối tab TIN_HIEU) gửi riêng qua chat, không nằm trong repo. Người dùng nhập file vào n8n, kiểm credential rồi chạy thử tay trước khi bật Active.
+- Việc tìm tín hiệu mới mỗi ngày vẫn làm trong phiên Claude, n8n chưa tự gọi.
+- Việc nhắc tên sách trong lời đọc vẫn đang bị cấm; chưa đổi.
+
+---
+
 ## 2026-12-07 · flowbridge-policy-guard 3.8 · viral-hook-architect 2.3 · video-production-engine 1.3
 Nguồn: Claude, chat ngày 07/12 — nâng hook, hình ảnh và lời thoại kênh reviewhub
 ### Thêm

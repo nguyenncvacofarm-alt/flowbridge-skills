@@ -1,6 +1,6 @@
 ---
 name: podcast-idea-engine
-version: "1.1.0"
+version: "1.2.0"
 description: Tự nghiên cứu áp lực hiện tại của người trẻ Việt rồi sinh và chấm đề tài cho kênh Podcast chữa lành (video 30s, 4/10/10/6) từ file PRODUCTION_WIDE. Dùng khi cần đề tài, ý tưởng, hook hoặc series mới cho podcast, hoặc khi cần soát đề tài có bị lặp.
 ---
 
