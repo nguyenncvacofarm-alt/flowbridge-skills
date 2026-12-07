@@ -26,13 +26,14 @@ Nguồn: Claude, chat ngày 07/12. Người dùng muốn hai skill planner và e
 - SKILL.md của hai skill trên trỏ tới nhánh podcast.
 
 ### Sửa
-- `video-production-engine/references/channel_profiles.md`: Luật Scene 1 của podcast không ép host, tuỳ chủ đề; cảnh 1 đến 3 không lộ mặt.
+- `video-production-engine/references/channel_profiles.md`: Luật Scene 1 của podcast không ép host, tuỳ chủ đề; bỏ luật cấm lộ mặt ở cảnh 1 đến 3 (người dùng yêu cầu 07/12), mặt và tay hiện hay không tuỳ câu chuyện.
 - `viral-hook-architect/references/channel_hook_rules.md`: dòng healing-podcast ghi "hình tuỳ chủ đề, không ép host".
 
 ### Lưu ý
 - Không đổi con số nào trong `flowbridge-policy-guard`, nên không cần dán lại `gatekeeper.js`.
 - Workflow n8n v6 (đã nối tab TIN_HIEU) gửi riêng qua chat, không nằm trong repo. Người dùng nhập file vào n8n, kiểm credential rồi chạy thử tay trước khi bật Active.
 - Việc tìm tín hiệu mới mỗi ngày vẫn làm trong phiên Claude, n8n chưa tự gọi.
+- Workflow v6: câu lệnh `Viết hình cảnh [CANH]` bỏ hai câu cấm lộ mặt ở scene 1 đến 3, node `Kiểm tra hình [CANH]` bỏ lỗi nặng tương ứng. Người dùng cần nhập lại workflow.
 - Việc nhắc tên sách trong lời đọc vẫn đang bị cấm; chưa đổi.
 
 ---
