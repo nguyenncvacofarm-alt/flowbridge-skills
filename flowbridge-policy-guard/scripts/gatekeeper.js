@@ -1,6 +1,7 @@
 /**
- * NODE: Universal Multi-Channel Parse + Validate (v3.6 - Multi-Channel Profiles + Visual Identity Lock)
+ * NODE: Universal Multi-Channel Parse + Validate (v3.7 - Multi-Channel Profiles + Visual Identity Lock)
  * Ho tro da kenh: reviewhub (5 canh 24s), conam_review (4 canh 28s), vua_nam (4 canh 28s), healing_podcast (4 canh 30s)
+ * v3.7: BANNED_STRICT (tuyet doi, diet khuan, thuoc...) chan voi MOI san pham, vi luat TikTok nghiem.
  * v3.6: reviewhub bat buoc co thumbnail.smart_text_display (giong ban dang chay v3.1.1);
  *       loi thoai khong duoc chua ky hieu (& / + * @ # - dau ngoac) hoac emoji, vi giong doc TTS se doc sai.
  * v3.5: healing_podcast dung so tu theo workflow dang chay.
@@ -223,7 +224,7 @@ if (parsed) {
   if (arr.length !== SCENE_SECONDS.length) {
     errors.push(`Kênh ${channelKey} cần đúng ${SCENE_SECONDS.length} scene, hiện có ${arr.length}.`);
   }
-  const banned = BANNED.concat(ctx.compliance_strict !== false ? BANNED_STRICT : []);
+  const banned = BANNED.concat(BANNED_STRICT);
   const sp = ctx.spoken || {};
   const pn = String(ctx.product_name || '');
   const lastSceneIdx = SCENE_SECONDS.length;

@@ -1,10 +1,10 @@
 ---
 name: flowbridge-policy-guard
-version: 3.6.1
+version: 3.7
 description: Master policy guardrail, dynamic word-count controller, and surgical self-healing editor for AI video scripts and FlowBridge prompts across all channels (Vua Nam, Co Nam Review, Healing Podcast, TikTok Shop). Use when generating, auditing, or repairing multi-scene video scripts (4s/6s/8s/10s), enforcing Google Flow and TikTok Shop compliance, preventing word-count overflow, locking per-video outfit/identity, or building n8n Gatekeeper, Hook Matrix, and Repair nodes.
 ---
 
-# FlowBridge Policy Guard & Self-Healing Script Producer (v3.6 Multi-Channel)
+# FlowBridge Policy Guard & Self-Healing Script Producer (v3.7 Multi-Channel)
 
 A unified compliance, multi-channel word-budget, visual identity lock, and surgical repair engine shared across `reviewhub`, `conam_review`, `vua_nam`, and `healing_podcast` to prevent Google Flow (Veo) rejections, TikTok Shop policy violations, outfit/facial drift, and voiceover word-count overflow from the first generation pass.
 
@@ -56,7 +56,7 @@ Always generate an explicit `word_draft` token-by-token count (`"1:Từ1 2:Từ2
 Apply strict compliance across both Vietnamese dialogue/voiceover (`dialogue` / `voiceover_vi`) and English visual prompts (`visual` / `prompt_en`):
 
 - **Medical & Health Claims (TikTok Shop & Google Flow):**
-  - Ban therapeutic, drug, or exaggerated promotional claims in Vietnamese: `nha`, `nhé`, `ạ`, `siêu phẩm`, `chân ái`, `hoàn hảo`, `đừng bỏ lỡ`, `không thể bỏ lỡ`, `chốt đơn`, `bấm ngay`, `nghe nói`, `xịn sò`, `tốt nhất`, `số một`, `đảm bảo`, `cam kết`, `hiệu quả tuyệt đối`, `điều trị`, `trị mụn`, `trị liệu`, `chữa bệnh`, `chữa khỏi`, `khỏi hẳn`, `dứt điểm`, `đặc trị`, `ung thư`, `trẻ sơ sinh`, `tuyệt đối`, `an toàn tuyệt đối`, `diệt khuẩn`, `thay thế thuốc`, `khỏi bệnh`, `thuốc`.
+  - Ban therapeutic, drug, or exaggerated promotional claims in Vietnamese, for every product and channel (v3.7): `nha`, `nhé`, `ạ`, `siêu phẩm`, `chân ái`, `hoàn hảo`, `đừng bỏ lỡ`, `không thể bỏ lỡ`, `chốt đơn`, `bấm ngay`, `nghe nói`, `xịn sò`, `tốt nhất`, `số một`, `đảm bảo`, `cam kết`, `hiệu quả tuyệt đối`, `điều trị`, `trị mụn`, `trị liệu`, `chữa bệnh`, `chữa khỏi`, `khỏi hẳn`, `dứt điểm`, `đặc trị`, `ung thư`, `trẻ sơ sinh`, `tuyệt đối`, `an toàn tuyệt đối`, `diệt khuẩn`, `thay thế thuốc`, `khỏi bệnh`, `thuốc`.
   - Reframe herbal, mushroom, or food benefits into culinary, nutritional, and lifestyle terms (`bồi bổ`, `thanh mát`, `dưỡng chất tự nhiên`, `bữa ăn lành mạnh`).
 - **TikTok Shop CTA & Price Rules (Affiliate Flows):**
   - Final CTA scene must include `"giỏ hàng"` and `"góc trái"`, and strictly ban `"bấm ngay"`.
@@ -116,7 +116,7 @@ When `status` is `"FAIL"`:
 
 ## Bundled Resources
 
-- `scripts/gatekeeper.js`: Universal multi-channel n8n Code node script (`v3.6`) supporting `reviewhub`, `conam_review`, `vua_nam`, and `healing_podcast` with deterministic word counting, bilingual policy checking, outfit lock validation, and visual identity suffix locking, and a TTS symbol/emoji/parenthesis ban in dialogue.
+- `scripts/gatekeeper.js`: Universal multi-channel n8n Code node script (`v3.7`) supporting `reviewhub`, `conam_review`, `vua_nam`, and `healing_podcast` with deterministic word counting, bilingual policy checking, outfit lock validation, and visual identity suffix locking, and a TTS symbol/emoji/parenthesis ban in dialogue.
 - `references/reviewhub-workflow.md`: Flow of the whole live `reviewhub` n8n workflow (20 nodes): schedule, row filter, data check, repair-from-Sheet, `PRODUCTION_WIDE` row builder (`AUTO_APPROVE`, credits, character/voice), Sheet write columns.
 - `references/n8n-templates.md`: Complete copy-paste templates for n8n (`Node 3b v2.7` 3s Hook & Visual Proof Engine, `Master Prompt v3.1`, and `Surgical Repair v3.1`, copied verbatim from the live workflow).
 

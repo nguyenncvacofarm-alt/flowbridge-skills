@@ -16,6 +16,14 @@ Nguồn: Claude, chat ngày 10/12
 
 ---
 
+## 2026-12-07 · flowbridge-policy-guard 3.7
+Nguồn: Claude, chat ngày 07/12 — chủ kênh chốt chặn hết vì luật TikTok nghiêm
+### Sửa
+- `gatekeeper.js`: `tuyệt đối`, `an toàn tuyệt đối`, `diệt khuẩn`, `thay thế thuốc`, `khỏi bệnh`, `thuốc` bị chặn với mọi sản phẩm, không chỉ nhóm nhạy cảm.
+### Lưu ý
+- Dán lại `gatekeeper.js` vào node Parse trên n8n.
+- Sản phẩm có chữ `thuốc` trong tên (ví dụ hộp đựng thuốc) phải viết lời thoại tránh chữ này.
+
 ## 2026-12-07 · flowbridge-policy-guard 3.6.1 · viral-hook-architect 2.2.2 · video-production-engine 1.2.2
 Nguồn: Claude, chat ngày 07/12 (rà soát skill với file xuất workflow reviewhub)
 ### Sửa
