@@ -7,13 +7,14 @@ Chỉ sử dụng schema này khi người dùng yêu cầu xuất JSON hoặc k
 ```json
 {
   "post_id": "P01",
-  "dedup_key": "dong-trung-ha-thao|nhiet-do-pha-tra|myth-busting",
+  "channel_id": "vua-nam",
+  "dedup_key": "dong-trung-ha-thao|mau-sac-qua-the|mechanism",
   "status": "DRAFTED",
   "domain": "Y tế & Dinh dưỡng",
-  "angle_used": "Myth-Busting",
+  "angle_used": "Mechanism",
   "evidence_tier": "Tier 2",
   "search_queries": [
-    "Cordyceps militaris cordycepin extraction temperature site:pmc.ncbi.nlm.nih.gov"
+    "Cordyceps militaris carotenoid fruiting body light site:pmc.ncbi.nlm.nih.gov"
   ],
   "sources": [
     {
@@ -35,7 +36,7 @@ Chỉ sử dụng schema này khi người dùng yêu cầu xuất JSON hoặc k
     "body": "Nội dung bài viết hoàn chỉnh đã qua lọc tuân thủ",
     "disclaimer": "Lưu ý miễn trừ trách nhiệm (nếu ngành yêu cầu)"
   },
-  "log_line": "[LOG] Dinh dưỡng | Đông trùng hạ thảo - Nhiệt độ pha trà | Myth-Busting | Cordyceps militaris cordycepin extraction temperature | Journal of Food Science (2022)"
+  "log_line": "[LOG] Dinh dưỡng | Đông trùng hạ thảo - Màu sắc quả thể | Mechanism | Cordyceps militaris carotenoid fruiting body light | [Tên tạp chí] ([năm])"
 }
 ```
 
@@ -45,7 +46,8 @@ Khi kích hoạt cơ chế Search Fallback ở Bước 2 (sau 2 lần search v�
 ```json
 {
   "post_id": "P01",
-  "dedup_key": "dong-trung-ha-thao|nhiet-do-pha-tra|myth-busting",
+  "channel_id": "vua-nam",
+  "dedup_key": "dong-trung-ha-thao|mau-sac-qua-the|mechanism",
   "status": "INSUFFICIENT_EVIDENCE",
   "search_queries": [
     "truy vấn lần 1",
@@ -60,6 +62,7 @@ Khi kích hoạt cơ chế Search Fallback ở Bước 2 (sau 2 lần search v�
 ```
 
 ## 3. Quy tắc ánh xạ vào n8n / Google Sheets
+- `channel_id`: copy nguyên từ brief của `content-planner-engine` sang đầu ra, không tự suy đoán.
 - Dùng trường `post_id` hoặc `dedup_key` để cập nhật ngược dòng tương ứng trên Google Sheets.
 - Nếu `status == "DRAFTED"`: Cập nhật cột `status` thành `DRAFTED`, ghi `content.body`, `sources` và `log_line`.
 - Nếu `status == "INSUFFICIENT_EVIDENCE"`: Cập nhật cột `status` thành `NEEDS_REVIEW` và gửi cảnh báo kèm `suggested_pivots` để người vận hành duyệt lại đề bài.

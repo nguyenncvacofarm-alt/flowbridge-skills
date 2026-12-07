@@ -1,6 +1,6 @@
 ---
 name: content-planner-engine
-version: 1.1
+version: 1.1.1
 description: Hệ thống lập kế hoạch nội dung đa lĩnh vực và đa nền tảng. Tự động phân bổ trụ cột nội dung (Content Pillars), cân bằng phễu chuyển đổi (TOFU/MOFU/BOFU), chia nhỏ thành các series không trùng lặp và xuất lịch đăng bài (Markdown Table hoặc JSON chuẩn cho n8n/Google Sheets) kèm brief sẵn sàng bàn giao sang evidence-content-engine.
 ---
 

@@ -1,10 +1,10 @@
 ---
 name: evidence-content-engine
-version: 1.2
+version: 1.2.1
 description: Hệ thống nghiên cứu nguồn uy tín theo ngữ cảnh (Just-in-Time Research) và sản xuất nội dung đa lĩnh vực không trùng lặp. Hỗ trợ chạy độc lập hoặc nhận brief trực tiếp từ content-planner-engine, có cơ chế chống bịa nguồn (Search Fallback), chốt chặn sự thật (Fact-Box), kiểm duyệt tuân thủ và xuất JSON chuẩn cho n8n/Google Sheets.
 ---
 
-# EVIDENCE CONTENT ENGINE v1.2 (CORE WORKFLOW)
+# EVIDENCE CONTENT ENGINE v1.2.1 (CORE WORKFLOW)
 
 Skill này tách biệt hoàn toàn **Dữ liệu sự thật (bất biến)** khỏi **Góc kể chuyện (biến thiên)** để vừa đảm bảo độ chính xác cao, vừa tạo được nội dung mới liên tục trong mọi lĩnh vực.
 
@@ -44,10 +44,10 @@ Trước khi viết bài, BẮT BUỘC xuất bảng tóm tắt dữ liệu vừ
 
 #### Ví dụ mẫu Fact-Box chuẩn (Few-Shot Reference)
 > **Fact-Box (Mẫu)**
-> - **Nguồn chính:** *Extraction and thermal stability of cordycepin from Cordyceps militaris* — Journal of Food Science / 2022 / `https://pmc.ncbi.nlm.nih.gov/articles/PMCxxxxxxx/`
-> - **Tầng bằng chứng:** Tầng 2 (Thí nghiệm chiết xuất *in-vitro* trong phòng thí nghiệm).
-> - **Dữ liệu cứng:** Cordycepin tan tốt trong nước nóng; hiệu suất chiết đạt cao nhất trong khoảng 70–85°C sau 10–15 phút; đun sôi 100°C kéo dài làm suy giảm dần hợp chất nhạy nhiệt.
-> - **Khoảng trống dữ liệu:** Chưa có thử nghiệm lâm sàng trên người so sánh trực tiếp hiệu quả sức khỏe giữa nước pha 75°C và 95°C; công thức pha trà tại nhà là khuyến nghị thực hành (Tầng 3).
+> - **Nguồn chính:** *[Tên bài báo về sắc tố và ánh sáng ở Cordyceps militaris]* — [Tên tạp chí] / [năm] / `https://pmc.ncbi.nlm.nih.gov/articles/PMCxxxxxxx/`
+> - **Tầng bằng chứng:** Tầng 2 (Nghiên cứu thực nghiệm trong phòng thí nghiệm hoặc phòng nuôi trồng).
+> - **Dữ liệu cứng:** Quả thể *Cordyceps militaris* có màu cam do chứa carotenoid; ánh sáng là một yếu tố kích thích hình thành quả thể và sắc tố khi nuôi trồng.
+> - **Khoảng trống dữ liệu:** Chưa có dữ liệu trực tiếp về cường độ ánh sáng tối ưu cho từng giống nuôi trồng; mọi khuyến nghị thực hành tại nhà là Tầng 3.
 
 ### Bước 4: Viết nội dung & Rào chắn tuân thủ
 Chỉ sử dụng dữ liệu từ Bước 3 để viết theo định dạng người dùng yêu cầu (bài blog, kịch bản video, bài đăng mạng xã hội...):
@@ -68,5 +68,5 @@ Tự kiểm tra ngầm 5 điều kiện sau trước khi xuất kết quả:
 **Định dạng kết thúc:**
 - **Chế độ đọc/chat thông thường:** In bài viết kèm 1 dòng nhật ký chuẩn ở cuối:
   `[LOG] Lĩnh vực | Chủ đề | Góc nhìn (Angle) | Từ khóa đã search | Nguồn & Năm`
-  *Ví dụ:* `[LOG] Dinh dưỡng | Đông trùng hạ thảo - Nhiệt độ pha trà | Myth-Busting | "Cordyceps militaris" cordycepin extraction temperature | Journal of Food Science (2022)`
+  *Ví dụ:* `[LOG] Dinh dưỡng | Đông trùng hạ thảo - Màu sắc quả thể | Mechanism | "Cordyceps militaris" carotenoid light fruiting body | [Tên tạp chí] ([năm])`
 - **Chế độ tự động hóa (JSON / n8n / Google Sheets):** Nếu người dùng yêu cầu xuất JSON, trả về duy nhất 1 khối ` ```json ` hợp lệ theo đúng schema trong `references/output_schema.md`.

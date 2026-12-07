@@ -1,6 +1,6 @@
 ---
 name: flowbridge-policy-guard
-version: 3.8
+version: 3.8.1
 description: Master policy guardrail, dynamic word-count controller, and surgical self-healing editor for AI video scripts and FlowBridge prompts across all channels (Vua Nam, Co Nam Review, Healing Podcast, TikTok Shop). Use when generating, auditing, or repairing multi-scene video scripts (4s/6s/8s/10s), enforcing Google Flow and TikTok Shop compliance, preventing word-count overflow, locking per-video outfit/identity, or building n8n Gatekeeper, Hook Matrix, and Repair nodes.
 ---
 
@@ -26,7 +26,7 @@ Channel names used by the other skills are accepted as aliases (the gatekeeper r
 | Other skills (`channel_id`) | Gatekeeper profile |
 |---|---|
 | `tiktok-shop-affiliate` | `reviewhub` |
-| `co-nam-review` | `conam_review` |
+| `co-nam-review` | `conam_review` (profile cũ: Cô Nấm giờ là nhân vật của `vua-nam` và `tiktok-shop-affiliate`, không còn là kênh riêng; giữ profile chờ đối chiếu workflow n8n) |
 | `vua-nam` | `vua_nam` |
 | `healing-podcast` | `healing_podcast` |
 

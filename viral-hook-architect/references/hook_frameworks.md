@@ -9,10 +9,10 @@ Dùng thư viện này ở Bước 2 để tạo 3 biến thể Hook khác nhau 
 ### Nhóm A — Lý trí, Tò mò & Phá vỡ nhận thức (Mạnh cho Khoa học & Giáo dục)
 1. **Counter-Intuitive Myth (Đảo ngược niềm tin phổ biến):**
    - *Cơ chế:* Đánh trực diện vào thói quen số đông đang làm nhưng thực tế lại làm giảm hiệu quả hoặc gây hại.
-   - *Mẫu câu:* "Pha trà nấm bằng nước sôi trăm độ đang làm phí hoạt chất?"
+   - *Mẫu câu:* "Màu cam rực của quả thể không phải do nhuộm, mà do sắc tố tự nhiên."
 2. **Specific Data / Threshold Shock (Con số & Ngưỡng giới hạn bất ngờ):**
    - *Cơ chế:* Đưa ngay một con số hoặc ngưỡng nhiệt độ/thời gian chính xác từ `Fact-Box` vào 3 giây đầu để tạo uy tín chuyên gia.
-   - *Mẫu câu:* "Bảy mươi lăm độ xê mới là ngưỡng vàng chiết xuất coóc đi xép."
+   - *Mẫu câu:* "Con số [X] mới là ngưỡng quyết định [kết quả] của quả thể đông trùng hạ thảo."
 3. **Micro-Mechanism Curiosity (Tò mò cơ chế vi mô):**
    - *Cơ chế:* Khơi gợi khoảng trống thông tin về những gì diễn ra ở cấp độ tế bào, phân tử hoặc quy trình bên trong.
    - *Mẫu câu:* "Điều gì thực sự xảy ra bên trong sợi nấm khi gặp nước ấm?"
@@ -46,7 +46,6 @@ Dùng thư viện này ở Bước 2 để tạo 3 biến thể Hook khác nhau 
 | `channel_id` | Công thức ĐƯỢC PHÉP dùng | Công thức CẤM dùng |
 | :--- | :--- | :--- |
 | **`vua-nam`** | `Counter-Intuitive Myth`, `Specific Data / Threshold Shock`, `Micro-Mechanism Curiosity`, `Silent Mistake`, `Pattern Interrupt` *(bối cảnh phòng lab/mẫu vật)* | Cấm `Micro-Storytelling` đời tư, cấm hài hước/meme, cấm giật gân thiếu căn cứ. |
-| **`co-nam-review`** | Tất cả 9 công thức (ưu tiên `Direct Pain & Fast Fix`, `Dream Outcome + Fast How-To`, `Micro-Storytelling`, `Identity & Belonging`). | Không dùng từ ngữ khẳng định chữa bệnh y khoa. |
 | **`tiktok-shop-affiliate`** | `Direct Pain & Fast Fix`, `Dream Outcome + Fast How-To`, `Counter-Intuitive Myth`, `Silent Mistake`, `Identity & Belonging`, `Pattern Interrupt`. | Không dùng câu mở đầu rề rà quá 14 từ TTS; cấm cam kết lợi ích quá đà. |
 | **`healing-podcast`** | `Micro-Storytelling` *(nhịp chậm)*, `Identity & Belonging` *(đồng cảm)*, `Micro-Mechanism Curiosity` *(chiêm nghiệm)*. | Cấm `Specific Data Shock` giật gân, cấm kiểu thúc ép FOMO gấp gáp. |
 
@@ -60,3 +59,5 @@ Dùng thư viện này ở Bước 2 để tạo 3 biến thể Hook khác nhau 
 - **Common Mistakes:** `Silent Mistake` + `Micro-Storytelling` + `Counter-Intuitive Myth`
 - **Edge Cases & Limits:** `Silent Mistake` + `Specific Data / Threshold Shock` + `Identity & Belonging`
 - **Data / Case Breakdown:** `Specific Data / Threshold Shock` + `Micro-Mechanism Curiosity` + `Pattern Interrupt`
+
+> `co-nam-review` không còn là kênh riêng: Cô Nấm Review là nhân vật của `vua-nam` và `tiktok-shop-affiliate`. Nhận `channel_id` này thì dừng và hỏi chọn một trong hai (khớp `video-production-engine/channels/README.md`).

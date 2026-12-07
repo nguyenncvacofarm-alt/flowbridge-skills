@@ -1,7 +1,8 @@
 # Hướng dẫn cho Claude khi làm việc với repo này
 
-Repo chứa 5 skill cho dây chuyền làm video AI FlowBridge (n8n):
-`content-planner-engine` → `evidence-content-engine` → `viral-hook-architect` → `video-production-engine` → `flowbridge-policy-guard`.
+Repo chứa 7 skill cho dây chuyền làm video AI FlowBridge (n8n).
+Dây chuyền chính (5 khâu): `content-planner-engine` → `evidence-content-engine` → `viral-hook-architect` → `video-production-engine` → `flowbridge-policy-guard`.
+Hai skill đứng riêng: `tiktok-shop-win-products` (chọn sản phẩm TikTok Shop cho reviewhub) và `podcast-idea-engine` (đề tài cho kênh podcast).
 Xem `README.md` (danh sách, phiên bản) và `CHANGELOG.md` (lịch sử) khi cần, không đọc toàn bộ repo nếu việc chỉ liên quan một skill.
 
 ## Người dùng
@@ -10,7 +11,7 @@ Xem `README.md` (danh sách, phiên bản) và `CHANGELOG.md` (lịch sử) khi 
 - Quota có hạn: làm gọn, đọc đúng file cần, không in lại cả file dài vào chat.
 
 ## Luật nội dung
-- **`flowbridge-policy-guard` (SKILL.md + `scripts/gatekeeper.js`) là nguồn chuẩn duy nhất** cho tên kênh, cấu trúc cảnh và khoảng số từ. Sửa số ở đó thì phải sửa theo ở `viral-hook-architect/references/channel_hook_rules.md` và `video-production-engine/references/channel_profiles.md`, và ngược lại không được tự đặt số khác.
+- **`flowbridge-policy-guard` (SKILL.md + `scripts/gatekeeper.js`) là nguồn chuẩn duy nhất** cho tên kênh, cấu trúc cảnh và khoảng số từ. Sửa số ở đó thì phải sửa theo ở `viral-hook-architect/references/channel_hook_rules.md` và `video-production-engine/channels/*.md`, và ngược lại không được tự đặt số khác.
 - Đếm từ theo tiếng đọc trên bản TTS; phiên âm viết cách bằng khoảng trắng (`coóc đi xép`), không dùng gạch ngang.
 - Sửa `gatekeeper.js` thì chạy thử bằng node với dữ liệu giả (giả lập `$input`, `$`, `$getWorkflowStaticData`) trước khi đẩy, và nhắc người dùng dán lại code vào node n8n sau khi Merge.
 
