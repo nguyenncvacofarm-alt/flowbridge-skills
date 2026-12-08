@@ -13,6 +13,7 @@ Mọi Hook xuất ra ở Bước 2 BẮT BUỘC tuân thủ bảng thông số d
 | **`vua-nam`** | `6s` | **15–18 từ** (mục tiêu 16) | **4 – 6 từ** (`upper-center`) | **100% B-roll khoa học, ZERO nhân vật người**, khung `9:16` liền mạch; SFX tự nhiên theo bối cảnh (ambient phòng nuôi, tiếng quạt khẽ, kính thủy tinh, ambient khoa học). |
 | **`tiktok-shop-affiliate`** | `4s` | **11–14 từ** (mục tiêu 12) | **4 – 5 từ** (`upper-center`) | Chuyển động rõ sản phẩm hoặc tình huống nỗi đau; SFX ngắt nhịp nhanh (*whoosh / crisp pop*). |
 | **`healing-podcast`** | `4s` | **10–14 từ** (mục tiêu 12) | **4 – 5 từ** (`upper-center`) | Góc máy tĩnh/dolly cực chậm, tông ấm; hình tuỳ chủ đề (vật, khoảnh khắc đời thường hoặc host), không ép host; SFX dịu nhẹ (tiếng mưa nhỏ, tiếng rót trà, chuông gió). |
+| **`radar-tai-chinh`** | không cố định (giọng đọc tách khỏi clip video) | **18–28 tiếng đọc** (mục tiêu 20–26), chép từ `flowbridge-policy-guard/references/radar.md` | **tối đa 8 từ** (`tieuDeThumbnail`) | Một cảnh video có chuyển động rõ, hình ẩn dụ cụ thể, không người nói chuyện, không chữ hay số trong prompt hình. |
 
 > `co-nam-review` không còn là kênh riêng: Cô Nấm Review là nhân vật của `vua-nam` và `tiktok-shop-affiliate`. Nhận `channel_id` này thì dừng và hỏi chọn một trong hai (khớp `video-production-engine/channels/README.md`).
 
@@ -39,3 +40,13 @@ Khớp với workflow n8n đang chạy (Node 3b v2.8, Master Prompt 3.2). Chỉ 
 - Góc "điểm người kỹ tính soi trước" dùng cho mọi nhóm hàng; góc "khoe thành quả trước" chỉ cho đồ ăn và đồ dùng.
 - Nỗi đau có sẵn chỉ là khung, không khớp thì viết lại theo dữ liệu sản phẩm.
 - Không kể chuyện hay trải nghiệm không có thật; không mở bằng câu kêu người xem đừng lướt.
+
+---
+
+## 4. Riêng kênh `radar-tai-chinh`
+Khớp với workflow Radar v2.8 (Content Factory và `gatekeeper_radar.js`). Chỉ áp dụng cho kênh này.
+- Hook chỉ dùng **con số có thật trong bài gốc** (gatekeeper đối chiếu số trong lời đọc với bài). Không bịa con số gây sốc; thiếu con số thì chọn góc `paradox`, `warning` hoặc `question`.
+- Bốn góc của kênh (`shocking_number` ưu tiên, rồi `paradox`, `warning`, `question`) là bản rút gọn cho tin tài chính của `evidence-content-engine/references/angle_matrix.md`; góc quyết định **một lần** ở Content Factory và dùng chung cho hook, thumbnail và tiêu đề SEO.
+- Giọng hook: câu ngắn, kết luận trước, một con số chính ở cuối cụm câu. Không giật gân, không từ cấm tài chính (xem `flowbridge-policy-guard/references/radar.md` mục 3). Hook không hứa hẹn kết quả đầu tư và không khẳng định tuyệt đối.
+- Chưa dùng bước "3 phương án hook rồi chấm điểm" cho Radar: workflow chỉ gọi một lần LLM cho cả bản tin.
+

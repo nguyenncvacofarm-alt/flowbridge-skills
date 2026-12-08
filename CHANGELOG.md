@@ -16,6 +16,15 @@ Nguồn: Claude, chat ngày 10/12
 
 ---
 
+## 2026-12-08 · đưa hồ sơ kênh Radar Tài Chính lên repo
+Nguồn: Claude Code, chat ngày 08/12. Người dùng gửi 4 bản vá làm ở claude.ai và workflow Radar v2.8.
+### Sửa
+- Ghép 4 bản vá (4 mục Radar bên dưới) với bản `main` đã có podcast 1.3.0; giữ cả hai phần. `video-production-engine` chốt 1.4.2.
+- Tài liệu Radar ghi workflow tham chiếu là v2.8. Code node "Parse + chuẩn bị script TTS" của v2.8 khớp `gatekeeper_radar.js` v1.2, chỉ khác địa chỉ máy chủ (trên repo để `TTS_HOST`, `RENDER_HOST`).
+- Bỏ file tạm `__pycache__` lọt vào bản vá 2.
+
+---
+
 ## 2026-12-08 · podcast-idea-engine 1.3.0 · video-production-engine 1.4.1
 Nguồn: Claude, chat ngày 08/12. Người dùng cho biết workflow n8n podcast được sửa trực tiếp sau nhiều lần chạy thật còn skill xây sau, hai nơi chưa đồng bộ; yêu cầu lấy cái hay của skill nâng prompt workflow, rồi dựng tầng riêng cho podcast trong skill.
 ### Thêm
@@ -25,6 +34,64 @@ Nguồn: Claude, chat ngày 08/12. Người dùng cho biết workflow n8n podcas
 ### Lưu ý
 - Cùng ngày, workflow n8n được nâng prompt (khuôn cấm, thử người lạ, so trùng nghĩa với 14 ý gần nhất, hook hợp kênh, lời đọc không có) và bỏ ép nhân vật mọi cảnh; người dùng dán bản workflow mới vào n8n.
 - Số từ và từ cấm vẫn chỉ có nguồn chuẩn ở `flowbridge-policy-guard`.
+
+---
+
+## 2026-12-08 · flowbridge-policy-guard 3.9.1 · video-production-engine 1.4.2
+Nguồn: Claude (claude.ai), chat ngày 08/12 (kênh Radar Tài Chính, bản tin 10:14 sáng, hình không bám tin, thiếu người, ngả tím và tối)
+### Sửa
+- `flowbridge-policy-guard/scripts/gatekeeper_radar.js` v1.2: `STYLE_BIBLE` đổi từ "deep navy blue and cyan" cố định sang sắc thái theo `thayDoiNhanDinh` (bullish, bearish, neutral), sáng và rõ nét hơn; nối câu prompt bằng dấu chấm trước phần phong cách.
+- `references/radar.md`: prompt "Viết prompt hình" viết lại để bám chủ thể thật của tin ở Việt Nam, bắt buộc có người vô danh (6/13 shot), 3 shot cảnh đông, hình ẩn dụ tối đa 4 shot kèm chủ thể thật, motif tối đa 3 shot và bỏ đồng hồ cát. Luật hình trong Content Factory (prompt nháp) đổi theo. Thêm mục "Hình ảnh (v1.2)".
+- `video-production-engine/channels/radar-tai-chinh.md`: bản sắc hình, khóa nhất quán và thư viện `rd-*` theo luật mới.
+### Lưu ý
+- Chưa kiểm chứng bằng hình thật: bảng màu mới và luật có người cần chạy thử cùng một bản tin rồi so sánh trước khi coi là xong.
+- Bản tin 10:14 có 3/13 shot (scene 4 và 8) dùng prompt nháp của Content Factory thay vì prompt đạo diễn; nguyên nhân chưa rõ, xem `promptWarnings` trong node "Kiểm tra prompt hình".
+- Workflow Radar v2.8 (file riêng) nạp `promptWarnings` cảnh báo khi dưới 4/13 shot có người.
+
+---
+
+## 2026-12-08 · flowbridge-policy-guard 3.9.0 · video-production-engine 1.4.1 · viral-hook-architect 2.3.3
+Nguồn: Claude (claude.ai), chat ngày 08/12 (kênh Radar Tài Chính, workflow v2.6c nâng lên v2.7)
+### Thêm
+- `flowbridge-policy-guard`: profile kênh `radar` (alias `radar-tai-chinh`). Thêm `scripts/gatekeeper_radar.js` (v1.1, lấy từ node "Parse + chuẩn bị script TTS" của workflow, địa chỉ máy chủ thay bằng `TTS_HOST`, `RENDER_HOST`) và `references/radar.md` (bảng 8 scene, luật số liệu, schema, 4 system prompt, nối node, gotchas).
+- Gatekeeper Radar: cấu hình theo từng giọng (`CONFIG.voices.<giọng>`: `id`, `readsDigits`, `rate`). Giọng `custom_nam_taichinh` được viết số kiểu Việt (`1,25%`, `1.280`), mọi số trong lời đọc được đối chiếu với bài gốc và dữ liệu thị trường; số âm, năm, khoảng, ngày, thập phân dấu chấm, `$ + / =` bị chặn. Số tiếng đếm theo số tiếng đọc. `estDurationSec` tính theo tốc độ của giọng (trước đây cố định 3,4 tiếng/giây).
+- Thêm từ cấm khẳng định tuyệt đối và lời khuyên đầu tư theo `evidence-content-engine/references/compliance_profiles.md` (mục tài chính).
+- `video-production-engine`: hồ sơ kênh `channels/radar-tai-chinh.md` (cấu trúc 8 scene, bản sắc, luật nội dung tài chính, thư viện `format_id` đề xuất `rd-*`). Bảng ở `channels/README.md` đổi trạng thái; không còn kênh "Chưa kích hoạt".
+- `viral-hook-architect`: dòng `radar-tai-chinh` và mục 4 trong `references/channel_hook_rules.md`.
+### Sửa
+- Workflow Radar v2.7 (file riêng, không nằm trong repo): sửa tên node thiếu đuôi ` [RADAR]` khiến số liệu Bitcoin và vàng bị bỏ im lặng; gọi gold-api bằng tên miền thay cho IP và bỏ `allowUnauthorizedCerts`; ô `Approved` chỉ tự điền khi tải được bài gốc; prompt Content Factory và Sửa bản tin theo luật chữ số; bỏ `pinData`.
+- `CLAUDE.md`: ghi đúng 8 skill, thêm `radar-voice-director`.
+### Lưu ý
+- Skill khác trong repo đã rà cho kênh Radar: dùng được `evidence-content-engine` (hồ sơ tài chính, luật `INSUFFICIENT_EVIDENCE`, mốc thời gian số liệu, ma trận góc), `viral-hook-architect` (luật hook, kiểm tra trung thực), `video-production-engine` (hồ sơ kênh, `format_id`, đếm từ theo tiếng đọc), `content-planner-engine` (cân đối nhóm chủ đề theo tuần, chưa nối vào workflow). Không áp dụng: `podcast-idea-engine`, `tiktok-shop-win-products`.
+- `format_id` của Radar chưa nối vào workflow: cần thêm cột `format_id` vào tab Script của Sheet và truyền `recent_formats` vào bước đạo diễn hình ảnh.
+- Giọng `custom_co_tai_chinh` chưa đo tốc độ và chưa kiểm tra chữ số (đang giữ mức cũ 3,4 tiếng/giây, `readsDigits: false`).
+- Dạng số chưa thử với giọng `custom_nam_taichinh` (âm, năm, khoảng, ngày, `$`, `S&P 500`, số rất lớn) vẫn phải viết bằng chữ cho tới khi có kết quả nghe thử.
+
+---
+
+## 2026-12-08 · radar-voice-director 1.1
+Nguồn: Claude (claude.ai), chat ngày 08/12 (kênh Radar Tài Chính, giọng `custom_nam_taichinh`)
+### Thêm
+- `references/voice_registry.md`: mục "Khả năng từng giọng" (đọc chữ số, tốc độ riêng của từng voice ID). `custom_nam_taichinh` được chủ kênh xác nhận đọc đúng chữ số kiểu Việt (`1,25%`, `1.280`, `18.500 tỷ`); liệt kê các dạng chưa thử.
+- `references/script_prosody_rules.md`: mục "Số liệu: viết bằng chữ hay chữ số" tra theo voice ID.
+- `scripts/voice_qa.py`: quy đổi chữ số sang số tiếng đọc ước tính để tính tốc độ, thay cho cảnh báo "còn chữ số". Chạy thử trên mẫu 8 giây của `custom_nam_taichinh`: 36 tiếng, khoảng 5,2 tiếng/giây khi đang đọc.
+### Sửa
+- Ghi rõ mức 3,3-3,5 tiếng/giây trong tài liệu Radar cũ thuộc giọng khác, không áp dụng cho `custom_nam_taichinh` (khoảng 5,2-5,4). Bản tin 190-230 tiếng đọc xong trong khoảng 36-45 giây, không phải 60 giây.
+### Lưu ý
+- Chưa đổi workflow: node "Parse + chuẩn bị script TTS" vẫn chặn chữ số trong lời đọc. Muốn dùng chữ số cho `custom_nam_taichinh` thì sửa node theo cờ `reads_digits`, đồng thời đối chiếu số trong lời đọc với bài gốc.
+- Quy đổi số tiếng của `voice_qa.py` là ước tính (đúng với các số thử: 1.280, 18.500, 320, 2026), chưa kiểm với số lạ.
+
+---
+
+## 2026-12-06 · radar-voice-director 1.0
+Nguồn: Claude (claude.ai), chat ngày 06/12 (kênh Radar Tài Chính, clone giọng `custom_nam_taichinh`)
+### Thêm
+- Skill mới `radar-voice-director`: brief giọng nam chuyên gia tài chính 38-48 tuổi, luật viết lời đọc để ra nhịp nghỉ và chỗ nhấn, sổ giọng clone, danh sách kiểm tra giọng.
+- `scripts/voice_qa.py`: đo file WAV (âm lượng, đỉnh, quãng lặng, tốc độ đọc theo số tiếng). Đã chạy thử trên 2 file giọng thật, không báo lỗi.
+### Lưu ý
+- Skill không đặt số cảnh hay khoảng số từ. Kênh Radar chưa có trong `flowbridge-policy-guard`; khoảng số từ 8 scene của Radar hiện nằm trong node "Parse + chuẩn bị script TTS" của workflow n8n. Cần quyết định riêng nếu muốn đưa Radar vào policy-guard.
+- Ngưỡng trong `voice_qa.py` là mặc định khởi điểm, chưa chuẩn hóa theo bản tin thật. Giả định "VieNeu-TTS ngắt nghỉ theo dấu chấm, dấu phẩy" chưa được kiểm chứng bằng nghe thử.
+- Chưa có người nghe xác nhận giọng `custom_nam_taichinh` đạt brief về chất giọng.
 
 ---
 
