@@ -1,5 +1,5 @@
 /**
- * NODE: Radar Gatekeeper (v1.2) - nguon chuan trong flowbridge-policy-guard (doi TTS_HOST / RENDER_HOST thanh dia chi that khi dan vao n8n) - kenh radar_tai_chinh (Radar Tai Chinh)
+ * NODE: Radar Gatekeeper (v1.3) - nguon chuan trong flowbridge-policy-guard (doi TTS_HOST / RENDER_HOST thanh dia chi that khi dan vao n8n) - kenh radar_tai_chinh (Radar Tai Chinh)
  * Thay cho node "Parse + chuan bi script TTS". Kiem tra ban tin 8 scene do LLM viet, roi:
  *   PASS  -> xuat scenes + shotList + ttsScript (nhu node Parse cu, de cac node phia sau chay y nhu cu)
  *   FAIL  -> needs_repair=true + repair_prompt (n8n: IF -> LLM Sua ban tin -> quay lai node nay)
@@ -32,7 +32,7 @@ const VOICE_ID = VOICE.id;
 const READS_DIGITS = !!VOICE.readsDigits;
 
 // Style bible ghep vao MOI prompt hinh sau khi da kiem tra (nen khong bi quet tu cam).
-const STYLE_BASE = 'Vertical 9:16. Cinematic financial news photography, crisp sharp focus, rich natural colors, high contrast, clean uncluttered composition, no text, no logos, no watermark.';
+const STYLE_BASE = 'Vertical 9:16. Cinematic financial news photography, crisp sharp focus, rich natural colors, high contrast, clean uncluttered composition, no readable words or digits, no company logos, no watermark.';
 // Mau theo xu huong tin (thayDoiNhanDinh), cung mot tong cho ca video, moi ngay mot sac thai. Ta mau mong muon bang chu tich cuc.
 const STYLE_MOOD = {
   bullish: 'Warm golden daylight with fresh green and amber accents, bright optimistic mood',

@@ -1,6 +1,6 @@
 ---
 name: radar-voice-director
-version: "1.1"
+version: "1.1.1"
 description: Chỉ đạo giọng đọc cho kênh Radar Tài Chính (giọng nam chuyên gia phân tích tài chính, 38-48 tuổi, trung trầm, điềm tĩnh, có trọng lượng). Dùng khi viết hoặc sửa lời đọc (voiceoverTts) của Radar, chọn mẫu giọng clone cho VieNeu-TTS, hoặc chấm một file WAV giọng đọc có đạt brief không.
 ---
 

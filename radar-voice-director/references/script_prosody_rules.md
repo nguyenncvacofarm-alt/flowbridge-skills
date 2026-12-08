@@ -13,7 +13,7 @@
 Tra cột "Đọc chữ số" trong `voice_registry.md` theo voice ID đang dùng.
 - **Giọng chưa xác nhận đọc chữ số** (mặc định): viết bằng chữ (`ba phẩy hai phần trăm`).
 - **Giọng đã xác nhận** (hiện là `custom_nam_taichinh`): được viết chữ số kiểu Việt, dấu phẩy thập phân, dấu chấm nghìn, `%` đứng liền (`1,25%`, `1.280`, `18.500 tỷ`). Lợi: so khớp số trong lời đọc với bài gốc bằng đối chiếu chuỗi, không cần đổi chữ về số. Giới hạn: chỉ các dạng đã thử ở sổ giọng; dạng chưa thử vẫn viết bằng chữ. Không dùng ký hiệu khác ngoài `%`.
-- Workflow Radar v2.8 áp dụng luật này qua cờ `readsDigits` trong `CONFIG.voices` của `flowbridge-policy-guard/scripts/gatekeeper_radar.js`: đối chiếu mọi số với bài gốc, chặn dạng chưa kiểm tra. Thêm giọng hoặc dạng số mới thì cập nhật `voice_registry.md` trước, rồi cờ trong script.
+- Workflow Radar v2.9 áp dụng luật này qua cờ `readsDigits` trong `CONFIG.voices` của `flowbridge-policy-guard/scripts/gatekeeper_radar.js`: đối chiếu mọi số với bài gốc, chặn dạng chưa kiểm tra. Thêm giọng hoặc dạng số mới thì cập nhật `voice_registry.md` trước, rồi cờ trong script.
 
 ## Nhấn vào con số và dữ liệu
 - Con số đặt ở **cuối cụm câu** để giọng rơi và nhấn vào đó (viết bằng chữ hay chữ số tùy giọng, xem mục trên).
