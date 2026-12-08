@@ -1,9 +1,45 @@
-# KÊNH: radar-tai-chinh
+# KÊNH: radar-tai-chinh (Radar Tài Chính, bản tin tài chính hằng ngày)
 
-**Trạng thái: CHƯA KÍCH HOẠT.** Chưa có hồ sơ, `flowbridge-policy-guard` cũng chưa có profile cho kênh này. Nhận `channel_id: radar-tai-chinh` thì **dừng và hỏi**, không mượn số của kênh khác.
+- **Profile gatekeeper:** `radar` (`flowbridge-policy-guard/scripts/gatekeeper_radar.js`, chi tiết ở `flowbridge-policy-guard/references/radar.md`; nếu lệch nhau, làm theo policy-guard).
+- **Nhân vật (tầng 2):** không dùng nhân vật cố định. Hình bám chủ thể thật của tin ở Việt Nam và có người trưởng thành vô danh (quay xa, từ phía sau), không ai nói chuyện.
+- **Trạng thái:** chạy trong workflow n8n "Radar Tài Chính - Pipeline chính (v2.8)". Workflow có News Editor, Content Factory và Đạo diễn hình ảnh riêng, **chưa gọi skill này**. File này là hồ sơ kênh để tham chiếu và để nạp khi chuyển kênh sang chạy qua skill.
 
-## Cần có trước khi kích hoạt
-1. Cấu trúc cảnh (số cảnh, giây từng cảnh) và khoảng số từ.
-2. Giọng điệu, luật Scene 1, có nhân vật hay không (và nhân vật nào).
-3. Luật nội dung tài chính riêng của kênh (ví dụ cách nói về số liệu, cảnh báo rủi ro).
-4. Profile tương ứng trong `flowbridge-policy-guard` (thêm trước), rồi chép số vào đây.
+## Cấu trúc cảnh & số tiếng (voiceover do TTS đọc riêng, không theo độ dài clip)
+8 scene + 1 thẻ CTA cuối (ffmpeg, không tốn credit, do script tự thêm, LLM không viết).
+
+| # | role | Hình | Số tiếng chấp nhận (mục tiêu) | Prompt hình |
+| :---: | :--- | :--- | :---: | :---: |
+| 1 | `hook` | video | 18-28 (20-26) | 1 |
+| 2 | `context` | ảnh | 24-36 (26-34) | 2 |
+| 3 | `data` | ảnh | 22-34 (24-32) | 2 |
+| 4 | `mechanism` | video | 18-28 (20-26) | 1 |
+| 5 | `explain` | ảnh | 26-38 (28-36) | 2 |
+| 6 | `impact` | ảnh | 24-36 (26-34) | 2 |
+| 7 | `angle` | video | 16-28 (18-26) | 1 |
+| 8 | `takeaway` | ảnh | 18-30 (20-28) | 2 |
+
+Tổng 13 shot: 3 video và 10 ảnh (khoảng 30 credit Flow mỗi bản tin, hạn mức 50 credit mỗi ngày). Loại hình do script quyết định, không để LLM đổi.
+
+Với giọng `custom_nam_taichinh` (khoảng 5,2 tiếng/giây khi đọc), bản tin 190-230 tiếng dài khoảng 36-45 giây chưa tính nhịp nghỉ giữa scene. Số tiếng đếm theo tiếng đọc; con số viết bằng chữ số được quy đổi sang số tiếng đọc (`1.280` là 6 tiếng). Cách đếm xem `references/word_counting.md`.
+
+## Bản sắc
+- **Giọng điệu:** nam chuyên gia phân tích, điềm đạm, từng trải, chắc nhịp, nói kết luận trước lý do sau, không mỉa mai, không cảm thán, không xưng "tôi", không "các bạn". Dùng từ chỉ mức độ chắc chắn đúng chỗ (`thường`, `nhiều khả năng`, `chưa rõ`, `phụ thuộc vào`). Brief giọng ở `radar-voice-director/references/voice_brief.md`.
+- **Luật Scene 1 (hook):** vào thẳng vấn đề ngay câu đầu theo `narrativeAngle` (`shocking_number` ưu tiên khi bài có con số mạnh, rồi `paradox`, `warning`, `question`). Hook chỉ được dùng con số có trong bài gốc. Hình Scene 1 là một cảnh video có chuyển động rõ, cảnh đời thật bám tin (có thể kèm ẩn dụ, nhưng không ẩn dụ đơn độc).
+- **Luật nội dung tài chính:** chỉ báo cáo và phân tích, **không khuyến nghị mua/bán, không hứa lợi nhuận, không khẳng định tuyệt đối**. Chỉ dùng số liệu và sự kiện có trong bài gốc hoặc khối số liệu thị trường thật; giữ nguyên số, không tự tính, không đổi đơn vị. Nêu mốc thời gian của số liệu thị trường. Chỉ có tóm tắt RSS thì viết ngắn hơn và để duyệt tay.
+- **Khóa nhất quán (hình):** `STYLE_BIBLE` ghép vào mọi prompt sau khi đã kiểm tra: màu đổi theo xu hướng tin (`thayDoiNhanDinh`: bullish ấm vàng, bearish thép lạnh, neutral teal và hổ phách), sáng và rõ nét, cùng một tông cho cả video. `motif` tùy chọn, tối đa 3 shot. Ít nhất 6/13 shot có người vô danh, ít nhất 9/13 shot là hình trực tiếp bám tin (chi tiết ở `flowbridge-policy-guard/references/radar.md`). Số liệu hiện trên màn hình do hậu kỳ phủ lên (`stat`, tối đa 1 scene), prompt hình **không có chữ, số, logo**; scene ảnh có `stat` chừa khoảng trống phía trên khung.
+- **Prompt hình (Google Flow / Veo):** tiếng Anh, 25-45 từ, không từ cấm Flow, không từ khiến Veo tự sinh lời thoại (`speaking`, `narrator`, `news anchor`...), không người thật có tên, không trẻ em, máu, thuốc.
+
+## Thư viện kiểu hình (`format_id`) - chống nhàm (đề xuất, chưa nối vào workflow)
+Mỗi video chọn **một** kiểu, khác các kiểu trong `recent_formats` (xem `SKILL.md` Bước 2.5). Luật nội dung tài chính, luật bám tin và luật có người ở trên vẫn thắng mọi kiểu. Workflow hiện dùng `motif` để giữ chuỗi hình trong một video; muốn chống lặp **giữa các video** thì lưu thêm `format_id` vào Sheet và truyền `recent_formats` vào bước đạo diễn hình ảnh.
+
+| `format_id` | Kiểu hình |
+| :--- | :--- |
+| `rd-trading-floor` | Phòng giao dịch, nhà đầu tư nhìn bảng điện mờ từ phía sau |
+| `rd-skyline-dawn` | Đường chân trời đô thị lúc rạng sáng hoặc chạng vạng, chuyển động chậm |
+| `rd-commodity-macro` | Cận cảnh vật thể hàng hóa (thỏi vàng, thùng dầu, hạt cà phê) và cái cân |
+| `rd-logistics-port` | Cảng, tàu container, băng chuyền, chuỗi cung ứng |
+| `rd-vault-bank` | Quầy giao dịch ngân hàng, nhân viên đếm tiền, khách xếp hàng |
+| `rd-abstract-flow` | Dải sáng, hạt dữ liệu, đường biểu đồ trừu tượng không chữ |
+
+## Đầu ra bàn giao
+JSON theo schema của `flowbridge-policy-guard/references/radar.md` mục 4 (không phải 16 trường Flow SDK của các kênh khác): `scenes` (kèm `voiceoverTts`, `stat`, `shots`), `shotListJson`, `ttsScript`, `creditsNeeded`, `estDurationSec`, `articleOk`.

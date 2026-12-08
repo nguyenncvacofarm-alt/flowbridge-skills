@@ -18,7 +18,7 @@ video-production-engine/
     ├── vua-nam.md
     ├── tiktok-shop-affiliate.md  # reviewhub
     ├── healing-podcast.md        # podcast
-    └── radar-tai-chinh.md        # chưa kích hoạt
+    └── radar-tai-chinh.md        # hồ sơ kênh Radar (chạy trong workflow n8n riêng)
 ```
 
 Mỗi kênh chạy trong một container riêng và chỉ một kênh bật tại một thời điểm. Skill chỉ nạp file của kênh đang chạy (và nhân vật nó dùng), không đọc kênh khác.

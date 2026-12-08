@@ -1,6 +1,6 @@
 ---
 name: video-production-engine
-version: 1.4.1
+version: 1.4.2
 description: Động cơ đạo diễn và chuyển thể video đa kênh cho hệ sinh thái FlowBridge. Nhận đầu vào chuẩn hóa từ evidence-content-engine (Fact-Box, Angle, Hook), áp dụng bản sắc kênh, cấu trúc cảnh cố định & khoảng số từ (đồng bộ với flowbridge-policy-guard) từ hồ sơ riêng từng kênh trong channels/ (chỉ nạp đúng một kênh đang chạy), chọn kiểu hình chống nhàm theo từng kênh, khóa tỷ lệ 9:16, tách bạch chữ hậu kỳ khỏi prompt Google Flow, hỗ trợ chế độ Sửa cục bộ (Surgical Repair Mode) khi flowbridge-policy-guard trả lỗi và xuất chuẩn 16 trường Flow SDK.
 ---
 
@@ -18,7 +18,7 @@ Mỗi kênh chạy trong một container riêng và chỉ một kênh bật tạ
 - **Tầng 2 - Nhân vật dùng chung** (chỉ nạp khi file kênh yêu cầu): `characters/<tên>.md`. Hiện có `co-nam-review.md` (Cô Nấm Review, dùng cho `vua-nam` và `tiktok-shop-affiliate`).
 - **Tầng 3 - Hồ sơ kênh** (nạp đúng **một** file theo `channel_id`): `channels/<channel_id>.md` gồm cấu trúc cảnh cố định, khoảng số từ, giọng điệu, luật Scene 1, khóa tạo hình và thư viện kiểu hình (`format_id`). Bảng tra và luật nạp nằm ở `channels/README.md`.
 
-Thiếu `channel_id`, `channel_id` lạ hoặc kênh **Chưa kích hoạt** (hiện là `radar-tai-chinh`): **dừng và hỏi**, không mượn số của kênh khác.
+Thiếu `channel_id`, `channel_id` lạ hoặc kênh **Chưa kích hoạt** (hiện không còn kênh nào): **dừng và hỏi**, không mượn số của kênh khác.
 
 ---
 

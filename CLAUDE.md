@@ -1,8 +1,8 @@
 # Hướng dẫn cho Claude khi làm việc với repo này
 
-Repo chứa 7 skill cho dây chuyền làm video AI FlowBridge (n8n).
+Repo chứa 8 skill cho dây chuyền làm video AI FlowBridge (n8n).
 Dây chuyền chính (5 khâu): `content-planner-engine` → `evidence-content-engine` → `viral-hook-architect` → `video-production-engine` → `flowbridge-policy-guard`.
-Hai skill đứng riêng: `tiktok-shop-win-products` (chọn sản phẩm TikTok Shop cho reviewhub) và `podcast-idea-engine` (đề tài cho kênh podcast).
+Ba skill đứng riêng: `tiktok-shop-win-products` (chọn sản phẩm TikTok Shop cho reviewhub), `podcast-idea-engine` (đề tài cho kênh podcast) và `radar-voice-director` (giọng đọc kênh Radar Tài Chính).
 Xem `README.md` (danh sách, phiên bản) và `CHANGELOG.md` (lịch sử) khi cần, không đọc toàn bộ repo nếu việc chỉ liên quan một skill.
 
 ## Người dùng

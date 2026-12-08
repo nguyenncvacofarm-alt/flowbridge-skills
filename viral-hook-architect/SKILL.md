@@ -1,6 +1,6 @@
 ---
 name: viral-hook-architect
-version: 2.3.2
+version: 2.3.3
 description: Trạm chế tác Hook 3 giây đầu đa tầng (4-Layer 3-Second Retention Engine) nằm giữa evidence-content-engine và video-production-engine trong hệ sinh thái flowbridge-skills. Tích hợp vòng lặp học từ chỉ số retention thực tế (winning_hooks), khóa chống lặp (used_hooks & hook_signature), đồng bộ 4 tầng tín hiệu (Voice TTS + Thumbnail Text + Visual Cue khung dọc 9:16 liền mạch + Audio SFX Cue), lọc công thức theo bản sắc từng kênh và xuất JSON chuẩn bàn giao sang video-production-engine.
 ---
 

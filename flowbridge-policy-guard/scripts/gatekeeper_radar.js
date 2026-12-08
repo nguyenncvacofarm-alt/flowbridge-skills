@@ -1,0 +1,339 @@
+/**
+ * NODE: Radar Gatekeeper (v1.2) - nguon chuan trong flowbridge-policy-guard (doi TTS_HOST / RENDER_HOST thanh dia chi that khi dan vao n8n) - kenh radar_tai_chinh (Radar Tai Chinh)
+ * Thay cho node "Parse + chuan bi script TTS". Kiem tra ban tin 8 scene do LLM viet, roi:
+ *   PASS  -> xuat scenes + shotList + ttsScript (nhu node Parse cu, de cac node phia sau chay y nhu cu)
+ *   FAIL  -> needs_repair=true + repair_prompt (n8n: IF -> LLM Sua ban tin -> quay lai node nay)
+ *   FAIL sau 2 lan sua -> throw Error (khong render video loi, tranh ton credit)
+ * Vong lap dem so lan chay bang $runIndex (lan 0 = tu Content Factory, lan 1-2 = sau Repair).
+ * Giong noi do VieNeuTTS doc rieng, nen so tu moi scene theo ban tin, KHONG tinh theo do dai clip Flow.
+ */
+
+// ============ CAU HINH KENH ============
+const CONFIG = {
+  // Chọn giọng đọc: đổi voiceKey thành 'nam' hoặc 'co'. Thêm giọng mới thì thêm 1 dòng vào voices.
+  voiceKey: 'nam',
+  // readsDigits: giong da duoc chu kenh xac nhan doc dung chu so kieu Viet (1,25%  1.280  18.500 ty). rate: tieng/giay khi dang doc (de uoc luong thoi luong).
+  // Giong 'co' chua do toc do va chua kiem tra chu so: giu muc cu, coi nhu khong doc duoc chu so.
+  voices: {
+    nam: { id: 'custom_nam_taichinh', readsDigits: true, rate: 5.2 },
+    co:  { id: 'custom_co_tai_chinh', readsDigits: false, rate: 3.4 },
+  },
+  ttsEndpoint: 'http://TTS_HOST:8090/tts',
+  renderEndpoint: 'http://RENDER_HOST:8091/render',
+  channelName: 'Radar Tài Chính',
+  fps: 30,
+  ctaText: 'Radar Tài Chính. Theo dõi để không bao giờ bị bất ngờ.',
+  creditPerVideoClip: 10,   // Veo 3.1 Lite 720p; sua theo so credit Flow hien thi
+  dailyCredits: 50,
+  maxRepairs: 2,
+};
+const VOICE = CONFIG.voices[CONFIG.voiceKey] || CONFIG.voices.nam;
+const VOICE_ID = VOICE.id;
+const READS_DIGITS = !!VOICE.readsDigits;
+
+// Style bible ghep vao MOI prompt hinh sau khi da kiem tra (nen khong bi quet tu cam).
+const STYLE_BASE = 'Vertical 9:16. Cinematic financial news photography, crisp sharp focus, rich natural colors, high contrast, clean uncluttered composition, no text, no logos, no watermark.';
+// Mau theo xu huong tin (thayDoiNhanDinh), cung mot tong cho ca video, moi ngay mot sac thai. Ta mau mong muon bang chu tich cuc.
+const STYLE_MOOD = {
+  bullish: 'Warm golden daylight with fresh green and amber accents, bright optimistic mood',
+  bearish: 'Cool steel-grey daylight with amber and muted red accents, tense overcast mood',
+  neutral: 'Bright natural daylight with balanced white balance and clean teal and warm amber color contrast',
+};
+const styleFor = (m) => `${STYLE_MOOD[m] || STYLE_MOOD.neutral}. ${STYLE_BASE}`;
+let STYLE_BIBLE = styleFor('neutral');
+
+// role -> loai hinh, khoang so tu CHAP NHAN (muc tieu trong prompt hep hon 2 tu moi phia), so prompt hinh
+const PLAN = {
+  hook:      { kind: 'video', words: [18, 28], prompts: 1 },
+  context:   { kind: 'image', words: [24, 36], prompts: 2 },
+  data:      { kind: 'image', words: [22, 34], prompts: 2 },
+  mechanism: { kind: 'video', words: [18, 28], prompts: 1 },
+  explain:   { kind: 'image', words: [26, 38], prompts: 2 },
+  impact:    { kind: 'image', words: [24, 36], prompts: 2 },
+  angle:     { kind: 'video', words: [16, 28], prompts: 1 },
+  takeaway:  { kind: 'image', words: [18, 30], prompts: 2 },
+};
+const ROLES = Object.keys(PLAN);
+
+// Ten rieng / viet tat duoc phep giu nguyen chu trong voiceover (bang PRON ben duoi doi sang cach doc cho TTS)
+const ALLOWED_TOKENS = ['VN-Index', 'VNINDEX', 'VN30', 'HOSE', 'HNX', 'UPCoM', 'GDP', 'CPI', 'PMI', 'ETF', 'USD', 'VND', 'BTC', 'FED', 'OPEC', 'IMF', 'SJC', 'NHNN'];
+const PRON = [
+  [/%/g, ' phần trăm'], [/\bNHNN\b/g, 'Ngân hàng Nhà nước'], [/\bUSD\b/g, 'đô la Mỹ'], [/\bVND\b/g, 'đồng'], [/\bGDP\b/g, 'gi đi pi'],
+  [/\bCPI\b/g, 'xi pi ai'], [/\bETF\b/g, 'i ti ép'], [/\bBTC\b/g, 'Bitcoin'],
+];
+
+// Tu cam trong voiceover: loi khuyen dau tu, hua hen loi nhuan, kich cau, giong "ban hang"
+const BANNED_VI = [
+  'mua ngay', 'bán ngay', 'nên mua', 'nên bán', 'khuyến nghị mua', 'khuyến nghị bán', 'hãy mua', 'hãy bán',
+  'chắc chắn tăng', 'chắc chắn giảm', 'chắc chắn thắng', 'đảm bảo lợi nhuận', 'đảm bảo lãi', 'cam kết lợi nhuận', 'cam kết',
+  'làm giàu nhanh', 'lãi khủng', 'x2 tài khoản', 'siêu lợi nhuận', 'không thể bỏ lỡ', 'đừng bỏ lỡ', 'bấm ngay', 'chốt đơn',
+  'siêu phẩm', 'chân ái', 'xịn sò', 'nghe nói', 'nha', 'nhé', 'ạ', 'các bạn', 'xin chào',
+  // khang dinh tuyet doi / loi khuyen dau tu (compliance_profiles.md muc 2 cua evidence-content-engine)
+  'chắc chắn sinh lời', 'chắc chắn có lãi', 'không có rủi ro', 'cơ hội đổi đời', 'kèo chắc thắng', 'tuyệt đối an toàn',
+  'không thể sai', 'một trăm phần trăm', 'nên đầu tư', 'nên nắm giữ', 'nên cắt lỗ', 'cứ mua', 'cứ bán',
+];
+// Tu cam trong prompt hinh (Google Flow / Veo safety) + tu khien Veo tu sinh loi thoai
+const BANNED_FLOW_EN = [
+  'medicine', 'drug', 'cure', 'healing', 'patient', 'hospital', 'blood', 'disease', 'tumor', 'cancer', 'supplement', 'pill',
+  'capsule', 'child', 'kid', 'baby', 'pregnant', 'bare skin', 'cleavage', 'tight outfit', 'nude', 'naked', 'sexy', 'violence',
+  'celebrity', 'trademark', 'logo',
+];
+const SPEECH_EN = ['speaking', 'talking', 'saying', 'says', 'narrator', 'news anchor', 'interview', 'lip sync', 'dialogue'];
+const VI_CHARS = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
+
+// ============ TIEN ICH ============
+const input = $input.first()?.json ?? {};
+const retry = Number($runIndex) || 0;
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const hasWord = (text, kw) => new RegExp(`(^|[^\\p{L}\\p{N}])${esc(kw)}($|[^\\p{L}\\p{N}])`, 'u').test(text);
+const countWords = (s) => String(s || '').trim().split(/\s+/).filter(Boolean).length;
+
+// --- So lieu dang chu so (chi giong READS_DIGITS). Dinh dang Viet: 1.280 (cham nghin), 1,25 (phay thap phan), 1,25% ---
+const NUMRE = /(?<![\p{L}\p{N}.,])(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d+))?(%)?/gu;
+function intSyl(n) {                       // so tieng khi doc so nguyen n
+  if (n === 0) return 1;
+  const g = [];
+  while (n) { g.push(n % 1000); n = Math.floor(n / 1000); }
+  let t = 0;
+  for (let i = g.length - 1; i >= 0; i--) {
+    const v = g[i]; if (!v) continue;
+    const a = Math.floor(v / 100), b = Math.floor(v / 10) % 10, c = v % 10, first = i === g.length - 1;
+    if (a || !first) t += 2;
+    if (b === 0) t += (c ? 1 : 0) + (c && (a || !first) ? 1 : 0);
+    else if (b === 1) t += 1 + (c ? 1 : 0);
+    else t += 2 + (c ? 1 : 0);
+    if (i >= 1) t += 1;                    // nghin, trieu, ty
+  }
+  return t;
+}
+// dem so tieng khi doc: moi con so duoc quy doi sang so tieng doc uoc tinh
+const countRead = (s) => {
+  const t = String(s || '').replace(NUMRE, (m, ip, dp, pct) => ' ' + Array(intSyl(parseInt(ip.replace(/\./g, ''), 10)) + (dp ? 1 + dp.length : 0) + (pct ? 2 : 0)).fill('x').join(' ') + ' ');
+  return countWords(t);
+};
+const canon = (ip, dp) => ip.replace(/\./g, '') + (dp ? '.' + dp : '');   // dinh dang Viet -> so chuan
+// Tap so co trong bai goc, chap nhan ca cach viet My (1,280.5) lan Viet (1.280,5)
+function articleNumbers(text) {
+  const out = new Set();
+  (String(text).match(/\d[\d.,]*\d|\d/g) || []).forEach((tok) => {
+    const digits = tok.replace(/[.,]/g, ''); out.add(digits);
+    out.add(tok.replace(/,/g, ''));                          // kieu My: dau phay la nghin
+    out.add(tok.replace(/\./g, '').replace(',', '.'));      // kieu Viet
+  });
+  return out;
+}
+const head3 = (s) => String(s || '').toLowerCase().replace(/[^\p{L}\s]/gu, '').split(/\s+/).filter(Boolean).slice(0, 3).join(' ');
+const grams = (t) => {
+  const w = String(t).toLowerCase().replace(/[^\p{L}\s]/gu, '').split(/\s+/).filter(Boolean);
+  const s = new Set();
+  for (let i = 0; i < w.length - 2; i++) s.add(w.slice(i, i + 3).join(' '));
+  return s;
+};
+const jaccard = (a, b) => { let i = 0; a.forEach((x) => { if (b.has(x)) i++; }); return i / (a.size + b.size - i || 1); };
+// Giong doc duoc chu so thi giu nguyen dau % (da kiem tra doc dung), cac viet tat van doi theo PRON
+const PRON_ACTIVE = READS_DIGITS ? PRON.filter(([re]) => re.source !== '%') : PRON;
+const tts = (t) => PRON_ACTIVE.reduce((s, [re, rep]) => s.replace(re, rep), String(t)).replace(/\s+/g, ' ').trim();
+
+// Bai goc (de kiem tra so lieu stat co that) va tin duoc chon
+let article = '', chosen = {}, pickReason = '';
+try {
+  let ex;
+  try { ex = $('Chuẩn bị dữ liệu thị trường thật [RADAR]').first().json; } catch (e) { ex = $('Trích nội dung bài [RADAR]').first().json; }
+  article = String(ex.data || ''); chosen = ex.chosen || {}; pickReason = ex.pickReason || '';
+} catch (e) { /* chay rieng le thi bo qua */ }
+const articleFlat = article.replace(/\s+/g, '');
+const articleNums = articleNumbers(article);
+let articleOk = true;
+try { articleOk = $('Trích nội dung bài [RADAR]').first().json.articleOk !== false; } catch (e) { /* chay rieng le */ }
+
+// ============ 1. TACH JSON ============
+const rawText = String(input.output ?? input.text ?? '').trim();
+function extractJson(t) {
+  const s = t.replace(/```json|```/gi, '').trim();
+  const a = s.indexOf('{'), b = s.lastIndexOf('}');
+  if (a < 0 || b <= a) return null;
+  try { return JSON.parse(s.slice(a, b + 1)); } catch (e) { return null; }
+}
+const errors = [];
+const parsed = rawText ? extractJson(rawText) : null;
+if (!rawText) errors.push('LLM không trả về nội dung (có thể lỗi API).');
+else if (!parsed) errors.push('Đầu ra không phải JSON hợp lệ (phải bắt đầu bằng { và kết thúc bằng }).');
+
+let scenes = [];
+let content = {};
+if (parsed) {
+  content = parsed;
+  STYLE_BIBLE = styleFor(parsed.thayDoiNhanDinh);
+
+  // ============ 2. SCENES ============
+  const arr = Array.isArray(parsed.scenes) ? parsed.scenes : [];
+  if (arr.length !== ROLES.length) errors.push(`Cần đúng ${ROLES.length} scene theo thứ tự ${ROLES.join(', ')}, hiện có ${arr.length}.`);
+
+  let statCount = 0;
+  scenes = ROLES.map((role, i) => {
+    const n = i + 1, plan = PLAN[role], src = arr[i] || {};
+    const perr = [];
+    if (src.role && src.role !== role) perr.push(`role phải là "${role}" (đang là "${src.role}")`);
+
+    // --- voiceover ---
+    const voiceover = String(src.voiceover || '').replace(/["“”\n\r]/g, ' ').replace(/\s+/g, ' ').trim();
+    let wc = 0;
+    if (!voiceover) perr.push('Thiếu voiceover');
+    else {
+      wc = READS_DIGITS ? countRead(voiceover) : countWords(voiceover);
+      const [lo, hi] = plan.words;
+      if (wc < lo) perr.push(`Thiếu ${lo - wc} từ (hiện ${wc}, cần ${lo}-${hi})`);
+      if (wc > hi) perr.push(`Thừa ${wc - hi} từ (hiện ${wc}, cần ${lo}-${hi})`);
+      let probe = voiceover;
+      ALLOWED_TOKENS.forEach((t) => { probe = probe.split(t).join(' '); });
+      if (!READS_DIGITS) {
+        if (/[0-9%$€£&@#*+\/\\=<>]/.test(probe)) perr.push('Voiceover có chữ số hoặc ký hiệu, phải viết thành chữ (ví dụ "ba phẩy hai phần trăm")');
+      } else {
+        // Chi cho phep dang da kiem tra: so khong am, 1.280 va 1,25, % lien sau so. Dang khac viet bang chu.
+        const rest = probe.replace(NUMRE, ' ');
+        if (/[$€£&@#*+\/\\=<>]/.test(rest) || /%/.test(rest)) perr.push('Có ký hiệu không được phép ($ € & @ # * + / = <>; % chỉ được đứng liền sau số)');
+        const unusual = /(^|[\s(])[-–−]\s?\d/.test(probe) || /\d\s?[-–−]\s?\d/.test(probe) || /\d/.test(rest)
+          || [...probe.matchAll(NUMRE)].some((m) => !m[1].includes('.') && m[1].length >= 4);
+        if (unusual) {
+          perr.push('Số viết dạng chưa kiểm tra giọng đọc (số âm, khoảng, năm, ngày, thập phân bằng dấu chấm, số từ nghìn trở lên thiếu dấu chấm nghìn): viết dạng đó bằng chữ, hoặc dùng đúng 1.280 và 1,25%');
+        }
+        // Toàn vẹn số liệu: mọi số trong lời đọc phải có trong bài gốc hoặc dữ liệu thị trường (trừ số đếm nhỏ 0-10)
+        if (article) {
+          const bad = [];
+          for (const m of probe.matchAll(NUMRE)) {
+            const c = canon(m[1], m[2]);
+            if (/^(10|\d)$/.test(c) && !m[3]) continue;
+            if (!articleNums.has(c)) bad.push(m[0].trim());
+          }
+          if (bad.length) perr.push(`Số [${[...new Set(bad)].join(', ')}] không có trong bài gốc hoặc dữ liệu thị trường: dùng đúng số trong bài, không tự tính, không đổi đơn vị`);
+        }
+      }
+      const acr = probe.match(/\b[A-Z]{2,}\b/g);
+      if (acr) perr.push(`Voiceover có chữ viết tắt lạ [${[...new Set(acr)].join(', ')}], viết thành chữ hoặc dùng tên thông dụng`);
+      if (/!/.test(voiceover)) perr.push('Giọng lạnh, không dùng dấu chấm than');
+      if (/[()\[\]{}]/.test(voiceover) || /\p{Extended_Pictographic}/u.test(voiceover)) perr.push('Voiceover không được có ngoặc, chỉ dẫn sân khấu hoặc emoji');
+      const low = voiceover.toLowerCase();
+      const hit = BANNED_VI.filter((w) => hasWord(low, w));
+      if (hit.length) perr.push(`Có từ cấm (lời khuyên đầu tư / kích cầu / giọng bán hàng): [${hit.join(', ')}]`);
+    }
+
+    // --- stat (con so hien tren man hinh) ---
+    let stat = null;
+    if (src.stat) {
+      statCount++;
+      const val = String(src.stat.value || '').trim();
+      const label = String(src.stat.label || '').trim();
+      const toks = val.match(/\d+(?:[.,]\d+)?/g);
+      if (!val || !toks) perr.push('stat.value phải chứa chữ số đúng như trong bài gốc');
+      else if (article && !toks.every((t) => articleFlat.includes(t) || articleFlat.includes(t.replace(',', '.')) || articleFlat.includes(t.replace('.', ',')))) {
+        perr.push(`stat "${val}" không có trong bài gốc, bỏ stat hoặc dùng đúng số trong bài`);
+      } else if (countWords(label) > 4) perr.push('stat.label tối đa 4 từ');
+      else stat = { value: val, label };
+    }
+
+    // --- visual (prompt hinh tieng Anh) ---
+    let vis = Array.isArray(src.visual) ? src.visual : (src.visual ? [src.visual] : []);
+    vis = vis.map((p) => String(p).replace(/\s+/g, ' ').trim()).filter(Boolean);
+    if (vis.length !== plan.prompts) perr.push(`Scene ${plan.kind === 'video' ? 'video cần đúng 1' : 'ảnh cần đúng 2'} prompt hình trong "visual" (hiện ${vis.length})`);
+    vis.forEach((p, k) => {
+      const tag = `visual[${k}]`;
+      const pl = p.toLowerCase();
+      if (VI_CHARS.test(p)) perr.push(`${tag} phải bằng tiếng Anh, không chứa chữ tiếng Việt có dấu`);
+      if (countWords(p) > 35) perr.push(`${tag} dài ${countWords(p)} từ, tối đa 35`);
+      const hitF = BANNED_FLOW_EN.filter((w) => new RegExp(`\\b${esc(w)}\\b`, 'i').test(pl));
+      if (hitF.length) perr.push(`${tag} dính từ cấm Google Flow [${hitF.join(', ')}] -> đổi sang hình ẩn dụ khác`);
+      const hitS = SPEECH_EN.filter((w) => new RegExp(`\\b${esc(w)}\\b`, 'i').test(pl));
+      if (hitS.length) perr.push(`${tag} có từ khiến Veo tự sinh lời thoại [${hitS.join(', ')}] -> giọng đọc do TTS, hình không có người nói`);
+    });
+
+    const shots = vis.slice(0, plan.prompts).map((p, k) => ({ sceneId: n, shot: k + 1, kind: plan.kind, prompt: `${p.replace(/[.\s]+$/, '')}. ${STYLE_BIBLE}` }));
+    return { id: n, role, kind: plan.kind, voiceover, voiceoverTts: tts(voiceover), syllables: wc, stat, shots, parseErrors: perr };
+  });
+  if (statCount > 1) errors.push('Chỉ được tối đa 1 scene có stat (con số nổi bật nhất).');
+  scenes.forEach((s) => s.parseErrors.forEach((e) => errors.push(`Scene ${s.id} (${s.role}): ${e}`)));
+
+  // ============ 3. METADATA ============
+  if (!String(parsed.tieuDeSEO || '').trim()) errors.push('Thiếu tieuDeSEO.');
+  const th = countWords(parsed.tieuDeThumbnail);
+  if (!th || th > 8) errors.push(`tieuDeThumbnail có ${th} từ, cần 1 đến 8 từ.`);
+  if (!Array.isArray(parsed.hashtags) || !parsed.hashtags.length) errors.push('hashtags phải là mảng không rỗng.');
+  if (!['question', 'shocking_number', 'paradox', 'warning'].includes(parsed.narrativeAngle)) errors.push('narrativeAngle phải là question, shocking_number, paradox hoặc warning.');
+  if (!['bullish', 'bearish', 'neutral'].includes(parsed.thayDoiNhanDinh)) errors.push('thayDoiNhanDinh phải là bullish, bearish hoặc neutral.');
+
+  // ============ 4. CHONG LAP VOI BAN TIN GAN DAY ============
+  const allVo = scenes.map((s) => s.voiceover).join(' ');
+  if (scenes.length && allVo.trim()) {
+    const sd = $getWorkflowStaticData('global');
+    const recent = Array.isArray(sd.radarRecent) ? sd.radarRecent : [];
+    const maxSim = Math.max(0, ...recent.map((x) => jaccard(grams(allVo), grams(x.text || ''))));
+    if (maxSim > 0.18) errors.push(`Trùng lặp ${Math.round(maxSim * 100)}% với bản tin gần đây, viết lại theo hướng khác.`);
+    const h1 = head3(scenes[0].voiceover);
+    if (h1 && recent.some((x) => x.s1_head === h1)) errors.push('Scene 1: cách mở đầu trùng một bản tin gần đây.');
+  }
+}
+
+// ============ 5. KET QUA ============
+const ok = errors.length === 0;
+const needsRepair = !ok && retry < CONFIG.maxRepairs;
+if (!ok && !needsRepair) {
+  throw new Error(`Bản tin không đạt sau ${CONFIG.maxRepairs} lần sửa, cần soát lại thủ công:\n- ${errors.slice(0, 12).join('\n- ')}`);
+}
+
+if (!ok) {
+  const repairPrompt = [
+    '## NHIỆM VỤ PHẪU THUẬT CỤC BỘ (SURGICAL REPAIR - KÊNH RADAR TÀI CHÍNH)',
+    'Chỉ sửa đúng scene hoặc trường có tên trong danh sách lỗi. GIỮ NGUYÊN từng chữ của mọi scene và trường đã đạt chuẩn.',
+    `Tin gốc: ${chosen.title || '(không rõ)'}`,
+    `Khoảng số tiếng voiceover (con số tính theo số tiếng đọc): ${ROLES.map((r) => `${r} ${PLAN[r].words[0]}-${PLAN[r].words[1]}`).join(', ')}.`,
+    'Scene video (hook, mechanism, angle) có đúng 1 prompt hình; scene ảnh có đúng 2 prompt hình. Prompt hình bằng tiếng Anh, không có người nói, không chữ, không logo.',
+    READS_DIGITS
+      ? 'Số liệu trong voiceover: chữ số kiểu Việt (1.280, 1,25%) cho số không âm; số âm, năm, khoảng, ngày viết bằng chữ. Chỉ dùng số liệu có trong bài gốc, giữ nguyên số.'
+      : 'Số liệu trong voiceover viết bằng chữ; chỉ dùng số liệu có trong bài gốc.',
+    '## BẢN TRƯỚC (JSON)',
+    rawText ? rawText.slice(0, 7000) : '(trống)',
+    '## DANH SÁCH LỖI BẮT BUỘC SỬA',
+    ...errors.map((e) => `- ${e}`),
+    'Trả về TOÀN BỘ JSON hoàn chỉnh cùng schema, bắt đầu bằng { và kết thúc bằng }.',
+  ].join('\n');
+  return [{ json: { needs_repair: true, parse_status: 'FAIL', parse_errors: errors, retry_count: retry, repair_prompt: repairPrompt } }];
+}
+
+// PASS: dong goi dau ra giong node Parse cu
+scenes.push({ id: scenes.length + 1, role: 'cta', kind: 'endcard', voiceover: CONFIG.ctaText, voiceoverTts: tts(CONFIG.ctaText), syllables: READS_DIGITS ? countRead(CONFIG.ctaText) : countWords(CONFIG.ctaText), stat: null, shots: [], parseErrors: [] });
+scenes.forEach((s) => delete s.parseErrors);
+const shotList = scenes.flatMap((s) => s.shots);
+const videoClips = shotList.filter((x) => x.kind === 'video').length;
+const images = shotList.filter((x) => x.kind === 'image').length;
+const creditsNeeded = videoClips * CONFIG.creditPerVideoClip;
+const warnings = [];
+if (!articleOk) warnings.push('chỉ có tóm tắt RSS, không tải được bài gốc: cần duyệt tay');
+if (creditsNeeded > CONFIG.dailyCredits) warnings.push(`cần ${creditsNeeded} credit > ${CONFIG.dailyCredits} credit/ngày`);
+else if (creditsNeeded + CONFIG.creditPerVideoClip > CONFIG.dailyCredits) warnings.push(`chỉ còn ${CONFIG.dailyCredits - creditsNeeded} credit dự phòng`);
+
+// ghi nho de chong lap lan sau (chi luu khi chay that/production)
+try {
+  const sd = $getWorkflowStaticData('global');
+  const recent = Array.isArray(sd.radarRecent) ? sd.radarRecent : [];
+  sd.radarRecent = [{ s1_head: head3(scenes[0].voiceover), text: scenes.slice(0, -1).map((s) => s.voiceover).join(' ') }, ...recent].slice(0, 30);
+} catch (e) { /* khong co static data khi test thu cong */ }
+
+const totalSyl = scenes.reduce((a, s) => a + s.syllables, 0);
+const { scenes: _drop, ...rest } = content;
+const jobId = 'radar_' + new Date().toISOString().slice(0, 10).replace(/-/g, '');
+return [{
+  json: {
+    ...rest,
+    scenes, scenesJson: JSON.stringify(scenes), shotListJson: JSON.stringify(shotList),
+    styleBible: STYLE_BIBLE,
+    videoClips, images, creditsNeeded,
+    banTin60s: scenes.map((s) => s.voiceover).join(' '),
+    ttsScript: scenes.map((s) => s.voiceoverTts).join(' '),
+    estDurationSec: Math.round(totalSyl / (VOICE.rate || 3.4)),
+    articleOk, voiceReadsDigits: READS_DIGITS,
+    scriptWarnings: warnings.join(' | '),
+    needs_repair: false, parse_status: 'PASS', parse_errors: [], retry_count: retry,
+    sourceTitle: chosen.title || '', sourceLink: chosen.link || '', pickReason,
+    jobId, voiceId: VOICE_ID, voiceKey: CONFIG.voiceKey, ttsEndpoint: CONFIG.ttsEndpoint, renderEndpoint: CONFIG.renderEndpoint,
+    channelName: CONFIG.channelName, fps: CONFIG.fps, generatedAt: new Date().toISOString(),
+  },
+}];
