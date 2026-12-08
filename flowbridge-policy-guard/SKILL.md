@@ -1,6 +1,6 @@
 ---
 name: flowbridge-policy-guard
-version: 3.10.0
+version: 3.11.0
 description: Master policy guardrail, dynamic word-count controller, and surgical self-healing editor for AI video scripts and FlowBridge prompts across all channels (Vua Nam, Co Nam Review, Healing Podcast, TikTok Shop, Radar Tai Chinh). Use when generating, auditing, or repairing multi-scene video scripts (4s/6s/8s/10s), enforcing Google Flow and TikTok Shop compliance, preventing word-count overflow, locking per-video outfit/identity, or building n8n Gatekeeper, Hook Matrix, and Repair nodes.
 ---
 

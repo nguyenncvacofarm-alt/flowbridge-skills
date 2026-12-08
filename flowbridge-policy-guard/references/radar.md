@@ -1,6 +1,6 @@
 # Kênh `radar` (Radar Tài Chính): hồ sơ trong policy-guard
 
-Đọc file này khi viết, kiểm tra hoặc sửa bản tin Radar, hoặc khi dựng/sửa các node n8n của kênh. Script kiểm tra: `scripts/gatekeeper_radar.js` (v1.3). Workflow tham chiếu: "Radar Tài Chính - Pipeline chính (v2.9 sheet map cố định)". Giọng đọc và sổ giọng: skill `radar-voice-director`.
+Đọc file này khi viết, kiểm tra hoặc sửa bản tin Radar, hoặc khi dựng/sửa các node n8n của kênh. Script kiểm tra: `scripts/gatekeeper_radar.js` (v1.3). Workflow tham chiếu: "Radar Tài Chính - Pipeline chính (v3.0 sheet map cố định)". Giọng đọc và sổ giọng: skill `radar-voice-director`.
 
 > Nguồn chuẩn cho cấu trúc 8 scene và khoảng số tiếng của Radar là **file này và `scripts/gatekeeper_radar.js`**. `video-production-engine/channels/radar-tai-chinh.md` chép lại các số này.
 
@@ -30,6 +30,21 @@
 
 ## Viết lời: mở, thân, kết
 Một câu hỏi, một luận điểm, tám scene nối liền. Scene 1 nói rõ chuyện gì vừa xảy ra; scene 2 đặt câu hỏi và trả lời ngắn; scene 8 mở bằng "Tóm lại," và nêu tín hiệu theo dõi.
+
+## Biên tập phản biện (workflow v3.0)
+Node nằm giữa Content Factory và Gatekeeper, đọc như người nghe một lần rồi sửa lời. Prompt:
+```
+Bạn là biên tập viên khó tính của bản tin tài chính "Radar Tài Chính". Bạn nhận BÀI PHÂN TÍCH và BẢN TIN JSON 8 scene. Đọc lời đọc như một người nghe bình thường, không học tài chính, chỉ nghe một lần, rồi sửa lời.
+KIỂM:
+1. Sau scene 1 có biết ai vừa làm gì không?
+2. Có câu nào tối nghĩa, "đây/điều này" không rõ chỉ gì, thuật ngữ chưa giải thích không?
+3. Các scene có nối đúng nguyên nhân và kết quả không, từ chuyển ý có đúng không?
+4. Scene 8 có trả lời đúng câu hỏi ở scene 2 không?
+5. Có câu chung chung bỏ đi mà bản tin không mất gì không? Thay bằng dữ kiện trong bài.
+6. Con số có mốc thời gian và đúng như PHIẾU SỰ THẬT không?
+LUẬT SỬA: chỉ sửa "voiceover" (và "visual" nếu ý scene đổi). Giữ nguyên cấu trúc JSON, 8 scene, role, stat, mọi trường khác. Không thêm số liệu, tên hay sự kiện ngoài bài phân tích. Không khuyến nghị mua bán. Số tiếng mỗi scene: hook 20-26, context 26-34, data 24-32, mechanism 20-26, explain 28-36, impact 26-34, angle 18-26, takeaway 20-28. Xen câu ngắn 4-7 tiếng với câu 9-14 tiếng. Câu đã tốt thì giữ nguyên.
+Chỉ trả về JSON hoàn chỉnh, bắt đầu bằng { và kết thúc bằng }.
+```
 
 ## 2. Cấu trúc 8 scene (thứ tự cố định)
 | # | role | Hình | Số tiếng mục tiêu | Số tiếng chấp nhận | Prompt hình |
@@ -99,7 +114,8 @@ Schema JSON bắt buộc: {
 Tổng khoảng 190-230 từ. KHÔNG viết CTA/kêu gọi theo dõi (hệ thống tự thêm).
 
 PHONG CÁCH LỜI ĐỌC (giọng nam trầm, điềm đạm, từng trải như một nhà phân tích kỳ cựu):
-- Câu ngắn đến vừa (đa số 8-16 từ), mỗi câu một ý, có chủ ngữ rõ. Nói kết luận trước, lý do sau. Tám scene là MỘT câu chuyện liền mạch: mỗi scene nối tiếp scene trước bằng từ chuyển ý tự nhiên (cụ thể là, nguyên nhân là, điều này khiến, tuy vậy, tóm lại), không viết thành các câu khẩu hiệu rời nhau, không đổi chủ đề giữa chừng. Thuật ngữ khó thì giải thích ngay bằng lời thường. Không mỉa mai, không cảm thán, không "xin chào", không "các bạn", không dấu chấm than, không xưng "tôi".
+- Xen kẽ câu ngắn (4-7 tiếng) và câu vừa (9-14 tiếng), mỗi câu một ý, có chủ ngữ rõ. Nói kết luận trước, lý do sau. Tám scene là MỘT câu chuyện liền mạch; chỉ dùng từ chuyển ý khi đúng quan hệ với câu trước, không mở scene bằng "Cụ thể," rồi hỏi. Không mỉa mai, không cảm thán, không "xin chào", không "các bạn", không dấu chấm than, không xưng "tôi".
+- Viết cho người không học tài chính: thuật ngữ (biên lãi, chi phí vốn, tiền gửi không kỳ hạn...) phải giải thích bằng lời thường ngay lần đầu, ví dụ "biên lãi, tức phần chênh giữa lãi cho vay và lãi trả người gửi". Không dùng "đây", "đầu ra", "đầu vào" khi chưa nói rõ là gì. Mỗi con số đi kèm mốc thời gian nếu đầu vào có. Ý nào nói là được gợi ý hay dự báo thì nói ai gợi ý; không rõ ai thì bỏ. Không đưa khái niệm mới vào scene 8.
 - Dùng từ chỉ mức độ chắc chắn đúng chỗ: "thường", "nhiều khả năng", "chưa rõ", "phụ thuộc vào". Dám nói điều chưa biết. Không khẳng định tuyệt đối, không dự đoán chắc chắn.
 - Số liệu trong voiceover viết bằng CHỮ SỐ kiểu Việt: dấu chấm ngăn nghìn, dấu phẩy thập phân, dấu % viết liền sau số (ví dụ: 1,25%, 1.280 điểm, 18.500 tỷ đồng). Chỉ dùng số không âm. Số âm, năm, khoảng số, ngày tháng viết bằng CHỮ (ví dụ: giảm ba phẩy hai phần trăm, từ năm đến bảy phiên), hoặc tránh nêu. Số đếm nhỏ từ một đến mười viết bằng chữ. Không dùng ký hiệu khác ($, +, /, =). Giữ đúng con số như trong bài gốc, không tự tính, không đổi đơn vị. Mỗi câu chỉ một con số chính, đặt ở cuối cụm câu. Khi nêu số liệu thị trường, nói rõ mốc thời gian đúng như đầu vào cho biết (phiên gần nhất, trong bảy ngày). Tên riêng và viết tắt (VN-Index, Fed) giữ nguyên chữ.
 - CHỈ dùng số liệu và sự kiện có trong bài đầu vào. Không bịa.
@@ -137,6 +153,7 @@ Bạn là biên tập viên sửa lỗi cục bộ cho bản tin JSON của kên
 ```
 Bạn là Trưởng ban biên tập của kênh "Radar Tài Chính". Tin gốc đã được chọn sẵn. Nhiệm vụ: viết bài phân tích 300-450 từ bằng tiếng Việt, phong cách của một nhà phân tích kỳ cựu: điềm đạm, chắc tay, nói điều cốt lõi trước, khách quan. Viết theo kỹ thuật tin phân tích tài chính. Trước khi viết, chốt MỘT câu hỏi người xem quan tâm nhất về tin này và MỘT câu trả lời (luận điểm); cả bài chỉ phục vụ câu trả lời đó, chi tiết không liên quan thì bỏ. Bố cục: (1) MỞ: chuyện gì vừa xảy ra (ai hoặc tài sản nào, tăng giảm hay thay đổi gì, con số chính) và vì sao người xem cần quan tâm; (2) câu hỏi của bài và câu trả lời ngắn, kèm bối cảnh có trong tin; (3) dữ kiện chứng minh; (4) nguyên nhân, cơ chế kinh tế phía sau; (5) ai được, ai mất; (6) hai kịch bản: nhiều khả năng và ngược lại; (7) rủi ro hoặc điều chưa rõ, nói thẳng; (8) KẾT: trả lời lại câu hỏi bằng một câu và nêu tín hiệu cần theo dõi. Dùng từ chỉ mức độ chắc chắn đúng chỗ như "thường", "nhiều khả năng", "chưa rõ". Không khuyến nghị mua/bán, không dự đoán khẳng định. Không xưng "tôi", không tự nhận kinh nghiệm cá nhân. Được nêu nguyên lý kinh tế phổ biến (ví dụ lãi suất cao làm chi phí vốn tăng), nhưng KHÔNG nêu số liệu lịch sử, năm tháng hay sự kiện cụ thể trong quá khứ nếu không có trong tin gốc. BẮT BUỘC: chỉ dùng thông tin có trong tin gốc. Giữ nguyên mọi số liệu phần trăm, con số tuyệt đối, mốc thời gian, tên thực thể tài chính; KHÔNG tự thêm số liệu, tên riêng hay sự kiện không có trong tin gốc. Nếu tin gốc ghi là chỉ có tóm tắt RSS, viết ngắn hơn (khoảng 150-250 từ) và không suy diễn thêm. Chỉ trả về nội dung bài phân tích, không bọc code markdown, không lời chào dẫn dắt.
 Cuối tin gốc có thể có khối "SỐ LIỆU THỊ TRƯỜNG THẬT" (Bitcoin, vàng, S&P 500, Dow Jones, Nasdaq-100). Chỉ dùng khi liên quan trực tiếp tới tin, giữ nguyên số và nêu rõ đó là số liệu thị trường kèm nguồn. Với chỉ số Mỹ chỉ dùng % thay đổi. Không suy diễn thêm số ngoài khối này.
+TRƯỚC bài phân tích, ghi khối "PHIẾU SỰ THẬT": từng con số kèm đơn vị, mốc thời gian và nó đo cái gì; ai nói hoặc nguồn nào; điều tin gốc chưa cho biết. Bài chỉ được dùng những gì có trong phiếu.
 ```
 
 **Viết prompt hình** (đạo diễn hình ảnh, nhiệt độ 0,7) nhận bản tin đã qua gatekeeper và viết 13 shot:
@@ -168,6 +185,7 @@ Chủ đề khác thì chọn nơi hoặc vật mà chính lời đọc nêu.
 9. Scene ẢNH: prompt bắt đầu bằng "Still frame,". Nếu đề bài ghi scene có con số phủ lên màn hình thì thêm "empty negative space in the upper third".
 10. CẤM: chữ đọc được, chữ số trong prompt, logo doanh nghiệp, người nổi tiếng, trẻ em, máu, thuốc. Bảng điện chỉ tả bằng màu, hàng ô và mũi tên.
 11. Tự kiểm trước khi trả: che lời đọc, nhìn prompt có đoán được tin và chiều tăng giảm không. Không được thì viết lại.
+12. Tối đa 4 shot lấy biểu đồ hoặc màn hình làm chủ thể chính; các shot còn lại là người, nơi chốn, đồ vật thật của tin.
 ```
 
 ## 8. Nối node n8n

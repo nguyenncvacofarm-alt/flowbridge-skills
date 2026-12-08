@@ -2,7 +2,7 @@
 
 - **Profile gatekeeper:** `radar` (`flowbridge-policy-guard/scripts/gatekeeper_radar.js`, chi tiết ở `flowbridge-policy-guard/references/radar.md`; nếu lệch nhau, làm theo policy-guard).
 - **Nhân vật (tầng 2):** không dùng nhân vật cố định. Hình bám chủ thể thật của tin ở Việt Nam và có người trưởng thành vô danh (quay xa, từ phía sau), không ai nói chuyện.
-- **Trạng thái:** chạy trong workflow n8n "Radar Tài Chính - Pipeline chính (v2.9)". Workflow có News Editor, Content Factory và Đạo diễn hình ảnh riêng, **chưa gọi skill này**. File này là hồ sơ kênh để tham chiếu và để nạp khi chuyển kênh sang chạy qua skill.
+- **Trạng thái:** chạy trong workflow n8n "Radar Tài Chính - Pipeline chính (v3.0)". Workflow có News Editor, Content Factory và Đạo diễn hình ảnh riêng, **chưa gọi skill này**. File này là hồ sơ kênh để tham chiếu và để nạp khi chuyển kênh sang chạy qua skill.
 
 ## Cấu trúc cảnh & số tiếng (voiceover do TTS đọc riêng, không theo độ dài clip)
 8 scene + 1 thẻ CTA cuối (ffmpeg, không tốn credit, do script tự thêm, LLM không viết).

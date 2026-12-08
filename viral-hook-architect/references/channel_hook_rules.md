@@ -44,7 +44,7 @@ Khớp với workflow n8n đang chạy (Node 3b v2.8, Master Prompt 3.2). Chỉ 
 ---
 
 ## 4. Riêng kênh `radar-tai-chinh`
-Khớp với workflow Radar v2.9 (Content Factory và `gatekeeper_radar.js`). Chỉ áp dụng cho kênh này.
+Khớp với workflow Radar v3.0 (Content Factory và `gatekeeper_radar.js`). Chỉ áp dụng cho kênh này.
 - Hook chỉ dùng **con số có thật trong bài gốc** (gatekeeper đối chiếu số trong lời đọc với bài). Không bịa con số gây sốc; thiếu con số thì chọn góc `paradox`, `warning` hoặc `question`.
 - Bốn góc của kênh (`shocking_number` ưu tiên, rồi `paradox`, `warning`, `question`) là bản rút gọn cho tin tài chính của `evidence-content-engine/references/angle_matrix.md`; góc quyết định **một lần** ở Content Factory và dùng chung cho hook, thumbnail và tiêu đề SEO.
 - Hook là lời mở bản tin: nêu đích danh tổ chức hoặc tài sản và việc vừa xảy ra, không mở bằng câu mơ hồ.
