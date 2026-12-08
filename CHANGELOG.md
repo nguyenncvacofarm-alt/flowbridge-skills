@@ -16,6 +16,17 @@ Nguồn: Claude, chat ngày 10/12
 
 ---
 
+## 2026-12-08 · flowbridge-policy-guard 3.10.0 · video-production-engine 1.5.0 · viral-hook-architect 2.3.4 · radar-voice-director 1.1.1
+Nguồn: Claude Code, chat ngày 08/12. Người dùng phản ánh hình Radar không dính tin và lời đọc lan man, không mở không kết.
+### Sửa
+- News Editor và Content Factory: viết theo một câu hỏi, một luận điểm, có mở và kết, các scene nối ý.
+- Đạo diễn hình ảnh: hình đúng thứ lời đọc nói, bảng tra theo chủ đề, cho phép bảng điện, biểu đồ, biểu tượng Bitcoin; bỏ ẩn dụ và motif; người tối thiểu 5/13.
+- `gatekeeper_radar.js` v1.3: câu phong cách không còn cấm mọi logo. Workflow v2.9 cảnh báo shot không bám lời đọc.
+### Lưu ý
+- Chưa chạy thật với LLM và Flow. Chữ số trên bảng điện do AI vẽ có thể méo.
+
+---
+
 ## 2026-12-08 · đưa hồ sơ kênh Radar Tài Chính lên repo
 Nguồn: Claude Code, chat ngày 08/12. Người dùng gửi 4 bản vá làm ở claude.ai và workflow Radar v2.8.
 ### Sửa
