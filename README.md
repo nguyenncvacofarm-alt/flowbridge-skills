@@ -19,9 +19,9 @@ tiktok-shop-win-products  →  content-planner-engine  →  evidence-content-eng
 | [tiktok-shop-win-products](tiktok-shop-win-products/) | 1.2.1 | Chấm điểm sản phẩm TikTok Shop đang bán tăng nhanh từ snapshot AccessTrade (miễn phí) hoặc Apify, kèm workflow n8n chụp số liệu hằng ngày và báo Telegram khi sản phẩm tăng vọt |
 | [content-planner-engine](content-planner-engine/) | 1.1.1 | Lập kế hoạch nội dung, chia trụ cột, cân bằng phễu TOFU/MOFU/BOFU, xuất lịch đăng bài. Có nhánh podcast (lịch 7 ngày theo nhóm áp lực) |
 | [evidence-content-engine](evidence-content-engine/) | 1.2.1 | Nghiên cứu nguồn uy tín, chống bịa nguồn, tạo Fact-Box và nội dung. Có nhánh podcast (bằng chứng cho tín hiệu áp lực) |
-| [podcast-idea-engine](podcast-idea-engine/) | 1.2.0 | Tự nghiên cứu áp lực hiện tại của người trẻ (tab TIN_HIEU), rồi sinh và chấm đề tài cho Podcast chữa lành |
+| [podcast-idea-engine](podcast-idea-engine/) | 1.3.0 | Tự nghiên cứu áp lực hiện tại của người trẻ (tab TIN_HIEU), rồi sinh và chấm đề tài cho Podcast chữa lành |
 | [viral-hook-architect](viral-hook-architect/) | 2.3.2 | Tạo 3 phương án Hook 4 tầng, chọn hook thắng cho Scene 1 |
-| [video-production-engine](video-production-engine/) | 1.4.0 | Chuyển thể thành kịch bản chia cảnh, Video Bible, prompt 16 trường Flow SDK |
+| [video-production-engine](video-production-engine/) | 1.4.1 | Chuyển thể thành kịch bản chia cảnh, Video Bible, prompt 16 trường Flow SDK |
 | [flowbridge-policy-guard](flowbridge-policy-guard/) | 3.8.1 | Kiểm duyệt tuân thủ Google Flow / TikTok Shop, giới hạn số từ, sửa lỗi cục bộ. **Nguồn chuẩn** cho tên kênh, số cảnh và số chữ |
 
 ## Quy tắc khi update
