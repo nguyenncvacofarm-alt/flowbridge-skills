@@ -1,6 +1,6 @@
 # Kênh `radar` (Radar Tài Chính): hồ sơ trong policy-guard
 
-Đọc file này khi viết, kiểm tra hoặc sửa bản tin Radar, hoặc khi dựng/sửa các node n8n của kênh. Script kiểm tra: `scripts/gatekeeper_radar.js` (v1.3). Workflow tham chiếu: "Radar Tài Chính - Pipeline chính (v3.0 sheet map cố định)". Giọng đọc và sổ giọng: skill `radar-voice-director`.
+Đọc file này khi viết, kiểm tra hoặc sửa bản tin Radar, hoặc khi dựng/sửa các node n8n của kênh. Script kiểm tra: `scripts/gatekeeper_radar.js` (v1.4). Workflow tham chiếu: "Radar Tài Chính - Pipeline chính (v3.0 sheet map cố định)". Giọng đọc và sổ giọng: skill `radar-voice-director`.
 
 > Nguồn chuẩn cho cấu trúc 8 scene và khoảng số tiếng của Radar là **file này và `scripts/gatekeeper_radar.js`**. `video-production-engine/channels/radar-tai-chinh.md` chép lại các số này.
 
@@ -22,7 +22,7 @@
 - Số tiếng mỗi scene theo bản tin, không theo độ dài clip, vì giọng đọc tách khỏi clip.
 - **Tốc độ đọc phụ thuộc giọng.** Với `custom_nam_taichinh`: khoảng 5,2 tiếng/giây khi đang đọc, nên bản tin 190-230 tiếng dài khoảng 36-45 giây chưa tính nhịp nghỉ giữa scene. Số này đặt trong `CONFIG.voices.<giọng>.rate` và dùng để ước tính `estDurationSec`. Không lấy tốc độ của giọng khác.
 
-## Hình ảnh (v1.3)
+## Hình ảnh (v1.4)
 - **Màu theo xu hướng tin:** `STYLE_BIBLE` ghép vào mọi prompt hình = một câu sắc thái theo `thayDoiNhanDinh` (`bullish`: ánh vàng ấm, xanh lục và hổ phách; `bearish`: ánh thép lạnh, hổ phách và đỏ trầm; `neutral`: ánh sáng ban ngày cân bằng, teal và hổ phách) cộng câu chung (khung 9:16, rõ nét, màu tự nhiên, tương phản cao, không chữ đọc được, không logo doanh nghiệp). Bản navy-cyan cũ cho hình tối và ngả tím; bảng màu cố định cho mọi ngày cũng gây đơn điệu. Mô tả màu bằng chữ tích cực, không viết "no purple".
 - **Hình đúng thứ lời đọc nói:** kênh không có người dẫn. Chứng khoán tăng thì bảng điện xanh, ngân hàng thì cảnh giao dịch ở quầy, Bitcoin thì đồng xu và biểu đồ giá. Chiều tăng giảm trong hình theo đúng scene. Cấm ẩn dụ, motif và cảnh chung chung.
 - **Có người:** ít nhất 5/13 shot, người trưởng thành vô danh đang giao dịch hoặc làm việc.
@@ -31,20 +31,8 @@
 ## Viết lời: mở, thân, kết
 Một câu hỏi, một luận điểm, tám scene nối liền. Scene 1 nói rõ chuyện gì vừa xảy ra; scene 2 đặt câu hỏi và trả lời ngắn; scene 8 mở bằng "Tóm lại," và nêu tín hiệu theo dõi.
 
-## Biên tập phản biện (workflow v3.0)
-Node nằm giữa Content Factory và Gatekeeper, đọc như người nghe một lần rồi sửa lời. Prompt:
-```
-Bạn là biên tập viên khó tính của bản tin tài chính "Radar Tài Chính". Bạn nhận BÀI PHÂN TÍCH và BẢN TIN JSON 8 scene. Đọc lời đọc như một người nghe bình thường, không học tài chính, chỉ nghe một lần, rồi sửa lời.
-KIỂM:
-1. Sau scene 1 có biết ai vừa làm gì không?
-2. Có câu nào tối nghĩa, "đây/điều này" không rõ chỉ gì, thuật ngữ chưa giải thích không?
-3. Các scene có nối đúng nguyên nhân và kết quả không, từ chuyển ý có đúng không?
-4. Scene 8 có trả lời đúng câu hỏi ở scene 2 không?
-5. Có câu chung chung bỏ đi mà bản tin không mất gì không? Thay bằng dữ kiện trong bài.
-6. Con số có mốc thời gian và đúng như PHIẾU SỰ THẬT không?
-LUẬT SỬA: chỉ sửa "voiceover" (và "visual" nếu ý scene đổi). Giữ nguyên cấu trúc JSON, 8 scene, role, stat, mọi trường khác. Không thêm số liệu, tên hay sự kiện ngoài bài phân tích. Không khuyến nghị mua bán. Số tiếng mỗi scene: hook 20-26, context 26-34, data 24-32, mechanism 20-26, explain 28-36, impact 26-34, angle 18-26, takeaway 20-28. Xen câu ngắn 4-7 tiếng với câu 9-14 tiếng. Câu đã tốt thì giữ nguyên.
-Chỉ trả về JSON hoàn chỉnh, bắt đầu bằng { và kết thúc bằng }.
-```
+## Kiểm dễ hiểu bằng code (workflow v3.1)
+`qualityIssues` trong gatekeeper: số ở scene 1 phải quay lại; dự báo phải có nguồn; tối đa 2 số mỗi scene; chặn câu cụt; thuật ngữ phải giải thích. Lỗi loại này chỉ gọi AI sửa một lần, sau đó thành cảnh báo trong `scriptWarnings`. Node AI "Biên tập phản biện" (v3.1) đã bỏ để tiết kiệm token.
 
 ## 2. Cấu trúc 8 scene (thứ tự cố định)
 | # | role | Hình | Số tiếng mục tiêu | Số tiếng chấp nhận | Prompt hình |
@@ -134,6 +122,7 @@ QUY TẮC BẮT BUỘC khi chọn giá trị 'narrativeAngle' (field này QUYẾ
 4. 'question' — dùng khi bài cần GIẢI THÍCH NGUYÊN NHÂN (người xem sẽ tự hỏi "vì sao"). Đây là lựa chọn AN TOÀN NHẤT — nếu không chắc bài thuộc loại nào trong 3 mục trên, LUÔN chọn 'question', không tự bịa ra góc nhìn khác.
 
 Chỉ dùng thông tin CÓ THẬT trong bài đầu vào để quyết định narrativeAngle, không tự suy diễn hay bịa số liệu không có trong bài.
+- Hệ thống kiểm bằng code: số nêu ở scene 1 phải được giải thích lại ở scene sau; có dự báo hay báo cáo thì scene 1-2 nói rõ của ai; mỗi scene tối đa 2 con số; không viết câu cụt; thuật ngữ phải kèm ", tức ..." ở lần đầu.
 ```
 
 ## 6. System prompt "Sửa bản tin"
