@@ -1,0 +1,35 @@
+# Đối chiếu node n8n ↔ skill (Podcast chữa lành)
+
+Mục đích: hai nơi (skill và workflow n8n) luôn đồng bộ để mỗi ngày nâng cấp được một chút mà không lệch.
+Phiên bản prompt hiện tại: **podcast-prompts 1.0 (2026-12-08)**. Giá trị này ghi ở ô `prompt_version` trong các node `Cấu hình [DE]`, `Cấu hình [SX]`, `Cấu hình [CANH]`.
+
+## Bảng đối chiếu
+| Node trong n8n | Loại | Nguồn chuẩn trong skill |
+|---|---|---|
+| `Chuẩn bị bộ nhớ [DE]` | code | `podcast_craft.md` mục 6 (14 hook, 14 ý, xoay 9 kiểu mở đầu), mục 8 (bài học, ý mẫu) |
+| `Chọn ô [DE]` | code | `SKILL.md` bước 3 (thứ tự nguyên liệu), tab AXES |
+| `Viết ý [DE]` | prompt | `podcast_craft.md` mục 2, 3, 6, 7 |
+| `Phản biện và hoàn thiện [DE]` | prompt | `podcast_craft.md` mục 4, 6 |
+| `Chống trùng và chốt [DE]` | code | `podcast_craft.md` mục 6 (ngưỡng so trùng) |
+| `Kiểm tra và duyệt tự động [DE]` | code | `podcast_craft.md` mục 2 (độ dài trường), `flowbridge-policy-guard` |
+| `Viết kịch bản [SX]` | prompt | `podcast_craft.md` mục 5, 6, 7 |
+| `Kiểm tra độ dài tập [SX]` | code | `flowbridge-policy-guard` (số từ, từ cấm), không đặt số riêng |
+| `AI duyệt biên tập [SX]` | prompt | `podcast_craft.md` mục 4 (duyệt biên tập) |
+| `Viết hình cảnh [CANH]` | prompt | `video-production-engine/channels/healing-podcast.md`, mục "Thế giới hình ảnh của tập" |
+| `Kiểm tra hình [CANH]`, `Dựng prompt Flow [CANH]` | code | cùng file trên và `flowbridge-policy-guard` |
+| `Suy ngẫm [TUAN]` | prompt | `SKILL.md` mục "Học từ số liệu" |
+
+Nằm riêng ở n8n, không cần có trong skill: cấu trúc các tab Google Sheet, ID sheet, Telegram, lịch chạy.
+
+## Quy trình nâng cấp mỗi ngày
+1. Xem video và số liệu thật, thấy một điểm cần tốt hơn (ví dụ hook nhạt, hình lặp, câu kết sáo).
+2. Ghi một dòng vào "Sổ nâng cấp" bên dưới: ngày, quan sát, đổi gì, node nào.
+3. Sửa **ở skill trước** (`podcast_craft.md` hoặc `healing-podcast.md`). Số từ và từ cấm chỉ sửa ở `flowbridge-policy-guard`.
+4. Dán phần tương ứng sang node trong bảng trên, tăng `prompt_version` ở các node `Cấu hình`.
+5. Chạy thử một tập, ổn thì Merge và ghi CHANGELOG.
+
+## Sổ nâng cấp
+| Ngày | Quan sát | Thay đổi | Node |
+|---|---|---|---|
+| 2026-12-08 | Workflow và skill lệch nhau (workflow sửa trực tiếp, skill xây sau) | Mang 5 mục từ skill sang prompt: khuôn cấm, thử người lạ, trùng nghĩa, hook hợp kênh, lời đọc không có | Viết ý, Phản biện, Viết kịch bản, Chuẩn bị bộ nhớ |
+| 2026-12-08 | Skill ghi "không ép host" nhưng workflow ép nhân vật mọi cảnh | Bỏ ép: kịch bản quyết cảnh nào có người; bỏ luật cách hiện diện theo số cảnh và luật không nhìn camera | Cấu hình [SX], Cấu hình [CANH], Viết kịch bản, Viết hình cảnh, Dựng prompt Flow |

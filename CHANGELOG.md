@@ -16,6 +16,18 @@ Nguồn: Claude, chat ngày 10/12
 
 ---
 
+## 2026-12-08 · podcast-idea-engine 1.3.0 · video-production-engine 1.4.1
+Nguồn: Claude, chat ngày 08/12. Người dùng cho biết workflow n8n podcast được sửa trực tiếp sau nhiều lần chạy thật còn skill xây sau, hai nơi chưa đồng bộ; yêu cầu lấy cái hay của skill nâng prompt workflow, rồi dựng tầng riêng cho podcast trong skill.
+### Thêm
+- `podcast-idea-engine/references/podcast_craft.md`: tiêu chuẩn nội dung podcast rút từ prompt đã chạy thật (chuỗi logic ý, kim chỉ nam ngầm, phản biện và verdict, kịch bản 4 phần, chống nhàm, chống trùng chữ và nghĩa, lời đọc không có).
+- `podcast-idea-engine/references/workflow_prompt_map.md`: bảng node n8n ↔ mục skill, quy trình nâng cấp mỗi ngày, sổ nâng cấp, `prompt_version` (podcast-prompts 1.0).
+- `video-production-engine/channels/healing-podcast.md`: mục "Thế giới hình ảnh của tập" (anchor_object, space, light, state_axis, outfit_lock, một hành động mỗi cảnh, chuỗi start_state và end_state).
+### Lưu ý
+- Cùng ngày, workflow n8n được nâng prompt (khuôn cấm, thử người lạ, so trùng nghĩa với 14 ý gần nhất, hook hợp kênh, lời đọc không có) và bỏ ép nhân vật mọi cảnh; người dùng dán bản workflow mới vào n8n.
+- Số từ và từ cấm vẫn chỉ có nguồn chuẩn ở `flowbridge-policy-guard`.
+
+---
+
 ## 2026-12-07 · video-production-engine 1.4.0 · viral-hook-architect 2.3.2 · evidence-content-engine 1.2.1 · content-planner-engine 1.1.1 · flowbridge-policy-guard 3.8.1 · tiktok-shop-win-products 1.2.1
 Nguồn: Claude, chat ngày 07/12. Ghép công việc rà logic ngày 06/12 (bản zip `flowbridge-skills-1206`, làm trên bản `main` cũ) vào `main` hiện tại, giữ nguyên phần podcast và reviewhub đã Merge sau đó. Số phiên bản đánh lại theo `main` (bản zip ghi 1.5.0 cho video-production-engine).
 ### Thêm

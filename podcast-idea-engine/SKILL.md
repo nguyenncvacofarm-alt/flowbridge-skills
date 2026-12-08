@@ -1,6 +1,6 @@
 ---
 name: podcast-idea-engine
-version: "1.2.0"
+version: "1.3.0"
 description: Tự nghiên cứu áp lực hiện tại của người trẻ Việt rồi sinh và chấm đề tài cho kênh Podcast chữa lành (video 30s, 4/10/10/6) từ file PRODUCTION_WIDE. Dùng khi cần đề tài, ý tưởng, hook hoặc series mới cho podcast, hoặc khi cần soát đề tài có bị lặp.
 ---
 
@@ -35,6 +35,11 @@ Chép từ `flowbridge-policy-guard` (nguồn chuẩn), cảnh 1 dài 4s của `
 - Khi kiểm: 10–14 từ là đạt. 14 là trần.
 - Đếm theo tiếng đọc; chữ có gạch ngang tính thành nhiều tiếng.
 - Policy-guard đổi số thì sửa theo ở đây và trong `scripts/ideas.py`.
+
+## Tầng podcast: tiêu chuẩn và đồng bộ với n8n
+- `references/podcast_craft.md`: tiêu chuẩn nội dung (chuỗi logic, kim chỉ nam ngầm, phản biện, kịch bản 4 phần, chống nhàm và chống trùng nghĩa). Rút từ prompt đã chạy thật trong workflow.
+- `references/workflow_prompt_map.md`: node n8n nào ứng với mục nào của skill, quy trình nâng cấp mỗi ngày và sổ nâng cấp. Sửa skill trước rồi dán sang node.
+- Hình ảnh: `video-production-engine/channels/healing-podcast.md`.
 
 ## Bước tiếp theo
 Hook ở đây là hook của ý tưởng. Ý được người duyệt chuyển sang `viral-hook-architect`; `flowbridge-policy-guard` kiểm lần cuối trên kịch bản.
