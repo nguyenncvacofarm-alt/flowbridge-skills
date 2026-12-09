@@ -16,6 +16,26 @@ Nguồn: Claude, chat ngày 10/12
 
 ---
 
+## 2026-12-09 · viral-lesson-learner 1.0.0 · viral-script-research 1.0.0 · reviewhub-review-script 1.0.0 (3 skill mới)
+Nguồn: Claude Code, chat ngày 09/12. Người dùng gửi 2 file `.skill`, gói `flowbridge-skills-additions-fixed` và `viral-lesson-learner`; rà và ghép vào bản `main` mới nhất.
+### Thêm
+- `viral-lesson-learner`: nhánh Telegram `/hoc`, workflow nghiên cứu tuần, 2 node đưa bài học vào bước viết reviewhub; 30 phép thử cho các node Code đều đạt (chạy lại 09/12).
+- `viral-script-research`: pattern card, phân biệt công thức (từ 3 video của 3 tác giả) với giả thuyết, bộ lọc theo kênh.
+- `reviewhub-review-script`: 12 format, hook A/B, quy tắc trung thực, schema đầu ra khớp mẫu của policy-guard.
+### Sửa khi rà (so với file gửi vào)
+- `reviewhub-review-script`: chạy thử một kịch bản mẫu qua `gatekeeper.js` v3.7 thì lộ thiếu luật: mỗi visual phải có `@product` và nguyên văn `outfit_lock`, visual cảnh 5 phải có "bottom-left corner of the frame, viewer's left". Đã thêm vào SKILL.md, checklist và schema. Thêm nhóm từ cấm mọi sản phẩm của v3.7 và các từ cấm trong visual.
+- Xác nhận trường `meta` thừa không làm gatekeeper báo lỗi (kết quả kiểm giống hệt khi có và không có `meta`).
+- `viral-script-research/channels.md`: kênh Radar đã có profile `radar` nên bỏ câu "chưa có spec"; podcast trỏ về `podcast-idea-engine`.
+- Thêm `version` vào frontmatter hai skill còn thiếu.
+- Không ghi đè `README.md` và `CHANGELOG.md` bằng bản trong gói (bản đó cũ hơn `main`): chỉ thêm 3 dòng và mục này. Cập nhật `CLAUDE.md` thành 11 skill.
+### Lưu ý
+- Chưa chạy trên n8n thật: đọc link rút gọn TikTok, tên trường và tùy chọn phụ đề của 2 actor Apify, chi phí trong hạn mức $5 của Apify, tên model Qwen ở node `4b` và `8b`, khớp ngành ở `3d-2`.
+- Cần thêm cột còn thiếu vào tab `Video Analysis` (xem `viral-lesson-learner/references/sheet_columns.md`) trước khi chạy.
+- Ba file workflow JSON có ID Google Sheet thật của chủ kênh (repo đang công khai); nếu file Sheet bật chia sẻ bằng link thì nên tắt hoặc đổi ID.
+- `reviewhub-review-script` và `viral-script-research` chưa được nối vào workflow n8n nào; dùng trong phiên Claude.
+
+---
+
 ## 2026-12-09 · flowbridge-policy-guard 3.11.0 · video-production-engine 1.5.1 · viral-hook-architect 2.3.5 · radar-voice-director 1.1.2
 Nguồn: bản vá 5 và workflow v2.9 làm ở claude.ai (09/12), ghép bằng Claude Code (09/12).
 ### Sửa
