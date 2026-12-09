@@ -17,7 +17,7 @@ Mỗi giọng có thể khác nhau về khả năng đọc chữ số và tốc 
 
 - Câu thử đã đọc đúng: `VN-Index tăng 1,25% lên 1.280 điểm, thanh khoản đạt 18.500 tỷ đồng, khối ngoại bán ròng 320 tỷ.` (số thập phân dấu phẩy, `%`, dấu chấm nghìn, `tỷ`, `VN-Index`).
 - **Chưa thử:** số âm (`-3,2%`), dấu `+`, năm (`2026`), khoảng (`5-7%`), ngày (`07/12`), `$`, số có chữ (`S&P 500`, `Q3`), số rất lớn (`1,2 triệu tỷ`), nhiều số liền nhau trong một câu. Muốn dùng kiểu nào thì đọc thử trước rồi ghi vào đây.
-- Mức 3,3-3,5 tiếng/giây từng ghi trong tài liệu kênh Radar cũ thuộc một giọng khác (không rõ id), **không áp dụng** cho `custom_nam_taichinh`. Với tốc độ 5,2-5,4, bản tin 190-230 tiếng đọc xong trong khoảng 36-45 giây (chưa tính nhịp nghỉ giữa scene), không phải 60 giây.
+- Mức 3,3-3,5 tiếng/giây từng ghi trong tài liệu kênh Radar cũ thuộc một giọng khác (không rõ id), **không áp dụng** cho `custom_nam_taichinh`. Với tốc độ 5,2-5,4, bản tin 280-320 tiếng đọc xong trong khoảng 55-60 giây (chưa tính nhịp nghỉ giữa scene); bản 190-230 tiếng chỉ ra 36-45 giây.
 
 ## Chọn giọng trong workflow Radar
 Đổi `voiceKey` trong khối `CONFIG` của node "Parse + chuẩn bị script TTS" (`nam` hoặc `co`). Thêm giọng mới: thêm một dòng vào `voices`. Cột `Default_Voice` của PRODUCTION_WIDE ghi voice ID đã dùng.

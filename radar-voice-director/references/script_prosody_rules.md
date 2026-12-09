@@ -13,7 +13,7 @@
 Tra cột "Đọc chữ số" trong `voice_registry.md` theo voice ID đang dùng.
 - **Giọng chưa xác nhận đọc chữ số** (mặc định): viết bằng chữ (`ba phẩy hai phần trăm`).
 - **Giọng đã xác nhận** (hiện là `custom_nam_taichinh`): được viết chữ số kiểu Việt, dấu phẩy thập phân, dấu chấm nghìn, `%` đứng liền (`1,25%`, `1.280`, `18.500 tỷ`). Lợi: so khớp số trong lời đọc với bài gốc bằng đối chiếu chuỗi, không cần đổi chữ về số. Giới hạn: chỉ các dạng đã thử ở sổ giọng; dạng chưa thử vẫn viết bằng chữ. Không dùng ký hiệu khác ngoài `%`.
-- Workflow Radar v2.9 áp dụng luật này qua cờ `readsDigits` trong `CONFIG.voices` của `flowbridge-policy-guard/scripts/gatekeeper_radar.js`: đối chiếu mọi số với bài gốc, chặn dạng chưa kiểm tra. Thêm giọng hoặc dạng số mới thì cập nhật `voice_registry.md` trước, rồi cờ trong script.
+- Workflow Radar v2.7 áp dụng luật này qua cờ `readsDigits` trong `CONFIG.voices` của `flowbridge-policy-guard/scripts/gatekeeper_radar.js`: đối chiếu mọi số với bài gốc, chặn dạng chưa kiểm tra. Thêm giọng hoặc dạng số mới thì cập nhật `voice_registry.md` trước, rồi cờ trong script.
 
 ## Nhấn vào con số và dữ liệu
 - Con số đặt ở **cuối cụm câu** để giọng rơi và nhấn vào đó (viết bằng chữ hay chữ số tùy giọng, xem mục trên).
@@ -26,7 +26,7 @@ Tra cột "Đọc chữ số" trong `voice_registry.md` theo voice ID đang dùn
 
 ## Chống giọng MC, quảng cáo, robot
 - Không mở đầu bằng `xin chào`, `các bạn`. Không khẩu hiệu. Không xưng `tôi`.
-- Xen kẽ câu ngắn (4-7 tiếng) và câu vừa (9-14 tiếng). Mọi câu cùng độ dài sẽ ra giọng đều đều.
+- Câu đầy đủ chủ ngữ và vị ngữ, thường 10-16 tiếng, xen tối đa một câu ngắn (4-6 tiếng) mỗi scene để nhấn. Không viết một chuỗi câu cụt: giọng đọc nghe như lang mang và người nghe mất mạch.
 - Kết luận trước, lý do sau. Dùng từ chỉ mức độ chắc chắn đúng chỗ: `thường`, `nhiều khả năng`, `chưa rõ`, `phụ thuộc vào`.
 
 ## Số tiếng
