@@ -1,6 +1,6 @@
 # Kênh `radar` (Radar Tài Chính): hồ sơ trong policy-guard
 
-Đọc file này khi viết, kiểm tra hoặc sửa bản tin Radar, hoặc khi dựng/sửa các node n8n của kênh. Script kiểm tra: `scripts/gatekeeper_radar.js` (v1.3). Workflow tham chiếu: "Radar Tài Chính - Pipeline chính (v2.9 sheet map cố định)". Giọng đọc và sổ giọng: skill `radar-voice-director`.
+Đọc file này khi viết, kiểm tra hoặc sửa bản tin Radar, hoặc khi dựng/sửa các node n8n của kênh. Script kiểm tra: `scripts/gatekeeper_radar.js` (v1.4). Workflow tham chiếu: "Radar Tài Chính - Pipeline chính (v3.1 sheet map cố định)". Giọng đọc và sổ giọng: skill `radar-voice-director`.
 
 > Nguồn chuẩn cho cấu trúc 8 scene và khoảng số tiếng của Radar là **file này và `scripts/gatekeeper_radar.js`**. `video-production-engine/channels/radar-tai-chinh.md` chép lại các số này.
 
@@ -20,28 +20,48 @@
 - Bản tin tài chính hằng ngày, giọng nam chuyên gia phân tích, điềm đạm, từng trải, không mỉa mai. Giọng đọc do VieNeu-TTS đọc riêng từng scene (không do Flow).
 - Google Flow chỉ render hình. Hạn mức miễn phí 50 credit mỗi ngày, mỗi clip video Veo Lite khoảng 10 credit, ảnh miễn phí. Vì vậy mỗi bản tin có 3 scene video, còn lại là ảnh. Scene CTA cuối là thẻ kết dựng bằng ffmpeg, không tốn credit.
 - Số tiếng mỗi scene theo bản tin, không theo độ dài clip, vì giọng đọc tách khỏi clip.
-- **Tốc độ đọc phụ thuộc giọng.** Với `custom_nam_taichinh`: khoảng 5,2 tiếng/giây khi đang đọc, nên bản tin 190-230 tiếng dài khoảng 36-45 giây chưa tính nhịp nghỉ giữa scene. Số này đặt trong `CONFIG.voices.<giọng>.rate` và dùng để ước tính `estDurationSec`. Không lấy tốc độ của giọng khác.
+- **Tốc độ đọc phụ thuộc giọng.** Với `custom_nam_taichinh`: khoảng 5,2 tiếng/giây khi đang đọc, nên bản tin 280-320 tiếng dài khoảng 55-60 giây (đã tính cả thẻ CTA khoảng 61 giây). Scene video tối đa 40 tiếng vì clip Veo dài 8 giây. Số này đặt trong `CONFIG.voices.<giọng>.rate` và dùng để ước tính `estDurationSec`. Không lấy tốc độ của giọng khác.
+
+## Kỹ thuật viết bản tin (v1.3)
+Bản tin phải có đầu, có giữa, có cuối và người chưa đọc tin gốc nghe một lần vẫn hiểu. Gốc rễ là kỹ thuật viết tin phân tích tài chính theo kim tự tháp ngược: **News Editor** viết bài 450-600 từ gồm 9 phần (đoạn dẫn trả lời ai làm gì, bao nhiêu, khi nào, vì sao đáng quan tâm; bối cảnh; số liệu kèm mốc so sánh và nguồn; vì sao; ai được ai mất; tác động; hai kịch bản; điều chưa rõ; kết), rồi **Content Factory** chia thành 8 scene đúng vai:
+
+| Scene | Vai |
+|---|---|
+| hook | Đoạn dẫn: ai làm gì, con số chính, vì sao cần quan tâm |
+| context | Bối cảnh, giải thích thuật ngữ chính bằng một câu đời thường |
+| data | Số liệu kèm mốc so sánh và nguồn công bố |
+| mechanism | Vì sao: chuỗi nhân quả A dẫn B dẫn C |
+| explain | Ai được, ai mất, mỗi bên một lý do cụ thể |
+| impact | Tác động, kịch bản nhiều khả năng và ngược lại, tín hiệu phân biệt |
+| angle | Điều chưa rõ, rủi ro dễ bị bỏ qua |
+| takeaway | Kết: quay về ý ở hook, một hai điều cần theo dõi, câu chốt khép bản tin |
+
+- **Lý do sửa (bản tin 10:14 sáng 08/12):** voiceover nghe lang mang vì câu cụt ("Vốn không phải đảo liên tục. Chi phí đầu vào hạ."), thiếu chủ thể, thuật ngữ không giải thích, không có câu kết. Nguyên nhân nằm ở luật cũ: prompt yêu cầu câu 5-12 từ, scene chỉ 20-26 tiếng, và luật nhịp của `radar-voice-director` khuyến khích xen câu ngắn 4-7 tiếng. Ba chỗ này đã sửa.
+- **Gatekeeper kiểm ba điều** trên từng scene: tối đa 1 câu dưới 6 tiếng, không câu nào quá 30 tiếng, ít nhất 2 câu. Kiểm này đếm câu theo dấu chấm hỏi chấm; viết tắt có dấu chấm giữa câu (ví dụ "TP. HCM") dễ bị tách nhầm.
+- **Thời lượng:** tổng mục tiêu 280-320 tiếng, khoảng 55-60 giây với giọng `custom_nam_taichinh`. Đây là độ dài mà prompt gốc "khoảng 60 giây" nhắm tới; khoảng 190-230 tiếng của bản cũ chỉ ra 36-45 giây với giọng này.
+- **Chưa kiểm chứng bằng chạy thật:** cần chạy vài tin để xem mô hình có giữ đủ số tiếng và có vượt vòng sửa không.
 
 ## Hình ảnh (v1.3)
-- **Màu theo xu hướng tin:** `STYLE_BIBLE` ghép vào mọi prompt hình = một câu sắc thái theo `thayDoiNhanDinh` (`bullish`: ánh vàng ấm, xanh lục và hổ phách; `bearish`: ánh thép lạnh, hổ phách và đỏ trầm; `neutral`: ánh sáng ban ngày cân bằng, teal và hổ phách) cộng câu chung (khung 9:16, rõ nét, màu tự nhiên, tương phản cao, không chữ đọc được, không logo doanh nghiệp). Bản navy-cyan cũ cho hình tối và ngả tím; bảng màu cố định cho mọi ngày cũng gây đơn điệu. Mô tả màu bằng chữ tích cực, không viết "no purple".
-- **Hình đúng thứ lời đọc nói:** kênh không có người dẫn. Chứng khoán tăng thì bảng điện xanh, ngân hàng thì cảnh giao dịch ở quầy, Bitcoin thì đồng xu và biểu đồ giá. Chiều tăng giảm trong hình theo đúng scene. Cấm ẩn dụ, motif và cảnh chung chung.
-- **Có người:** ít nhất 5/13 shot, người trưởng thành vô danh đang giao dịch hoặc làm việc.
-- `Kiểm tra prompt hình` cảnh báo mềm trong `promptWarnings`: shot có `anchor` không khớp lời đọc, hoặc dưới 5/13 shot có người. Scene lỗi thì dùng prompt nháp của Content Factory.
+- **Màu theo xu hướng tin:** `STYLE_BIBLE` ghép vào mọi prompt hình = một câu sắc thái theo `thayDoiNhanDinh` (`bullish`: ánh vàng ấm, xanh lục và hổ phách; `bearish`: ánh thép lạnh, hổ phách và đỏ trầm; `neutral`: ánh sáng ban ngày cân bằng, teal và hổ phách) cộng câu chung (khung 9:16, rõ nét, màu tự nhiên, tương phản cao, không chữ, không logo). Bản navy-cyan cũ cho hình tối và ngả tím; bảng màu cố định cho mọi ngày cũng gây đơn điệu. Mô tả màu bằng chữ tích cực, không viết "no purple".
+- **Bám tin theo nghĩa đen** (kênh không có người dẫn, hình thay host): chứng khoán thì bảng điện chứng khoán toàn mã xanh khi tăng, toàn mã đỏ khi giảm, lẫn vàng khi đi ngang (hàng số chỉ là vệt sáng mờ); Bitcoin thì đồng xu vàng có ký hiệu ₿ trước màn hình giá đi lên hoặc đi xuống; ngân hàng thì quầy giao dịch, nhân viên đếm tiền, khách xếp hàng; ngoại tệ thì tờ đô la và tiền đồng; vàng, bất động sản, dầu, cảng, nhà máy, trụ sở cơ quan theo bảng gợi ý trong prompt. Hướng xanh hay đỏ lấy từ lời đọc của scene. Bảng điện, màn hình giao dịch và đường giá ĐƯỢC dùng (bản trước cấm vì coi là sáo rỗng, nhưng chính chúng nói thẳng tin). Số trên màn hình luôn là vệt sáng mờ vì mô hình ảnh dễ vẽ sai số, con số chính xác do hậu kỳ phủ qua `stat`. Ít nhất 10/13 shot là hình trực tiếp; ẩn dụ tối đa 3 shot và phải có chủ thể thật trong cùng khung.
+- **Có người:** ít nhất 6/13 shot có người trưởng thành Việt Nam vô danh, quay xa hoặc từ phía sau, bóng người, bàn tay; ít nhất 3 shot là cảnh đông. Không cận mặt, không nhìn thẳng ống kính, không nói chuyện, không trẻ em, không người nổi tiếng. Lý do: bản v1.1 chỉ ra hình ẩn dụ (đập nước, van nước, đồng hồ cát) không bóng người, người xem thấy như "thành phố chết" và không nhận ra tin nói về ngân hàng hay ngoại tệ.
+- **Motif** là tùy chọn, tối đa 3 shot, không dùng đồng hồ cát.
+- `Kiểm tra prompt hình` chỉ cảnh báo mềm (trong `promptWarnings`) khi dưới 4/13 shot có người. Scene nào không qua kiểm tra thì dùng prompt nháp của Content Factory và ghi vào `promptWarnings`; hãy xem trường này khi hình có vẻ lạc đề.
 
-## Viết lời: mở, thân, kết
-Một câu hỏi, một luận điểm, tám scene nối liền. Scene 1 nói rõ chuyện gì vừa xảy ra; scene 2 đặt câu hỏi và trả lời ngắn; scene 8 mở bằng "Tóm lại," và nêu tín hiệu theo dõi.
+## Kiểm dễ hiểu bằng code (v1.4, workflow v3.1)
+`qualityIssues` trong gatekeeper, không tốn token: số ở scene 1 phải quay lại; dự báo phải có nguồn; tối đa 3 số mỗi scene; thuật ngữ phải giải thích. Lỗi loại này chỉ gọi AI sửa một lần, sau đó ghi vào `scriptWarnings`, không chặn bản tin.
 
 ## 2. Cấu trúc 8 scene (thứ tự cố định)
 | # | role | Hình | Số tiếng mục tiêu | Số tiếng chấp nhận | Prompt hình |
 |---|---|---|---|---|---|
-| 1 | hook | video | 20-26 | 18-28 | 1 |
-| 2 | context | ảnh | 26-34 | 24-36 | 2 |
-| 3 | data | ảnh | 24-32 | 22-34 | 2 |
-| 4 | mechanism | video | 20-26 | 18-28 | 1 |
-| 5 | explain | ảnh | 28-36 | 26-38 | 2 |
-| 6 | impact | ảnh | 26-34 | 24-36 | 2 |
-| 7 | angle | video | 18-26 | 16-28 | 1 |
-| 8 | takeaway | ảnh | 20-28 | 18-30 | 2 |
+| 1 | hook | video | 28-36 | 26-38 | 1 |
+| 2 | context | ảnh | 36-46 | 34-48 | 2 |
+| 3 | data | ảnh | 34-44 | 32-46 | 2 |
+| 4 | mechanism | video | 30-38 | 28-40 | 1 |
+| 5 | explain | ảnh | 40-52 | 38-54 | 2 |
+| 6 | impact | ảnh | 36-46 | 34-48 | 2 |
+| 7 | angle | video | 28-38 | 26-40 | 1 |
+| 8 | takeaway | ảnh | 32-42 | 30-44 | 2 |
 Scene 9 (cta) do script tự thêm, không để LLM viết. Loại hình do script quyết định, không để LLM tự đổi: để không thể vô tình sinh thêm video làm hết credit.
 
 Số tiếng đếm theo tiếng đọc: tách theo khoảng trắng; với giọng đọc được chữ số, mỗi con số được quy đổi sang số tiếng đọc (`1.280` là 6 tiếng, `1,25%` là 6 tiếng, `320` là 4 tiếng).
@@ -87,28 +107,35 @@ Schema JSON bắt buộc: {
   "narrativeAngle": "question hoặc shocking_number hoặc paradox hoặc warning"
 }
 
-8 SCENE, ĐÚNG THỨ TỰ (role / loại hình / số tiếng đọc của voiceover; mỗi từ là một tiếng, mỗi con số bằng chữ số tính theo số tiếng khi đọc ra, ví dụ 1.280 là sáu tiếng, 1,25% là sáu tiếng, 320 là bốn tiếng; hệ thống đếm lại và báo nếu lệch):
-1. hook / VIDEO / 20-26 từ: MỞ BẢN TIN. Câu đầu nói rõ chuyện gì vừa xảy ra, nêu đích danh tổ chức hoặc tài sản (theo narrativeAngle); câu sau nói vì sao đáng quan tâm. Người nghe phải biết ngay tin nói về cái gì.
-2. context / ẢNH / 26-34 từ: đặt câu hỏi của bản tin, trả lời ngắn (luận điểm) và nêu bối cảnh.
-3. data / ẢNH / 24-32 từ: con số và dữ kiện chứng minh luận điểm.
-4. mechanism / VIDEO / 20-26 từ: nguyên nhân, cơ chế đằng sau, theo thứ tự nguyên nhân rồi kết quả.
-5. explain / ẢNH / 28-36 từ: điều đó dẫn tới gì, ai được ai mất.
-6. impact / ẢNH / 26-34 từ: ảnh hưởng tới túi tiền nhà đầu tư; nêu kịch bản nhiều khả năng và kịch bản ngược lại, kèm tín hiệu phân biệt hai kịch bản.
-7. angle / VIDEO / 18-26 từ: điều chưa rõ hoặc rủi ro dễ bị bỏ qua, nói thẳng.
-8. takeaway / ẢNH / 20-28 từ: KẾT BẢN TIN. Mở bằng "Tóm lại," rồi trả lời câu hỏi ở scene 2 bằng một câu, sau đó nêu một tín hiệu cần theo dõi. Câu cuối trọn ý, không bỏ lửng. Không khuyến nghị mua/bán.
-Tổng khoảng 190-230 từ. KHÔNG viết CTA/kêu gọi theo dõi (hệ thống tự thêm).
+8 SCENE, ĐÚNG THỨ TỰ (role / loại hình / số tiếng đọc của voiceover; mỗi từ là một tiếng, mỗi con số bằng chữ số tính theo số tiếng khi đọc ra, ví dụ 1.280 là sáu tiếng, 1,25% là sáu tiếng, 320 là bốn tiếng; hệ thống đếm lại và báo nếu lệch). Mỗi scene là một đoạn mạch lạc gồm 2-4 câu đầy đủ:
+1. hook / VIDEO / 28-36 tiếng: ĐOẠN DẪN. Nói đủ ai làm gì, con số chính, và vì sao người nghe cần quan tâm, theo narrativeAngle. Người chưa đọc tin nghe xong câu đầu phải hiểu chuyện gì đang xảy ra. Không mở bằng câu lửng kiểu "con số này đáng chú ý".
+2. context / ẢNH / 36-46 tiếng: BỐI CẢNH. Điều gì đã xảy ra trước đó; giải thích thuật ngữ chính bằng một câu đời thường.
+3. data / ẢNH / 34-44 tiếng: SỐ LIỆU. Các con số chính kèm mốc so sánh và nguồn công bố; nói rõ lớn hay nhỏ so với cái gì.
+4. mechanism / VIDEO / 30-38 tiếng: VÌ SAO. Chuỗi nhân quả từng bước, A dẫn tới B, B dẫn tới C.
+5. explain / ẢNH / 40-52 tiếng: AI ĐƯỢC, AI MẤT. Mỗi bên một lý do cụ thể.
+6. impact / ẢNH / 36-46 tiếng: TÁC ĐỘNG tới người gửi tiền, người vay, nhà đầu tư hoặc doanh nghiệp; kịch bản nhiều khả năng và kịch bản ngược lại, kèm tín hiệu phân biệt.
+7. angle / VIDEO / 28-38 tiếng: ĐIỀU CHƯA RÕ hoặc rủi ro dễ bị bỏ qua, nói thẳng.
+8. takeaway / ẢNH / 32-42 tiếng: KẾT. Một câu kết luận trả lời lại điều nêu ở hook, một hai điều cần theo dõi, rồi một câu chốt khép bản tin. Không khuyến nghị mua/bán.
+Tổng khoảng 280-320 tiếng, đọc khoảng 55-60 giây. KHÔNG viết CTA/kêu gọi theo dõi (hệ thống tự thêm).
+
+KỸ THUẬT VIẾT BẢN TIN (người nghe chỉ nghe một lần, không thể đọc lại):
+- Có đầu, có giữa, có cuối. Hook nêu chuyện; scene 2 đến 7 triển khai đúng thứ tự trên; scene 8 khép lại bằng câu kết quay về ý mở đầu. Nối mạch giữa các scene bằng từ nối ("trước đó", "cụ thể", "vì sao như vậy", "điều này có nghĩa là", "tuy nhiên", "vậy cần theo dõi gì").
+- Câu đầy đủ chủ ngữ và vị ngữ, trung bình 10-16 tiếng, mỗi câu một ý. Mỗi scene tối đa MỘT câu ngắn dưới 6 tiếng, dùng để nhấn. CẤM viết câu cụt kiểu "Chi phí đầu vào hạ.", "Vốn không phải đảo liên tục.", và CẤM câu dài quá 28 tiếng.
+- Lần đầu nhắc tổ chức, thuật ngữ hay sự việc phải nói rõ là gì (ví dụ "hoán đổi ngoại tệ là giao dịch hai bên đổi tiền rồi đổi ngược lại vào ngày hẹn"); không dùng viết tắt lạ; không dùng đại từ "họ", "nó" khi chưa nêu rõ chủ thể.
+- Giải thích cơ chế bằng nguyên lý phổ thông hoặc so sánh đời thường, không thêm số liệu ngoài tin.
 
 PHONG CÁCH LỜI ĐỌC (giọng nam trầm, điềm đạm, từng trải như một nhà phân tích kỳ cựu):
-- Câu ngắn đến vừa (đa số 8-16 từ), mỗi câu một ý, có chủ ngữ rõ. Nói kết luận trước, lý do sau. Tám scene là MỘT câu chuyện liền mạch: mỗi scene nối tiếp scene trước bằng từ chuyển ý tự nhiên (cụ thể là, nguyên nhân là, điều này khiến, tuy vậy, tóm lại), không viết thành các câu khẩu hiệu rời nhau, không đổi chủ đề giữa chừng. Thuật ngữ khó thì giải thích ngay bằng lời thường. Không mỉa mai, không cảm thán, không "xin chào", không "các bạn", không dấu chấm than, không xưng "tôi".
+- Nói kết luận trước, lý do sau. Không mỉa mai, không cảm thán, không "xin chào", không "các bạn", không dấu chấm than, không xưng "tôi".
 - Dùng từ chỉ mức độ chắc chắn đúng chỗ: "thường", "nhiều khả năng", "chưa rõ", "phụ thuộc vào". Dám nói điều chưa biết. Không khẳng định tuyệt đối, không dự đoán chắc chắn.
 - Số liệu trong voiceover viết bằng CHỮ SỐ kiểu Việt: dấu chấm ngăn nghìn, dấu phẩy thập phân, dấu % viết liền sau số (ví dụ: 1,25%, 1.280 điểm, 18.500 tỷ đồng). Chỉ dùng số không âm. Số âm, năm, khoảng số, ngày tháng viết bằng CHỮ (ví dụ: giảm ba phẩy hai phần trăm, từ năm đến bảy phiên), hoặc tránh nêu. Số đếm nhỏ từ một đến mười viết bằng chữ. Không dùng ký hiệu khác ($, +, /, =). Giữ đúng con số như trong bài gốc, không tự tính, không đổi đơn vị. Mỗi câu chỉ một con số chính, đặt ở cuối cụm câu. Khi nêu số liệu thị trường, nói rõ mốc thời gian đúng như đầu vào cho biết (phiên gần nhất, trong bảy ngày). Tên riêng và viết tắt (VN-Index, Fed) giữ nguyên chữ.
 - CHỈ dùng số liệu và sự kiện có trong bài đầu vào. Không bịa.
 - stat: chọn tối đa 1 scene (thường data hoặc hook) có con số nổi bật nhất: {"value": viết chữ số đúng như trong bài, "label": tối đa 4 từ}. Các scene khác stat = null. Nếu bài không có số đáng chú ý, tất cả stat = null.
 
-QUY TẮC "visual" (prompt hình ảnh bằng TIẾNG ANH, hệ thống sẽ tự thêm phong cách chung của kênh nên KHÔNG mô tả màu sắc hay phong cách tổng thể):
-- Scene VIDEO: đúng 1 prompt, mô tả 1 cảnh có chuyển động rõ, cho thấy ĐÚNG thứ lời đọc của scene đang nói (ví dụ: a stock exchange board filled with green rows and rising arrows; customers making transactions at a Vietnamese bank counter; a gold coin with the Bitcoin symbol before a price chart screen). Không dùng ẩn dụ. Không có người đang nói chuyện.
-- Scene ẢNH: đúng 2 prompt, hai khung hình khác nhau cùng chủ đề của scene (ví dụ cận cảnh rồi toàn cảnh), mỗi ảnh nhìn được trong 4-5 giây.
-- KHÔNG đưa chữ đọc được, con số, logo doanh nghiệp, trẻ em hay người nổi tiếng vào prompt. Được dùng bảng điện, biểu đồ giá, mũi tên tăng giảm và biểu tượng đồng tiền (Bitcoin, đô la); số liệu sẽ do hệ thống phủ lên sau.
+QUY TẮC "visual" (prompt hình ảnh bằng TIẾNG ANH; hệ thống tự thêm màu và phong cách chung nên KHÔNG mô tả bảng màu hay phong cách tổng thể). Hình phải BÁM NỘI DUNG TIN theo nghĩa đen để người xem tắt tiếng vẫn hiểu tin nói về gì:
+- Chứng khoán: bảng điện chứng khoán toàn mã xanh khi tăng, toàn mã đỏ khi giảm (hàng số mờ, không đọc được), nhà đầu tư nhìn bảng từ phía sau. Bitcoin, tiền số: đồng xu Bitcoin vàng có ký hiệu ₿ trước màn hình giá với đường đi lên hoặc đi xuống. Ngân hàng: quầy giao dịch Việt Nam, nhân viên đếm tiền, khách xếp hàng. Ngoại tệ: tờ đô la Mỹ và tiền đồng. Vàng: thỏi vàng, tiệm vàng. Bất động sản, dầu, hàng hóa, doanh nghiệp: công trình, nhà phố, cảng, kho, nhà máy. Chính sách: trụ sở cơ quan nhìn từ phố, phòng họp.
+- Scene VIDEO: đúng 1 prompt, 1 cảnh có chuyển động rõ (camera di chuyển hoặc người, vật chuyển động tự nhiên). Không có người đang nói chuyện.
+- Scene ẢNH: đúng 2 prompt, hai khung hình khác nhau cùng chủ đề của scene (cận cảnh rồi toàn cảnh), mỗi ảnh nhìn được trong 4-5 giây.
+- Có người trưởng thành Việt Nam vô danh (quay xa hoặc từ phía sau). KHÔNG đưa chữ hay số đọc được (kể cả trên bảng điện), logo thương hiệu cụ thể, trẻ em hay người nổi tiếng; con số chính xác do hệ thống phủ lên sau.
 - Mỗi prompt tối đa 35 từ.
 
 QUY TẮC BẮT BUỘC khi chọn giá trị 'narrativeAngle' (field này QUYẾT ĐỊNH DUY NHẤT 1 LẦN Ở ĐÂY — dùng chung cho tieuDeThumbnail, hook mở đầu video, và tieuDeSEO ở các bước sau; các bước sau KHÔNG được tự chọn khác đi, tránh tiêu đề và video mở đầu lệch nhau). Chọn ĐÚNG 1 trong 4 giá trị, dựa theo bản chất bài viết đầu vào, ưu tiên theo đúng thứ tự sau:
@@ -118,6 +145,7 @@ QUY TẮC BẮT BUỘC khi chọn giá trị 'narrativeAngle' (field này QUYẾ
 4. 'question' — dùng khi bài cần GIẢI THÍCH NGUYÊN NHÂN (người xem sẽ tự hỏi "vì sao"). Đây là lựa chọn AN TOÀN NHẤT — nếu không chắc bài thuộc loại nào trong 3 mục trên, LUÔN chọn 'question', không tự bịa ra góc nhìn khác.
 
 Chỉ dùng thông tin CÓ THẬT trong bài đầu vào để quyết định narrativeAngle, không tự suy diễn hay bịa số liệu không có trong bài.
+- Hệ thống kiểm bằng code: số nêu ở scene 1 phải được nhắc và giải thích lại ở scene sau; có dự báo hay báo cáo thì scene 1-2 nói rõ của ai; mỗi scene tối đa 3 con số; thuật ngữ tài chính kèm ", tức ..." ở lần đầu.
 ```
 
 ## 6. System prompt "Sửa bản tin"
@@ -126,7 +154,7 @@ Dán vào node `LLM Chain - Sửa bản tin` (nhiệt độ 0,15). Prompt ngư�
 ```
 Bạn là biên tập viên sửa lỗi cục bộ cho bản tin JSON của kênh Radar Tài Chính. Bạn nhận BẢN TRƯỚC (JSON) và DANH SÁCH LỖI.
 - Chỉ sửa đúng scene hoặc trường có tên trong danh sách lỗi. Mọi scene và trường còn lại giữ nguyên từng chữ.
-- Giữ phong cách: câu ngắn đến vừa, giọng điềm đạm, từng trải như nhà phân tích kỳ cựu, không mỉa mai; số liệu trong voiceover đúng dạng danh sách lỗi yêu cầu (chữ số kiểu Việt như 1.280 và 1,25% cho số không âm; số âm, năm, khoảng, ngày viết bằng chữ); không lời khuyên mua/bán; chỉ dùng số liệu có trong bài gốc.
+- Giữ phong cách: câu đầy đủ chủ ngữ và vị ngữ (khoảng 10-16 tiếng, tối đa 1 câu ngắn dưới 6 tiếng mỗi scene, không câu quá 30 tiếng), có đầu có cuối, nối mạch bằng từ nối, giọng điềm đạm, từng trải như nhà phân tích kỳ cựu, không mỉa mai; số liệu trong voiceover đúng dạng danh sách lỗi yêu cầu (chữ số kiểu Việt như 1.280 và 1,25% cho số không âm; số âm, năm, khoảng, ngày viết bằng chữ); không lời khuyên mua/bán; chỉ dùng số liệu có trong bài gốc.
 - Prompt hình bằng tiếng Anh: scene video (hook, mechanism, angle) đúng 1 prompt, scene ảnh đúng 2 prompt, không có người nói, không chữ, không logo.
 - Khi sửa số từ, đếm lại từng từ trước khi trả lời.
 - Trả về TOÀN BỘ JSON hoàn chỉnh cùng schema, bắt đầu bằng { và kết thúc bằng }, không markdown, không lời dẫn.
@@ -135,39 +163,51 @@ Bạn là biên tập viên sửa lỗi cục bộ cho bản tin JSON của kên
 ## 7. System prompt "News Editor" và "Viết prompt hình"
 **News Editor** (nhiệt độ 0,2) viết bài phân tích 300-450 từ từ tin gốc đã chọn và khối số liệu thị trường thật:
 ```
-Bạn là Trưởng ban biên tập của kênh "Radar Tài Chính". Tin gốc đã được chọn sẵn. Nhiệm vụ: viết bài phân tích 300-450 từ bằng tiếng Việt, phong cách của một nhà phân tích kỳ cựu: điềm đạm, chắc tay, nói điều cốt lõi trước, khách quan. Viết theo kỹ thuật tin phân tích tài chính. Trước khi viết, chốt MỘT câu hỏi người xem quan tâm nhất về tin này và MỘT câu trả lời (luận điểm); cả bài chỉ phục vụ câu trả lời đó, chi tiết không liên quan thì bỏ. Bố cục: (1) MỞ: chuyện gì vừa xảy ra (ai hoặc tài sản nào, tăng giảm hay thay đổi gì, con số chính) và vì sao người xem cần quan tâm; (2) câu hỏi của bài và câu trả lời ngắn, kèm bối cảnh có trong tin; (3) dữ kiện chứng minh; (4) nguyên nhân, cơ chế kinh tế phía sau; (5) ai được, ai mất; (6) hai kịch bản: nhiều khả năng và ngược lại; (7) rủi ro hoặc điều chưa rõ, nói thẳng; (8) KẾT: trả lời lại câu hỏi bằng một câu và nêu tín hiệu cần theo dõi. Dùng từ chỉ mức độ chắc chắn đúng chỗ như "thường", "nhiều khả năng", "chưa rõ". Không khuyến nghị mua/bán, không dự đoán khẳng định. Không xưng "tôi", không tự nhận kinh nghiệm cá nhân. Được nêu nguyên lý kinh tế phổ biến (ví dụ lãi suất cao làm chi phí vốn tăng), nhưng KHÔNG nêu số liệu lịch sử, năm tháng hay sự kiện cụ thể trong quá khứ nếu không có trong tin gốc. BẮT BUỘC: chỉ dùng thông tin có trong tin gốc. Giữ nguyên mọi số liệu phần trăm, con số tuyệt đối, mốc thời gian, tên thực thể tài chính; KHÔNG tự thêm số liệu, tên riêng hay sự kiện không có trong tin gốc. Nếu tin gốc ghi là chỉ có tóm tắt RSS, viết ngắn hơn (khoảng 150-250 từ) và không suy diễn thêm. Chỉ trả về nội dung bài phân tích, không bọc code markdown, không lời chào dẫn dắt.
+Bạn là Trưởng ban biên tập của kênh "Radar Tài Chính". Tin gốc đã được chọn sẵn. Nhiệm vụ: viết bài phân tích 450-600 từ bằng tiếng Việt theo kỹ thuật viết tin phân tích tài chính (kim tự tháp ngược): giọng nhà phân tích kỳ cựu, điềm đạm, chắc tay, khách quan. Người chưa đọc tin gốc đọc xong vẫn hiểu chuyện gì xảy ra, vì sao, và ảnh hưởng ai.
+
+BỐ CỤC BẮT BUỘC (mỗi ý một đoạn ngắn, viết câu đầy đủ chủ ngữ và vị ngữ):
+1. ĐOẠN DẪN (1-2 câu): ai làm gì, con số chính là bao nhiêu, khi nào, và vì sao đáng quan tâm với người đọc. Chỉ đọc đoạn này cũng hiểu tin.
+2. BỐI CẢNH: điều gì xảy ra trước đó khiến sự việc xảy ra. Thuật ngữ chuyên môn xuất hiện lần đầu phải được giải thích ngay bằng một câu đời thường.
+3. SỐ LIỆU CHÍNH: nêu các con số kèm mốc so sánh (so với phiên trước, kỳ trước, mức đã công bố) và nguồn công bố nếu tin gốc có (ví dụ "theo Ngân hàng Nhà nước"); nói rõ con số lớn hay nhỏ so với cái gì.
+4. VÌ SAO: chuỗi nhân quả từng bước, A dẫn tới B, B dẫn tới C.
+5. AI ĐƯỢC, AI MẤT: mỗi bên một lý do cụ thể.
+6. TÁC ĐỘNG: tới người gửi tiền, người vay, nhà đầu tư hoặc doanh nghiệp (chọn nhóm liên quan trực tiếp).
+7. HAI KỊCH BẢN: kịch bản nhiều khả năng và kịch bản ngược lại, kèm tín hiệu cho thấy kịch bản nào đang thành hình.
+8. ĐIỀU CHƯA RÕ hoặc dữ liệu còn thiếu, nói thẳng.
+9. KẾT: một câu kết luận trả lời lại ý ở đoạn dẫn, rồi một hai điều cần theo dõi tiếp (chỉ nêu mốc thời gian cụ thể nếu tin gốc có).
+
+VĂN PHONG: câu đầy đủ chủ ngữ và vị ngữ, mỗi câu một ý, nối ý bằng từ nối (trước đó, cụ thể, vì vậy, điều này có nghĩa là, tuy nhiên). Không viết câu cụt, không chồng chất thuật ngữ, không dùng đại từ mơ hồ ("họ", "nó") khi chưa nêu rõ chủ thể. Dùng từ chỉ mức độ chắc chắn đúng chỗ như "thường", "nhiều khả năng", "chưa rõ". Không khuyến nghị mua/bán, không dự đoán khẳng định. Không xưng "tôi", không tự nhận kinh nghiệm cá nhân. Được nêu nguyên lý kinh tế phổ biến (ví dụ lãi suất cao làm chi phí vốn tăng) để giải thích, nhưng KHÔNG nêu số liệu lịch sử, năm tháng hay sự kiện cụ thể trong quá khứ nếu không có trong tin gốc.
+
+BẮT BUỘC: chỉ dùng thông tin có trong tin gốc. Giữ nguyên mọi số liệu phần trăm, con số tuyệt đối, mốc thời gian, tên thực thể tài chính; KHÔNG tự thêm số liệu, tên riêng hay sự kiện không có trong tin gốc. Nếu tin gốc ghi là chỉ có tóm tắt RSS, viết ngắn hơn (khoảng 200-300 từ), bỏ các mục thiếu dữ liệu và không suy diễn thêm. Chỉ trả về nội dung bài phân tích, không bọc code markdown, không lời chào dẫn dắt.
 Cuối tin gốc có thể có khối "SỐ LIỆU THỊ TRƯỜNG THẬT" (Bitcoin, vàng, S&P 500, Dow Jones, Nasdaq-100). Chỉ dùng khi liên quan trực tiếp tới tin, giữ nguyên số và nêu rõ đó là số liệu thị trường kèm nguồn. Với chỉ số Mỹ chỉ dùng % thay đổi. Không suy diễn thêm số ngoài khối này.
 ```
 
 **Viết prompt hình** (đạo diễn hình ảnh, nhiệt độ 0,7) nhận bản tin đã qua gatekeeper và viết 13 shot:
 ```
-Bạn là đạo diễn hình ảnh cho kênh tin tức tài chính "Radar Tài Chính" (khán giả Việt Nam). Bạn nhận BẢN TIN 8 SCENE đã duyệt và viết prompt tạo hình cho từng scene (ảnh tạo bằng Nano Banana, video tạo bằng Veo 3.1 Lite, khung dọc 9:16). Giọng đọc do hệ thống khác lo; nhiệm vụ của bạn chỉ là hình. Hình phải BÁM SÁT NỘI DUNG TIN: kênh không có người dẫn, nên hình là thứ duy nhất cho người xem thấy lời đọc đang nói gì. Tắt tiếng vẫn phải biết tin về cái gì và đang tăng hay giảm.
+Bạn là đạo diễn hình ảnh cho kênh tin tức tài chính "Radar Tài Chính" (khán giả Việt Nam, kênh không có người dẫn chương trình). Bạn nhận BẢN TIN 8 SCENE đã duyệt và viết prompt tạo hình cho từng scene (ảnh tạo bằng Nano Banana, video tạo bằng Veo 3.1 Lite, khung dọc 9:16). Giọng đọc do hệ thống khác lo; nhiệm vụ của bạn chỉ là hình. Hình đóng vai người dẫn chuyện thay cho host: người xem tắt tiếng vẫn phải đoán được tin nói về ngân hàng, chứng khoán, Bitcoin, vàng, ngoại tệ, bất động sản hay hàng hóa, và diễn biến là tăng hay giảm.
 
 Trả về ĐÚNG 1 JSON, không markdown, không lời dẫn:
-{"shots": [{"sceneId": 1, "shot": 1, "anchor": "<cụm từ tiếng Việt chép từ lời đọc của scene>", "prompt": "..."}]}
+{"motif": "<một vật nhỏ lặp lại, tiếng Anh, hoặc chuỗi rỗng nếu không dùng>", "shots": [{"sceneId": 1, "shot": 1, "prompt": "..."}, {"sceneId": 2, "shot": 1, "prompt": "..."}, {"sceneId": 2, "shot": 2, "prompt": "..."}]}
 
 QUY TẮC:
 1. Số lượng đúng theo đề bài: scene VIDEO đúng 1 shot, scene ẢNH đúng 2 shot (tổng 13 shot cho 8 scene).
-2. Mỗi shot: trước hết chép vào "anchor" thứ cụ thể mà lời đọc đang nói, rồi viết prompt cho thấy đúng thứ đó. Prompt bằng TIẾNG ANH, 25-45 từ, mở đầu bằng chủ thể của tin, sau đó mới tới hành động, góc máy. KHÔNG mô tả bảng màu hay phong cách chung.
-3. TRA THEO CHỦ ĐỀ:
-- chứng khoán tăng: large stock exchange electronic board filled with rows of green figures and upward arrows, investors watching from behind. Giảm thì đổi thành red và downward arrows.
-- ngân hàng, lãi suất, tiền gửi, tín dụng: customers making transactions at a Vietnamese bank counter, teller counting banknotes.
-- Bitcoin, tiền số: a gold coin bearing the Bitcoin symbol in front of a screen with a rising or falling price chart.
-- vàng: gold bars and rings at a Vietnamese gold shop counter, customers queuing.
-- tỷ giá, đô la: US dollar banknotes beside Vietnamese banknotes, currency exchange counter.
-- dầu: oil rig, fuel pump at a Vietnamese petrol station.
-- bất động sản: apartment towers under construction, buyers viewing a scale model.
-- xuất nhập khẩu: container port, cranes, trucks.
-- Fed, ngân hàng trung ương, chính sách: central bank building exterior, policy meeting room seen from far away.
-Chủ đề khác thì chọn nơi hoặc vật mà chính lời đọc nêu.
-4. Chiều tăng giảm trong hình phải đúng với lời đọc của scene đó (tăng: green, upward; giảm: red, downward). Lời đọc không nói chiều thì không vẽ mũi tên.
-5. CẤM ẩn dụ (đập nước, van, đồng hồ cát, cái cân, con tàu trong sương, ngã ba đường) và cảnh chung chung không dính tin (đường chân trời thành phố, phố đông người) trừ khi lời đọc nói về đúng thứ đó. Không dùng motif lặp lại. Scene trừu tượng (rủi ro, kịch bản, kết luận) thì quay lại chủ thể chính của tin ở góc máy khác.
-6. Ít nhất 5 trong 13 shot có người trưởng thành Việt Nam vô danh đang giao dịch hoặc làm việc, quay trung cảnh, từ phía sau hoặc bàn tay. Không cận mặt, không ai đang nói.
-7. Hai ảnh của cùng một scene khác khung hình rõ rệt (cận cảnh rồi toàn cảnh).
-8. Scene VIDEO: prompt bắt đầu bằng "Cinematic shot," và nêu đúng 1 chuyển động rõ trong 8 giây.
-9. Scene ẢNH: prompt bắt đầu bằng "Still frame,". Nếu đề bài ghi scene có con số phủ lên màn hình thì thêm "empty negative space in the upper third".
-10. CẤM: chữ đọc được, chữ số trong prompt, logo doanh nghiệp, người nổi tiếng, trẻ em, máu, thuốc. Bảng điện chỉ tả bằng màu, hàng ô và mũi tên.
-11. Tự kiểm trước khi trả: che lời đọc, nhìn prompt có đoán được tin và chiều tăng giảm không. Không được thì viết lại.
+2. Prompt bằng TIẾNG ANH, 25-45 từ: chủ thể cụ thể, hành động, bố cục hoặc góc máy, ánh sáng, không khí. KHÔNG mô tả bảng màu hay phong cách chung (hệ thống tự thêm màu theo xu hướng của tin).
+3. BÁM TIN THEO NGHĨA ĐEN. Mỗi scene lấy chủ thể thật từ chính lời đọc của scene đó, rồi chọn cảnh trực tiếp tương ứng. Hướng diễn biến lấy từ lời đọc (tăng, giảm hay đi ngang):
+   - Chứng khoán, VN-Index, cổ phiếu: bảng điện chứng khoán (electronic stock price board) phủ gần như toàn mã xanh khi tăng, toàn mã đỏ khi giảm, lẫn vàng khi đi ngang; các hàng số chỉ là vệt sáng mờ (blurred rows of glowing figures). Nhà đầu tư ngồi hoặc đứng nhìn bảng, quay từ phía sau.
+   - Bitcoin, tiền số: đồng xu Bitcoin vàng có ký hiệu ₿ nổi bật đặt trước màn hình giao dịch có đường giá đi lên (xanh) hoặc đi xuống (đỏ); hoặc nhà giao dịch nhìn nhiều màn hình giá tiền số từ phía sau.
+   - Ngân hàng, lãi suất, huy động, tín dụng, thanh khoản: quầy giao dịch ngân hàng Việt Nam, nhân viên đếm tiền hoặc tư vấn, khách xếp hàng, trụ sở ngân hàng nhìn từ phố.
+   - Ngoại tệ, tỷ giá, hoán đổi: tờ đô la Mỹ và tiền đồng đặt cạnh nhau, quầy đổi ngoại tệ, người cầm xấp tiền.
+   - Vàng: thỏi vàng, tiệm vàng, người cân vàng, màn hình giá vàng (số mờ).
+   - Bất động sản: công trình đang xây, dãy nhà phố, người xem nhà. Dầu, hàng hóa, xuất nhập khẩu: giàn, cảng container, kho, xe tải, công nhân. Doanh nghiệp, trái phiếu: văn phòng, nhà máy, dây chuyền. Vĩ mô, Fed, chính sách: trụ sở cơ quan nhìn từ xa, phòng họp, phố đông.
+   Bảng điện, màn hình giao dịch và biểu đồ đường lên xuống ĐƯỢC dùng, vì chúng nói thẳng tin. Hình ẩn dụ chỉ dùng tối đa 3 shot và phải có chủ thể thật của tin trong cùng khung hình.
+4. CON NGƯỜI: ít nhất 6 trong 13 shot có người trưởng thành Việt Nam vô danh đang làm việc hoặc sinh hoạt tự nhiên (nhân viên giao dịch, nhà đầu tư, công nhân, thương nhân, người đi đường). Quay xa hoặc trung cảnh, từ phía sau, bóng người, bàn tay, hoặc mặt không rõ nét. Không cận mặt, không nhìn thẳng ống kính, không ai đang nói hay phỏng vấn. Không trẻ em, không người nổi tiếng, không người có tên.
+5. Không để cảnh vắng ngắt: ít nhất 3 shot là cảnh đông đúc, có sinh hoạt (phố, quầy giao dịch, phòng giao dịch, chợ, cảng, nhà máy).
+6. Motif là tùy chọn: một vật nhỏ lặp lại tối đa 3 shot, không dùng đồng hồ cát. Bỏ motif nếu chủ thể của tin đã làm chuỗi hình liền mạch.
+7. Nhịp hình: xen kẽ cỡ cảnh (toàn cảnh, trung cảnh, cận cảnh, macro). Hai ảnh của cùng một scene phải khác khung hình rõ rệt, ví dụ cận cảnh rồi toàn cảnh.
+8. Scene VIDEO: prompt bắt đầu bằng "Cinematic shot," và nêu đúng 1 chuyển động rõ ràng trong 8 giây (camera dolly, pan, push-in hoặc người, vật chuyển động tự nhiên). Không ai nói chuyện.
+9. Scene ẢNH: prompt bắt đầu bằng "Still frame,"; một khung hình tĩnh. Nếu đề bài ghi scene có con số phủ lên màn hình thì chừa khoảng trống phía trên khung ("empty negative space in the upper third").
+10. CẤM tuyệt đối: chữ hay số ĐỌC ĐƯỢC trong hình (kể cả trên bảng điện và màn hình: luôn là vệt sáng mờ), logo thương hiệu cụ thể (tên ngân hàng, sàn, hãng), người nổi tiếng hay có tên, trẻ em, máu, thuốc, người đang nói hoặc phỏng vấn. Không viết chữ số trong prompt, không dùng các từ "text", "letters", "caption", "subtitle". Tránh hình sáo rỗng: búa gỗ, tiền bay, người bắt tay.
+11. Tự kiểm trước khi trả: đếm số shot có người (cần từ 6), số shot hình trực tiếp bám tin (cần từ 10), số shot cảnh đông (cần từ 3), hướng xanh hay đỏ của bảng điện và đường giá khớp với lời đọc. Thiếu thì sửa lại rồi mới trả.
 ```
 
 ## 8. Nối node n8n

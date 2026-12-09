@@ -1,4 +1,4 @@
-# Radar Voice Director (v1.1)
+# Radar Voice Director (v1.1.1)
 
 Chỉ đạo giọng đọc cho kênh **Radar Tài Chính** trong repo `flowbridge-skills`: brief giọng, luật viết lời đọc để ra nhịp chuyên gia, sổ giọng clone và công cụ đo file WAV.
 

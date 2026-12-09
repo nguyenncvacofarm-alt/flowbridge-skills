@@ -16,6 +16,16 @@ Nguồn: Claude, chat ngày 10/12
 
 ---
 
+## 2026-12-09 · flowbridge-policy-guard 3.11.0 · video-production-engine 1.5.1 · viral-hook-architect 2.3.5 · radar-voice-director 1.1.2
+Nguồn: bản vá 5 và workflow v2.9 làm ở claude.ai (09/12), ghép bằng Claude Code (09/12).
+### Sửa
+- Phần Radar lấy theo bản vá 5, thay bản v2.9 của Claude Code (08/12): bản tin 280-320 tiếng, kỹ thuật viết kim tự tháp ngược, hình theo nghĩa đen.
+- `gatekeeper_radar.js` 1.4: thêm kiểm dễ hiểu bằng code (số ở câu mở, nguồn dự báo, tối đa 3 số, thuật ngữ).
+### Lưu ý
+- Không thêm lượt gọi AI cố định. Chưa chạy thật v3.1.
+
+---
+
 ## 2026-12-08 · flowbridge-policy-guard 3.10.0 · video-production-engine 1.5.0 · viral-hook-architect 2.3.4 · radar-voice-director 1.1.1
 Nguồn: Claude Code, chat ngày 08/12. Người dùng phản ánh hình Radar không dính tin và lời đọc lan man, không mở không kết.
 ### Sửa

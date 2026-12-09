@@ -1,5 +1,5 @@
 /**
- * NODE: Radar Gatekeeper (v1.3) - nguon chuan trong flowbridge-policy-guard (doi TTS_HOST / RENDER_HOST thanh dia chi that khi dan vao n8n) - kenh radar_tai_chinh (Radar Tai Chinh)
+ * NODE: Radar Gatekeeper (v1.4) - nguon chuan trong flowbridge-policy-guard (doi TTS_HOST / RENDER_HOST thanh dia chi that khi dan vao n8n) - kenh radar_tai_chinh (Radar Tai Chinh)
  * Thay cho node "Parse + chuan bi script TTS". Kiem tra ban tin 8 scene do LLM viet, roi:
  *   PASS  -> xuat scenes + shotList + ttsScript (nhu node Parse cu, de cac node phia sau chay y nhu cu)
  *   FAIL  -> needs_repair=true + repair_prompt (n8n: IF -> LLM Sua ban tin -> quay lai node nay)
@@ -32,7 +32,7 @@ const VOICE_ID = VOICE.id;
 const READS_DIGITS = !!VOICE.readsDigits;
 
 // Style bible ghep vao MOI prompt hinh sau khi da kiem tra (nen khong bi quet tu cam).
-const STYLE_BASE = 'Vertical 9:16. Cinematic financial news photography, crisp sharp focus, rich natural colors, high contrast, clean uncluttered composition, no readable words or digits, no company logos, no watermark.';
+const STYLE_BASE = 'Vertical 9:16. Cinematic financial news photography, crisp sharp focus, rich natural colors, high contrast, clean uncluttered composition, no readable text or numbers, no brand logos, no watermark.';
 // Mau theo xu huong tin (thayDoiNhanDinh), cung mot tong cho ca video, moi ngay mot sac thai. Ta mau mong muon bang chu tich cuc.
 const STYLE_MOOD = {
   bullish: 'Warm golden daylight with fresh green and amber accents, bright optimistic mood',
@@ -43,15 +43,16 @@ const styleFor = (m) => `${STYLE_MOOD[m] || STYLE_MOOD.neutral}. ${STYLE_BASE}`;
 let STYLE_BIBLE = styleFor('neutral');
 
 // role -> loai hinh, khoang so tu CHAP NHAN (muc tieu trong prompt hep hon 2 tu moi phia), so prompt hinh
+// Scene VIDEO toi da 40 tieng (clip Veo 8 giay, giong ~5,2 tieng/giay). Tong muc tieu ~280-320 tieng = ~55-60 giay.
 const PLAN = {
-  hook:      { kind: 'video', words: [18, 28], prompts: 1 },
-  context:   { kind: 'image', words: [24, 36], prompts: 2 },
-  data:      { kind: 'image', words: [22, 34], prompts: 2 },
-  mechanism: { kind: 'video', words: [18, 28], prompts: 1 },
-  explain:   { kind: 'image', words: [26, 38], prompts: 2 },
-  impact:    { kind: 'image', words: [24, 36], prompts: 2 },
-  angle:     { kind: 'video', words: [16, 28], prompts: 1 },
-  takeaway:  { kind: 'image', words: [18, 30], prompts: 2 },
+  hook:      { kind: 'video', words: [26, 38], prompts: 1 },
+  context:   { kind: 'image', words: [34, 48], prompts: 2 },
+  data:      { kind: 'image', words: [32, 46], prompts: 2 },
+  mechanism: { kind: 'video', words: [28, 40], prompts: 1 },
+  explain:   { kind: 'image', words: [38, 54], prompts: 2 },
+  impact:    { kind: 'image', words: [34, 48], prompts: 2 },
+  angle:     { kind: 'video', words: [26, 40], prompts: 1 },
+  takeaway:  { kind: 'image', words: [30, 44], prompts: 2 },
 };
 const ROLES = Object.keys(PLAN);
 
@@ -184,6 +185,13 @@ if (parsed) {
       const [lo, hi] = plan.words;
       if (wc < lo) perr.push(`Thiếu ${lo - wc} từ (hiện ${wc}, cần ${lo}-${hi})`);
       if (wc > hi) perr.push(`Thừa ${wc - hi} từ (hiện ${wc}, cần ${lo}-${hi})`);
+      // Ky thuat viet ban tin: cau day du chu vi, khong cau cut, khong cau qua dai, moi scene it nhat 2 cau
+      const sents = voiceover.split(/(?<=[.?!…])\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x));
+      const cnt = (x) => (READS_DIGITS ? countRead(x) : countWords(x));
+      const shortS = sents.filter((x) => cnt(x) < 6).length;
+      if (shortS > 1) perr.push(`Có ${shortS} câu cụt dưới 6 tiếng: viết lại thành câu đầy đủ chủ ngữ và vị ngữ (mỗi scene tối đa 1 câu ngắn để nhấn)`);
+      if (sents.some((x) => cnt(x) > 30)) perr.push('Có câu dài quá 30 tiếng: tách thành hai câu, mỗi câu một ý');
+      if (sents.length < 2) perr.push('Mỗi scene cần ít nhất 2 câu đầy đủ');
       let probe = voiceover;
       ALLOWED_TOKENS.forEach((t) => { probe = probe.split(t).join(' '); });
       if (!READS_DIGITS) {
@@ -272,14 +280,48 @@ if (parsed) {
   }
 }
 
+// ============ KIEM DE HIEU (bang code, khong ton token) ============
+// Loi "mem": chi goi AI sua MOT lan; sua roi van con thi ghi canh bao, khong chan ban tin.
+const JARGON = ['biên lãi', 'thanh khoản', 'chi phí vốn', 'tiền gửi không kỳ hạn', 'đường bình quân', 'đường giá bình quân', 'kháng cự', 'chỉ báo', 'nhịp hồi'];
+function qualityIssues(list) {
+  const out = [];
+  if (list.length < 2) return out;
+  const nums = (t) => [...String(t).matchAll(NUMRE)].map((m) => canon(m[1], m[2])).filter((c) => !/^(10|\d)$/.test(c));
+  const body = list.slice(1).map((s) => s.voiceover).join(' ');
+  const bodyNums = new Set(nums(body));
+  const lost = nums(list[0].voiceover).filter((c) => !bodyNums.has(c));
+  if (lost.length) out.push(`Số [${lost.join(', ')}] nêu ở scene 1 nhưng không được giải thích lại ở scene 2-8`);
+  const all = list.map((s) => s.voiceover).join(' ').toLowerCase();
+  const head = (list[0].voiceover + ' ' + list[1].voiceover).toLowerCase();
+  if (/dự báo|báo cáo/.test(all) && !/theo |công ty|chuyên gia|tổ chức|quỹ |cục |bộ |ngân hàng |fed/.test(head)) {
+    out.push('Có dự báo hoặc báo cáo nhưng scene 1-2 chưa nói của ai (chỉ dùng nguồn có trong tin gốc)');
+  }
+  const seen = new Set();
+  list.forEach((s) => {
+    const n = [...s.voiceover.matchAll(NUMRE)].length;
+    if (n > 3) out.push(`Scene ${s.id}: ${n} con số, tối đa 3`);
+    const sentences = s.voiceover.split(/[.?]+(?:\s|$)/).filter((x) => x.trim());
+    sentences.forEach((x) => {
+      const low = x.toLowerCase();
+      JARGON.forEach((j) => {
+        if (seen.has(j) || !low.includes(j)) return;
+        seen.add(j);
+        if (!/tức|nghĩa là/.test(s.voiceover.toLowerCase()) && !s.voiceover.toLowerCase().includes(j + ' là ')) out.push(`Scene ${s.id}: thuật ngữ "${j}" chưa giải thích (thêm ", tức ...") hoặc thay bằng lời thường`);
+      });
+    });
+  });
+  return out;
+}
+const soft = qualityIssues(scenes);
+
 // ============ 5. KET QUA ============
 const ok = errors.length === 0;
-const needsRepair = !ok && retry < CONFIG.maxRepairs;
+const needsRepair = (!ok && retry < CONFIG.maxRepairs) || (soft.length > 0 && retry < 1);
 if (!ok && !needsRepair) {
   throw new Error(`Bản tin không đạt sau ${CONFIG.maxRepairs} lần sửa, cần soát lại thủ công:\n- ${errors.slice(0, 12).join('\n- ')}`);
 }
 
-if (!ok) {
+if (needsRepair) {
   const repairPrompt = [
     '## NHIỆM VỤ PHẪU THUẬT CỤC BỘ (SURGICAL REPAIR - KÊNH RADAR TÀI CHÍNH)',
     'Chỉ sửa đúng scene hoặc trường có tên trong danh sách lỗi. GIỮ NGUYÊN từng chữ của mọi scene và trường đã đạt chuẩn.',
@@ -289,13 +331,14 @@ if (!ok) {
     READS_DIGITS
       ? 'Số liệu trong voiceover: chữ số kiểu Việt (1.280, 1,25%) cho số không âm; số âm, năm, khoảng, ngày viết bằng chữ. Chỉ dùng số liệu có trong bài gốc, giữ nguyên số.'
       : 'Số liệu trong voiceover viết bằng chữ; chỉ dùng số liệu có trong bài gốc.',
+    ...(soft.length && article ? ['## TIN GỐC (chỉ lấy nguồn và số liệu ở đây, không bịa)', article.slice(0, 4000)] : []),
     '## BẢN TRƯỚC (JSON)',
     rawText ? rawText.slice(0, 7000) : '(trống)',
     '## DANH SÁCH LỖI BẮT BUỘC SỬA',
-    ...errors.map((e) => `- ${e}`),
+    ...errors.concat(soft).map((e) => `- ${e}`),
     'Trả về TOÀN BỘ JSON hoàn chỉnh cùng schema, bắt đầu bằng { và kết thúc bằng }.',
   ].join('\n');
-  return [{ json: { needs_repair: true, parse_status: 'FAIL', parse_errors: errors, retry_count: retry, repair_prompt: repairPrompt } }];
+  return [{ json: { needs_repair: true, parse_status: 'FAIL', parse_errors: errors.concat(soft), retry_count: retry, repair_prompt: repairPrompt } }];
 }
 
 // PASS: dong goi dau ra giong node Parse cu
@@ -305,7 +348,7 @@ const shotList = scenes.flatMap((s) => s.shots);
 const videoClips = shotList.filter((x) => x.kind === 'video').length;
 const images = shotList.filter((x) => x.kind === 'image').length;
 const creditsNeeded = videoClips * CONFIG.creditPerVideoClip;
-const warnings = [];
+const warnings = soft.slice();
 if (!articleOk) warnings.push('chỉ có tóm tắt RSS, không tải được bài gốc: cần duyệt tay');
 if (creditsNeeded > CONFIG.dailyCredits) warnings.push(`cần ${creditsNeeded} credit > ${CONFIG.dailyCredits} credit/ngày`);
 else if (creditsNeeded + CONFIG.creditPerVideoClip > CONFIG.dailyCredits) warnings.push(`chỉ còn ${CONFIG.dailyCredits - creditsNeeded} credit dự phòng`);
