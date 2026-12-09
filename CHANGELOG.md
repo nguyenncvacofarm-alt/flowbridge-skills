@@ -16,6 +16,15 @@ Nguồn: Claude, chat ngày 10/12
 
 ---
 
+## 2026-12-09 · flowbridge-policy-guard 3.11.1 (workflow v3.2, gatekeeper_radar 1.5)
+Nguồn: Claude Code, chat 09/12. Bản chạy v3.1 (tin định giá VN-Index) gắn sai 8,9 lần, số lạ ở cảnh 7.
+### Sửa
+- Kiểm bằng code: số mới ở scene 7-8; điều kiện đi kèm số phải có ở hook; "nhất", "kỷ lục" phải có trong tin gốc.
+### Lưu ý
+- Kiểm theo mẫu chữ, không hiểu nghĩa; vẫn cần đọc lại trước khi đăng.
+
+---
+
 ## 2026-12-09 · flowbridge-policy-guard 3.11.0 · video-production-engine 1.5.1 · viral-hook-architect 2.3.5 · radar-voice-director 1.1.2
 Nguồn: bản vá 5 và workflow v2.9 làm ở claude.ai (09/12), ghép bằng Claude Code (09/12).
 ### Sửa

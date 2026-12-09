@@ -1,5 +1,5 @@
 /**
- * NODE: Radar Gatekeeper (v1.4) - nguon chuan trong flowbridge-policy-guard (doi TTS_HOST / RENDER_HOST thanh dia chi that khi dan vao n8n) - kenh radar_tai_chinh (Radar Tai Chinh)
+ * NODE: Radar Gatekeeper (v1.5) - nguon chuan trong flowbridge-policy-guard (doi TTS_HOST / RENDER_HOST thanh dia chi that khi dan vao n8n) - kenh radar_tai_chinh (Radar Tai Chinh)
  * Thay cho node "Parse + chuan bi script TTS". Kiem tra ban tin 8 scene do LLM viet, roi:
  *   PASS  -> xuat scenes + shotList + ttsScript (nhu node Parse cu, de cac node phia sau chay y nhu cu)
  *   FAIL  -> needs_repair=true + repair_prompt (n8n: IF -> LLM Sua ban tin -> quay lai node nay)
@@ -283,7 +283,7 @@ if (parsed) {
 // ============ KIEM DE HIEU (bang code, khong ton token) ============
 // Loi "mem": chi goi AI sua MOT lan; sua roi van con thi ghi canh bao, khong chan ban tin.
 const JARGON = ['biên lãi', 'thanh khoản', 'chi phí vốn', 'tiền gửi không kỳ hạn', 'đường bình quân', 'đường giá bình quân', 'kháng cự', 'chỉ báo', 'nhịp hồi'];
-function qualityIssues(list) {
+function qualityIssues(list, titles = '') {
   const out = [];
   if (list.length < 2) return out;
   const nums = (t) => [...String(t).matchAll(NUMRE)].map((m) => canon(m[1], m[2])).filter((c) => !/^(10|\d)$/.test(c));
@@ -295,6 +295,23 @@ function qualityIssues(list) {
   const head = (list[0].voiceover + ' ' + list[1].voiceover).toLowerCase();
   if (/dự báo|báo cáo/.test(all) && !/theo |công ty|chuyên gia|tổ chức|quỹ |cục |bộ |ngân hàng |fed/.test(head)) {
     out.push('Có dự báo hoặc báo cáo nhưng scene 1-2 chưa nói của ai (chỉ dùng nguồn có trong tin gốc)');
+  }
+  // So moi toanh o 2 scene cuoi thi nguoi nghe khong kip hieu
+  const early = new Set(nums(list.slice(0, -2).map((s) => s.voiceover).join(' ')));
+  const late = nums(list.slice(-2).map((s) => s.voiceover).join(' ')).filter((c) => !early.has(c));
+  if (late.length) out.push(`Số [${late.join(', ')}] lần đầu xuất hiện ở scene 7-8: bỏ, hoặc giới thiệu ở scene trước`);
+  // Dieu kien di kem con so (khong tinh nhom nao) phai co ca o scene 1
+  const COND = /loại (trừ |bỏ )?nhóm|không tính|nếu bỏ|bỏ nhóm|ngoại trừ|trừ nhóm/i;
+  const cond = new Set(list.slice(1).filter((s) => COND.test(s.voiceover))
+    .flatMap((s) => s.voiceover.split(/(?<=[.?])\s+/).reduce((a, x) => (COND.test(x) ? a.concat(nums(x)) : a), [])));
+  const bare = nums(list[0].voiceover).filter((c) => cond.has(c));
+  if (bare.length && !COND.test(list[0].voiceover)) out.push(`Số [${bare.join(', ')}] chỉ đúng kèm điều kiện (không tính một nhóm): nêu điều kiện đó ngay ở scene 1 và stat.label`);
+  // "re nhat", "ky luc"... chi duoc noi khi bai goc noi vay
+  if (article) {
+    const src = article.toLowerCase();
+    const claims = (all + ' ' + titles.toLowerCase()).match(/(rẻ|đắt|cao|thấp|mạnh|lớn|sâu) nhất|kỷ lục/g) || [];
+    const fake = [...new Set(claims)].filter((x) => !src.includes(x));
+    if (fake.length) out.push(`[${fake.join(', ')}] không có trong tin gốc (cả lời đọc, tiêu đề, thumbnail): bỏ hoặc nói đúng mức bài nêu`);
   }
   const seen = new Set();
   list.forEach((s) => {
@@ -312,7 +329,7 @@ function qualityIssues(list) {
   });
   return out;
 }
-const soft = qualityIssues(scenes);
+const soft = qualityIssues(scenes, `${content.tieuDeSEO || ''} ${content.tieuDeThumbnail || ''}`);
 
 // ============ 5. KET QUA ============
 const ok = errors.length === 0;
