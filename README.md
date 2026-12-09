@@ -24,6 +24,9 @@ tiktok-shop-win-products  →  content-planner-engine  →  evidence-content-eng
 | [video-production-engine](video-production-engine/) | 1.5.1 | Chuyển thể thành kịch bản chia cảnh, Video Bible, prompt 16 trường Flow SDK |
 | [flowbridge-policy-guard](flowbridge-policy-guard/) | 3.11.0 | Kiểm duyệt tuân thủ Google Flow / TikTok Shop, giới hạn số từ, sửa lỗi cục bộ. **Nguồn chuẩn** cho tên kênh, số cảnh và số chữ |
 | [radar-voice-director](radar-voice-director/) | 1.1.2 | Chỉ đạo giọng đọc kênh Radar Tài Chính: brief giọng chuyên gia tài chính, luật viết lời đọc ra nhịp, sổ giọng clone, script đo file WAV |
+| [viral-lesson-learner](viral-lesson-learner/) | 1.0.0 | Hai nhánh (Telegram `/hoc` và cào hàng tuần) ghi chung tab Video Analysis; workflow viết reviewhub gom theo cụm, chỉ dùng công thức khi có từ 3 video của 3 tác giả |
+| [viral-script-research](viral-script-research/) | 1.0.0 | Phân tích video viral thành pattern card, rút công thức/giả thuyết, chuyển thể thành hook và kịch bản gốc cho radar, podcast, Vua Nấm |
+| [reviewhub-review-script](reviewhub-review-script/) | 1.0.0 | Viết kịch bản review reviewhub đúng 5 cảnh của policy-guard: chọn 1 trong 12 format, hook A/B, quy tắc trung thực, chống lặp |
 
 ## Quy tắc khi update
 
