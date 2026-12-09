@@ -1,6 +1,6 @@
 # Kênh `radar` (Radar Tài Chính): hồ sơ trong policy-guard
 
-Đọc file này khi viết, kiểm tra hoặc sửa bản tin Radar, hoặc khi dựng/sửa các node n8n của kênh. Script kiểm tra: `scripts/gatekeeper_radar.js` (v1.4). Workflow tham chiếu: "Radar Tài Chính - Pipeline chính (v3.1 sheet map cố định)". Giọng đọc và sổ giọng: skill `radar-voice-director`.
+Đọc file này khi viết, kiểm tra hoặc sửa bản tin Radar, hoặc khi dựng/sửa các node n8n của kênh. Script kiểm tra: `scripts/gatekeeper_radar.js` (v1.5). Workflow tham chiếu: "Radar Tài Chính - Pipeline chính (v3.2 sheet map cố định)". Giọng đọc và sổ giọng: skill `radar-voice-director`.
 
 > Nguồn chuẩn cho cấu trúc 8 scene và khoảng số tiếng của Radar là **file này và `scripts/gatekeeper_radar.js`**. `video-production-engine/channels/radar-tai-chinh.md` chép lại các số này.
 
@@ -48,8 +48,8 @@ Bản tin phải có đầu, có giữa, có cuối và người chưa đọc ti
 - **Motif** là tùy chọn, tối đa 3 shot, không dùng đồng hồ cát.
 - `Kiểm tra prompt hình` chỉ cảnh báo mềm (trong `promptWarnings`) khi dưới 4/13 shot có người. Scene nào không qua kiểm tra thì dùng prompt nháp của Content Factory và ghi vào `promptWarnings`; hãy xem trường này khi hình có vẻ lạc đề.
 
-## Kiểm dễ hiểu bằng code (v1.4, workflow v3.1)
-`qualityIssues` trong gatekeeper, không tốn token: số ở scene 1 phải quay lại; dự báo phải có nguồn; tối đa 3 số mỗi scene; thuật ngữ phải giải thích. Lỗi loại này chỉ gọi AI sửa một lần, sau đó ghi vào `scriptWarnings`, không chặn bản tin.
+## Kiểm dễ hiểu bằng code (v1.5, workflow v3.2)
+`qualityIssues` trong gatekeeper, không tốn token: số ở scene 1 phải quay lại; dự báo phải có nguồn; tối đa 3 số mỗi scene; thuật ngữ phải giải thích; không có số mới ở scene 7-8; điều kiện đi kèm con số phải có ở hook; "nhất", "kỷ lục" phải có trong tin gốc. Lỗi loại này chỉ gọi AI sửa một lần, sau đó ghi vào `scriptWarnings`, không chặn bản tin.
 
 ## 2. Cấu trúc 8 scene (thứ tự cố định)
 | # | role | Hình | Số tiếng mục tiêu | Số tiếng chấp nhận | Prompt hình |
@@ -146,6 +146,7 @@ QUY TẮC BẮT BUỘC khi chọn giá trị 'narrativeAngle' (field này QUYẾ
 
 Chỉ dùng thông tin CÓ THẬT trong bài đầu vào để quyết định narrativeAngle, không tự suy diễn hay bịa số liệu không có trong bài.
 - Hệ thống kiểm bằng code: số nêu ở scene 1 phải được nhắc và giải thích lại ở scene sau; có dự báo hay báo cáo thì scene 1-2 nói rõ của ai; mỗi scene tối đa 3 con số; thuật ngữ tài chính kèm ", tức ..." ở lần đầu.
+- Con số chỉ đúng kèm điều kiện (ví dụ không tính một nhóm cổ phiếu) thì luôn nói cả điều kiện, kể cả ở hook, stat.label và tiêu đề. Không nói "rẻ nhất", "kỷ lục" nếu bài không nói. Không đưa số mới ở scene 7 và 8. CPI là chỉ số giá hàng tiêu dùng. Không lặp lại tên nguồn nguyên văn ở hai scene liền nhau.
 ```
 
 ## 6. System prompt "Sửa bản tin"

@@ -22,7 +22,7 @@ tiktok-shop-win-products  →  content-planner-engine  →  evidence-content-eng
 | [podcast-idea-engine](podcast-idea-engine/) | 1.3.0 | Tự nghiên cứu áp lực hiện tại của người trẻ (tab TIN_HIEU), rồi sinh và chấm đề tài cho Podcast chữa lành |
 | [viral-hook-architect](viral-hook-architect/) | 2.3.5 | Tạo 3 phương án Hook 4 tầng, chọn hook thắng cho Scene 1 |
 | [video-production-engine](video-production-engine/) | 1.5.1 | Chuyển thể thành kịch bản chia cảnh, Video Bible, prompt 16 trường Flow SDK |
-| [flowbridge-policy-guard](flowbridge-policy-guard/) | 3.11.0 | Kiểm duyệt tuân thủ Google Flow / TikTok Shop, giới hạn số từ, sửa lỗi cục bộ. **Nguồn chuẩn** cho tên kênh, số cảnh và số chữ |
+| [flowbridge-policy-guard](flowbridge-policy-guard/) | 3.11.1 | Kiểm duyệt tuân thủ Google Flow / TikTok Shop, giới hạn số từ, sửa lỗi cục bộ. **Nguồn chuẩn** cho tên kênh, số cảnh và số chữ |
 | [radar-voice-director](radar-voice-director/) | 1.1.2 | Chỉ đạo giọng đọc kênh Radar Tài Chính: brief giọng chuyên gia tài chính, luật viết lời đọc ra nhịp, sổ giọng clone, script đo file WAV |
 
 ## Quy tắc khi update
