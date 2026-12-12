@@ -16,6 +16,22 @@ Nguồn: Claude, chat ngày 10/12
 
 ---
 
+## 2026-12-12 · viral-lesson-learner 1.0.1 · reviewhub-review-script 1.0.1
+Nguồn: Claude Code, chat ngày 12/12. Người dùng gửi tab `Formula` thật: 2 dòng cùng ngày 07/12, dòng mới ghi số từ 16–20 và 24–30 cho cảnh 4s và 6s (luật chuẩn là 11–14 và 18–21), có từ cấm "nha" trong kịch bản mẫu.
+### Sửa
+- `viral-lesson-learner` node W7 (tạo công thức): prompt thêm luật kênh của policy-guard: số từ 11–14 và 18–21, từ cấm, lời thoại chữ thuần, không bịa trải nghiệm, không khuyên bắt chước việc chỉ video nguồn làm được, độ dài mẫu không quá 30 giây.
+- Node W9 (ghi Formula) tách thành `scripts/n8n-code/W9-parse-formula.js`: quét từ cấm, chữ số, ký hiệu, độ dài trong phần lời thoại mẫu và ghi kết quả vào cột mới `canh_bao_luat`. Không sửa nội dung.
+- Thêm 4 phép thử (34/34 đạt). Dựng lại `assets/n8n-nghien-cuu-viral-tuan.json`.
+- `reviewhub-review-script`: bỏ qua số từ và độ dài trong Formula; không dùng dòng có cảnh báo hoặc khung 6 cảnh cũ.
+- Đối chiếu với workflow chạy thật `Phân tích video Tiktok` (29 node): đưa 2 chỗ người dùng sửa trực tiếp trên n8n vào repo. `L9` đổi từ HTTP gọi Gemini sang node Chain + `Gemini Chat Model` (model `gemini-3.6-flash`); `L10` đọc được cả đầu ra kiểu `text` (Chain) lẫn `candidates` (HTTP) và báo lỗi rõ hơn. `assets/n8n-hoc-video-viral.json` dựng lại theo đó.
+### Lưu ý
+- Workflow chạy thật còn khác repo: tên 5 cảnh viết kiểu Hook/Answer/Proof/Price/CTA (repo dùng HOOK, PRODUCT_INTRO, SOCIAL_PROOF, PRICE, CTA theo policy-guard; chỉ là nhãn, không node nào đọc theo tên), không có node Schedule cho nhánh tuần (repo có, thứ Hai 9 giờ), và node `4b` chưa chọn model Qwen. Chưa chạy lại trên n8n thật.
+- Thêm cột `canh_bao_luat` vào tab `Formula`. Thay workflow tuần trong n8n bằng file mới, mở lại node `8b` chọn model Qwen và chọn lại tab ở các node Sheets.
+- Dòng Formula cũ (khung 6 cảnh dài 105 giây, 8 video) nên xóa tay hoặc bỏ qua. Dòng 10 video vẫn còn số từ sai và từ "nha"; chạy lại workflow tuần để có dòng mới.
+- Chưa chạy trên n8n thật: Qwen có thể vẫn viết từ cấm, khi đó cột `canh_bao_luat` sẽ báo.
+
+---
+
 ## 2026-12-09 · viral-lesson-learner 1.0.0 · viral-script-research 1.0.0 · reviewhub-review-script 1.0.0 (3 skill mới)
 Nguồn: Claude Code, chat ngày 09/12. Người dùng gửi 2 file `.skill`, gói `flowbridge-skills-additions-fixed` và `viral-lesson-learner`; rà và ghép vào bản `main` mới nhất.
 ### Thêm

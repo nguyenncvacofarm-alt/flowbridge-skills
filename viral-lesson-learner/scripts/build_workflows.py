@@ -37,7 +37,7 @@ L = {k: f"L{k}" for k in range(1, 15)}
 N = {
  1: "L1. IF: La lenh /hoc?", 2: "L2. Code: Lay link /hoc", 3: "L3. Code: Giai ma link video", 4: "L4. IF: Co link video?",
  5: "L5. Apify: Lay du lieu video", 6: "L6. Code: Tinh chi so + lay transcript", 7: "L7. IF: Du viral de hoc?",
- 8: "L8. Code: Dung prompt Gemini", 9: "L9. Gemini: Rut bai hoc", 10: "L10. Code: Kiem tra bai hoc",
+ 8: "L8. Code: Dung prompt Gemini", 9: "L9. Chain: Rut bai hoc", 10: "L10. Code: Kiem tra bai hoc",
  11: "L11. IF: Bai hoc hop le?", 12: "L12. Sheets: Luu bai hoc", 13: "L13. Telegram: Bao da luu", 14: "L14. Telegram: Bao ket qua/loi",
 }
 CHAT = "={{ $('" + N[2] + "').first().json.chatId }}"
@@ -53,12 +53,14 @@ l5 = node(N[5], "@apify/n8n-nodes-apify.apify", 1,
      [1760, 0], retryOnFail=True, maxTries=2, waitBetweenTries=5000, onError="continueErrorOutput",
      credentials={"apifyApi": {"id": "Ag6d6wm5uzmPdSGg", "name": "Apify API 2"}},
      notes="Actor clockworks/tiktok-video-scraper (giá free ghi trên trang actor khoảng $3/1.000 video, chưa tính phụ phí phụ đề). Nếu node báo không tìm thấy actor: mở node, chọn lại actor từ danh sách. Chạy thử 1 video rồi xem chi phí trong Apify Console.")
-l9 = node(N[9], "n8n-nodes-base.httpRequest", 4.2,
-     {"method": "POST", "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
-      "authentication": "predefinedCredentialType", "nodeCredentialType": "googlePalmApi",
-      "sendBody": True, "specifyBody": "json", "jsonBody": "={{ JSON.stringify($json.geminiBody) }}", "options": {"timeout": 60000}},
+l9 = node(N[9], "@n8n/n8n-nodes-langchain.chainLlm", 1.4,
+     {"promptType": "define", "text": "={{ $json.geminiBody?.contents?.[0]?.parts?.[0]?.text ?? $json.prompt ?? '' }}"},
      [2640, -100], retryOnFail=True, maxTries=2, waitBetweenTries=5000, onError="continueRegularOutput",
-     credentials={"googlePalmApi": {"id": "lQP7eXb44hNfdOU8", "name": "Google Gemini(PaLM) Api account"}})
+     notes="Dùng node Chain + Gemini Chat Model (giống bản đang chạy thật) thay cho HTTP gọi thẳng. L10 đọc được cả hai kiểu đầu ra.")
+l9m = node("Gemini Chat Model", "@n8n/n8n-nodes-langchain.lmChatGoogleGemini", 1,
+     {"modelName": "models/gemini-3.6-flash", "options": {}}, [2640, 60],
+     credentials={"googlePalmApi": {"id": "lQP7eXb44hNfdOU8", "name": "Google Gemini(PaLM) Api account"}},
+     notes="Chọn lại model và credential Gemini của bạn nếu khác.")
 l12 = node(N[12], "n8n-nodes-base.googleSheets", 4.5,
      {"operation": "appendOrUpdate", "documentId": SHEET_DOC, "sheetName": SHEET_TAB,
       "columns": {"mappingMode": "autoMapInputData", "value": {}, "matchingColumns": ["key"], "schema": [], "attemptToConvertTypes": False, "convertFieldsToString": False},
@@ -67,24 +69,7 @@ l12 = node(N[12], "n8n-nodes-base.googleSheets", 4.5,
 tg_ok = node(N[13], "n8n-nodes-base.telegram", 1.2, {"chatId": CHAT, "text": "={{ $('" + N[10] + "').first().json.replyText }}", "additionalFields": {"appendAttribution": False, "disable_web_page_preview": True}}, [3520, -100], credentials=TG_CRED)
 tg_msg = node(N[14], "n8n-nodes-base.telegram", 1.2, {"chatId": CHAT, "text": "={{ $json.replyText || ('🔴 Lỗi khi học video: ' + ($json.error?.message || 'không rõ')) }}", "additionalFields": {"appendAttribution": False, "disable_web_page_preview": True}}, [2640, 220], credentials=TG_CRED)
 
-WRITE_FORMULA_PARSE = r"""const parseJson = t => { const m = String(t || '').match(/\{[\s\S]*\}/); return JSON.parse(m ? m[0] : '{}'); };
-const meta = $('7. Code: Build Formula Prompt - reviewhub').first().json;
-let f = {};
-try { f = parseJson($json.text); } catch (e) { f = {}; }
-return [{ json: {
-  run_date: new Date().toISOString().slice(0, 10),
-  videos_analyzed: meta.videosAnalyzed,
-  avg_duration_sec: meta.avgDuration,
-  ideal_duration: JSON.stringify(f.ideal_duration_sec || {}),
-  hook_patterns: JSON.stringify(f.top_hook_patterns || []),
-  scene_formula: JSON.stringify(f.scene_formula || {}),
-  cta_patterns: JSON.stringify(f.cta_patterns || []),
-  hashtag_patterns: JSON.stringify(f.caption_hashtag_patterns || []),
-  dos: JSON.stringify(f.do || []),
-  donts: JSON.stringify(f.dont || []),
-  script_template: f.script_template_vi || '',
-  raw_json: JSON.stringify(f)
-} }];"""
+WRITE_FORMULA_PARSE = code("W9-parse-formula.js")
 
 learn = {"nodes": [
   l1,
@@ -95,14 +80,15 @@ learn = {"nodes": [
   code_node(N[6], code("L6-chi-so-transcript.js"), [1980, 0], "Ngưỡng MIN_BREAKOUT, MIN_VIEWS ở đầu node. Tên trường dữ liệu video (playCount, authorMeta.fans, videoMeta.subtitleLinks...) theo schema clockworks; kiểm lại ở lần chạy đầu."),
   if_bool(N[7], "={{ $json.status === 'ready' }}", [2200, 0]),
   code_node(N[8], code("L8-dung-prompt.js"), [2420, -100]),
-  l9,
+  l9, l9m,
   code_node(N[10], code("L10-kiem-tra-bai-hoc.js"), [2860, -100]),
   if_bool(N[11], "={{ $json.status === 'saved' }}", [3080, -100]),
   l12, tg_ok, tg_msg,
-], "connections": conn(
+], "connections": {**conn(
   (N[1], [[N[2]], []]), (N[2], [[N[3]]]), (N[3], [[N[4]]]), (N[4], [[N[5]], [N[14]]]),
   (N[5], [[N[6]], [N[14]]]), (N[6], [[N[7]]]), (N[7], [[N[8]], [N[14]]]), (N[8], [[N[9]]]),
   (N[9], [[N[10]]]), (N[10], [[N[11]]]), (N[11], [[N[12]], [N[14]]]), (N[12], [[N[13]]])),
+  "Gemini Chat Model": {"ai_languageModel": [[{"node": N[9], "type": "ai_languageModel", "index": 0}]]}},
  "pinData": {}, "meta": {"templateCredsSetupCompleted": True}}
 
 writer = {"nodes": [

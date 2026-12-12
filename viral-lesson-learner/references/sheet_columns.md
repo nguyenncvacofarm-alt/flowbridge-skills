@@ -18,4 +18,4 @@ Cả nhánh `/hoc` (nguon = `tay`) và workflow nghiên cứu tuần (nguon = `t
 | `trang_thai` | `moi` (mặc định), `dung`, `bo`, `can_xem`. Chỉ `moi`, `dung` hoặc để trống được dùng |
 | `rui_ro_chinh_sach` | claim trong video có thể vi phạm, không đưa vào prompt |
 
-Tab `Formula` giữ nguyên như cũ (workflow tuần ghi mỗi tuần một dòng, hiện chưa có node nào đọc).
+Tab `Formula`: workflow tuần ghi mỗi tuần một dòng, hiện chưa có node nào đọc. Từ 1.0.1 có thêm cột cuối `canh_bao_luat` (thêm vào hàng 1 của tab, trước `raw_json` hoặc sau cùng đều được vì ghi theo tên cột). Cột này liệt kê chỗ lời thoại mẫu vi phạm luật kênh: từ cấm, chữ số, ký hiệu, độ dài video trên 30 giây. Để trống là sạch. Dòng có cảnh báo thì không dùng nguyên văn; số từ mỗi cảnh luôn lấy từ `flowbridge-policy-guard`, không lấy từ `scene_formula`. Thiếu cột này thì n8n bỏ qua giá trị, không lỗi.

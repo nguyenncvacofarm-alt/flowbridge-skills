@@ -1,6 +1,6 @@
 ---
 name: viral-lesson-learner
-version: 1.0.0
+version: 1.0.1
 description: Tích lũy bài học từ video TikTok viral do chủ kênh tự chọn. Gửi `/hoc <link>` vào Telegram, workflow lấy số liệu và lời nói qua Apify, Gemini rút bài học, lưu vào tab Video Analysis cùng với video do workflow nghiên cứu tuần cào về; workflow viết nội dung của kênh reviewhub đọc tab này và chỉ dùng bài học nào hợp sản phẩm đang viết. Use whenever the user mentions học từ video viral, bài học hook, /hoc, tab Video Analysis, hoặc muốn cho workflow viết nội dung học dần từ video hay.
 ---
 

@@ -84,6 +84,19 @@ const L6N = 'L6. Code: Tinh chi so + lay transcript', L3N = 'L3. Code: Giai ma l
   r = await run('W7-prompt-cong-thuc.js', { input: [{ ...r[0].json }, { ...r[0].json, trang_thai: 'can_xem' }] });
   ok(r[0].json.videosAnalyzed === 1 && r[0].json.userPrompt.includes('ít nhất 3 tác giả'), 'W7 luat 3 video 3 tac gia, bo can_xem');
 
+  ok(r[0].json.userPrompt.includes('từ 11 đến 14 từ') && r[0].json.userPrompt.includes('từ 18 đến 21 từ') && r[0].json.userPrompt.includes('nha, nhé, ạ'), 'W7 prompt co khoang so tu va tu cam cua policy-guard');
+  // ---- W9 ghi Formula: quet luat kenh ----
+  const W7N = '7. Code: Build Formula Prompt - reviewhub';
+  const fBad = { top_hook_patterns: [{ template: 'Mình review nhanh nha {san_pham}', example: 'Ví dụ sạch' }], cta_patterns: ['Gửi cho bạn thân'],
+    ideal_duration_sec: { min: 24, max: 62 }, script_template_vi: '[Hook - bốn giây] Giá 59k {gia} đây.', do: ['Tuyệt đối không nêu giá'], scene_formula: { HOOK: 'Không nói tuyệt đối' } };
+  r = await run('W9-parse-formula.js', { input: [{ text: JSON.stringify(fBad) }], nodes: { [W7N]: [{ videosAnalyzed: 10, avgDuration: 147 }] } });
+  const w = r[0].json.canh_bao_luat;
+  ok(w.includes('hook_patterns.template') && w.includes('"nha"') && w.includes('chữ số') && w.includes('62'), 'W9 bat tu cam, chu so, do dai > 30s');
+  ok(!w.includes('dos') && !w.includes('scene_formula'), 'W9 khong bao dong khi tu cam nam trong phan huong dan cam');
+  const fOk = { top_hook_patterns: [{ template: 'Mình chấm điểm {san_pham}', example: 'Ví dụ sạch' }], cta_patterns: ['Mở giỏ hàng ở góc trái'], ideal_duration_sec: { min: 24, max: 24 }, script_template_vi: '[Hook - bốn giây] Món này {noi_dau} có thật không?' };
+  r = await run('W9-parse-formula.js', { input: [{ text: JSON.stringify(fOk) }], nodes: { [W7N]: [{ videosAnalyzed: 10, avgDuration: 147 }] } });
+  ok(r[0].json.canh_bao_luat === '' && r[0].json.videos_analyzed === 10, 'W9 du lieu sach -> khong canh bao, giu so video');
+
   // ---- Writer 3d-2 ----
   const today = new Date().toISOString(), old = new Date(Date.now() - 90 * 86400000).toISOString();
   const mk = (id, o = {}) => ({ key: 'video_' + id, author: 'tg' + id, scraped_at: today, outlier: '12', confidence: '0.8', trang_thai: 'moi', product_category: 'đồ gia dụng', hook_type: 'price_deal', hook_text: 'CÂU NGUYÊN VĂN', hook_pattern: 'P', quy_tac: 'Q' + id, ...o });
