@@ -67,24 +67,7 @@ l12 = node(N[12], "n8n-nodes-base.googleSheets", 4.5,
 tg_ok = node(N[13], "n8n-nodes-base.telegram", 1.2, {"chatId": CHAT, "text": "={{ $('" + N[10] + "').first().json.replyText }}", "additionalFields": {"appendAttribution": False, "disable_web_page_preview": True}}, [3520, -100], credentials=TG_CRED)
 tg_msg = node(N[14], "n8n-nodes-base.telegram", 1.2, {"chatId": CHAT, "text": "={{ $json.replyText || ('🔴 Lỗi khi học video: ' + ($json.error?.message || 'không rõ')) }}", "additionalFields": {"appendAttribution": False, "disable_web_page_preview": True}}, [2640, 220], credentials=TG_CRED)
 
-WRITE_FORMULA_PARSE = r"""const parseJson = t => { const m = String(t || '').match(/\{[\s\S]*\}/); return JSON.parse(m ? m[0] : '{}'); };
-const meta = $('7. Code: Build Formula Prompt - reviewhub').first().json;
-let f = {};
-try { f = parseJson($json.text); } catch (e) { f = {}; }
-return [{ json: {
-  run_date: new Date().toISOString().slice(0, 10),
-  videos_analyzed: meta.videosAnalyzed,
-  avg_duration_sec: meta.avgDuration,
-  ideal_duration: JSON.stringify(f.ideal_duration_sec || {}),
-  hook_patterns: JSON.stringify(f.top_hook_patterns || []),
-  scene_formula: JSON.stringify(f.scene_formula || {}),
-  cta_patterns: JSON.stringify(f.cta_patterns || []),
-  hashtag_patterns: JSON.stringify(f.caption_hashtag_patterns || []),
-  dos: JSON.stringify(f.do || []),
-  donts: JSON.stringify(f.dont || []),
-  script_template: f.script_template_vi || '',
-  raw_json: JSON.stringify(f)
-} }];"""
+WRITE_FORMULA_PARSE = code("W9-parse-formula.js")
 
 learn = {"nodes": [
   l1,

@@ -1,6 +1,6 @@
 ---
 name: reviewhub-review-script
-version: 1.0.0
+version: 1.0.1
 description: Viết kịch bản video review sản phẩm TikTok Shop cho kênh reviewhub (Cô Nấm Review). Dùng khi có dữ liệu sản phẩm (tên, giá, sold_count, rating, mô tả, đánh giá người mua, ảnh) hoặc JSON từ workflow chọn sản phẩm, và khi fen nói "viết kịch bản review", "script reviewhub", "chọn format review", "hook cho sản phẩm này", "review bị lặp/nhàm", "A/B hook", "tăng retention video review". Dùng cả khi chỉ cần hook hoặc format chứ không cần cả kịch bản, và khi fen đưa kết quả từ tab Video Analysis hoặc Formula của workflow viral research để áp dụng vào review.
 ---
 
@@ -34,7 +34,7 @@ Luật cứng của kênh (khớp `gatekeeper.js` v3.7 của policy-guard; kiể
 Tùy chọn: `recent_formats` (format của khoảng 10 video gần nhất), `formula` (các dòng trong tab Formula hoặc Video Analysis của workflow viral research), `real_test` (trải nghiệm dùng thật do fen cung cấp).
 Trường nào thiếu: không bịa, ghi vào `flags.missing`.
 
-**Dùng `formula`:** chỉ mẫu có nhãn `cong_thuc` (từ 3 video của 3 tác giả trở lên) mới được dùng làm định hướng chính. Nhãn `gia_thuyet` chỉ thử nhẹ ở một trong ba biến thể hook, ghi rõ là giả thuyết.
+**Dùng `formula`:** chỉ mẫu có nhãn `cong_thuc` (từ 3 video của 3 tác giả trở lên) mới được dùng làm định hướng chính. Nhãn `gia_thuyet` chỉ thử nhẹ ở một trong ba biến thể hook, ghi rõ là giả thuyết. **Bỏ qua** số từ, độ dài video và tốc độ nói trong `scene_formula`, `dos`: chỉ dùng số của policy-guard. Dòng Formula có `canh_bao_luat` khác trống, hoặc có khung 6 cảnh cũ, thì không dùng. Câu mẫu trong formula có thể chứa từ cấm (ví dụ "nha") hoặc trải nghiệm chưa có thật: viết lại, đừng chép.
 
 ## Quy trình
 1. **Đọc sản phẩm** và rút ba thứ: nỗi đau hoặc mong muốn chính của người mua, điểm nổi bật **có bằng chứng**, điểm yếu hoặc đối tượng không nên mua.
