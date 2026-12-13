@@ -16,6 +16,20 @@ Nguồn: Claude, chat ngày 10/12
 
 ---
 
+## 2026-12-13 · flowbridge-policy-guard 3.13.0 (gatekeeper_radar 1.8) · video-production-engine 1.5.2
+Nguồn: Claude (claude.ai), chat ngày 13/12.
+### Thêm
+- Đồ họa giải thích cho scene 4 (chuỗi nhân quả) và 5 (được lợi / chịu thiệt); đưa `compose_radar.py` lên repo.
+- Số trong tiêu đề, thumbnail phải có trong lời đọc. Prompt: một video một câu chuyện.
+- Prompt hình: ảnh theo đúng thứ tự lời đọc, chủ thể giảm không vẽ đường tăng.
+- Rút số tiếng mỗi scene (tổng 235-265) theo tốc độ đo được 4,4 tiếng/giây.
+### Sửa
+- Bỏ từ làm tối hình ở node chuyển sang sheet. Sửa khoảng số tiếng và tên workflow cũ trong tài liệu.
+### Lưu ý
+- Đã thử bằng dữ liệu giả, chưa chạy thật trên n8n. Cần thêm cột `S4_Overlay`, `S5_Overlay`.
+
+---
+
 ## 2026-12-13 · viral-lesson-learner 1.1.0
 Nguồn: Claude, chat ngày 13/12 (chưa rõ tài khoản; phiên https://claude.ai/code/session_014FxmuscCqHMzjqYsaHmUEd). Chủ kênh chạy thử workflow tuần và báo dòng Formula có lỗi.
 ### Thêm

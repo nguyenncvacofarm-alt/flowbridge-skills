@@ -2,25 +2,25 @@
 
 - **Profile gatekeeper:** `radar` (`flowbridge-policy-guard/scripts/gatekeeper_radar.js`, chi tiết ở `flowbridge-policy-guard/references/radar.md`; nếu lệch nhau, làm theo policy-guard).
 - **Nhân vật (tầng 2):** không dùng nhân vật cố định. Hình bám chủ thể thật của tin ở Việt Nam, thay vai người dẫn chuyện: bảng điện xanh hoặc đỏ theo diễn biến, đồng xu Bitcoin với ký hiệu ₿, quầy giao dịch ngân hàng, tờ đô la; có người trưởng thành vô danh (quay xa, từ phía sau), không ai nói chuyện.
-- **Trạng thái:** chạy trong workflow n8n "Radar Tài Chính - Pipeline chính (v2.7)". Workflow có News Editor, Content Factory và Đạo diễn hình ảnh riêng, **chưa gọi skill này**. File này là hồ sơ kênh để tham chiếu và để nạp khi chuyển kênh sang chạy qua skill.
+- **Trạng thái:** chạy trong workflow n8n "Radar Tài Chính - Pipeline chính (v3.2 sheet map cố định)". Workflow có News Editor, Content Factory và Đạo diễn hình ảnh riêng, **chưa gọi skill này**. File này là hồ sơ kênh để tham chiếu và để nạp khi chuyển kênh sang chạy qua skill.
 
 ## Cấu trúc cảnh & số tiếng (voiceover do TTS đọc riêng, không theo độ dài clip)
 8 scene + 1 thẻ CTA cuối (ffmpeg, không tốn credit, do script tự thêm, LLM không viết).
 
 | # | role | Hình | Số tiếng chấp nhận (mục tiêu) | Prompt hình |
 | :---: | :--- | :--- | :---: | :---: |
-| 1 | `hook` | video | 26-38 (28-36) | 1 |
-| 2 | `context` | ảnh | 34-48 (36-46) | 2 |
-| 3 | `data` | ảnh | 32-46 (34-44) | 2 |
-| 4 | `mechanism` | video | 28-40 (30-38) | 1 |
-| 5 | `explain` | ảnh | 38-54 (40-52) | 2 |
-| 6 | `impact` | ảnh | 34-48 (36-46) | 2 |
-| 7 | `angle` | video | 26-40 (28-38) | 1 |
-| 8 | `takeaway` | ảnh | 30-44 (32-42) | 2 |
+| 1 | `hook` | video | 20-32 (22-30) | 1 |
+| 2 | `context` | ảnh | 26-38 (28-36) | 2 |
+| 3 | `data` | ảnh | 26-38 (28-36) | 2 |
+| 4 | `mechanism` | video | 24-36 (26-34) | 1 |
+| 5 | `explain` | ảnh | 30-42 (32-40) | 2 |
+| 6 | `impact` | ảnh | 26-38 (28-36) | 2 |
+| 7 | `angle` | video | 22-34 (24-32) | 1 |
+| 8 | `takeaway` | ảnh | 24-36 (26-34) | 2 |
 
 Tổng 13 shot: 3 video và 10 ảnh (khoảng 30 credit Flow mỗi bản tin, hạn mức 50 credit mỗi ngày). Loại hình do script quyết định, không để LLM đổi.
 
-Với giọng `custom_nam_taichinh` (khoảng 5,2 tiếng/giây khi đọc), bản tin 280-320 tiếng dài khoảng 55-60 giây (scene video tối đa 40 tiếng vì clip Veo 8 giây). Số tiếng đếm theo tiếng đọc; con số viết bằng chữ số được quy đổi sang số tiếng đọc (`1.280` là 6 tiếng). Cách đếm xem `references/word_counting.md`.
+Với giọng `custom_nam_taichinh` (khoảng 4,4 tiếng/giây đo trên video thật), bản tin 235-265 tiếng dài khoảng 55-62 giây (scene video tối đa 36 tiếng vì clip Veo 8 giây). Số tiếng đếm theo tiếng đọc; con số viết bằng chữ số được quy đổi sang số tiếng đọc (`1.280` là 6 tiếng). Cách đếm xem `references/word_counting.md`.
 
 ## Bản sắc
 - **Giọng điệu:** nam chuyên gia phân tích, điềm đạm, từng trải, chắc nhịp, nói kết luận trước lý do sau, không mỉa mai, không cảm thán, không xưng "tôi", không "các bạn". Dùng từ chỉ mức độ chắc chắn đúng chỗ (`thường`, `nhiều khả năng`, `chưa rõ`, `phụ thuộc vào`). Brief giọng ở `radar-voice-director/references/voice_brief.md`.

@@ -50,6 +50,12 @@ function getShots(scene, allShots, sceneIndex) {
   );
 }
 
+// Chot chan cuoi: bo tu lam hinh toi (dao dien hinh anh hay them du da dan "sang")
+function brighten(p) {
+  return p.replace(/\bdimly[ -]lit\b/gi, 'well lit').replace(/\bdim\b/gi, 'warmly lit')
+    .replace(/\bdusk\b/gi, 'late afternoon').replace(/\b(dark|moody|gloomy)\b,?\s*/gi, '');
+}
+
 return items.map((item) => {
   const g = item.json || {};
   const scenes = getScenes(g);
@@ -92,10 +98,11 @@ return items.map((item) => {
     output[`S${i}_Voiceover`] = toText(firstValue(scene, [
       'voiceoverTts', 'voiceover', 'Voiceover', 'voiceOver', 'voiceoverText', 'vo', 'narration'
     ]));
-    output[`S${i}_Prompt_1`] = toText(firstValue(scene, ['prompt1', 'Prompt_1'],
-      firstValue(shots[0], ['prompt', 'Prompt', 'prompt_1'])));
-    output[`S${i}_Prompt_2`] = toText(firstValue(scene, ['prompt2', 'Prompt_2'],
-      firstValue(shots[1], ['prompt', 'Prompt', 'prompt_2'])));
+    output[`S${i}_Prompt_1`] = brighten(toText(firstValue(scene, ['prompt1', 'Prompt_1'],
+      firstValue(shots[0], ['prompt', 'Prompt', 'prompt_1']))));
+    output[`S${i}_Prompt_2`] = brighten(toText(firstValue(scene, ['prompt2', 'Prompt_2'],
+      firstValue(shots[1], ['prompt', 'Prompt', 'prompt_2']))));
+    if (i === 4 || i === 5) output[`S${i}_Overlay`] = toText(scene?.overlay);   // can co cot S4_Overlay, S5_Overlay trong sheet
     output[`S${i}_Stat_Value`] = toText(firstValue(scene, ['statValue', 'Stat_Value', 'stat_value'],
       firstValue(stat, ['value'])));
     output[`S${i}_Stat_Label`] = toText(firstValue(scene, ['statLabel', 'Stat_Label', 'stat_label'],
