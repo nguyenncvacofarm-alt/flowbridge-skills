@@ -16,6 +16,16 @@ Nguồn: Claude, chat ngày 10/12
 
 ---
 
+## 2026-12-13 · flowbridge-policy-guard 3.13.1 (gatekeeper_radar 1.9)
+Nguồn: Claude, chat ngày 13/12. Bản tin "Chứng khoán UP" không đọc tên công ty và mất sơ đồ cảnh 4.
+### Sửa
+- Chữ viết tắt có trong tin gốc được giữ trong lời đọc.
+- Tiêu đề nhóm của sơ đồ không bám lời đọc thì chỉ bỏ tiêu đề.
+### Lưu ý
+- Chưa nghe giọng đọc các tên viết tắt; chưa chạy thật trên n8n.
+
+---
+
 ## 2026-12-13 · flowbridge-policy-guard 3.13.0 (gatekeeper_radar 1.8) · video-production-engine 1.5.2
 Nguồn: Claude (claude.ai), chat ngày 13/12.
 ### Thêm

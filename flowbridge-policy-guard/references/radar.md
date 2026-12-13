@@ -1,6 +1,6 @@
 # Kênh `radar` (Radar Tài Chính): hồ sơ trong policy-guard
 
-Đọc file này khi viết, kiểm tra hoặc sửa bản tin Radar, hoặc khi dựng/sửa các node n8n của kênh. Script kiểm tra: `scripts/gatekeeper_radar.js` (v1.8). Workflow tham chiếu: "Radar Tài Chính - Pipeline chính (v3.2 sheet map cố định)". Giọng đọc và sổ giọng: skill `radar-voice-director`.
+Đọc file này khi viết, kiểm tra hoặc sửa bản tin Radar, hoặc khi dựng/sửa các node n8n của kênh. Script kiểm tra: `scripts/gatekeeper_radar.js` (v1.9). Workflow tham chiếu: "Radar Tài Chính - Pipeline chính (v3.2 sheet map cố định)". Giọng đọc và sổ giọng: skill `radar-voice-director`.
 
 > Nguồn chuẩn cho cấu trúc 8 scene và khoảng số tiếng của Radar là **file này và `scripts/gatekeeper_radar.js`**. `video-production-engine/channels/radar-tai-chinh.md` chép lại các số này.
 

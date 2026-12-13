@@ -1,5 +1,5 @@
 /**
- * NODE: Radar Gatekeeper (v1.8) - nguon chuan trong flowbridge-policy-guard (doi TTS_HOST / RENDER_HOST thanh dia chi that khi dan vao n8n) - kenh radar_tai_chinh (Radar Tai Chinh)
+ * NODE: Radar Gatekeeper (v1.9) - nguon chuan trong flowbridge-policy-guard (doi TTS_HOST / RENDER_HOST thanh dia chi that khi dan vao n8n) - kenh radar_tai_chinh (Radar Tai Chinh)
  * Thay cho node "Parse + chuan bi script TTS". Kiem tra ban tin 8 scene do LLM viet, roi:
  *   PASS  -> xuat scenes + shotList + ttsScript (nhu node Parse cu, de cac node phia sau chay y nhu cu)
  *   FAIL  -> needs_repair=true + repair_prompt (n8n: IF -> LLM Sua ban tin -> quay lai node nay)
@@ -220,7 +220,9 @@ function buildOverlay(ov, role, voiceover) {
     if (groups.length < 1 || groups.length > 2) throw new Error('chain cần 1-2 nhóm');
     return { type: 'chain', groups: groups.map((x) => {
       if (!Array.isArray(x.items) || x.items.length < 2 || x.items.length > 3) throw new Error('mỗi nhóm cần 2-3 ô');
-      return { title: x.title ? text(x.title).toUpperCase() : '', tone: tone(x.tone), items: x.items.map(text) };
+      let title = '';   // tieu de sai thi chi bo tieu de, khong bo ca so do
+      try { title = x.title ? text(x.title).toUpperCase() : ''; } catch (e) { /* bo tieu de */ }
+      return { title, tone: tone(x.tone), items: x.items.map(text) };
     }) };
   }
   const items = Array.isArray(ov.items) ? ov.items : [];
@@ -288,8 +290,9 @@ if (parsed) {
           if (bad.length) perr.push(`Số [${[...new Set(bad)].join(', ')}] không có trong bài gốc hoặc dữ liệu thị trường: dùng đúng số trong bài, không tự tính, không đổi đơn vị`);
         }
       }
-      const acr = probe.match(/\b[A-Z]{2,}\b/g);
-      if (acr) perr.push(`Voiceover có chữ viết tắt lạ [${[...new Set(acr)].join(', ')}], viết thành chữ hoặc dùng tên thông dụng`);
+      // Ten cong ty / ma co phieu viet tat duoc giu neu co nguyen chu do trong tin goc
+      const acr = (probe.match(/\b[A-Z]{2,}\b/g) || []).filter((a) => !new RegExp(`(^|[^\\p{L}\\p{N}])${a}($|[^\\p{L}\\p{N}])`, 'u').test(article));
+      if (acr.length) perr.push(`Voiceover có chữ viết tắt lạ [${[...new Set(acr)].join(', ')}], viết thành chữ hoặc dùng tên thông dụng`);
       if (/!/.test(voiceover)) perr.push('Giọng lạnh, không dùng dấu chấm than');
       if (/[()\[\]{}]/.test(voiceover) || /\p{Extended_Pictographic}/u.test(voiceover)) perr.push('Voiceover không được có ngoặc, chỉ dẫn sân khấu hoặc emoji');
       const low = voiceover.toLowerCase();
