@@ -16,6 +16,16 @@ Nguồn: Claude, chat ngày 10/12
 
 ---
 
+## 2026-12-13 · viral-lesson-learner 1.1.1
+Nguồn: Claude, chat ngày 13/12 (chưa rõ tài khoản; phiên https://claude.ai/code/session_014FxmuscCqHMzjqYsaHmUEd). Chủ kênh yêu cầu lưu cả workflow viết đã đọc được tab Formula.
+### Thêm
+- `assets/n8n-wf-viet-reviewhub-day-du.json`: workflow viết reviewhub đầy đủ 23 node, đã thêm `3d-3` (đọc Formula) và dùng code `3d-2` bản 1.1.0. Import thẳng được.
+### Lưu ý
+- File là bản chụp từ workflow đang chạy, không do `build_workflows.py` sinh; sửa `scripts/n8n-code/3d2-gom-bai-hoc.js` thì phải dán lại vào file này. Đã quét, không có khóa bí mật; vẫn có ID credential và ID Google Sheet của chủ kênh (repo đã có sẵn các ID này ở file khác).
+- Chưa chạy thật trên n8n.
+
+---
+
 ## 2026-12-13 · flowbridge-policy-guard 3.13.1 (gatekeeper_radar 1.9)
 Nguồn: Claude, chat ngày 13/12. Bản tin "Chứng khoán UP" không đọc tên công ty và mất sơ đồ cảnh 4.
 ### Sửa

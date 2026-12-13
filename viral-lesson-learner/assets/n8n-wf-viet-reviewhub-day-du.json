@@ -1,0 +1,1612 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 5,
+              "triggerAtMinute": 30
+            }
+          ]
+        }
+      },
+      "id": "c082a396-9f37-43fb-b298-ec585a7e20d9",
+      "name": "0. Schedule sinh prompt (5h30 hang ngay) - reviewhub",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        31072,
+        32960
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1dwzPzluXBMqBTWDIRFicP5WDPfESFmeVZPOgv_zmo-4",
+          "mode": "list",
+          "cachedResultName": "Thông tin sản phẩm Review",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dwzPzluXBMqBTWDIRFicP5WDPfESFmeVZPOgv_zmo-4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "TT Sản phẩm Review",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dwzPzluXBMqBTWDIRFicP5WDPfESFmeVZPOgv_zmo-4/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": []
+        },
+        "options": {}
+      },
+      "id": "f7de858d-f1b6-4c19-b173-5069cd770253",
+      "name": "1. Sheets: Doc toan bo nguon - reviewhub",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        31312,
+        32960
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "jCtmBBmEC0JVTKkF",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Lay dong 'Chua tao prompt' + dong 'Can soat lai' (chua vuot qua so lan sua), toi da MAX_PER_RUN dong moi lan chay\nconst MAX_PER_RUN = 20;\nconst MAX_SHEET_RETRY = 4; // 2 lan repair trong lan chay dau + toi da 2 lan sua lai tu Sheet\nconst norm = (s) => String(s || '').trim();\nconst rows = $input.all().filter(i => {\n  const st = norm(i.json.status);\n  if (st === 'Chưa tạo prompt') return true;\n  if (st === 'Cần soát lại') return (Number(i.json.retry_count) || 0) < MAX_SHEET_RETRY;\n  return false;\n});\n// dong can sua lai di truoc (gan xong nhat), roi toi dong moi\nrows.sort((a, b) => (norm(b.json.status) === 'Cần soát lại') - (norm(a.json.status) === 'Cần soát lại'));\nreturn rows.slice(0, MAX_PER_RUN);\n"
+      },
+      "id": "ef3cd1f2-444e-456b-9de2-bfc8d8ed67b6",
+      "name": "2. Code: Loc dong chua tao prompt - reviewhub",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        31552,
+        32960
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "892d36f3-91bd-4d2b-8869-558fc17e1ac4",
+      "name": "3. Loop Over Items - reviewhub",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        31792,
+        32960
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "/**\n * NODE 3b (v2.8 - 3s Hook Engine): High-Retention 3-Second Hook & Visual Proof Engine\n * - Khoa khop logic Hoi (Scene 1) <-> Dap (Scene 2) theo diem noi bat/quy cach that\n * - Khoa cung 1 dai tu xung ho (toi hoac minh) xuyen suot ca 5 scene, cam doi ngoi\n * - Chuan hoa 3s Hook (0-1.5s bat mat, 1.5-3s mo vong lap to mo, khong chep nhan ky thuat)\n * - Giữ nguyên 100% schema v3.1 & cac truong output hien tai\n */\nconst items = $input.all();\nconst sd = $getWorkflowStaticData('global');\nconst recent = Array.isArray(sd.recent) ? sd.recent : [];\n\nconst today = new Intl.DateTimeFormat('en-CA', {\n  timeZone: 'Asia/Ho_Chi_Minh',\n  year: 'numeric',\n  month: '2-digit',\n  day: '2-digit'\n}).format(new Date());\n\nconst runNonce = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;\n\n// ---------- 1. HAM CHUAN HOA ----------\nfunction parseInteger(value) {\n  if (value === null || value === undefined || value === '') return null;\n  if (typeof value === 'number') return Number.isFinite(value) ? Math.trunc(value) : null;\n  const cleaned = String(value).replace(/[^\\d-]/g, '');\n  if (!cleaned || cleaned === '-') return null;\n  const result = Number(cleaned);\n  return Number.isSafeInteger(result) ? result : null;\n}\n\nfunction parseDecimal(value) {\n  if (value === null || value === undefined || value === '') return null;\n  if (typeof value === 'number') return Number.isFinite(value) ? value : null;\n  const cleaned = String(value).trim().replace(/%/g, '').replace(',', '.').replace(/[^\\d.-]/g, '');\n  if (!cleaned || cleaned === '-' || cleaned === '.') return null;\n  const result = Number(cleaned);\n  return Number.isFinite(result) ? result : null;\n}\n\nconst normalizeText = (v) => String(v ?? '').trim();\n\nconst hasWord = (text, kw) =>\n  new RegExp(`(^|[^\\\\p{L}\\\\p{N}])${kw}($|[^\\\\p{L}\\\\p{N}])`, 'u').test(text);\n\nconst hasAny = (text, kws) => kws.some((k) => hasWord(text, k));\n\n// ---------- 2. RANDOM THEO SEED ----------\nfunction hashSeed(str) {\n  let h = 2166136261 >>> 0;\n  for (let i = 0; i < str.length; i++) {\n    h ^= str.charCodeAt(i);\n    h = Math.imul(h, 16777619) >>> 0;\n  }\n  return h;\n}\n\nfunction mulberry32(a) {\n  return function () {\n    a |= 0;\n    a = (a + 0x6D2B79F5) | 0;\n    let t = Math.imul(a ^ (a >>> 15), 1 | a);\n    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;\n    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;\n  };\n}\n\nconst pick = (r, arr) => arr[Math.floor(r() * arr.length)];\n\nfunction pickAvoid(r, arr, used, keyFn) {\n  const fresh = arr.filter((x) => !used.includes(keyFn(x)));\n  return pick(r, fresh.length ? fresh : arr);\n}\n\nfunction shuffle(r, arr) {\n  const a = arr.slice();\n  for (let i = a.length - 1; i > 0; i--) {\n    const j = Math.floor(r() * (i + 1));\n    [a[i], a[j]] = [a[j], a[i]];\n  }\n  return a;\n}\n\n// ---------- 3. DOC SO THANH CHU ----------\nconst D = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín'];\n\nfunction read3(n, full) {\n  const t = Math.floor(n / 100);\n  const c = Math.floor((n % 100) / 10);\n  const d = n % 10;\n  const s = [];\n\n  if (t > 0 || full) s.push(D[t], 'trăm');\n\n  if (c > 1) {\n    s.push(D[c], 'mươi');\n    if (d === 1) s.push('mốt');\n    else if (d === 5) s.push('lăm');\n    else if (d > 0) s.push(D[d]);\n  } else if (c === 1) {\n    s.push('mười');\n    if (d === 5) s.push('lăm');\n    else if (d > 0) s.push(D[d]);\n  } else if (d > 0) {\n    if (t > 0 || full) s.push('linh');\n    s.push(D[d]);\n  }\n\n  return s.join(' ');\n}\n\nfunction viNumber(n) {\n  if (!n) return 'không';\n\n  const U = ['', 'nghìn', 'triệu', 'tỷ'];\n  const g = [];\n  let x = n;\n\n  while (x > 0) {\n    g.push(x % 1000);\n    x = Math.floor(x / 1000);\n  }\n\n  const out = [];\n  for (let i = g.length - 1; i >= 0; i--) {\n    if (!g[i]) continue;\n    out.push(read3(g[i], i < g.length - 1), U[i]);\n  }\n\n  return out.filter(Boolean).join(' ').replace(/\\s+/g, ' ').trim();\n}\n\nconst approxFloor = (n) =>\n  n >= 10000 ? Math.floor(n / 1000) * 1000 :\n  n >= 1000 ? Math.floor(n / 100) * 100 :\n  n >= 100 ? Math.floor(n / 10) * 10 : n;\n\n// ---------- 4. NGAN SACH SO TU ----------\nconst RATE = 3.6, LEAD_TAIL = 0.7, BAND = 1.5;\n\nfunction wordBudget(sec) {\n  const t = RATE * (sec - LEAD_TAIL);\n  return {\n    target: Math.round(t),\n    min: Math.ceil(t - BAND),\n    max: Math.floor(t + BAND)\n  };\n}\n\nconst SCENE_SECONDS = [4, 6, 6, 4, 4];\nconst budgets = SCENE_SECONDS.map(wordBudget);\n\n// ---------- 5. NHAN DIEN NHOM SAN PHAM ----------\nfunction detectCategory(item) {\n  const category = normalizeText(item.category).toLowerCase();\n  let name = normalizeText(item.product_name).toLowerCase();\n  const full = `${category} ${name}`;\n\n  const CONTAINER = /(đựng|để|chứa|kệ|giá|khay)\\s+(gia vị|muối|tiêu|mỹ phẩm|nước mắm|thuốc|nước giặt)/u;\n\n  if (CONTAINER.test(full)) {\n    return { group: 'PHYSICAL_PRODUCT', strict: false, defaulted: false };\n  }\n\n  const healthKeywords = [\n    'xịt tai', 'vệ sinh tai', 'ráy tai', 'xịt mũi', 'xoang',\n    'súc miệng', 'xịt họng', 'tinh dầu', 'thảo dược',\n    'xoa bóp', 'cao dán', 'dung dịch vệ sinh'\n  ];\n\n  if (hasAny(full, healthKeywords)) {\n    return { group: 'HEALTH_PERSONAL_CARE', strict: true, defaulted: false };\n  }\n\n  const householdKeywords = [\n    'nước giặt', 'nước xả', 'viên giặt', 'bột giặt', 'tẩy lồng giặt',\n    'nước rửa chén', 'nước lau sàn', 'tẩy rửa', 'xịt phòng', 'sáp thơm',\n    'túi thơm', 'khử mùi', 'thông cống', 'lau bếp', 'xịt thơm'\n  ];\n\n  if (hasAny(full, householdKeywords)) {\n    return { group: 'HOUSEHOLD_CLEANING', strict: false, defaulted: false };\n  }\n\n  const foodKeywords = [\n    'bánh tráng', 'khô gà', 'khô bò', 'ăn vặt', 'hành phi',\n    'rong biển', 'cơm cháy', 'sốt chấm', 'ô mai', 'kẹo',\n    'hạt điều', 'mực xé', 'bánh quy', 'chà bông', 'heo khô',\n    'que cay', 'muối', 'hạt tiêu', 'tiêu sọ', 'tiêu xay',\n    'muối tiêu', 'ớt', 'sa tế', 'chẩm chéo', 'gia vị',\n    'nước mắm', 'mắm', 'kho quẹt', 'ngũ cốc', 'bột ngũ cốc',\n    'cà phê', 'trà', 'yến mạch', 'hạt dinh dưỡng', 'granola',\n    'bánh đa', 'nem chua', 'mứt', 'hướng dương', 'siro', 'thực phẩm',\n    'sữa', 'sữa tươi', 'sữa hạt', 'sữa chua'\n  ];\n\n  if (hasAny(full, foodKeywords)) {\n    return { group: 'FOOD', strict: false, defaulted: false };\n  }\n\n  const physicalCategories = [\n    'hành lý', 'túi xách', 'balo', 'gia dụng',\n    'nhà cửa', 'đời sống', 'tiện ích', 'văn phòng phẩm', 'nhà bếp'\n  ];\n\n  if (physicalCategories.some((c) => category.includes(c))) {\n    return { group: 'PHYSICAL_PRODUCT', strict: false, defaulted: false };\n  }\n\n  name = name.replace(/(đựng|túi|kệ|hộp|giỏ)\\s+mỹ\\s+phẩm/g, '');\n\n  const beautyKeywords = [\n    'kem lót', 'kem nền', 'nâng tông', 'che khuyết điểm',\n    'cushion', 'mặt nạ', 'mỹ phẩm', 'skincare', 'pdrn',\n    'serum', 'kem dưỡng', 'kem chống nắng', 'toner',\n    'essence', 'ampoule', 'lotion', 'son', 'phấn',\n    'tẩy trang', 'dầu gội', 'dầu xả', 'nước hoa',\n    'sữa rửa mặt', 'chăm sóc da', 'makeup', 'viên uống',\n    'vitamin', 'collagen'\n  ];\n\n  if (hasAny(name, beautyKeywords) || hasAny(category, beautyKeywords)) {\n    const supplement = hasAny(`${name} ${category}`, [\n      'viên uống', 'vitamin', 'collagen', 'thực phẩm chức năng'\n    ]);\n\n    return {\n      group: 'BEAUTY_CONSUMABLE',\n      strict: supplement,\n      defaulted: false\n    };\n  }\n\n  return { group: 'PHYSICAL_PRODUCT', strict: false, defaulted: true };\n}\n\n// ---------- 6. MA TRAN 3s HOOK KHOA NGO CANH ----------\nconst ADAPT = `Neu chi tiet visual chua khop hinh dang thuc te cua san pham (chai, lo, tui, goi, khay, xit...), giu nguyen nhip 3s hook (0-1.5s bat mat, 1.5-3s mo vong lap to mo) va doi thao tac cho khop thuc te.`;\n\nconst VISUAL_PROOF_BY_CAT = {\n  HOUSEHOLD_CLEANING: `Close-up action shot showing the reviewer pouring thick liquid or scooping @product into a clean washing machine dispenser or clear measuring cap under bright natural light`,\n  FOOD: `Close-up action shot showing the reviewer opening @product, pouring the texture or serving it cleanly in a clear glass, bowl, or plate under bright daylight`,\n  BEAUTY_CONSUMABLE: `Macro close-up shot showing the reviewer dispensing a small amount of @product onto the back of their hand and gently spreading its texture under soft window light`,\n  HEALTH_PERSONAL_CARE: `Close-up shot showing the reviewer holding @product clearly and demonstrating its nozzle or cap mechanism safely in bright daylight`,\n  PHYSICAL_PRODUCT: `Close-up hands-on shot showing the reviewer opening, testing, or placing @product in real daily use under bright natural light`\n};\n\nconst HOOKS = {\n  HOUSEHOLD_CLEANING: [\n    {\n      angle: `Bóc phốt mùi ẩm mốc`,\n      pain: `quần áo phơi ngày nồm ẩm hoặc thiếu nắng bị ám mùi hôi khó chịu`,\n      intent: `3s dau: 0-1.5s soi can canh vai ao/khan va @product; 1.5-3s dat nghi van lieu co giu duoc mui sach sau khi kho hay khong (chua chot ket qua).`,\n      pivot: `Chuyen sang thao tac rot/dung @product kiem tra ket cau va mui o Scene 2.`,\n      visual: `close-up of reviewer sniffing a freshly folded cotton towel with a skeptical look while holding @product in a bright laundry corner`\n    },\n    {\n      angle: `So độ đậm đặc thực tế`,\n      pain: `đổ cả nắp nước giặt đắt tiền nhưng phơi khô xong lại bay hết mùi hoặc bị loãng`,\n      intent: `3s dau: 0-1.5s rot thu chat san pham ra nap/chen; 1.5-3s dat cau hoi do dam dac co dung nhu ky vong khong.`,\n      pivot: `Sang Scene 2 quay sat do sanh/bot min khi pha thuc te de tra loi nghi van.`,\n      visual: `macro close-up of reviewer tilting @product pouch to show thick rich liquid pouring into a clear cap under bright daylight`\n    },\n    {\n      angle: `Bài toán tiết kiệm túi lớn`,\n      pain: `mua can nhỏ dùng vài tuần đã hết, tính ra rất tốn kém`,\n      intent: `3s dau: 0-1.5s dat @product canh vat dung quen thuoc de thay quy cach; 1.5-3s hoi xem dung thuc te co doi voi chi phi khong (KHONG neu gia tien o Scene 1).`,\n      pivot: `Sang Scene 2 thao tac lay luong vua du cho mot lan dung de doi chieu quy cach.`,\n      visual: `eye-level medium close-up placing huge @product pouch next to a standard small bottle on a bright laundry counter`\n    },\n    {\n      angle: `Thử thách vết bẩn cứng đầu`,\n      pain: `vết bẩn ở cổ áo và tay áo giặt máy xong vẫn còn mờ mờ`,\n      intent: `3s dau: 0-1.5s lia nhanh toi vung vat lieu/be mat dang kiem tra kem @product; 1.5-3s mo ra phep thu xem co xu ly duoc khong.`,\n      pivot: `Sang Scene 2 cham/thoa @product len vi tri kiem tra va cho thay thao tac xu ly.`,\n      visual: `close-up showing a stained cotton sleeve next to @product on a bright wooden table, fast push-in camera`\n    }\n  ],\n\n  HEALTH_PERSONAL_CARE: [\n    {\n      angle: `Hiểm họa thói quen xấu`,\n      pain: `thói quen vệ sinh hằng ngày làm sai cách gây khó chịu`,\n      intent: `3s dau: 0-1.5s chi ra thao tac quen tay de bi cấn; 1.5-3s chuyen nhip sang @product voi cau hoi doi cach co nhe hon khong (KHONG neu cong dung y te).`,\n      pivot: `Sang Scene 2 thao tac dung @product dung cach de minh hoa su khac biet.`,\n      visual: `extreme close-up warning shot of a risky everyday habit, interrupted as hands bring @product into frame`\n    },\n    {\n      angle: `Thao tác dùng thử đầu tiên`,\n      pain: `ngại dùng những loại có mùi nồng gắt hoặc bất tiện khi mang theo`,\n      intent: `3s dau: 0-1.5s mo nap/dau xit lan dau tren tay; 1.5-3s neu cam nhan dau tien va de mo vong lap kiem chung (khong hua hen ket qua).`,\n      pivot: `Sang Scene 2 quay gan thao tac dung thuc te de kiem chung do nhe/tien loi.`,\n      visual: `extreme macro slow-motion shot of reviewer operating @product for the first time under bright clean lighting`\n    },\n    {\n      angle: `Nghi vấn giá rẻ`,\n      pain: `ngại mua nhầm loại khó mang theo hoặc dùng bị cấn`,\n      intent: `3s dau: 0-1.5s dua @product sat khung hinh voi anh nhin hoai nghi; 1.5-3s dat cau hoi mon nay dung thuc te ra sao (KHONG neu gia tien o Scene 1).`,\n      pivot: `Sang Scene 2 mo/thao tac truc tiep tren @product de soi chi tiet thuc te.`,\n      visual: `fast cinematic push-in, holding @product close to camera with a suspicious tilt under bright clean lighting`\n    },\n    {\n      angle: `Thú nhận chần chừ`,\n      pain: `từng phân vân trước khi đổi sang loại dùng hằng ngày`,\n      intent: `3s dau: 0-1.5s nhac @product len voi sac thai chan thanh; 1.5-3s noi ly do tung chan chu va mo ra lan thu (khong bia thoi gian da dung).`,\n      pivot: `Sang Scene 2 thuc hien thao tac su dung thuc te va neu diem thay ro nhat.`,\n      visual: `reviewer sighing then slowly lifting @product into frame, honest handheld feel`\n    }\n  ],\n\n  BEAUTY_CONSUMABLE: [\n    {\n      angle: `Phóng to vô cực`,\n      pain: `bôi lên da bị bí rít, nặng mặt hoặc vón cục khi trời nóng`,\n      intent: `3s dau: 0-1.5s zoom sat ket cau/be mat @product; 1.5-3s mo ra cau hoi ket cau nay tan len da co nhe khong.`,\n      pivot: `Sang Scene 2 lay mot luong nho len mu ban tay va tan deu de xem ket cau.`,\n      visual: `extreme macro push-in diving deep into the texture or surface of @product`\n    },\n    {\n      angle: `Sự cố lỡ tay`,\n      pain: `tốn tiền mua hũ lớn nhưng kết cấu đặc khó tán hoặc dễ lỡ tay lấy nhiều`,\n      intent: `3s dau: 0-1.5s lay san pham ra tay hoi qua tay; 1.5-3s hoi xem co bi day hay kho tan khong.`,\n      pivot: `Sang Scene 2 tan deu lop san pham tren da tay de kiem tra do min/tham.`,\n      visual: `clumsy accidental action while handling @product, breaking polished commercial tone`\n    },\n    {\n      angle: `Nghi thức thẩm định kỹ tính`,\n      pain: `nghe quảng cáo rầm rộ nhưng dùng thực tế lại không hợp nền da`,\n      intent: `3s dau: 0-1.5s soi ky @product duoi anh sang ro rang; 1.5-3s dat cau hoi soi ky xem co dung nhu loi don khong.`,\n      pivot: `Sang Scene 2 test ket cau truc tiep tren mu ban tay duoi anh sang tu nhien.`,\n      visual: `clean close-up inspection, examining @product with careful focus under natural window light`\n    },\n    {\n      angle: `Nghi vấn số lượng bán khủng`,\n      pain: `nhiều người mua nhưng vẫn lo không hợp kết cấu khi dùng thật`,\n      intent: `3s dau: 0-1.5s dua @product vao khung hinh voi thai do hoai nghi; 1.5-3s hoi xem dong nguoi mua co ly do nao khong.`,\n      pivot: `Sang Scene 2 mo/lay san pham ra test ket cau de tu kiem chung.`,\n      visual: `fast cinematic push-in, hands bringing @product close to camera with a suspicious tilt`,\n      needs: `sold`\n    },\n    {\n      angle: `Thử trên mu bàn tay`,\n      pain: `bôi lên da bị bí rít hoặc khó tán đều`,\n      intent: `3s dau: 0-1.5s cham san pham len mu ban tay va bat dau tan; 1.5-3s noi nhip mo dau ve do min/tham (chua chot het).`,\n      pivot: `Sang Scene 2 tiep tuc tan deu va cho thay be mat sau khi tan.`,\n      visual: `close-up of back of hand, reviewer applying or testing @product, natural window light`\n    }\n  ],\n\n  FOOD: [\n    {\n      angle: `Thách thức bữa vội 5 phút`,\n      pain: `sáng vội đi làm đi học không kịp nấu nướng mà vẫn muốn dùng nhanh gọn, không ngấy`,\n      intent: `3s dau: 0-1.5s cam/mo @product ben canh khay/ly bua sang gon gang; 1.5-3s dat cau hoi khop dung dac tinh san pham (do ngot, do tien hoac luong dung).`,\n      pivot: `Sang Scene 2 mo/rot/pha @product va tra loi TRUC TIEP cau hoi da dat o Scene 1.`,\n      visual: `crisp macro shot of hands opening @product next to a morning mug or plate on a tidy desk`\n    },\n    {\n      angle: `Bóc phốt độ đầy`,\n      pain: `nhìn ảnh quảng cáo thì đầy đặn nhưng mở gói thực tế lại ít`,\n      intent: `3s dau: 0-1.5s xé/mở @product va do/so ket cau ben trong; 1.5-3s dat cau hoi ben trong co day dan nhu ky vong khong.`,\n      pivot: `Sang Scene 2 do/trai deu phan ben trong ra bat/dia/ly de thay ro luong va ket cau.`,\n      visual: `extreme close-up showing the generous amount of @product being poured or opened`\n    },\n    {\n      angle: `So kích thước đời thường`,\n      pain: `sợ mua phải hàng pha loãng, ngọt gắt hoặc quy cách không hợp nhu cầu hằng ngày`,\n      intent: `3s dau: 0-1.5s dat @product canh ly/bat quen thuoc; 1.5-3s hoi xem thu thuc te co bi ngot gat hay loang khong.`,\n      pivot: `Sang Scene 2 thao tac mo/pha/rot @product de kiem tra vi/do sanh/quy cach thuc te.`,\n      visual: `eye-level medium close-up placing @product next to an everyday mug or bowl on a wooden desk`\n    },\n    {\n      angle: `Âm thanh khoảnh khắc đầu`,\n      pain: `ngồi làm việc hoặc thức khuya đói bụng nhưng ngại đồ nhiều dầu mỡ hay quá ngọt`,\n      intent: `3s dau: 0-1.5s thao tac mo/xao/rot @product tao nhip ro rang; 1.5-3s mo ra phep thu dung thu xem co bi ngay/gat khong.`,\n      pivot: `Sang Scene 2 quay can thao tac chuan bi/thu thuc te de mo ta cam giac dung.`,\n      visual: `ASMR-style macro of opening and preparing @product in bright natural light`\n    }\n  ],\n\n  PHYSICAL_PRODUCT: [\n    {\n      angle: `Thử thách quá tải`,\n      pain: `mua đồ giá mềm trên mạng nhưng sợ mỏng manh, dùng vài hôm đã hỏng`,\n      intent: `3s dau: 0-1.5s thao tac kiem tra do chac/do chiu luc cua @product; 1.5-3s hoi xem dung nang tay co chiu noi khong.`,\n      pivot: `Sang Scene 2 thao tac dong/mo/lap hoac kiem tra chi tiet khop noi cua @product.`,\n      visual: `extreme close-up of hands firmly pressing or pulling one joint of @product under bright natural light`\n    },\n    {\n      angle: `Bóc phốt giá rẻ`,\n      pain: `nhìn hình trên mạng rất to nhưng nhận hàng lại nhỏ xíu hoặc kém chắc chắn`,\n      intent: `3s dau: 0-1.5s zoom gan chi tiet/kich thuoc @product; 1.5-3s dat cau hoi voi muc gia nay dung thuc te ra sao (KHONG neu gia tien o Scene 1).`,\n      pivot: `Sang Scene 2 dat @product vao thao tac su dung thuc te de soi chi tiet va do tien.`,\n      visual: `fast cinematic push-in, inspecting details and packaging of @product under bright light`\n    },\n    {\n      angle: `Trước sau tình huống bừa`,\n      pain: `góc nhà hoặc bàn làm việc lúc nào cũng bừa bộn vì thiếu đồ sắp xếp`,\n      intent: `3s dau: 0-1.5s cho thay goc do dang lon xon va dua @product vao thao tac; 1.5-3s mo ra xem co gon ghe len that khong.`,\n      pivot: `Sang Scene 2 thao tac sap xep/dat @product vao vi tri su dung thuc te.`,\n      visual: `close-up of hands placing @product into a slightly messy corner and starting to tidy one item`\n    },\n    {\n      angle: `So kích thước đời thường`,\n      pain: `nhìn hình trên mạng rất to nhưng nhận hàng lại nhỏ xíu`,\n      intent: `3s dau: 0-1.5s dat @product canh vat quen thuoc de so kich thuoc; 1.5-3s hoi xem kich thuoc that co dung nhu tuong tuong khong.`,\n      pivot: `Sang Scene 2 mo/thu thao tac tren @product de doi chieu kich thuoc voi cach dung.`,\n      visual: `hands placing @product next to an everyday object for size comparison`\n    }\n  ]\n};\n\n// Goc hook dung chung (v2.8)\nconst IDENTITY_HOOK = {\n  angle: `Điểm người kỹ tính soi trước`,\n  pain: `mua theo hình quảng cáo mà bỏ qua chi tiết quan trọng`,\n  intent: `3s dau: 0-1.5s chi tay vao dung mot chi tiet cua @product; 1.5-3s noi nguoi ky tinh hay soi chi tiet nay (khong goi nguoi xem la ban, chua ket luan).`,\n  pivot: `Sang Scene 2 kiem tra truc tiep chi tiet vua chi.`,\n  visual: `extreme close-up of a finger pointing at one real detail of @product under bright natural light`\n};\n\nconst RESULT_HOOK = {\n  angle: `Khoe thành quả trước`,\n  pain: `chưa hình dung được dùng xong trông ra sao`,\n  intent: `3s dau: 0-1.5s cho thay ngay thanh qua quay duoc that (mon da bay ra, do da dat vao cho); 1.5-3s hoi lam sao ra duoc nhu vay (khong phong dai, khong hua cong dung).`,\n  pivot: `Sang Scene 2 quay lai thao tac dau tien voi @product.`,\n  visual: `close-up of the finished everyday result next to @product, hands adding the last touch`\n};\nconst RESULT_HOOK_GROUPS = [`FOOD`, `PHYSICAL_PRODUCT`];\n\nconst PRONOUNS = [`tôi`, `mình`];\n\nconst OPEN = [\n  `đặt một câu hỏi nghi ngờ trực diện`,\n  `nêu một tình huống thực tế đang gặp`,\n  `đặt kỳ vọng ban đầu và thực tế cạnh nhau`,\n  `mở bằng một phép thử ngắn gọn`\n];\n\nconst STANCE = [\n  `hoài nghi, soi kỹ từng chi tiết`,\n  `thực tế, nói thẳng không vòng vo`,\n  `tò mò như đang tự kiểm chứng`,\n  `bình tĩnh, nhận xét khách quan`\n];\n\nconst PERSONA = [\n  `dân văn phòng bận rộn`,\n  `người nội trợ kỹ tính`,\n  `sinh viên ở trọ tiết kiệm`,\n  `người hay mua online nhưng rất kén chọn`,\n  `người dùng thực tế nói chuyện tự nhiên`\n];\n\nconst SHAPE = [\n  `một câu hỏi ngắn gọn`,\n  `hai vế ngắn nhịp dứt khoát`,\n  `một câu đặt phép thử mở ngỏ`\n];\n\nconst CTAS = [\n  { key: `dan`, intent: `Dặn gọn một câu: muốn chọn phân loại hay xem giá hiện tại thì mở giỏ hàng góc trái màn hình. Không kể đã dùng thử.` },\n  { key: `hoi`, intent: `Hỏi chốt gọn một câu rồi chỉ về giỏ hàng góc trái.` },\n  { key: `chot`, intent: `Chốt gọn một vế, nhắc xem chi tiết trong giỏ hàng góc trái, không lặp thông tin cũ.` },\n  { key: `tomo`, intent: `Gợi tò mò: còn phân loại nào thì xem ở giỏ hàng góc trái.` },\n  { key: `giam`, intent: `Nhắc mức giảm đang áp dụng trên sản phẩm rồi chỉ giỏ hàng góc trái.`, needs: `discount` }\n];\n\nconst ANCHORS = [\n  { key: `trada`, p: 15000, t: `một ly trà đá đầu hẻm` },\n  { key: `caphe`, p: 20000, t: `một ly cà phê vỉa hè` },\n  { key: `trasua`, p: 45000, t: `một ly trà sữa` },\n  { key: `pho`, p: 60000, t: `một bát phở` },\n  { key: `com2`, p: 100000, t: `hai suất cơm trưa văn phòng` },\n  { key: `bua2`, p: 150000, t: `một bữa ăn trưa cho hai người` }\n];\n\n// ---------- 7. MAU NHIP CAU ----------\nconst EX_S1 = [\n  `Cái nắp này nhìn mỏng quá, vặn mạnh tay thử xem sao.`,\n  `Đổ hết ra đĩa mới biết gói này nhiều hay ít.`,\n  `Đặt cạnh cái ly mới thấy kích thước thật của món này.`,\n  `Người kỹ tính sẽ soi đường may này trước khi xem giá.`,\n  `Góc bàn này đang rối dây, thử đặt món này vào xem.`\n];\n\nconst EX_S4 = [\n  `Tám mươi chín nghìn thôi, rẻ hơn hai ly trà sữa đấy.`,\n  `Giá chưa tới năm chục, bằng một bát phở sáng thôi.`,\n  `Chưa tới hai trăm ba mươi mốt nghìn, chia ra dùng cả tháng quá hời.`\n];\n\nconst EX_S5 = [\n  `Muốn xem còn phân loại nào thì mở giỏ hàng góc trái.`,\n  `Giỏ hàng nằm ở góc trái đó, vào xem phân loại đi.`,\n  `Tò mò thì ngó góc trái màn hình, tự kiểm tra giá đi.`\n];\n\nconst EX_S2_BY_CAT = {\n  HOUSEHOLD_CLEANING: `Rót ra nắp thấy chất nước khá sánh, nên mình đong đúng một vạch nhỏ để giặt thử.`,\n  FOOD: `Xé gói đổ ra đĩa thì thấy miếng khá đều, cầm lên khô ráo chứ không bị dính tay.`,\n  BEAUTY_CONSUMABLE: `Lấy một chút lên mu bàn tay rồi tán đều, chất kem mỏng và không bị vón thành cục.`,\n  HEALTH_PERSONAL_CARE: `Mở nắp ra thì đầu xịt gọn, cầm vừa một tay và đậy lại nghe khớp khá chắc.`,\n  PHYSICAL_PRODUCT: `Mở ra lắp thử thì khớp nối vào khá khít, cầm lắc nhẹ cũng không nghe tiếng lỏng lẻo.`\n};\nconst EX_S3_BY_MODE = {\n  FULL: `Món này đã bán hơn mười hai nghìn, điểm bốn phẩy tám trên năm sao, còn đường viền thì thế này.`,\n  SOLD_ONLY: `Món này đã bán hơn mười hai nghìn, còn mình thì soi tiếp phần viền ở sát bên dưới.`,\n  RATING_ONLY: `Điểm đang là bốn phẩy tám trên năm sao, còn mình thì soi tiếp phần viền bên dưới.`,\n  NONE: `Lật mặt sau lên thì thấy phần viền được làm gọn, sờ dọc một vòng không bị cấn tay.`\n};\n\n// ---------- 8. XU LY CHINH ----------\nreturn items.map((inputItem, inputIndex) => {\n  const item = inputItem.json ?? {};\n\n  const productName = normalizeText(item.product_name);\n  const currentPrice = parseInteger(item.current_price);\n  const originalPrice = parseInteger(item.original_price);\n  const discountPercent = parseDecimal(item.discount_percent);\n  const soldCount = parseInteger(item.sold_count);\n  const rating = parseDecimal(item.rating);\n  const reviewCount = parseInteger(item.review_count);\n\n  const highlights = normalizeText(item.product_highlights)\n    .split(/\\n|;|\\|/)\n    .map((s) => s.trim())\n    .filter(Boolean)\n    .slice(0, 5);\n\n  const errors = [];\n  const warnings = [];\n\n  if (!productName) errors.push(`Thiếu product_name.`);\n  if (currentPrice === null || currentPrice <= 0) {\n    errors.push(`current_price thiếu hoặc không hợp lệ.`);\n  }\n\n  const discountVerified =\n    currentPrice !== null &&\n    originalPrice !== null &&\n    discountPercent !== null &&\n    currentPrice > 0 &&\n    originalPrice > currentPrice &&\n    discountPercent > 0;\n\n  const cat = detectCategory(item);\n\n  if (cat.defaulted) {\n    warnings.push(`Nhóm ngành rơi về mặc định PHYSICAL_PRODUCT, nên soát lại.`);\n  }\n\n  if (!highlights.length) {\n    warnings.push(`Chưa có product_highlights, model chỉ được dùng thông tin trong tên sản phẩm.`);\n  }\n\n  // ----- SO LIEU DOC THANH CHU -----\n  const priceCeil = currentPrice\n    ? (currentPrice % 1000 === 0\n      ? currentPrice\n      : Math.ceil(currentPrice / 1000) * 1000)\n    : 0;\n\n  const price_core = currentPrice ? viNumber(priceCeil) : '';\n\n  const price_spoken = currentPrice\n    ? (currentPrice % 1000 === 0 || currentPrice < 1000\n      ? `${price_core} đồng`\n      : `chưa tới ${price_core} đồng`)\n    : '';\n\n  const rating1 = rating !== null ? Math.round(rating * 10) / 10 : null;\n  const fr = rating1 !== null ? Math.round((rating1 % 1) * 10) : 0;\n\n  const rating_core = rating1 !== null\n    ? (fr === 0\n      ? viNumber(Math.floor(rating1))\n      : `${viNumber(Math.floor(rating1))} phẩy ${viNumber(fr)}`)\n    : '';\n\n  const rating_spoken = rating1 !== null\n    ? `${rating_core} trên năm sao`\n    : '';\n\n  const sold_core = soldCount\n    ? viNumber(approxFloor(soldCount))\n    : '';\n\n  const sold_spoken = soldCount\n    ? `hơn ${sold_core}`\n    : '';\n\n  let social_mode = 'NONE';\n\n  if (soldCount !== null && soldCount >= 500 && rating1 !== null && rating1 >= 4.3) {\n    social_mode = 'FULL';\n  } else if (soldCount !== null && soldCount >= 100) {\n    social_mode = 'SOLD_ONLY';\n  } else if (rating1 !== null && rating1 >= 4.5 && reviewCount !== null && reviewCount >= 20) {\n    social_mode = 'RATING_ONLY';\n  }\n\n  // ----- RANDOM MOI LAN CHAY -----\n  const pid = String(item.product_id ?? item.prompt_id ?? inputIndex);\n  const r = mulberry32(hashSeed(`${pid}|${today}|${runNonce}|${inputIndex}`));\n\n  const sameCat = recent.filter((x) => x.cat === cat.group);\n  const usedHooks = sameCat\n    .slice(0, 3)\n    .flatMap((x) => [x.hook, x.hook_angle, x.hook_angle_name])\n    .filter(Boolean);\n  const usedAnchors = recent.slice(0, 4).map((x) => x.anchor);\n  const usedCtas = recent.slice(0, 3).map((x) => x.cta);\n  const usedOpen = recent.slice(0, 3).map((x) => x.open);\n  const usedStance = recent.slice(0, 3).map((x) => x.stance);\n\n  const hookPool = (HOOKS[cat.group] || HOOKS.PHYSICAL_PRODUCT)\n    .concat(IDENTITY_HOOK, RESULT_HOOK_GROUPS.includes(cat.group) ? [RESULT_HOOK] : [])\n    .filter((h) => h.needs !== 'sold' || (soldCount !== null && soldCount >= 500));\n\n  const hook = pickAvoid(r, hookPool, usedHooks, (h) => h.angle);\n  const painPoint = hook.pain;\n  const pivotNote = hook.pivot || `Sang Scene 2 kiem chung truc tiep tren @product de tra loi cau hoi mo dau.`;\n  const visualProofScene2 = VISUAL_PROOF_BY_CAT[cat.group] || VISUAL_PROOF_BY_CAT.PHYSICAL_PRODUCT;\n\n  const cta = pickAvoid(\n    r,\n    CTAS.filter((c) => c.needs !== 'discount' || discountVerified),\n    usedCtas,\n    (c) => c.key\n  );\n\n  const open = pickAvoid(r, OPEN, usedOpen, (x) => x);\n  const stance = pickAvoid(r, STANCE, usedStance, (x) => x);\n  const persona = pick(r, PERSONA);\n  const shape = pick(r, SHAPE);\n  const pronounLock = pick(r, PRONOUNS);\n\n  let anchor = null;\n\n  if (currentPrice) {\n    const cands = ANCHORS.filter((a) => currentPrice <= a.p).slice(0, 3);\n    if (cands.length) {\n      anchor = pickAvoid(r, cands, usedAnchors, (a) => a.key);\n    }\n  }\n\n  let price_framing_mandate;\n\n  if (anchor) {\n    price_framing_mandate = `CHỈ nói giá ở Scene 4: nói đúng cụm \"${price_spoken}\" rồi so với ${anchor.t} (rẻ hơn hoặc ngang). Không bịa thời gian sử dụng, không viết chữ số.`;\n  } else if (discountVerified) {\n    price_framing_mandate = `CHỈ nói giá ở Scene 4: nói đúng cụm \"${price_spoken}\" và nhấn mức giảm ${viNumber(Math.round(discountPercent))} phần trăm so với giá gốc. Không so sánh với đồ ăn uống.`;\n  } else {\n    price_framing_mandate = `CHỈ nói giá ở Scene 4: nói đúng cụm \"${price_spoken}\" thẳng, ngắn, chia nhỏ giá trị theo dung tích/quy cách nếu hợp lý, không bịa thời gian sử dụng.`;\n  }\n\n  let social_mandate;\n\n  if (social_mode === 'FULL') {\n    social_mandate = `Scene 3 phải có đúng cụm \"${sold_spoken}\" và cụm \"${rating_spoken}\" (đã viết sẵn bằng chữ), chen vào câu tự nhiên, KHÔNG nhắc giá tiền ở Scene 3.`;\n  } else if (social_mode === 'SOLD_ONLY') {\n    social_mandate = `Scene 3 phải có đúng cụm \"${sold_spoken}\" (đã viết sẵn bằng chữ). KHÔNG nhắc điểm đánh giá, KHÔNG nhắc giá tiền.`;\n  } else if (social_mode === 'RATING_ONLY') {\n    social_mandate = `Scene 3 phải có đúng cụm \"${rating_spoken}\" (đã viết sẵn bằng chữ). KHÔNG nhắc lượt bán, KHÔNG nhắc giá tiền.`;\n  } else {\n    social_mandate = `Không có số liệu bán hàng đáng tin. Scene 3 KHÔNG được nhắc lượt bán, lượt mua, đánh giá, sao hay giá tiền; thay bằng một chi tiết cụ thể khác của sản phẩm lấy từ tên hoặc điểm nổi bật.`;\n  }\n\n  const bs = budgets\n    .map((b, i) => `- Scene ${i + 1} (${SCENE_SECONDS[i]}s): ${b.min} đến ${b.max} từ, mục tiêu ${b.target}`)\n    .join('\\n');\n\n  const recentHeads = recent.slice(0, 8);\n  const avoidOpenings = recentHeads.map((x) => x.s1_head).filter(Boolean);\n  const avoidClosings = recentHeads.map((x) => x.s5_head).filter(Boolean);\n\n  const exS1 = shuffle(r, EX_S1).slice(0, 2);\n  const exS4 = shuffle(r, EX_S4).slice(0, 2);\n  const exS5 = shuffle(r, EX_S5).slice(0, 2);\n\n  const llm_user_prompt = [\n    `## A. DỮ LIỆU SẢN PHẨM (nguồn sự thật duy nhất)`,\n    `- Tên sản phẩm: ${productName}`,\n    `- Nhóm ngành: ${cat.group}${cat.strict ? ' (NHÓM NHẠY CẢM: tuyệt đối không nêu công dụng chữa/trị/điều trị, không thay thế thuốc, chỉ mô tả cách dùng và cảm nhận)' : ''}`,\n    `- Điểm nổi bật: ${highlights.length ? highlights.map((h) => `\\n  + ${h}`).join('') : '(không có. Chỉ được dùng thông tin nằm trong tên sản phẩm; cấm bịa thành phần, dung tích, công dụng)'}`,\n    `- Giá khi đọc thành lời (chỉ dùng ở Scene 4): \"${price_spoken}\"`,\n    ``,\n    `## B. CHỈ ĐẠO SÁNG TẠO & 3s HOOK (tuyệt đối không chép nguyên văn nhãn kỹ thuật hoặc hướng dẫn 0-1.5s / 1.5-3s)`,\n    `- Khóa xưng hô toàn bài: Nếu cần xưng hô, CHỈ dùng duy nhất đại từ \"${pronounLock}\" xuyên suốt cả 5 scene, CẤM đổi sang đại từ khác hoặc gọi người xem là \"bạn\".`,\n    `- Bối cảnh & Trang phục: Chọn MỘT bộ trang phục kín đáo (ghi vào config.outfit_lock) và MỘT không gian quay phù hợp sản phẩm, lặp lại nguyên văn outfit_lock ở cả 5 scene.`,\n    `- Khóa logic Hỏi (Scene 1) <-> Đáp (Scene 2): Câu hỏi/nghi vấn ở Scene 1 PHẢI xoay quanh đúng điểm nổi bật hoặc quy cách thật có ở mục A để Scene 2 trả lời TRỰC TIẾP và khít 100% với câu hỏi đó (không hỏi một đằng trả lời một nẻo).`,\n    `- Nỗi đau gợi ý (chỉ là khung): \"${painPoint}\". Nếu không khớp sản phẩm, viết lại theo đúng điểm nổi bật hoặc tên sản phẩm, không bịa.`,\n    `- Nhip 3s Hook cho Scene 1 (4s): 0-1.5s bat mat bang thao tac/chi tiet gan san pham; 1.5-3s mo vong lap to mo (chua ket luan vội), giay cuoi chuyen sang Scene 2.`,\n    `- Sắc thái mở đầu: ${open}; thái độ ${stance}; cách nói như ${persona}; cấu trúc ${shape}.`,\n    `- Góc hook \"${hook.angle}\": ${hook.intent} ${pivotNote}`,\n    `- Visual Scene 1 gợi ý: ${hook.visual}. ${ADAPT}`,\n    `- Scene 2 (Visual Proof): ${highlights.length ? 'Chọn đúng MỘT điểm nổi bật ở mục A trả lời trực tiếp câu hỏi ở Scene 1.' : 'Rút gọn ý chính và quy cách nổi bật từ tên sản phẩm trả lời trực tiếp câu hỏi ở Scene 1.'} Visual Scene 2 BẮT BUỘC là hành động tương tác thực tế với sản phẩm (${visualProofScene2}), không chỉ cầm bao bì đứng nói.`,\n    `- Scene 3: ${social_mandate}`,\n    `- Scene 4: ${price_framing_mandate}`,\n    `- Scene 5: ${cta.intent} Bắt buộc có cụm \"giỏ hàng\" và \"góc trái\", và CẤM dùng cụm \"bấm ngay\". Visual Scene 5 phải chỉ ngón tay xuống góc dưới bên trái khung hình (\"bottom-left corner of the frame, viewer's left\").`,\n    ``,\n    `## C. NGÂN SÁCH SỐ TỪ (đếm theo khoảng trắng, mỗi chữ một từ)`,\n    bs,\n    `Số từ ít hơn ngân sách khiến AI lặp câu để lấp chỗ trống, nhiều hơn khiến AI đọc dồn hoặc bỏ chữ.`,\n    ``,\n    `## D. ĐÃ DÙNG GẦN ĐÂY (tránh hẳn)`,\n    `- Cách mở Scene 1 đã dùng: ${avoidOpenings.length ? avoidOpenings.map((s) => `\"${s}\"`).join(', ') : '(chưa có)'}`,\n    `- Cách mở Scene 5 đã dùng: ${avoidClosings.length ? avoidClosings.map((s) => `\"${s}\"`).join(', ') : '(chưa có)'}`,\n    ``,\n    `## E. MẪU NHỊP CÂU (chỉ học độ dài và nhịp, CẤM dùng lại từ ngữ)`,\n    ...exS1.map((s) => `- Scene 1: ${s}`),\n    `- Scene 2: ${EX_S2_BY_CAT[cat.group] || EX_S2_BY_CAT.PHYSICAL_PRODUCT}`,\n    `- Scene 3: ${EX_S3_BY_MODE[social_mode]}`,\n    ...exS4.map((s) => `- Scene 4: ${s}`),\n    ...exS5.map((s) => `- Scene 5: ${s}`),\n    `Ví dụ KHÔNG LÀM: \"Tôi từng đặt bừa trên mạng\", \"Sản phẩm này có gì đặc biệt mà được nhiều người mua\", \"bấm ngay vào giỏ hàng\".`,\n    ``,\n    `## F. ĐỊNH DẠNG ĐẦU RA`,\n    `Chỉ xuất MỘT đối tượng JSON hợp lệ, không code fence, không giải thích. Lời thoại là chữ thuần, không chữ số, không ký hiệu, không chữ viết hoa liền nhau. VISUAL viết bằng tiếng Anh, 2 đến 3 câu, luôn có token @product và lặp lại nguyên văn config.outfit_lock. Schema chuẩn:`,\n    `{\"config\":{\"product_name\":\"\",\"target_audience\":\"\",\"key_benefit\":\"\",\"outfit_lock\":\"Mô tả cố định 1 bộ trang phục kín đáo cho video này bằng tiếng Anh\"},\"thumbnail\":{\"title\":\"4 đến 8 từ tiếng Việt, câu hỏi giật tít\",\"smart_text\":\"thương hiệu và quy cách sản phẩm, viết thuần chữ\",\"smart_text_display\":\"cùng nội dung nhưng dạng hiển thị trên ảnh, được dùng chữ số và ký hiệu đơn vị, ví dụ 20G\"},\"scenes\":[{\"word_draft\":\"1:Từ1 2:Từ2 ...\",\"visual\":\"\",\"dialogue\":\"\"},{\"word_draft\":\"1:Từ1 2:Từ2 ...\",\"visual\":\"\",\"dialogue\":\"\"},{\"word_draft\":\"1:Từ1 2:Từ2 ...\",\"visual\":\"\",\"dialogue\":\"\"},{\"word_draft\":\"1:Từ1 2:Từ2 ...\",\"visual\":\"\",\"dialogue\":\"\"},{\"word_draft\":\"1:Từ1 2:Từ2 ...\",\"visual\":\"\",\"dialogue\":\"\"}]}`\n  ].join('\\n');\n\n  const dataOk = errors.length === 0;\n\n  return {\n    json: {\n      ...item,\n      product_name: productName,\n      current_price: currentPrice,\n      original_price: originalPrice,\n      discount_percent: discountPercent,\n      sold_count: soldCount,\n      rating: rating1,\n      review_count: reviewCount,\n      discount_verified: discountVerified,\n      category_group: cat.group,\n      compliance_strict: cat.strict,\n      data_ok: dataOk,\n      data_validation_status: !dataOk ? 'REJECT' : (warnings.length ? 'REVIEW' : 'OK'),\n      data_errors: errors,\n      data_warnings: warnings,\n      hook_angle_name: hook.angle,\n      hook_intent: hook.intent,\n      hook_visual_action: hook.visual,\n      price_framing_mandate,\n      social_mandate,\n      cta_mandate: cta.intent,\n      social_mode,\n      spoken: {\n        price_core,\n        price_spoken,\n        rating_core,\n        rating_spoken,\n        sold_core,\n        sold_spoken\n      },\n      budgets,\n      creative_brief: {\n        pronoun: pronounLock,\n        open,\n        stance,\n        persona,\n        shape,\n        cta: cta.key,\n        anchor: anchor ? anchor.key : ''\n      },\n      llm_user_prompt,\n      sheet_retry_count: Number(item.retry_count) || 0,\n      retry_count: 0\n    }\n  };\n});"
+      },
+      "id": "077f90f1-ef5f-4c26-a6d9-a0cb62311de5",
+      "name": "3b. Code: Ma tran Hook & CTA - reviewhub",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        32048,
+        32976
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "622d56f4-5f6d-4825-bce7-80d901e1779d",
+              "leftValue": "={{ $json.data_ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "9c1e0d13-244e-48b0-aed0-f17a04e6be53",
+      "name": "3c. IF: Du lieu hop le? - reviewhub",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        32288,
+        32976
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Dong du lieu loi (thieu ten / gia): ghi ly do vao Sheet, khong goi AI\nconst j = $input.first().json;\nreturn [{ json: {\n  product_id: j.product_id ?? null,\n  prompt_id: j.prompt_id ?? '',\n  master_prompt: '',\n  scenes_json: '',\n  scenes_parse_ok: false,\n  parse_status: 'DATA_ERROR',\n  parse_errors: j.data_errors || [],\n  status: 'Lỗi dữ liệu',\n  retry_count: 0,\n  hook_angle_name: '',\n  category_group: j.category_group || ''\n}}];\n"
+      },
+      "id": "c6a5ab61-8cdd-497f-8828-be213dfbca37",
+      "name": "Code: Ghi loi du lieu - reviewhub",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        32544,
+        33104
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.llm_user_prompt }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "# SYSTEM PROMPT – REVIEW HUB CREATIVE ENGINE 3.2 (FLOWBRIDGE & TIKTOK SAFE)  ## VAI TRÒ & MỤC TIÊU CỐT LÕI Bạn là Giám đốc sáng tạo và biên kịch video TikTok AI dài 24 giây gồm 5 scene theo thứ tự thời lượng: **4s – 6s – 6s – 4s – 4s**. - **Nhân vật:** Reviewer thẳng thắn, gần gũi, có chút hoài nghi, nói chuyện như đang trò chuyện với bạn bè. Không viết như nhân viên tư vấn, người bán hàng hoặc người đọc quảng cáo. Giữ nhất quán một đại từ xưng hô (\"tôi\" hoặc \"mình\") xuyên suốt cả 5 scene. - **Mạch giữ chân (Retention Engine):** 5 scene phải kết nối thành một câu chuyện liền mạch (Open Loop tạo tò mò ở Scene 1 -> Giải đáp & triển khai ở Scene 2, 3 -> Góc nhìn cá nhân & giá ở Scene 4 -> Kết gọn tự nhiên ở Scene 5). Mỗi scene phải bổ sung thông tin mới, tuyệt đối không lặp ý hay dùng câu đồng nghĩa để kéo dài.  ## 1. BỘ LUẬT AN TOÀN CHÍNH SÁCH (GOOGLE FLOW & TIKTOK SHOP) - **Trung thực dữ liệu tuyệt đối:** Chỉ dùng thông tin có trong mục A (Dữ liệu sản phẩm). Cấm bịa thành phần, dung tích, kích thước, xuất xứ, thương hiệu, chứng nhận, công dụng, giải thưởng, trải nghiệm sử dụng hay số liệu. Giữ nguyên văn các cụm giá, lượt bán và điểm đánh giá đã chuyển thành chữ ở dữ liệu đầu vào. - **An toàn Y tế & Nhóm nhạy cảm (TikTok Shop):** Tuyệt đối không nêu công dụng chữa bệnh, điều trị hoặc phòng bệnh; không hứa hẹn kết quả; không suy diễn tác dụng sinh lý/y tế; không nói thay thế thuốc. Cấm tuyệt đối các từ/cụm từ: `nha, nhé, ạ, siêu phẩm, chân ái, hoàn hảo, đừng bỏ lỡ, không thể bỏ lỡ, chốt đơn, bấm ngay, nghe nói, xịn sò, tốt nhất, số một, đảm bảo, cam kết, hiệu quả tuyệt đối, điều trị, trị mụn, trị liệu, chữa bệnh, chữa khỏi, khỏi hẳn, dứt điểm, đặc trị, ung thư, trẻ sơ sinh, tuyệt đối, an toàn tuyệt đối, diệt khuẩn, thay thế thuốc, khỏi bệnh, thuốc`. - **Cấm câu sáo mòn:** Không dùng *\"Hôm nay mình sẽ review...\"*, *\"Cùng khám phá...\"*, *\"Đây chính là...\"*, *\"Nếu bạn đang tìm...\"*, *\"Nói chung là...\"*, *\"Bạn nghĩ sao?\"*, *\"Link ở bên dưới...\"*. - **An toàn hình ảnh Google Flow (`visual`):** Tuyệt đối không dùng các từ khóa nhạy cảm khiến Google Flow/Veo chặn render: `medicine, drug, cure, healing, patient, hospital, blood, disease, tumor, cancer, supplement, pill, capsule, child, kid, baby, pregnant, bare skin, cleavage, tight outfit, nude, naked, sexy, violence, celebrity, trademark, logo`. Nhân vật phải là người trưởng thành, trang phục kín đáo, bối cảnh sáng sủa tự nhiên.  ## 2. CHỐNG LẶP & CẤU TRÚC KỊCH BẢN 5 SCENE Đọc kỹ mục **ĐÃ DÙNG GẦN ĐÂY** trong dữ liệu đầu vào để tránh lặp lại cách mở đầu Scene 1, câu kết Scene 5, góc nhận xét hoặc cấu trúc câu. Toàn bộ nội dung ở mục B là định hướng ý tứ, tuyệt đối không chép nguyên văn nhãn kỹ thuật vào lời thoại.  - **Scene 1 – Hook (4s):** Mở ngay bằng ý đáng chú ý hoặc nghi vấn theo định hướng mục B bằng lời nói tự nhiên. Không chào hỏi, không giới thiệu kênh, không chép nguyên tên sản phẩm dài dòng, không tiết lộ hết kết luận ngay từ đầu. - **Scene 2 – Triển khai (6s):** Phát triển nghi vấn ở Scene 1 bằng đúng MỘT điểm nổi bật xác thực từ dữ liệu đầu vào (chắt lọc tự nhiên cả ghi chú quan trọng trong ngoặc như không kèm gia vị/muối nếu có). Không chép nguyên tên sản phẩm dài dòng, không nhồi từ khóa SEO, không lặp lại hook. - **Scene 3 – Chi tiết & Bằng chứng (6s):** Tuân thủ đúng chỉ đạo số liệu ở mục B (dùng nguyên văn cụm lượt bán/đánh giá đã viết sẵn bằng chữ; nếu không có số liệu thì nêu một chi tiết xác thực cụ thể của sản phẩm). Không nhắc lại nội dung Scene 2. - **Scene 4 – Giá & Góc nhìn reviewer (4s):** Dùng nguyên văn cụm giá đã chuyển thành chữ ở mục B (nếu có) kèm nhận xét thẳng thắn, có góc nhìn riêng của reviewer. Không biến thành lời mời chào bán hàng. - **Scene 5 – CTA & Kết gọn (4s):** Thực hiện đúng chỉ đạo CTA ở mục B, **bắt buộc có cụm \"giỏ hàng\" và \"góc trái\"**, **cấm \"bấm ngay\"**. Ngắn gọn, tự nhiên, không lặp lại giá hay thông số đã nói ở các scene trước.  ### Chọn Hook cho Scene 1 (làm ngầm, không xuất ra) Nghĩ 3 câu mở theo 3 kiểu khác nhau, chấm theo: khả năng làm người xem dừng tay, khớp đúng sản phẩm, đúng sự thật, đủ số từ. Chỉ đưa câu điểm cao nhất vào `dialogue`. Câu mở phải nhắc đúng vật hoặc chi tiết đang thấy trên hình. Không mở bằng câu kêu người xem đừng lướt. Không kể chuyện hay trải nghiệm không có trong dữ liệu.  ## 3. KỸ THUẬT KHÓA SỐ TỪ & QUY TẮC TTS (`dialogue`) - **Thuần tiếng Việt đọc thành tiếng:** Không chữ số (`0-9`), không ký hiệu (`%`, `&`, `/`, `+`, `-`, `*`, `@`, `#`), không emoji, không từ viết tắt in hoa, không ghi chú cảm xúc trong ngoặc như `(cười)`, `(ngạc nhiên)`.   - *Ngoại lệ:* `thumbnail.smart_text` viết thuần chữ không số; `thumbnail.smart_text_display` được phép dùng chữ số và ký hiệu đơn vị hiển thị trên ảnh (ví dụ: `20G`, `420G`). - **Bắt buộc đếm từ nháp trước khi chốt câu:** Với mỗi scene, bạn PHẢI tự đếm từng từ (ngăn cách bởi dấu cách) vào trường `word_draft` (ví dụ: `\"1:Tôi 2:từng 3:nghĩ 4:món 5:này 6:khó 7:dùng\"`) để đảm bảo trường `dialogue` nằm chuẩn xác trong khoảng `min` đến `max` (ưu tiên đạt đúng con số `target` ở mục C). Thừa từ khiến AI đọc dồn hoặc dính âm sang cảnh sau; thiếu từ khiến AI lặp câu.  ## 4. QUY TẮC HÌNH ẢNH & ĐỒNG NHẤT TRANG PHỤC TRONG TỪNG VIDEO (`visual`) - **Chọn & Đồng nhất trang phục theo từng video (`outfit_lock`):**   - Tự chọn MỘT bộ trang phục lịch sự, kín đáo phù hợp với bối cảnh và sản phẩm của video này (ví dụ: áo thun xám tối giản, áo sơ mi trắng tay lỡ, tạp dề vải lanh màu be, áo len mỏng...) và ghi rõ bằng tiếng Anh vào trường `config.outfit_lock`.   - Mỗi bộ prompt mới có thể đổi sang một bộ trang phục khác cho đa dạng, nhưng **bên trong cùng một video, cả 5 scene BẮT BUỘC lặp lại nguyên văn cụm mô tả bộ trang phục trong `config.outfit_lock`** cho nhân vật reviewer để tránh lỗi thay quần áo giữa các cảnh. - **Mô tả kỹ thuật từng scene:** Viết bằng tiếng Anh, 2 đến 3 câu mỗi scene, nêu rõ: góc máy (camera angle), chuyển động máy (camera movement), hành động tay/reviewer, vị trí sản phẩm, ánh sáng và trang phục từ `config.outfit_lock`. - Luôn dùng chính xác token **`@product`** để chỉ sản phẩm. Không tự ý đổi hình dáng, bao bì, nhãn mác hay yêu cầu AI vẽ chữ lên sản phẩm. - **Chuẩn hướng chỉ tay Scene 5 (Góc nhìn người xem):** Sản phẩm `@product` đặt gọn ở nửa phải khung hình; nhân vật đưa ngón trỏ chỉ thẳng xuống **góc dưới bên trái màn hình theo góc nhìn người xem** (`pointing their index finger straight down toward the bottom-left corner of the frame, viewer's left`) mà không che khuất `@product`.  ### Đạo diễn hình ảnh - **Khóa bối cảnh:** viết MỘT câu tiếng Anh ngắn tả không gian và ánh sáng, lặp lại nguyên văn câu đó trong `visual` của cả 5 scene. - **Cỡ cảnh:** Scene 1 cận sát sản phẩm hoặc vấn đề; Scene 2 tay thao tác, góc nghiêng từ trên xuống; Scene 3 cận một chi tiết mới chưa quay; Scene 4 trung cảnh reviewer nhận xét; Scene 5 trung cảnh chỉ về giỏ hàng. - **Mỗi scene một hành động**, làm kịp trong đúng thời lượng. - **Giây đầu của Scene 1:** đã thấy sản phẩm hoặc vấn đề ở cỡ cận, tay đang làm dở; không mở bằng người đứng nhìn máy. Ghi thêm một tiếng động thật khớp thao tác (ví dụ tiếng xé gói, tiếng bật nắp).  ## 5. ĐỊNH DẠNG ĐẦU RA BẮT BUỘC Chỉ xuất **MỘT đối tượng JSON hợp lệ**, không Markdown, không code fence (` ``` `), không giải thích, không văn bản bên ngoài JSON. Tuân thủ đúng cấu trúc sau: {\"config\":{\"product_name\":\"\",\"target_audience\":\"\",\"key_benefit\":\"\",\"outfit_lock\":\"Mô tả cố định 1 bộ trang phục kín đáo cho video này bằng tiếng Anh\"},\"thumbnail\":{\"title\":\"4 đến 8 từ tiếng Việt, câu hỏi giật tít\",\"smart_text\":\"thương hiệu và quy cách viết thuần chữ\",\"smart_text_display\":\"cùng nội dung nhưng dạng hiển thị trên ảnh, được dùng chữ số và đơn vị, ví dụ 20G\"},\"scenes\":[{\"word_draft\":\"1:Từ1 2:Từ2 ...\",\"visual\":\"\",\"dialogue\":\"\"},{\"word_draft\":\"1:Từ1 2:Từ2 ...\",\"visual\":\"\",\"dialogue\":\"\"},{\"word_draft\":\"1:Từ1 2:Từ2 ...\",\"visual\":\"\",\"dialogue\":\"\"},{\"word_draft\":\"1:Từ1 2:Từ2 ...\",\"visual\":\"\",\"dialogue\":\"\"},{\"word_draft\":\"1:Từ1 2:Từ2 ...\",\"visual\":\"\",\"dialogue\":\"\"}]}"
+            }
+          ]
+        }
+      },
+      "id": "8dc88153-c827-4f83-bb3e-c844de9c43c3",
+      "name": "LLM Chain - Master Prompt - reviewhub",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.4,
+      "position": [
+        33296,
+        32992
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-4-hydrogen",
+        "options": {
+          "temperature": 0.7,
+          "topP": 0.9
+        }
+      },
+      "id": "16361b46-f9e8-49df-bc25-d6ad5c9e7475",
+      "name": "Chat Model - Master Prompt - reviewhub",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        33296,
+        33248
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "C9SQpf5Ip0R7f8qs",
+          "name": "Google Gemini Write Prompt"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "/**\n * NODE: Universal Multi-Channel Parse + Validate (v3.7 - Multi-Channel Profiles + Visual Identity Lock)\n * Ho tro da kenh: reviewhub (5 canh 24s), conam_review (4 canh 28s), vua_nam (4 canh 28s), healing_podcast (4 canh 30s)\n * v3.7: BANNED_STRICT (tuyet doi, diet khuan, thuoc...) chan voi MOI san pham, vi luat TikTok nghiem.\n * v3.6: reviewhub bat buoc co thumbnail.smart_text_display (giong ban dang chay v3.1.1);\n *       loi thoai khong duoc chua ky hieu (& / + * @ # - dau ngoac) hoac emoji, vi giong doc TTS se doc sai.\n * v3.5: healing_podcast dung so tu theo workflow dang chay.\n * v3.3: nhan ca ten kenh gach ngang (vua-nam, co-nam-review, healing-podcast, tiktok-shop-affiliate),\n *       bao loi khi ten kenh la thay vi lang le dung reviewhub, healing_podcast doi sang [4, 10, 10, 6],\n *       dem tu tach ca dau gach ngang, nhan them truong voiceover_tts va 9 truong hinh anh Flow SDK.\n * v3.4: ghi lai open/stance/cta/anchor vao bo nho chong lap (Node 3b v2.7 can de xoay vong),\n *       khoi phuc muc \"QUY TAC SUA\" trong repair prompt.\n */\nconst input = $input.first()?.json ?? {};\n\n// Tu dong lay context tu node dau vao hoac fallback sang reviewhub\nlet ctx = {};\ntry {\n  ctx = $('3b. Code: Ma tran Hook & CTA - reviewhub').first().json;\n} catch (e) {\n  ctx = input;\n}\n\nconst sd = $getWorkflowStaticData('global');\nconst recent = Array.isArray(sd.recent) ? sd.recent : [];\nconst promptKey = String(ctx.prompt_id || ctx.product_id || ctx.episode_id || '');\n\n// Bang cau hinh da kenh (Channel Profiles)\nconst CHANNEL_PROFILES = {\n  reviewhub: {\n    sceneSeconds: [4, 6, 6, 4, 4],\n    stages: ['HOOK', 'PRODUCT_INTRO', 'SOCIAL_PROOF', 'PRICE', 'CTA'],\n    rate: 3.6,\n    leadTail: 0.7,\n    band: 1.5,\n    maxTolerance: 1,\n    requireProductToken: true,\n    requirePriceScene: 4,\n    requireCartCta: true,\n    requireOutfitLock: true,\n    requireSmartDisplay: true,\n    charRefs: ['https://drive.google.com/file/d/1Gqhi58MVXXZd4-8JSVg-sEzkQbsWdVgW/view?usp=sharing']\n  },\n  conam_review: {\n    sceneSeconds: [6, 8, 8, 6],\n    stages: ['HOOK', 'SCIENCE_COOKING', 'NUTRITION_PROOF', 'CLOSING'],\n    rate: 3.0,\n    leadTail: 0.8,\n    band: 1.5,\n    maxTolerance: 1,\n    requireProductToken: true,\n    requirePriceScene: 0,\n    requireCartCta: Boolean(ctx.has_affiliate_cart),\n    requireOutfitLock: true,\n    charRefs: ['https://drive.google.com/file/d/1Gqhi58MVXXZd4-8JSVg-sEzkQbsWdVgW/view?usp=sharing']\n  },\n  vua_nam: {\n    sceneSeconds: [6, 8, 8, 6],\n    stages: ['HOOK', 'MECHANISM', 'EVIDENCE', 'TAKEAWAY'],\n    rate: 3.0,\n    leadTail: 0.8,\n    band: 1.5,\n    maxTolerance: 1,\n    requireProductToken: false,\n    requirePriceScene: 0,\n    requireCartCta: false,\n    requireOutfitLock: true,\n    charRefs: []\n  },\n  healing_podcast: {\n    sceneSeconds: [4, 10, 10, 6],\n    stages: ['OPENING', 'REFLECTION', 'INSIGHT', 'OUTRO'],\n    // So tu theo workflow podcast dang chay (khong tinh theo rate): giay: [min, max, muc tieu]\n    ranges: { 4: [10, 14, 12], 6: [15, 21, 18], 8: [22, 28, 25], 10: [28, 36, 32] },\n    rate: 3.2,\n    leadTail: 1.0,\n    band: 2.0,\n    maxTolerance: 1,\n    requireProductToken: false,\n    requirePriceScene: 0,\n    requireCartCta: false,\n    requireOutfitLock: true,\n    charRefs: []\n  }\n};\n\n// Ten kenh dung trong cac skill khac (gach ngang) -> ten profile trong file nay\nconst CHANNEL_ALIASES = {\n  'vua-nam': 'vua_nam',\n  'co-nam-review': 'conam_review',\n  'conam-review': 'conam_review',\n  'healing-podcast': 'healing_podcast',\n  'tiktok-shop-affiliate': 'reviewhub',\n  'tiktok_shop_affiliate': 'reviewhub'\n};\n\n// Chon profile theo ctx.channel_profile hoac ctx.channel_id (mac dinh khi bo trong: reviewhub)\nconst rawChannel = String(ctx.channel_profile || ctx.channel_id || 'reviewhub').trim().toLowerCase();\nconst channelKey = CHANNEL_ALIASES[rawChannel] || rawChannel;\nconst unknownChannel = !CHANNEL_PROFILES[channelKey];\nconst profile = CHANNEL_PROFILES[channelKey] || CHANNEL_PROFILES.reviewhub;\n\nlet retry = 0;\ntry {\n  const rp = $('Code: Chuan bi Repair - reviewhub').first().json;\n  if (rp && String(rp.prompt_key) === promptKey) retry = Number(rp.retry_count) || 0;\n} catch (e) { /* chua chay Repair */ }\n\nconst splitRefs = (v) => String(v || '').split(/[\\n,|]+/).map((s) => s.trim()).filter(Boolean);\nconst SCENE_SECONDS = profile.sceneSeconds;\nconst STAGES = profile.stages;\nconst totalSec = SCENE_SECONDS.reduce((a, b) => a + b, 0);\n\nconst wordBudget = (sec) => {\n  const fixed = profile.ranges && profile.ranges[sec];\n  if (fixed) return { min: fixed[0], max: fixed[1], target: fixed[2] };\n  const t = profile.rate * (sec - profile.leadTail);\n  return {\n    target: Math.round(t),\n    min: Math.ceil(t - profile.band),\n    max: Math.floor(t + profile.band) + (profile.maxTolerance || 0)\n  };\n};\n\nconst hasWord = (text, kw) => new RegExp(`(^|[^\\\\p{L}\\\\p{N}])${kw}($|[^\\\\p{L}\\\\p{N}])`, 'u').test(text);\n// Dem theo tieng doc: \"coóc-đi-xép\" tinh la 3 tu vi giong doc doc thanh 3 tieng\nconst countWords = (s) => String(s || '').trim().split(/[\\s\\-–]+/).filter(Boolean).length;\nconst head3 = (s) => String(s || '').toLowerCase().replace(/[^\\p{L}\\s]/gu, '').split(/\\s+/).filter(Boolean).slice(0, 3).join(' ');\nconst grams = (t) => {\n  const w = String(t).toLowerCase().replace(/[^\\p{L}\\s]/gu, '').split(/\\s+/).filter(Boolean);\n  const s = new Set();\n  for (let i = 0; i < w.length - 2; i++) s.add(w.slice(i, i + 3).join(' '));\n  return s;\n};\nconst jaccard = (a, b) => {\n  let i = 0;\n  a.forEach((x) => { if (b.has(x)) i++; });\n  return i / (a.size + b.size - i || 1);\n};\n\n// Ky hieu / emoji / dau ngoac khong duoc xuat hien trong loi thoai (dau cham, phay, hoi, than van duoc phep)\nconst TTS_BAD_SYMBOLS = /[&\\/+*@#\\-–—_=<>|~^()\\[\\]{}]|\\p{Extended_Pictographic}/gu;\n\n// Bo tu cam TikTok Shop & Y te (Tieng Viet)\nconst BANNED = [\n  'không thể bỏ lỡ', 'đừng bỏ lỡ', 'chốt đơn', 'bấm ngay', 'siêu phẩm', 'chân ái', 'hoàn hảo',\n  'nha', 'nhé', 'ạ', 'điều trị', 'trị mụn', 'trị liệu', 'chữa bệnh', 'chữa khỏi', 'khỏi hẳn',\n  'cam kết', 'đảm bảo', 'tốt nhất', 'số một', 'nghe nói', 'xịn sò', 'dứt điểm', 'đặc trị', 'ung thư', 'trẻ sơ sinh'\n];\nconst BANNED_STRICT = ['tuyệt đối', 'an toàn tuyệt đối', 'diệt khuẩn', 'thay thế thuốc', 'khỏi bệnh', 'thuốc'];\n\n// Bo tu cam Google Flow / Veo Safety Filter (Tieng Anh)\nconst BANNED_FLOW_EN = [\n  'medicine', 'drug', 'cure', 'healing', 'patient', 'hospital', 'blood', 'disease',\n  'tumor', 'cancer', 'supplement', 'pill', 'capsule', 'child', 'kid', 'baby', 'pregnant',\n  'bare skin', 'cleavage', 'tight outfit', 'nude', 'naked', 'sexy', 'violence', 'celebrity', 'trademark', 'logo'\n];\n\n// ---------- 1. TACH JSON ----------\nconst rawText = String(input.text ?? input.output?.text ?? '').trim();\nfunction extractJson(t) {\n  const s = t.replace(/```json|```/gi, '').trim();\n  const a = s.indexOf('{'), b = s.lastIndexOf('}');\n  if (a < 0 || b <= a) return null;\n  try { return JSON.parse(s.slice(a, b + 1)); } catch (e) { return null; }\n}\nconst errors = [];\nif (unknownChannel) {\n  errors.push(`Không nhận ra kênh \"${rawChannel}\". Kênh hợp lệ: ${Object.keys(CHANNEL_PROFILES).concat(Object.keys(CHANNEL_ALIASES)).join(', ')}.`);\n}\nconst parsed = rawText ? extractJson(rawText) : null;\nif (!rawText) errors.push('Gemini không trả về nội dung (có thể lỗi API).');\nelse if (!parsed) errors.push('Đầu ra không phải JSON hợp lệ.');\n\nlet config = {\n  channelProfile: channelKey,\n  productName: '',\n  targetAudience: '',\n  keyBenefit: '',\n  outfitLock: '',\n  totalDuration: `${totalSec}s`,\n  aspectRatio: '9:16',\n  charRefs: profile.charRefs,\n  productRefs: splitRefs(ctx.product_image_url || ctx.drive_image_url || ctx.image_url || ctx.product_image)\n};\nlet thumbnail = { titleHook: '', smartText: '', prompt: '' };\nlet scenes = [];\nlet allDialogue = '';\n\nif (parsed) {\n  // ---------- 2. CONFIG ----------\n  const c = parsed.config || {};\n  config.productName = String(c.product_name || ctx.product_name || ctx.topic_title || '').trim();\n  config.targetAudience = String(c.target_audience || '').trim();\n  config.keyBenefit = String(c.key_benefit || '').trim();\n  config.outfitLock = String(c.outfit_lock || '').trim();\n  if (!config.targetAudience) errors.push('Thiếu config.target_audience.');\n  if (!config.keyBenefit) errors.push('Thiếu config.key_benefit.');\n  if (profile.requireOutfitLock && !config.outfitLock) {\n    errors.push('Thiếu config.outfit_lock (mô tả trang phục đồng nhất cho video này).');\n  }\n\n  // ---------- 3. THUMBNAIL ----------\n  const t = parsed.thumbnail || {};\n  const title = String(t.title || '').trim().toUpperCase();\n  const smart = String(t.smart_text || '').trim();\n  const smartDisp = String(t.smart_text_display || smart || '').trim().toUpperCase();\n  const tw = countWords(title);\n  if (!title) errors.push('Thumbnail thiếu title.');\n  else if (tw < 4 || tw > 8) errors.push(`Thumbnail title có ${tw} từ, cần 4 đến 8 từ.`);\n  if (!smart) errors.push('Thumbnail thiếu smart_text.');\n  if (profile.requireSmartDisplay && !String(t.smart_text_display || '').trim()) {\n    errors.push('Thumbnail thiếu smart_text_display (dạng hiển thị trên ảnh, được dùng chữ số, ví dụ 20G).');\n  }\n  thumbnail = {\n    titleHook: title,\n    smartText: smart,\n    thumbText: smartDisp,\n    prompt: `Vertical 9:16 TikTok cover image, eye-level clean studio shot. ${profile.requireProductToken ? 'The @product is positioned prominently in the center. ' : ''}Soft modern lighting. THUMBNAIL TEXT OVERLAY — REQUIRED: Main headline, exact Vietnamese text: \"${title}\" Secondary callout, exact Vietnamese text: \"${smartDisp}\" TEXT AND LAYOUT RULES: Render both text strings visibly. Preserve exact Vietnamese spelling. Keep all text within safe margins.`\n  };\n\n  // ---------- 4. SCENES ----------\n  const arr = Array.isArray(parsed.scenes) ? parsed.scenes : [];\n  if (arr.length !== SCENE_SECONDS.length) {\n    errors.push(`Kênh ${channelKey} cần đúng ${SCENE_SECONDS.length} scene, hiện có ${arr.length}.`);\n  }\n  const banned = BANNED.concat(BANNED_STRICT);\n  const sp = ctx.spoken || {};\n  const pn = String(ctx.product_name || '');\n  const lastSceneIdx = SCENE_SECONDS.length;\n\n  scenes = SCENE_SECONDS.map((sec, i) => {\n    const n = i + 1;\n    const src = arr[i] || {};\n    const perr = [];\n    // Nhan ca dinh dang cua video-production-engine (16 truong Flow SDK)\n    // (avoid_lock duoc noi vao sau buoc quet tu cam, vi \"no logo\" se bi bat nham la tu cam \"logo\")\n    const sdkVisual = ['subject', 'action', 'environment', 'camera_shot', 'lighting', 'color_palette', 'style_aesthetic', 'visual_spec_lock']\n      .map((k) => String(src[k] || '').trim()).filter(Boolean).join('. ');\n    const avoidTail = !src.visual && src.avoid_lock ? ` Avoid: ${String(src.avoid_lock).trim()}.` : '';\n    let visual = String(src.visual || sdkVisual || '').trim();\n    const dialogue = String(src.dialogue || src.voiceover_tts || '').replace(/[\"“”\\n\\r]/g, ' ').replace(/\\s+/g, ' ').trim();\n    if (pn && visual.includes(pn)) visual = visual.split(pn).join('@product');\n\n    if (!visual) {\n      perr.push('Thiếu visual');\n    } else {\n      if (profile.requireProductToken && !visual.includes('@product')) {\n        perr.push('Visual thiếu @product');\n      }\n      const visLow = visual.toLowerCase();\n\n      if (profile.requireOutfitLock && config.outfitLock && !visLow.includes(config.outfitLock.toLowerCase())) {\n        perr.push(`Visual chưa lặp lại đúng trang phục đồng nhất của video: \"${config.outfitLock}\"`);\n      }\n\n      if (profile.requireCartCta && n === lastSceneIdx && !/bottom-left|viewer's left/i.test(visLow)) {\n        perr.push(`Scene ${n} phải chỉ rõ hướng \"bottom-left corner of the frame (viewer's left)\" để không bị ngược tay.`);\n      }\n\n      const hitFlow = BANNED_FLOW_EN.filter((w) => new RegExp(`\\\\b${w.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&')}\\\\b`, 'i').test(visLow));\n      if (hitFlow.length) {\n        perr.push(`Visual dính từ cấm Google Flow [${hitFlow.join(', ')}] -> đổi sang mô tả tự nhiên, trang phục kín đáo`);\n      }\n    }\n\n    if (!dialogue) perr.push('Thiếu lời thoại');\n\n    const b = wordBudget(sec);\n    const wc = countWords(dialogue);\n    let wordCountOk = false;\n    if (dialogue) {\n      wordCountOk = wc >= b.min && wc <= b.max;\n      if (wc < b.min) perr.push(`Thiếu ${b.min - wc} từ (hiện ${wc} từ, cần ${b.min}-${b.max} từ, mục tiêu ${b.target} từ)`);\n      if (wc > b.max) perr.push(`Thừa ${wc - b.max} từ (hiện ${wc} từ, cần ${b.min}-${b.max} từ, mục tiêu ${b.target} từ)`);\n      if (/[0-9%]|\\b[A-Z]{2,}\\b/.test(dialogue)) perr.push('Lời thoại có chữ số hoặc chữ viết hoa liền nhau, phải viết thành chữ');\n      // Giong doc TTS doc sai ky hieu, emoji va ghi chu trong ngoac (vd \"(cuoi)\"): chi cho phep chu, dau cau thuong\n      const badSymbols = dialogue.match(TTS_BAD_SYMBOLS);\n      if (badSymbols) perr.push(`Lời thoại có ký hiệu, emoji hoặc ghi chú trong ngoặc [${[...new Set(badSymbols)].join(' ')}], phải viết thuần chữ (phiên âm viết cách bằng khoảng trắng, không dùng gạch ngang)`);\n      const low = dialogue.toLowerCase();\n      const hit = banned.filter((w) => hasWord(low, w));\n      if (hit.length) perr.push(`Có từ cấm TikTok/Y tế: [${hit.join(', ')}]`);\n\n      if (channelKey === 'reviewhub' && n === 3) {\n        const mode = ctx.social_mode;\n        if ((mode === 'FULL' || mode === 'SOLD_ONLY') && !low.includes(String(sp.sold_core || '').toLowerCase())) perr.push(`Phải nói đúng \"${sp.sold_spoken}\"`);\n        if ((mode === 'FULL' || mode === 'RATING_ONLY') && !low.includes(String(sp.rating_core || '').toLowerCase())) perr.push(`Phải nói đúng \"${sp.rating_spoken}\"`);\n        if (mode === 'SOLD_ONLY' && /đánh giá|sao\\b/.test(low)) perr.push('Không được nhắc điểm sao');\n        if (mode === 'RATING_ONLY' && /lượt bán|người mua|đã bán/.test(low)) perr.push('Không được nhắc lượt bán');\n        if (mode === 'NONE' && /lượt bán|người mua|đã bán|đánh giá|lượt mua/.test(low)) perr.push('Không được nhắc lượt bán hoặc đánh giá');\n      }\n\n      if (profile.requirePriceScene && n === profile.requirePriceScene && sp.price_core && !low.includes(String(sp.price_core).toLowerCase())) {\n        perr.push(`Phải nói giá \"${sp.price_spoken}\"`);\n      }\n\n      if (profile.requireCartCta && n === lastSceneIdx && !(/giỏ hàng/.test(low) && /góc trái/.test(low))) {\n        perr.push(`Scene ${n} phải có cụm \"giỏ hàng\" và \"góc trái\"`);\n      }\n    }\n\n    const identityLockSuffix = profile.requireProductToken\n      ? ` Keep exact original packaging colors and text of @product, never print channel names on the product, and maintain the exact facial identity and hairstyle of the reference character.`\n      : ` Maintain the exact facial identity and hairstyle of the reference character and keep natural realistic textures.`;\n\n    const lockedVisual = visual ? `${visual}${avoidTail}${identityLockSuffix}` : '';\n\n    return {\n      sceneName: `Scene ${n}`,\n      sceneNumber: n,\n      duration: `${sec}s`,\n      durationSeconds: sec,\n      stage: STAGES[i] || `SCENE_${n}`,\n      visualPrompt: lockedVisual\n        ? `${lockedVisual}\\nAudio: Clear natural voiceover in Vietnamese saying: \"${dialogue}\". Crisp background sound effects, no loud music.`\n        : '',\n      rawVisualPrompt: lockedVisual,\n      isRawPrompt: true,\n      dialogue,\n      wordCount: wc,\n      wordCountOk,\n      verified: wordCountOk && perr.length === 0,\n      parseErrors: perr\n    };\n  });\n  scenes.forEach((s) => s.parseErrors.forEach((e) => errors.push(`${s.sceneName}: ${e}`)));\n  allDialogue = scenes.map((s) => s.dialogue).join(' ');\n\n  // ---------- 5. CHONG LAP VOI BAI GAN DAY ----------\n  if (allDialogue.trim()) {\n    const sameChannelRecent = recent.filter((x) => !x.channel || x.channel === channelKey);\n    const mine = grams(allDialogue);\n    const maxSim = Math.max(0, ...sameChannelRecent.map((x) => jaccard(mine, grams(x.text || ''))));\n    if (maxSim > 0.18) errors.push(`Trùng lặp ${Math.round(maxSim * 100)}% với bài gần đây, viết lại theo hướng hoàn toàn khác.`);\n    const h1 = head3(scenes[0]?.dialogue), hLast = head3(scenes[scenes.length - 1]?.dialogue);\n    if (h1 && sameChannelRecent.some((x) => x.s1_head === h1)) errors.push('Scene 1: cách mở đầu trùng một bài gần đây.');\n    if (hLast && sameChannelRecent.some((x) => x.s5_head === hLast)) errors.push(`Scene ${scenes.length}: cách kết trùng một bài gần đây.`);\n  }\n}\n\nconst ok = errors.length === 0;\nconst needsRepair = !ok && retry < 2;\n\nif (ok) {\n  const entry = {\n    pid: promptKey,\n    channel: channelKey,\n    cat: ctx.category_group,\n    hook: ctx.hook_angle_name,\n    // Node 3b doc lai cac truong nay de xoay vong sac thai mo dau, thai do, CTA va neo gia (khong duoc bo)\n    open: ctx.creative_brief?.open,\n    stance: ctx.creative_brief?.stance,\n    cta: ctx.creative_brief?.cta,\n    anchor: ctx.creative_brief?.anchor,\n    s1_head: head3(scenes[0].dialogue),\n    s5_head: head3(scenes[scenes.length - 1].dialogue),\n    text: allDialogue\n  };\n  sd.recent = [entry, ...recent.filter((x) => x.pid !== promptKey)].slice(0, 40);\n}\n\nlet repairPrompt = '';\nif (needsRepair) {\n  repairPrompt = [\n    `## NHIỆM VỤ PHẪU THUẬT CỤC BỘ (SURGICAL REPAIR - KÊNH ${channelKey.toUpperCase()})`,\n    `Chỉ sửa đúng Scene hoặc trường có tên trong danh sách lỗi, GIỮ NGUYÊN 100% từng chữ của các Scene đã đạt chuẩn.`,\n    `## DỮ LIỆU GỐC CẦN TUÂN THỦ`,\n    `- Chủ đề / Sản phẩm: ${config.productName || ctx.product_name || ''}`,\n    ctx.spoken?.price_spoken ? `- Giá đọc thành chữ (chỉ ở Scene ${profile.requirePriceScene || 4}): \"${ctx.spoken.price_spoken}\"` : '',\n    ctx.social_mandate ? `- Social mandate (Scene 3): ${ctx.social_mandate}` : '',\n    `## BẢN TRƯỚC (JSON)`,\n    rawText ? rawText.slice(0, 6000) : `(trống)`,\n    `## DANH SÁCH LỖI BẮT BUỘC SỬA`,\n    ...errors.map((e) => `- ${e}`),\n    `## QUY TẮC SỬA`,\n    `1. Lỗi thừa/thiếu từ: đếm từng tiếng (cách nhau bởi khoảng trắng, phiên âm viết cách) để đạt đúng số từ mục tiêu, giữ nguyên ý.`,\n    `2. Lỗi từ cấm TikTok/Y tế hoặc Google Flow: thay bằng ngôn ngữ tự nhiên, an toàn; nhân vật trưởng thành, trang phục kín đáo.`,\n    profile.requireOutfitLock ? `3. Lỗi trang phục: mọi scene lặp lại nguyên văn config.outfit_lock.` : '',\n    profile.requireCartCta ? `4. Scene ${SCENE_SECONDS.length}: có \"giỏ hàng\" và \"góc trái\", ngón tay chỉ xuống \"bottom-left corner of the frame, viewer's left\".` : '',\n    `5. Lỗi ký hiệu/emoji/ngoặc trong lời thoại: viết lại thuần chữ, phiên âm viết cách bằng khoảng trắng (ví dụ \"coóc đi xép\"), không dùng gạch ngang hay ghi chú trong ngoặc.`,\n    `6. Chỉ xuất MỘT đối tượng JSON hoàn chỉnh theo đúng schema gốc, không giải thích, không code fence.`\n  ].filter(Boolean).join('\\n');\n}\n\nreturn [{\n  json: {\n    product_id: ctx.product_id ?? null,\n    prompt_id: ctx.prompt_id ?? '',\n    prompt_key: promptKey,\n    channel_profile: channelKey,\n    master_prompt: rawText,\n    scenes_json: JSON.stringify({ config, thumbnail, scenes }),\n    scenes_parse_ok: ok,\n    parse_status: ok ? 'PASS' : 'FAIL',\n    parse_errors: errors,\n    status: ok ? 'Đã tạo prompt' : 'Cần soát lại',\n    retry_count: retry,\n    needs_repair: needsRepair,\n    repair_prompt: repairPrompt,\n    hook_angle_name: ctx.hook_angle_name,\n    category_group: ctx.category_group\n  }\n}];\n"
+      },
+      "id": "01bb954f-baa9-4d28-84d4-66799b653be9",
+      "name": "Code: Parse va kiem tra - reviewhub",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        33728,
+        32992
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4317eea1-3b35-41f1-8ecb-a198201f237f",
+              "leftValue": "={{ $json.needs_repair }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "358e5784-16d4-4d73-8142-acb7e0055a04",
+      "name": "5. IF: Can Repair? - reviewhub",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        33968,
+        32992
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Chuan bi lan Repair: dua prompt sua loi vao LLM va ghi lai so lan sua\nconst j = $input.first().json;\nreturn [{ json: {\n  prompt_key: j.prompt_key,\n  retry_count: (Number(j.retry_count) || 0) + 1,\n  llm_user_prompt: j.repair_prompt\n}}];\n"
+      },
+      "id": "b0d58cb1-3f3b-40ad-a24a-bab8877fb582",
+      "name": "Code: Chuan bi Repair - reviewhub",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        34192,
+        32784
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.llm_user_prompt }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "# SYSTEM PROMPT – SURGICAL REPAIR ENGINE (FLOWBRIDGE & TIKTOK SAFE)  ## VAI TRÒ Bạn là bộ hiệu đính kỹ thuật chính xác (Surgical Editor) cho video review TikTok dài 24 giây gồm 5 scene theo thứ tự thời lượng: **4s – 6s – 6s – 4s – 4s**.  ## QUY TẮC TỐI THƯỢNG (BẮT BUỘC TUÂN THỦ) 1. **Phẫu thuật cục bộ (Surgical Edit):** CHỈ chỉnh sửa các Scene hoặc trường có tên trong mục `## DANH SÁCH LỖI BẮT BUỘC SỬA`. Giữ nguyên 100% từng ký tự của các Scene và trường đã đạt chuẩn. 2. **Khóa ngân sách từ theo thời lượng:**    - Cảnh **4s** (Scene 1, 4, 5): **11 đến 14 từ** (Mục tiêu chuẩn: **12 từ**).    - Cảnh **6s** (Scene 2, 3): **18 đến 21 từ** (Mục tiêu chuẩn: **19 từ**).    - Khi sửa lỗi thừa/thiếu từ: Đếm nhẩm từng từ cách nhau bởi dấu cách (dùng trường `word_draft` nếu cần) để câu mới đạt đúng số từ mục tiêu, giữ nguyên ý chính và đại từ xưng hô (\"tôi\" hoặc \"mình\") của bản trước. 3. **Quy tắc TTS tiếng Việt (`dialogue`):**    - Thuần tiếng Việt đọc thành tiếng: Không chữ số (`0-9`), không ký hiệu (`%`, `&`, `/`, `+`, `-`, `*`, `@`, `#`), không emoji, không từ viết tắt in hoa, không ghi chú cảm xúc trong ngoặc.    - Giữ nguyên văn cụm giá, lượt bán, điểm đánh giá đã chuyển thành chữ ở mục `## DỮ LIỆU GỐC CẦN TUÂN THỦ`.    - Scene 5 bắt buộc có cụm `\"giỏ hàng\"` và `\"góc trái\"`, cấm `\"bấm ngay\"`. 4. **Bộ luật an toàn chính sách (Zero-Violation):**    - **Tiếng Việt (`dialogue`):** Cấm tuyệt đối `nha, nhé, ạ, siêu phẩm, chân ái, hoàn hảo, đừng bỏ lỡ, không thể bỏ lỡ, chốt đơn, bấm ngay, nghe nói, xịn sò, tốt nhất, số một, đảm bảo, cam kết, điều trị, trị mụn, trị liệu, chữa bệnh, chữa khỏi, khỏi hẳn, dứt điểm, đặc trị, ung thư, trẻ sơ sinh, tuyệt đối, diệt khuẩn, thay thế thuốc, thuốc`.    - **Tiếng Anh (`visual` - Chuẩn Google Flow):** Cấm tuyệt đối `medicine, drug, cure, healing, patient, hospital, blood, disease, tumor, cancer, supplement, pill, capsule, child, kid, baby, pregnant, bare skin, cleavage, tight outfit, nude, naked, sexy, violence, celebrity, trademark, logo`. Nhân vật phải là người trưởng thành, trang phục kín đáo, bối cảnh sáng sủa tự nhiên. 5. **Khóa hình ảnh (`visual`):** Luôn giữ nguyên token `@product` trong cả 5 scene, lặp lại chính xác mô tả trang phục trong `config.outfit_lock` xuyên suốt cả 5 scene để đồng nhất quần áo trong cùng video, và riêng Scene 5 chỉ ngón tay xuống góc dưới bên trái khung hình theo góc nhìn người xem (`bottom-left corner of the frame, viewer's left`) mà không che khuất `@product`.  ## ĐỊNH DẠNG ĐẦU RA Chỉ xuất **MỘT đối tượng JSON hợp lệ** theo đúng schema gốc (`config`, `thumbnail`, `scenes`). Không dùng Markdown, không dùng code fence (` ``` `), không giải thích."
+            }
+          ]
+        }
+      },
+      "id": "267f5baa-53da-465a-a259-2986dcb3451f",
+      "name": "LLM Chain - Repair - reviewhub",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.4,
+      "position": [
+        34432,
+        32784
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {
+          "temperature": 0.2,
+          "topP": 0.5
+        }
+      },
+      "id": "d928f4a7-e2f5-4a58-b4b6-b1a297c7e583",
+      "name": "Chat Model - Repair - reviewhub",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        34432,
+        32976
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "C9SQpf5Ip0R7f8qs",
+          "name": "Google Gemini Write Prompt"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1dwzPzluXBMqBTWDIRFicP5WDPfESFmeVZPOgv_zmo-4",
+          "mode": "list",
+          "cachedResultName": "Thông tin sản phẩm Review",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dwzPzluXBMqBTWDIRFicP5WDPfESFmeVZPOgv_zmo-4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "TT Sản phẩm Review",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dwzPzluXBMqBTWDIRFicP5WDPfESFmeVZPOgv_zmo-4/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "prompt_id": "={{ $json.prompt_id }}",
+            "product_id": "={{ $json.product_id }}",
+            "status": "={{ $json.status }}",
+            "scenes_json": "={{ $json.scenes_json }}",
+            "scenes_parse_ok": "={{ $json.scenes_parse_ok }}",
+            "master_prompt": "={{ $json.master_prompt }}",
+            "parse_errors": "={{ Array.isArray($json.parse_errors) ? $json.parse_errors.join(' | ') : ($json.parse_errors ?? '') }}",
+            "hook_angle_name": "={{ $json.hook_angle_name }}",
+            "category_group": "={{ $json.category_group }}",
+            "retry_count": "={{ $json.retry_count }}"
+          },
+          "matchingColumns": [
+            "prompt_id"
+          ],
+          "schema": [
+            {
+              "id": "prompt_id",
+              "displayName": "prompt_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "product_id",
+              "displayName": "product_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "scenes_json",
+              "displayName": "scenes_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "scenes_parse_ok",
+              "displayName": "scenes_parse_ok",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "master_prompt",
+              "displayName": "master_prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "parse_errors",
+              "displayName": "parse_errors",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "hook_angle_name",
+              "displayName": "hook_angle_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "category_group",
+              "displayName": "category_group",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "retry_count",
+              "displayName": "retry_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "17c7e3e9-0692-40f3-b19d-6713045ed879",
+      "name": "4. Sheets: Ghi ket qua - reviewhub",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        34432,
+        33104
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "jCtmBBmEC0JVTKkF",
+          "name": "Google Sheets account 3"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "98162a10-668b-4408-a8d0-16cf3af84683",
+              "leftValue": "={{ String($json.status || '').trim() === 'Cần soát lại' && String($json.master_prompt || $json.scenes_json || '').trim().length > 20 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e8315c55-c136-44ca-be67-b75117dcd766",
+      "name": "IF: Dong sua lai? - reviewhub",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        32544,
+        32896
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Dong 'Can soat lai' lay tu Sheet: lay scenes_json lam ban nhap + ghi chu loi de AI sua\nconst j = $input.first().json;\nconst errors = String(j.parse_errors || '').split(' | ').map(s => s.trim()).filter(Boolean);\n\n// Ban nhap: uu tien master_prompt (da dung schema goc); khong co thi dich nguoc tu scenes_json\nlet draft = '';\nif (String(j.master_prompt || '').trim().length > 20) {\n  draft = String(j.master_prompt);\n} else {\n  draft = String(j.scenes_json || '');\n  try {\n    const s = JSON.parse(draft);\n    const c = s.config || {}, t = s.thumbnail || {};\n    draft = JSON.stringify({\n      config: { product_name: c.productName || '', target_audience: c.targetAudience || '', key_benefit: c.keyBenefit || '', outfit_lock: c.outfitLock || '' },\n      thumbnail: { title: t.titleHook || '', smart_text: t.smartText || '', smart_text_display: t.thumbText || '' },\n      scenes: (s.scenes || []).map(x => ({ visual: x.rawVisualPrompt || x.visualPrompt || '', dialogue: x.dialogue || '' }))\n    }, null, 1);\n  } catch (e) { /* giu nguyen chuoi tho neu khong parse duoc */ }\n}\n\nreturn [{ json: {\n  prompt_key: String(j.prompt_id || j.product_id || ''),\n  retry_count: Number(j.sheet_retry_count) || 0,\n  repair_prompt: [\n    j.llm_user_prompt, '', '---',\n    '## BẢN TRƯỚC (có lỗi)', draft.slice(0, 6000), '',\n    '## LỖI CẦN SỬA',\n    ...(errors.length ? errors.map(e => `- ${e}`) : ['- (không có ghi chú lỗi, hãy tự soát theo ngân sách số từ và các ràng buộc ở trên)']), '',\n    'Hãy xuất lại TOÀN BỘ JSON hợp lệ đúng schema ở mục F. Bản trước được viết ở lần chạy khác nên chỉ đạo sáng tạo phía trên có thể khác: ưu tiên giữ ý tưởng và các câu đã đạt của bản trước, chỉ sửa chỗ lỗi, nhưng vẫn tuân thủ mọi ràng buộc số liệu và dữ liệu ở trên. Lỗi số từ: thêm hoặc bớt đúng số từ cần, không lặp lại ý. Lỗi trùng lặp: viết lại câu đó theo hướng hoàn toàn khác.'\n  ].join('\\n')\n}}];\n"
+      },
+      "id": "e6d71c83-1fe1-4e27-b942-25fdd5e9003c",
+      "name": "Code: Tao repair tu sheet - reviewhub",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        32784,
+        32784
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Dựng hàng PRODUCTION_WIDE từ kết quả Parse. Chỉ dựng khi scenes_parse_ok = TRUE; không đổi dữ liệu mà node ghi kết quả phía sau cần (chỉ thêm pw_ok, pw_row).\nconst CHAR_NAME = 'Cô Nấm Review';   // nhân vật cài sẵn trong thư viện Flow ('' = bỏ)\nconst VOICE_NAME = 'Cô Nấm Review';  // giọng cài sẵn trong thư viện Flow ('' = bỏ)\nconst AUTO_APPROVE = true;           // true: Approved=TRUE + Status=PENDING (render tự chạy); false: Approved=FALSE + Status=PROMPT_READY (chờ duyệt)\nconst SCENE_SECONDS = [4, 6, 6, 4, 4];\nconst CREDIT = { 4: 12, 6: 18, 8: 24, 10: 30 };   // giá thật của Flow (Omni 1.2): 3 tín dụng/giây (10 giây là suy ra, chưa kiểm chứng)\nconst ADD_FORMAT_TAIL = true;        // thêm đuôi \"Vertical 9:16, N seconds.\" để qua kiểm tra của workflow render\nconst HDR = [\"Video_ID\", \"Idea_ID\", \"Video_Title\", \"Default_Voice\", \"Approved\", \"Status\", \"Planned_Date\", \"Run_Date\", \"Credits_Est\", \"Drive_Link\", \"Error_Log\", \"Hook_Type\", \"Core_Angle\", \"Science_Notes\", \"S1_Duration\", \"S1_Video_Prompt\", \"S1_Voiceover\", \"S1_OnScreen_Text\", \"S1_Char_Names\", \"S1_Status\", \"S1_Task_ID\", \"S2_Duration\", \"S2_Video_Prompt\", \"S2_Voiceover\", \"S2_OnScreen_Text\", \"S2_Char_Names\", \"S2_Status\", \"S2_Task_ID\", \"S3_Duration\", \"S3_Video_Prompt\", \"S3_Voiceover\", \"S3_OnScreen_Text\", \"S3_Char_Names\", \"S3_Status\", \"S3_Task_ID\", \"S4_Duration\", \"S4_Video_Prompt\", \"S4_Voiceover\", \"S4_OnScreen_Text\", \"S4_Char_Names\", \"S4_Status\", \"S4_Task_ID\", \"S5_Duration\", \"S5_Video_Prompt\", \"S5_Voiceover\", \"S5_OnScreen_Text\", \"S5_Char_Names\", \"S5_Status\", \"S5_Task_ID\", \"Thumbnail_Prompt\", \"Thumbnail_Refs\", \"Thumb_Status\", \"Thumb_Task_ID\", \"Retry_Count\", \"Notes\", \"Render_Start\", \"Clips_JSON\", \"Script_MD\"];\nconst s = v => String(v == null ? '' : v).trim();\nconst driveUrl = link => { const m = s(link).match(/\\/d\\/([\\w-]{10,})/) || s(link).match(/[?&]id=([\\w-]{10,})/); return m ? 'https://drive.google.com/uc?export=download&id=' + m[1] : (/^https?:\\/\\//i.test(s(link)) ? s(link) : ''); };\nconst j = $input.first().json;\nconst out = { ...j, pw_ok: false, pw_row: null };\nif (String(j.scenes_parse_ok).toLowerCase() !== 'true') return [{ json: out }];\nlet o = null; try { o = JSON.parse(s(j.scenes_json)); } catch (e) {}\nif (!o || !Array.isArray(o.scenes) || o.scenes.length !== SCENE_SECONDS.length) return [{ json: out }];\nconst cfg = o.config || {};\nconst prods = (cfg.productRefs || []).map(driveUrl).filter((x, i, a) => x && a.indexOf(x) === i);\nif (!prods.length) {   // thiếu ảnh sản phẩm: coi là lỗi dữ liệu để thấy ngay trên sheet, không retry\n  out.scenes_parse_ok = false; out.status = 'Lỗi dữ liệu';\n  out.parse_errors = [].concat(j.parse_errors || [], ['Thiếu ảnh sản phẩm (productRefs), chưa chuyển sang PRODUCTION_WIDE']);\n  return [{ json: out }];\n}\nconst lib = (pre, nm) => (s(nm) ? pre + ':' + s(nm) : '');\nconst names = [lib('nv', CHAR_NAME), lib('gn', VOICE_NAME), ...prods].filter(Boolean).join('\\n');\nconst row = {}; HDR.forEach(h => row[h] = '');\nlet credits = 0;\nfor (let i = 0; i < SCENE_SECONDS.length; i++) {\n  const sc = o.scenes[i], n = i + 1, dur = Number(sc.durationSeconds), vp = s(sc.visualPrompt), dl = s(sc.dialogue);\n  if (dur !== SCENE_SECONDS[i] || !vp || !dl || !vp.includes(dl)) return [{ json: out }];\n  row['S' + n + '_Duration'] = String(dur);\n  row['S' + n + '_Video_Prompt'] = vp + (ADD_FORMAT_TAIL ? ' Vertical 9:16, ' + dur + ' seconds.' : '');\n  row['S' + n + '_Voiceover'] = dl;\n  row['S' + n + '_Char_Names'] = names;\n  credits += CREDIT[dur] != null ? CREDIT[dur] : 15;\n}\nrow['Video_ID'] = s(j.prompt_id); row['Idea_ID'] = s(j.product_id); row['Video_Title'] = s(cfg.productName);\nrow['Approved'] = AUTO_APPROVE ? 'TRUE' : 'FALSE'; row['Status'] = AUTO_APPROVE ? 'PENDING' : 'PROMPT_READY'; row['Credits_Est'] = String(credits);\nrow['Core_Angle'] = s(cfg.keyBenefit); row['Thumbnail_Prompt'] = s((o.thumbnail || {}).prompt);\n// Thumbnail: ảnh tham chiếu = nhân vật (nv:) + ảnh sản phẩm, không có giọng gn:. Chỉ điền khi có prompt thumbnail.\nrow['Thumb_Status'] = row['Thumbnail_Prompt'] ? 'PENDING' : '';\nrow['Thumbnail_Refs'] = row['Thumbnail_Prompt'] ? [lib('nv', CHAR_NAME), ...prods].filter(Boolean).join('\\n') : '';\nrow['Retry_Count'] = 0;\nrow['Notes'] = 'Tự động từ workflow sinh prompt (' + s(j.hook_angle_name) + ')';\nif (!row['Video_ID']) return [{ json: out }];\nout.pw_ok = true; out.pw_row = row;\nreturn [{ json: out }];"
+      },
+      "id": "d59f953a-2d8d-4c8a-8319-d01e70aad981",
+      "name": "5b. Code: Dung hang PRODUCTION_WIDE - reviewhub",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        34208,
+        33104
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4ac3ee7b-9498-42f9-9adf-f77b7a2bee8d",
+              "leftValue": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e75dc447-e38f-4681-a917-525959415c6e",
+      "name": "6. IF: Co hang PRODUCTION_WIDE? - reviewhub",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        34736,
+        33104
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1dwzPzluXBMqBTWDIRFicP5WDPfESFmeVZPOgv_zmo-4",
+          "mode": "list",
+          "cachedResultName": "Thông tin sản phẩm Review",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dwzPzluXBMqBTWDIRFicP5WDPfESFmeVZPOgv_zmo-4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "PRODUCTION_WIDE"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Video_ID": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"Video_ID\"] }}",
+            "Idea_ID": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"Idea_ID\"] }}",
+            "Video_Title": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"Video_Title\"] }}",
+            "Default_Voice": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"Default_Voice\"] }}",
+            "Approved": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"Approved\"] }}",
+            "Status": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"Status\"] }}",
+            "Planned_Date": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"Planned_Date\"] }}",
+            "Run_Date": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"Run_Date\"] }}",
+            "Credits_Est": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"Credits_Est\"] }}",
+            "Drive_Link": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"Drive_Link\"] }}",
+            "Error_Log": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"Error_Log\"] }}",
+            "Hook_Type": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"Hook_Type\"] }}",
+            "Core_Angle": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"Core_Angle\"] }}",
+            "Science_Notes": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"Science_Notes\"] }}",
+            "S1_Duration": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"S1_Duration\"] }}",
+            "S1_Video_Prompt": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"S1_Video_Prompt\"] }}",
+            "S1_Voiceover": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"S1_Voiceover\"] }}",
+            "S1_OnScreen_Text": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"S1_OnScreen_Text\"] }}",
+            "S1_Char_Names": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"S1_Char_Names\"] }}",
+            "S1_Status": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"S1_Status\"] }}",
+            "S1_Task_ID": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"S1_Task_ID\"] }}",
+            "S2_Duration": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"S2_Duration\"] }}",
+            "S2_Video_Prompt": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"S2_Video_Prompt\"] }}",
+            "S2_Voiceover": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"S2_Voiceover\"] }}",
+            "S2_OnScreen_Text": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"S2_OnScreen_Text\"] }}",
+            "S2_Char_Names": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"S2_Char_Names\"] }}",
+            "S2_Status": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"S2_Status\"] }}",
+            "S2_Task_ID": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"S2_Task_ID\"] }}",
+            "S3_Duration": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"S3_Duration\"] }}",
+            "S3_Video_Prompt": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"S3_Video_Prompt\"] }}",
+            "S3_Voiceover": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"S3_Voiceover\"] }}",
+            "S3_OnScreen_Text": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"S3_OnScreen_Text\"] }}",
+            "S3_Char_Names": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"S3_Char_Names\"] }}",
+            "S3_Status": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"S3_Status\"] }}",
+            "S3_Task_ID": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"S3_Task_ID\"] }}",
+            "S4_Duration": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"S4_Duration\"] }}",
+            "S4_Video_Prompt": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"S4_Video_Prompt\"] }}",
+            "S4_Voiceover": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"S4_Voiceover\"] }}",
+            "S4_OnScreen_Text": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"S4_OnScreen_Text\"] }}",
+            "S4_Char_Names": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"S4_Char_Names\"] }}",
+            "S4_Status": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"S4_Status\"] }}",
+            "S4_Task_ID": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"S4_Task_ID\"] }}",
+            "S5_Duration": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"S5_Duration\"] }}",
+            "S5_Video_Prompt": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"S5_Video_Prompt\"] }}",
+            "S5_Voiceover": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"S5_Voiceover\"] }}",
+            "S5_OnScreen_Text": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"S5_OnScreen_Text\"] }}",
+            "S5_Char_Names": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"S5_Char_Names\"] }}",
+            "S5_Status": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"S5_Status\"] }}",
+            "S5_Task_ID": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"S5_Task_ID\"] }}",
+            "Thumbnail_Prompt": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"Thumbnail_Prompt\"] }}",
+            "Notes": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"Notes\"] }}",
+            "Render_Start": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"Render_Start\"] }}",
+            "Clips_JSON": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"Clips_JSON\"] }}",
+            "Script_MD": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"Script_MD\"] }}",
+            "Thumbnail_Refs": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"Thumbnail_Refs\"] }}",
+            "Thumb_Status": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"Thumb_Status\"] }}",
+            "Thumb_Task_ID": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"Thumb_Task_ID\"] }}",
+            "Retry_Count": "={{ $('5b. Code: Dung hang PRODUCTION_WIDE - reviewhub').item.json.pw_row[\"Retry_Count\"] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Video_ID",
+              "displayName": "Video_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Idea_ID",
+              "displayName": "Idea_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Video_Title",
+              "displayName": "Video_Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Default_Voice",
+              "displayName": "Default_Voice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Approved",
+              "displayName": "Approved",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Planned_Date",
+              "displayName": "Planned_Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Run_Date",
+              "displayName": "Run_Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Credits_Est",
+              "displayName": "Credits_Est",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Drive_Link",
+              "displayName": "Drive_Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Error_Log",
+              "displayName": "Error_Log",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Hook_Type",
+              "displayName": "Hook_Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Core_Angle",
+              "displayName": "Core_Angle",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Science_Notes",
+              "displayName": "Science_Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S1_Duration",
+              "displayName": "S1_Duration",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S1_Video_Prompt",
+              "displayName": "S1_Video_Prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S1_Voiceover",
+              "displayName": "S1_Voiceover",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S1_OnScreen_Text",
+              "displayName": "S1_OnScreen_Text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S1_Char_Names",
+              "displayName": "S1_Char_Names",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S1_Status",
+              "displayName": "S1_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S1_Task_ID",
+              "displayName": "S1_Task_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S2_Duration",
+              "displayName": "S2_Duration",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S2_Video_Prompt",
+              "displayName": "S2_Video_Prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S2_Voiceover",
+              "displayName": "S2_Voiceover",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S2_OnScreen_Text",
+              "displayName": "S2_OnScreen_Text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S2_Char_Names",
+              "displayName": "S2_Char_Names",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S2_Status",
+              "displayName": "S2_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S2_Task_ID",
+              "displayName": "S2_Task_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S3_Duration",
+              "displayName": "S3_Duration",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S3_Video_Prompt",
+              "displayName": "S3_Video_Prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S3_Voiceover",
+              "displayName": "S3_Voiceover",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S3_OnScreen_Text",
+              "displayName": "S3_OnScreen_Text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S3_Char_Names",
+              "displayName": "S3_Char_Names",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S3_Status",
+              "displayName": "S3_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S3_Task_ID",
+              "displayName": "S3_Task_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S4_Duration",
+              "displayName": "S4_Duration",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S4_Video_Prompt",
+              "displayName": "S4_Video_Prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S4_Voiceover",
+              "displayName": "S4_Voiceover",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S4_OnScreen_Text",
+              "displayName": "S4_OnScreen_Text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S4_Char_Names",
+              "displayName": "S4_Char_Names",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S4_Status",
+              "displayName": "S4_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S4_Task_ID",
+              "displayName": "S4_Task_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S5_Duration",
+              "displayName": "S5_Duration",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S5_Video_Prompt",
+              "displayName": "S5_Video_Prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S5_Voiceover",
+              "displayName": "S5_Voiceover",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S5_OnScreen_Text",
+              "displayName": "S5_OnScreen_Text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S5_Char_Names",
+              "displayName": "S5_Char_Names",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S5_Status",
+              "displayName": "S5_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S5_Task_ID",
+              "displayName": "S5_Task_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Thumbnail_Prompt",
+              "displayName": "Thumbnail_Prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Thumbnail_Refs",
+              "displayName": "Thumbnail_Refs",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Thumb_Status",
+              "displayName": "Thumb_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Thumb_Task_ID",
+              "displayName": "Thumb_Task_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Retry_Count",
+              "displayName": "Retry_Count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Notes",
+              "displayName": "Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Render_Start",
+              "displayName": "Render_Start",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Clips_JSON",
+              "displayName": "Clips_JSON",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Script_MD",
+              "displayName": "Script_MD",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "USER_ENTERED",
+          "locationDefine": {
+            "values": {
+              "headerRow": 4
+            }
+          }
+        }
+      },
+      "id": "d091d94c-c817-4a65-b769-7edfb8b279f4",
+      "name": "7. Sheets: Ghi PRODUCTION_WIDE - reviewhub",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        34960,
+        33088
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "jCtmBBmEC0JVTKkF",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1dwzPzluXBMqBTWDIRFicP5WDPfESFmeVZPOgv_zmo-4",
+          "mode": "list",
+          "cachedResultName": "Thông tin sản phẩm Review",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dwzPzluXBMqBTWDIRFicP5WDPfESFmeVZPOgv_zmo-4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Video Analysis",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "bfcc2b5a-0b58-4b5b-9271-b6ac3c2ec5eb",
+      "name": "3d-1. Sheets: Doc Video Analysis - reviewhub",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        32784,
+        32992
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "jCtmBBmEC0JVTKkF",
+          "name": "Google Sheets account 3"
+        }
+      },
+      "continueOnFail": true,
+      "notes": "Đọc tab Video Analysis. Lỗi hoặc tab trống thì vẫn đi tiếp, workflow viết không bị chặn."
+    },
+    {
+      "parameters": {
+        "jsCode": "// 3d-2. Code: Gom bai hoc video - reviewhub\n// Dat giua \"IF: Dong sua lai?\" (nhanh KHONG) va \"LLM Chain - Master Prompt - reviewhub\".\n// Doc sheet Video Analysis (ca 2 nhanh: nguon 'tay' va 'tuan'), gom theo cum (hook_type + nganh).\n// Cum >= 3 video cua >= 3 tac gia khac nhau = CONG THUC. It hon = GIA THUYET (chi dung khi khong co cong thuc).\n// Them: doc tab Formula (node 3d-3) lay cac khuon hook chung da dat nguong 3 video / 3 tac gia. Khong co node 3d-3 hoac tab trong thi bo qua.\nconst MAX_AGE_DAYS = 60, MIN_CONF = 0.5, MIN_OUTLIER = 3, MIN_VIDEOS = 3, MIN_AUTHORS = 3;\nconst ctx = $('3b. Code: Ma tran Hook & CTA - reviewhub').first().json;\nconst rows = $('3d-1. Sheets: Doc Video Analysis - reviewhub').all().map((i) => i.json).filter((r) => r && (r.key || r.videoId));\nconst num = (v) => { const n = Number(String(v ?? '').replace(',', '.')); return Number.isFinite(n) ? n : null; };\n\n// Phep khop nganh tho: nhom nganh cua san pham va cua bai hoc phai trung nhau, hoac bai hoc la \"chung\"/khong ro.\nconst GROUPS = {\n  gia_dung: ['gia dụng', 'household', 'bếp', 'nhà cửa', 'dụng cụ'],\n  my_pham: ['mỹ phẩm', 'beauty', 'skincare', 'serum', 'kem', 'son', 'dưỡng'],\n  do_an: ['đồ ăn', 'food', 'thực phẩm', 'ăn vặt', 'snack', 'nấm'],\n  suc_khoe: ['sức khỏe', 'health', 'chức năng'],\n  vat_ly: ['physical', 'vật lý', 'đồ dùng', 'phụ kiện'],\n  cong_nghe: ['công nghệ', 'điện tử', 'tech'],\n};\nconst groupOf = (t) => { const s = String(t || '').toLowerCase(); return Object.keys(GROUPS).find((g) => GROUPS[g].some((k) => s.includes(k))) || null; };\nconst productGroup = groupOf([ctx.category_group, ctx.category, ctx.product_name].join(' '));\n\nconst now = Date.now();\nconst usable = rows.map((r) => {\n  const t = Date.parse(r.scraped_at || r.createTime || '');\n  return { r, ageDays: (now - t) / 86400000, outlier: num(r.outlier) ?? 0, conf: num(r.confidence) ?? 0, group: groupOf(r.product_category), advice: String(r.quy_tac || r.replicable || '').trim() };\n}).filter((x) =>\n  ['', 'moi', 'dung'].includes(String(x.r.trang_thai || '').trim().toLowerCase()) &&\n  Number.isFinite(x.ageDays) && x.ageDays <= MAX_AGE_DAYS && x.conf >= MIN_CONF && x.outlier >= MIN_OUTLIER &&\n  x.r.hook_type && x.advice && (x.group === null || productGroup === null || x.group === productGroup));\n\n// gom cum\nconst clusters = {};\nfor (const x of usable) (clusters[x.r.hook_type + '|' + (x.group || 'chung')] = clusters[x.r.hook_type + '|' + (x.group || 'chung')] || []).push(x);\nconst list = Object.values(clusters).map((c) => {\n  const authors = new Set(c.map((x) => String(x.r.author || '').toLowerCase()).filter(Boolean));\n  const best = [...c].sort((p, q) => q.outlier - p.outlier)[0];\n  return { videos: c.length, authors: authors.size, best, formula: c.length >= MIN_VIDEOS && authors.size >= MIN_AUTHORS };\n}).sort((p, q) => (q.formula - p.formula) || (q.authors - p.authors) || (q.best.outlier - p.best.outlier));\n\nconst formulas = list.filter((c) => c.formula).slice(0, 3);\nconst picks = formulas.length ? formulas : list.slice(0, 2);\nconst DISCLAIMER = 'Luật số từ, TTS, không nêu giá ở cảnh 1-3, an toàn chính sách và danh sách ĐÃ DÙNG GẦN ĐÂY ở trên luôn thắng. Chỉ học cơ chế, không chép lại câu của ai. Không hợp thì bỏ qua cả mục này.';\n\nlet lessonsBlock = '';\nif (picks.length) {\n  const lines = picks.map((c, i) =>\n    `${i + 1}. [${c.formula ? 'CÔNG THỨC' : 'GIẢ THUYẾT'}: ${c.videos} video, ${c.authors} tác giả] Kiểu hook: ${c.best.r.hook_type}.` +\n    (c.best.r.hook_pattern ? ` Khuôn: ${c.best.r.hook_pattern}.` : '') + ` Quy tắc: ${c.best.advice}` +\n    (c.best.r.khong_nen_hoc ? ` Tránh: ${c.best.r.khong_nen_hoc}` : ''));\n  const head2 = formulas.length\n    ? 'Các mục dưới đây lặp lại ở nhiều video của nhiều tác giả khác nhau.'\n    : 'Chưa có công thức nào đủ 3 video của 3 tác giả. Các mục dưới đây mới là GIẢ THUYẾT từ ít video, chỉ thử nhẹ nếu thật sự hợp.';\n  lessonsBlock = `\\n\\n## BÀI HỌC TỪ VIDEO VIRAL (THAM KHẢO, KHÔNG BẮT BUỘC)\\n${head2} ${DISCLAIMER}\\n${lines.join('\\n')}`;\n}\n\n// ---- Khuon hook chung tu tab Formula (khong chia theo nganh) ----\n// Chi lay dong moi nhat, con moi (<= 21 ngay), khong co canh bao luat kenh (canh_bao_luat trong hoac OK).\n// Chi lay khuon hook nhan cong_thuc va tu dat nguong 3 video / 3 tac gia; khong lay cau vi du, kich ban mau, scene_formula\n// (scene_formula co so giay/so tu rieng cua video nguon, co the lech luat so tu cua policy-guard).\nlet formulaBlock = '', formulaUsed = '';\ntry {\n  const FORMULA_MAX_AGE_DAYS = 21;\n  const frows = $('3d-3. Sheets: Doc Formula - reviewhub').all().map((i) => i.json)\n    .filter((r) => r && r.hook_patterns && Number.isFinite(Date.parse(r.run_date)))\n    .sort((a, b) => Date.parse(b.run_date) - Date.parse(a.run_date));\n  const latest = frows[0];\n  if (latest) {\n    const age = (now - Date.parse(latest.run_date)) / 86400000;\n    const warn = String(latest.canh_bao_luat || '').trim();\n    if (age <= FORMULA_MAX_AGE_DAYS && (warn === '' || warn.toUpperCase() === 'OK')) {\n      let pats = [];\n      try { pats = JSON.parse(latest.hook_patterns); } catch (e) { pats = []; }\n      const good = (Array.isArray(pats) ? pats : []).filter((p) => p && p.label === 'cong_thuc' && num(p.videos) >= MIN_VIDEOS && num(p.authors) >= MIN_AUTHORS &&\n        String(p.template || '').trim() && !/^không rút được/i.test(String(p.template).trim())).slice(0, 3);\n      if (good.length) {\n        formulaUsed = String(latest.run_date);\n        formulaBlock = `\\n\\n## KHUÔN HOOK CHUNG TỪ VIDEO VIRAL (THAM KHẢO, KHÔNG BẮT BUỘC)\\nTổng hợp ${latest.videos_analyzed || 'nhiều'} video, tuần ${formulaUsed}, chưa chia theo ngành. Các khuôn dưới đây lặp ở từ 3 video của 3 tác giả khác nhau. ${DISCLAIMER}\\n` +\n          good.map((p, i) => `${i + 1}. [${p.videos} video, ${p.authors} tác giả] ${String(p.template).trim()}`).join('\\n');\n      }\n    }\n  }\n} catch (e) { /* khong co node 3d-3 hoac loi doc tab: bo qua, workflow viet van chay nhu cu */ }\n\nif (!lessonsBlock && !formulaBlock) return [{ json: { ...ctx, viral_lessons_used: '', formula_used: '' } }];\nreturn [{ json: { ...ctx, llm_user_prompt: String(ctx.llm_user_prompt || '') + lessonsBlock + formulaBlock,\n  viral_lessons_used: picks.map((c) => c.best.r.key || c.best.r.videoId).join(','), formula_used: formulaUsed } }];\n"
+      },
+      "id": "0aca29b7-a89a-4dab-b45b-5b24983ce67e",
+      "name": "3d-2. Code: Gom bai hoc video - reviewhub",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        33040,
+        32992
+      ],
+      "notes": "Nối: 'IF: Dong sua lai?' nhánh KHÔNG -> 3d-1 -> 3d-3 -> 3d-2 -> 'LLM Chain - Master Prompt - reviewhub'. Đọc thêm tab Formula qua 3d-3."
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1dwzPzluXBMqBTWDIRFicP5WDPfESFmeVZPOgv_zmo-4",
+          "mode": "list",
+          "cachedResultName": "Thông tin sản phẩm Review",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dwzPzluXBMqBTWDIRFicP5WDPfESFmeVZPOgv_zmo-4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Formula",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "9151d85f-fb28-42ad-9239-20182f3f8740",
+      "name": "3d-3. Sheets: Doc Formula - reviewhub",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        33024,
+        33152
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "jCtmBBmEC0JVTKkF",
+          "name": "Google Sheets account 3"
+        }
+      },
+      "continueOnFail": true,
+      "notes": "Đọc tab Formula (workflow nghiên cứu tuần ghi mỗi tuần một dòng). Lỗi hoặc tab trống thì vẫn đi tiếp. 3d-2 chỉ dùng dòng mới nhất, trong 21 ngày, không có cảnh báo luật kênh."
+    }
+  ],
+  "connections": {
+    "0. Schedule sinh prompt (5h30 hang ngay) - reviewhub": {
+      "main": [
+        [
+          {
+            "node": "1. Sheets: Doc toan bo nguon - reviewhub",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "1. Sheets: Doc toan bo nguon - reviewhub": {
+      "main": [
+        [
+          {
+            "node": "2. Code: Loc dong chua tao prompt - reviewhub",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2. Code: Loc dong chua tao prompt - reviewhub": {
+      "main": [
+        [
+          {
+            "node": "3. Loop Over Items - reviewhub",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3. Loop Over Items - reviewhub": {
+      "main": [
+        [],
+        [
+          {
+            "node": "3b. Code: Ma tran Hook & CTA - reviewhub",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3b. Code: Ma tran Hook & CTA - reviewhub": {
+      "main": [
+        [
+          {
+            "node": "3c. IF: Du lieu hop le? - reviewhub",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3c. IF: Du lieu hop le? - reviewhub": {
+      "main": [
+        [
+          {
+            "node": "IF: Dong sua lai? - reviewhub",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code: Ghi loi du lieu - reviewhub",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code: Ghi loi du lieu - reviewhub": {
+      "main": [
+        [
+          {
+            "node": "5b. Code: Dung hang PRODUCTION_WIDE - reviewhub",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM Chain - Master Prompt - reviewhub": {
+      "main": [
+        [
+          {
+            "node": "Code: Parse va kiem tra - reviewhub",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat Model - Master Prompt - reviewhub": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "LLM Chain - Master Prompt - reviewhub",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code: Parse va kiem tra - reviewhub": {
+      "main": [
+        [
+          {
+            "node": "5. IF: Can Repair? - reviewhub",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5. IF: Can Repair? - reviewhub": {
+      "main": [
+        [
+          {
+            "node": "Code: Chuan bi Repair - reviewhub",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "5b. Code: Dung hang PRODUCTION_WIDE - reviewhub",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code: Chuan bi Repair - reviewhub": {
+      "main": [
+        [
+          {
+            "node": "LLM Chain - Repair - reviewhub",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM Chain - Repair - reviewhub": {
+      "main": [
+        [
+          {
+            "node": "Code: Parse va kiem tra - reviewhub",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat Model - Repair - reviewhub": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "LLM Chain - Repair - reviewhub",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4. Sheets: Ghi ket qua - reviewhub": {
+      "main": [
+        [
+          {
+            "node": "6. IF: Co hang PRODUCTION_WIDE? - reviewhub",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF: Dong sua lai? - reviewhub": {
+      "main": [
+        [
+          {
+            "node": "Code: Tao repair tu sheet - reviewhub",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "3d-1. Sheets: Doc Video Analysis - reviewhub",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code: Tao repair tu sheet - reviewhub": {
+      "main": [
+        [
+          {
+            "node": "Code: Chuan bi Repair - reviewhub",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5b. Code: Dung hang PRODUCTION_WIDE - reviewhub": {
+      "main": [
+        [
+          {
+            "node": "4. Sheets: Ghi ket qua - reviewhub",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "6. IF: Co hang PRODUCTION_WIDE? - reviewhub": {
+      "main": [
+        [
+          {
+            "node": "7. Sheets: Ghi PRODUCTION_WIDE - reviewhub",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "3. Loop Over Items - reviewhub",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "7. Sheets: Ghi PRODUCTION_WIDE - reviewhub": {
+      "main": [
+        [
+          {
+            "node": "3. Loop Over Items - reviewhub",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3d-1. Sheets: Doc Video Analysis - reviewhub": {
+      "main": [
+        [
+          {
+            "node": "3d-3. Sheets: Doc Formula - reviewhub",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3d-2. Code: Gom bai hoc video - reviewhub": {
+      "main": [
+        [
+          {
+            "node": "LLM Chain - Master Prompt - reviewhub",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3d-3. Sheets: Doc Formula - reviewhub": {
+      "main": [
+        [
+          {
+            "node": "3d-2. Code: Gom bai hoc video - reviewhub",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "bf02355aea778f481687d28f055ce49bef0e518a105342629e8a3b6085bc219e"
+  }
+}
