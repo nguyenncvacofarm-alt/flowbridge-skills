@@ -16,6 +16,18 @@ Nguồn: Claude, chat ngày 10/12
 
 ---
 
+## 2026-12-13 · flowbridge-policy-guard 3.13.0 (gatekeeper_radar 1.7) · video-production-engine 1.5.2
+Nguồn: Claude (claude.ai), chat ngày 13/12.
+### Thêm
+- Đồ họa giải thích cho scene 4 (chuỗi nhân quả) và 5 (được lợi / chịu thiệt); đưa `compose_radar.py` lên repo.
+- Số trong tiêu đề, thumbnail phải có trong lời đọc. Prompt: một video một câu chuyện.
+### Sửa
+- Bỏ từ làm tối hình ở node chuyển sang sheet. Sửa khoảng số tiếng và tên workflow cũ trong tài liệu.
+### Lưu ý
+- Đã thử bằng dữ liệu giả, chưa chạy thật trên n8n. Cần thêm cột `S4_Overlay`, `S5_Overlay`.
+
+---
+
 ## 2026-12-13 · viral-lesson-learner 1.1.0
 Nguồn: Claude, chat ngày 13/12 (chưa rõ tài khoản; phiên https://claude.ai/code/session_014FxmuscCqHMzjqYsaHmUEd). Chủ kênh chạy thử workflow tuần và báo dòng Formula có lỗi.
 ### Thêm
@@ -29,6 +41,8 @@ Nguồn: Claude, chat ngày 13/12 (chưa rõ tài khoản; phiên https://claude
 - Đã thử bằng dữ liệu giả; chưa chạy thật trên n8n. Dán lại code node 5, 7, 9, L10, `3d-2` và thêm `3d-3`.
 - Bản gộp "Phân tích video Tiktok" đang chạy trên n8n của chủ kênh khác bản trong repo (tên cảnh Hook/Answer thay vì HOOK/PRODUCT_INTRO, prompt thiếu luật 11-14 và 18-21 từ của policy-guard, L1 không còn `startsWith /hoc`). Nên thay bằng file trong `assets/` thay vì bản gộp đó.
 - Cần thêm tiêu đề `canh_bao_luat` vào hàng 1 tab Formula. Ghi chú trên file JSON sinh lại có UUID node mới (do `build_workflows.py` tạo ngẫu nhiên mỗi lần).
+
+---
 
 ---
 

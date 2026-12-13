@@ -1,6 +1,6 @@
 ---
 name: flowbridge-policy-guard
-version: 3.12.0
+version: 3.13.0
 description: Master policy guardrail, dynamic word-count controller, and surgical self-healing editor for AI video scripts and FlowBridge prompts across all channels (Vua Nam, Co Nam Review, Healing Podcast, TikTok Shop, Radar Tai Chinh). Use when generating, auditing, or repairing multi-scene video scripts (4s/6s/8s/10s), enforcing Google Flow and TikTok Shop compliance, preventing word-count overflow, locking per-video outfit/identity, or building n8n Gatekeeper, Hook Matrix, and Repair nodes.
 ---
 
@@ -51,7 +51,7 @@ Always generate an explicit `word_draft` token-by-token count (`"1:Từ1 2:Từ2
   - `10s` (Scenes 2, 3): Target **32 words** (accepts **28 to 36 words**).
   - `6s` (Scene 4): Target **18 words** (accepts **15 to 21 words**).
   - Paced for warm, unhurried Southern Vietnamese male narration.
-- **`radar` (Radar Tài Chính, financial news, 8 scenes + CTA end card, voiceover read by an external TTS voice):** a different schema and a separate script, `scripts/gatekeeper_radar.js` (the legacy `gatekeeper.js` is untouched). Flow renders pictures only, so the word budget follows the script, not the clip duration: roles `hook, context, data, mechanism, explain, impact, angle, takeaway`, 16 to 38 spoken syllables each (ranges per scene in `references/radar.md`). Three scenes (`hook`, `mechanism`, `angle`) are video with exactly 1 visual prompt, five are images with exactly 2 prompts, because the free Flow quota is 50 credits a day. Speaking rate and digit-reading ability are **per voice** (`CONFIG.voices`): `custom_nam_taichinh` reads Vietnamese-formatted digits (`1,25%`, `1.280`) at about 5.2 syllables/s, so its numbers may be written as digits and are cross-checked against the source article; other voices write numbers as words. Read `references/radar.md` before writing or repairing a Radar script.
+- **`radar` (Radar Tài Chính, financial news, 8 scenes + CTA end card, voiceover read by an external TTS voice):** a different schema and a separate script, `scripts/gatekeeper_radar.js` (the legacy `gatekeeper.js` is untouched). Flow renders pictures only, so the word budget follows the script, not the clip duration: roles `hook, context, data, mechanism, explain, impact, angle, takeaway`, 26 to 54 spoken syllables each (ranges per scene in `references/radar.md`). Three scenes (`hook`, `mechanism`, `angle`) are video with exactly 1 visual prompt, five are images with exactly 2 prompts, because the free Flow quota is 50 credits a day. Speaking rate and digit-reading ability are **per voice** (`CONFIG.voices`): `custom_nam_taichinh` reads Vietnamese-formatted digits (`1,25%`, `1.280`) at about 5.2 syllables/s, so its numbers may be written as digits and are cross-checked against the source article; other voices write numbers as words. Read `references/radar.md` before writing or repairing a Radar script.
 
 ### 2. Bilingual Master Policy Guardrail (Zero-Violation)
 
@@ -126,8 +126,10 @@ When `status` is `"FAIL"`:
 ## Bundled Resources
 
 - `scripts/gatekeeper.js`: Universal multi-channel n8n Code node script (`v3.7`) supporting `reviewhub`, `conam_review`, `vua_nam`, and `healing_podcast` with deterministic word counting, bilingual policy checking, outfit lock validation, and visual identity suffix locking, and a TTS symbol/emoji/parenthesis ban in dialogue.
-- `scripts/gatekeeper_radar.js`: n8n Code node (`v1.6`) for the `radar` channel: validates the 8-scene financial script (per-voice digit rules, number integrity against the source article, banned investment-advice and absolute-claim phrases), builds the shot list and TTS script, and produces the repair prompt. Uses `TTS_HOST` / `RENDER_HOST` placeholders; replace them when pasting into n8n.
+- `scripts/gatekeeper_radar.js`: n8n Code node (`v1.7`) for the `radar` channel: validates the 8-scene financial script (per-voice digit rules, number integrity against the source article, banned investment-advice and absolute-claim phrases), builds the shot list and TTS script, and produces the repair prompt. Uses `TTS_HOST` / `RENDER_HOST` placeholders; replace them when pasting into n8n.
 - `scripts/radar_to_production_wide.js`: n8n Code node that maps the Radar script to `PRODUCTION_WIDE`; leaves `Approved` empty when content warnings remain.
+- `scripts/radar_to_production_wide.js`: maps the Radar script to the sheet, including the two overlay columns.
+- `scripts/compose_radar.py`: VPS compositor (images, clips, TTS, subtitles, explanatory overlays).
 - `references/radar.md`: Radar scene table, number rules, JSON schema, the four system prompts (News Editor, Content Factory, Sửa bản tin, Viết prompt hình), n8n wiring, tunable constants, gotchas.
 - `references/reviewhub-workflow.md`: Flow of the whole live `reviewhub` n8n workflow (20 nodes): schedule, row filter, data check, repair-from-Sheet, `PRODUCTION_WIDE` row builder (`AUTO_APPROVE`, credits, character/voice), Sheet write columns.
 - `references/n8n-templates.md`: Complete copy-paste templates for n8n (`Node 3b v2.8` 3s Hook & Visual Proof Engine, `Master Prompt v3.2`, and `Surgical Repair v3.1`, copied verbatim from the live workflow).

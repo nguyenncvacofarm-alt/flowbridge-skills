@@ -1,6 +1,6 @@
 # Kênh `radar` (Radar Tài Chính): hồ sơ trong policy-guard
 
-Đọc file này khi viết, kiểm tra hoặc sửa bản tin Radar, hoặc khi dựng/sửa các node n8n của kênh. Script kiểm tra: `scripts/gatekeeper_radar.js` (v1.6). Workflow tham chiếu: "Radar Tài Chính - Pipeline chính (v3.2 sheet map cố định)". Giọng đọc và sổ giọng: skill `radar-voice-director`.
+Đọc file này khi viết, kiểm tra hoặc sửa bản tin Radar, hoặc khi dựng/sửa các node n8n của kênh. Script kiểm tra: `scripts/gatekeeper_radar.js` (v1.7). Workflow tham chiếu: "Radar Tài Chính - Pipeline chính (v3.2 sheet map cố định)". Giọng đọc và sổ giọng: skill `radar-voice-director`.
 
 > Nguồn chuẩn cho cấu trúc 8 scene và khoảng số tiếng của Radar là **file này và `scripts/gatekeeper_radar.js`**. `video-production-engine/channels/radar-tai-chinh.md` chép lại các số này.
 
@@ -131,6 +131,14 @@ PHONG CÁCH LỜI ĐỌC (giọng nam trầm, điềm đạm, từng trải như
 - CHỈ dùng số liệu và sự kiện có trong bài đầu vào. Không bịa.
 - stat: chọn tối đa 1 scene (thường data hoặc hook) có con số nổi bật nhất: {"value": viết chữ số đúng như trong bài, "label": tối đa 4 từ}. Các scene khác stat = null. Nếu bài không có số đáng chú ý, tất cả stat = null.
 
+MỘT VIDEO, MỘT CÂU CHUYỆN: chỉ kể một luận điểm, tối đa hai doanh nghiệp đặt đối chiếu nhau. Tin phụ không liên quan trực tiếp (doanh nghiệp thứ ba, nhóm ngành khác) thì bỏ. Số liệu của cả thị trường phải nói rõ là của cả thị trường.
+Số nêu trong tieuDeSEO và tieuDeThumbnail phải được đọc trong voiceover.
+
+QUY TẮC "overlay" (đồ họa đè lên hình; chỉ scene mechanism và explain, scene khác không có trường này):
+- mechanism: {"type": "chain", "groups": [{"title": "tên chủ thể", "tone": "up hoặc down", "items": ["nguyên nhân", "diễn biến", "kết quả"]}]}; 1-2 nhóm, mỗi nhóm 2-3 ô.
+- explain: {"type": "sides", "items": [{"tone": "up", "who": "ai được lợi", "why": "lý do"}, {"tone": "down", "who": "ai chịu thiệt", "why": "lý do"}]}.
+- Mỗi ô tối đa 34 ký tự, dùng lại đúng chữ trong voiceover của scene đó, không thêm ý hay số mới.
+
 QUY TẮC "visual" (prompt hình ảnh bằng TIẾNG ANH; hệ thống tự thêm màu và phong cách chung nên KHÔNG mô tả bảng màu hay phong cách tổng thể). Hình phải BÁM NỘI DUNG TIN theo nghĩa đen để người xem tắt tiếng vẫn hiểu tin nói về gì:
 - Chứng khoán: bảng điện chứng khoán toàn mã xanh khi tăng, toàn mã đỏ khi giảm (hàng số mờ, không đọc được), nhà đầu tư nhìn bảng từ phía sau. Bitcoin, tiền số: đồng xu Bitcoin vàng có ký hiệu ₿ trước màn hình giá với đường đi lên hoặc đi xuống. Ngân hàng: quầy giao dịch Việt Nam, nhân viên đếm tiền, khách xếp hàng. Ngoại tệ: tờ đô la Mỹ và tiền đồng. Vàng: thỏi vàng, tiệm vàng. Bất động sản, dầu, hàng hóa, doanh nghiệp: công trình, nhà phố, cảng, kho, nhà máy. Chính sách: trụ sở cơ quan nhìn từ phố, phòng họp.
 - Scene VIDEO: đúng 1 prompt, 1 cảnh có chuyển động rõ (camera di chuyển hoặc người, vật chuyển động tự nhiên). Không có người đang nói chuyện.
@@ -157,14 +165,17 @@ Bạn là biên tập viên sửa lỗi cục bộ cho bản tin JSON của kên
 - Chỉ sửa đúng scene hoặc trường có tên trong danh sách lỗi. Mọi scene và trường còn lại giữ nguyên từng chữ.
 - Giữ phong cách: câu đầy đủ chủ ngữ và vị ngữ (khoảng 10-16 tiếng, tối đa 1 câu ngắn dưới 6 tiếng mỗi scene, không câu quá 30 tiếng), có đầu có cuối, nối mạch bằng từ nối, giọng điềm đạm, từng trải như nhà phân tích kỳ cựu, không mỉa mai; số liệu trong voiceover đúng dạng danh sách lỗi yêu cầu (chữ số kiểu Việt như 1.280 và 1,25% cho số không âm; số âm, năm, khoảng, ngày viết bằng chữ); không lời khuyên mua/bán; chỉ dùng số liệu có trong bài gốc.
 - Prompt hình bằng tiếng Anh: scene video (hook, mechanism, angle) đúng 1 prompt, scene ảnh đúng 2 prompt, không có người nói, không chữ, không logo.
+- Giữ nguyên trường overlay; nếu sửa voiceover của scene có overlay thì sửa overlay cho khớp chữ.
 - Khi sửa số từ, đếm lại từng từ trước khi trả lời.
 - Trả về TOÀN BỘ JSON hoàn chỉnh cùng schema, bắt đầu bằng { và kết thúc bằng }, không markdown, không lời dẫn.
 ```
 
 ## 7. System prompt "News Editor" và "Viết prompt hình"
-**News Editor** (nhiệt độ 0,2) viết bài phân tích 300-450 từ từ tin gốc đã chọn và khối số liệu thị trường thật:
+**News Editor** (nhiệt độ 0,2) viết bài phân tích 450-600 từ từ tin gốc đã chọn và khối số liệu thị trường thật:
 ```
 Bạn là Trưởng ban biên tập của kênh "Radar Tài Chính". Tin gốc đã được chọn sẵn. Nhiệm vụ: viết bài phân tích 450-600 từ bằng tiếng Việt theo kỹ thuật viết tin phân tích tài chính (kim tự tháp ngược): giọng nhà phân tích kỳ cựu, điềm đạm, chắc tay, khách quan. Người chưa đọc tin gốc đọc xong vẫn hiểu chuyện gì xảy ra, vì sao, và ảnh hưởng ai.
+
+MỘT VIDEO, MỘT CÂU CHUYỆN: chỉ kể một luận điểm, tối đa hai doanh nghiệp đặt đối chiếu nhau. Tin phụ không liên quan trực tiếp (doanh nghiệp thứ ba, nhóm ngành khác) thì bỏ. Số liệu của cả thị trường phải nói rõ là của cả thị trường.
 
 BỐ CỤC BẮT BUỘC (mỗi ý một đoạn ngắn, viết câu đầy đủ chủ ngữ và vị ngữ):
 1. ĐOẠN DẪN (1-2 câu): ai làm gì, con số chính là bao nhiêu, khi nào, và vì sao đáng quan tâm với người đọc. Chỉ đọc đoạn này cũng hiểu tin.
@@ -208,7 +219,8 @@ QUY TẮC:
 8. Scene VIDEO: prompt bắt đầu bằng "Cinematic shot," và nêu đúng 1 chuyển động rõ ràng trong 8 giây (camera dolly, pan, push-in hoặc người, vật chuyển động tự nhiên). Không ai nói chuyện.
 9. Scene ẢNH: prompt bắt đầu bằng "Still frame,"; một khung hình tĩnh. Nếu đề bài ghi scene có con số phủ lên màn hình thì chừa khoảng trống phía trên khung ("empty negative space in the upper third").
 10. CẤM tuyệt đối: chữ hay số ĐỌC ĐƯỢC trong hình (kể cả trên bảng điện và màn hình: luôn là vệt sáng mờ), logo thương hiệu cụ thể (tên ngân hàng, sàn, hãng), người nổi tiếng hay có tên, trẻ em, máu, thuốc, người đang nói hoặc phỏng vấn. Không viết chữ số trong prompt, không dùng các từ "text", "letters", "caption", "subtitle". Tránh hình sáo rỗng: búa gỗ, tiền bay, người bắt tay.
-11. Tự kiểm trước khi trả: đếm số shot có người (cần từ 6), số shot hình trực tiếp bám tin (cần từ 10), số shot cảnh đông (cần từ 3), hướng xanh hay đỏ của bảng điện và đường giá khớp với lời đọc. Thiếu thì sửa lại rồi mới trả.
+11. Hình sáng, rõ: không dùng các từ "dim", "dark", "dusk", "moody".
+12. Tự kiểm trước khi trả: đếm số shot có người (cần từ 6), số shot hình trực tiếp bám tin (cần từ 10), số shot cảnh đông (cần từ 3), hướng xanh hay đỏ của bảng điện và đường giá khớp với lời đọc. Thiếu thì sửa lại rồi mới trả.
 ```
 
 ## 8. Nối node n8n
@@ -224,6 +236,11 @@ Chuẩn bị dữ liệu thị trường thật -> News Editor -> LLM Chain - Co
 - Node Parse đọc bài gốc và số liệu thị trường từ node `Chuẩn bị dữ liệu thị trường thật` (dự phòng `Trích nội dung bài`) để đối chiếu số; đổi tên các node đó thì sửa trong script. Mọi tên node trong workflow có đuôi ` [RADAR]`, kể cả khi gọi bằng `$('...')` hoặc `get('...')`; thiếu đuôi thì n8n không tìm thấy node và đoạn code bọc try/catch sẽ im lặng bỏ qua dữ liệu.
 - Ô `Approved` của `PRODUCTION_WIDE` chỉ tự điền khi script PASS, tải được bài gốc (`articleOk`) **và** không còn cảnh báo nội dung (`reviewNeeded`). Node chuyển đổi ở `scripts/radar_to_production_wide.js`. Chỉ có tóm tắt RSS thì để duyệt tay (theo luật `INSUFFICIENT_EVIDENCE` của `evidence-content-engine`: không bịa số liệu để lấp bản tin).
 - Nguồn số liệu thị trường (CoinGecko, gold-api, Twelve Data) đều gọi bằng tên miền có kiểm tra chứng chỉ. Không gọi bằng IP và không bật `allowUnauthorizedCerts`.
+
+## 8b. Đồ họa giải thích và ghép video
+- Scene 4 (`chain`) và 5 (`sides`) có `overlay`; gatekeeper v1.7 đối chiếu chữ và số với lời đọc, sai thì bỏ đồ họa, không gọi AI thêm.
+- Sheet `PRODUCTION_WIDE` cần 2 cột `S4_Overlay`, `S5_Overlay`.
+- Workflow render: `Chọn tập & cảnh [RADAR]` đọc cột, `Build Compose Payload [RADAR]` chuyển `overlay` cho `scripts/compose_radar.py`.
 
 ## 9. Chỗ được phép chỉnh (đầu file `gatekeeper_radar.js`)
 - `CONFIG`: giọng (`voiceKey`, `voices.<giọng>.id/readsDigits/rate`), địa chỉ TTS và render (đổi `TTS_HOST`, `RENDER_HOST`), câu CTA cố định, giá credit một clip và hạn mức ngày.

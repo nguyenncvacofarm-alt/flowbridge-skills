@@ -1,5 +1,5 @@
 /**
- * NODE: Radar Gatekeeper (v1.6) - nguon chuan trong flowbridge-policy-guard (doi TTS_HOST / RENDER_HOST thanh dia chi that khi dan vao n8n) - kenh radar_tai_chinh (Radar Tai Chinh)
+ * NODE: Radar Gatekeeper (v1.7) - nguon chuan trong flowbridge-policy-guard (doi TTS_HOST / RENDER_HOST thanh dia chi that khi dan vao n8n) - kenh radar_tai_chinh (Radar Tai Chinh)
  * Thay cho node "Parse + chuan bi script TTS". Kiem tra ban tin 8 scene do LLM viet, roi:
  *   PASS  -> xuat scenes + shotList + ttsScript (nhu node Parse cu, de cac node phia sau chay y nhu cu)
  *   FAIL  -> needs_repair=true + repair_prompt (n8n: IF -> LLM Sua ban tin -> quay lai node nay)
@@ -197,9 +197,43 @@ const parsed = rawText ? extractJson(rawText) : null;
 if (!rawText) errors.push('LLM không trả về nội dung (có thể lỗi API).');
 else if (!parsed) errors.push('Đầu ra không phải JSON hợp lệ (phải bắt đầu bằng { và kết thúc bằng }).');
 
+// --- Do hoa giai thich: chi scene mechanism (chain) va explain (sides). Sai thi BO do hoa, khong goi AI sua ---
+function buildOverlay(ov, role, voiceover) {
+  const want = { mechanism: 'chain', explain: 'sides' }[role];
+  if (!want) throw new Error('chỉ scene mechanism và explain có đồ họa');
+  if (!ov || ov.type !== want) throw new Error(`type phải là ${want}`);
+  const words = (t) => String(t).toLowerCase().split(/[^\p{L}\p{N}%.,]+/u).map((w) => w.replace(/^[.,]+|[.,]+$/g, '')).filter(Boolean);
+  const said = new Set(words(voiceover));
+  const spoken = voiceover.match(STAT_NUM) || [];
+  const text = (v) => {
+    const t = String(v || '').replace(/\s+/g, ' ').trim();
+    if (!t || t.length > 34) throw new Error(`ô chữ phải có 1-34 ký tự ("${t}")`);
+    if (!(t.match(STAT_NUM) || []).every((x) => spoken.some((y) => sameNum(x, y)))) throw new Error(`số trong "${t}" không có trong lời đọc`);
+    const w = words(t);
+    if (w.filter((x) => said.has(x)).length * 2 < w.length) throw new Error(`"${t}" không bám lời đọc`);
+    if (BANNED_VI.some((b) => hasWord(t.toLowerCase(), b))) throw new Error(`"${t}" có từ cấm`);
+    return t;
+  };
+  const tone = (v) => (v === 'up' || v === 'down' ? v : 'flat');
+  if (want === 'chain') {
+    const groups = Array.isArray(ov.groups) ? ov.groups : [];
+    if (groups.length < 1 || groups.length > 2) throw new Error('chain cần 1-2 nhóm');
+    return { type: 'chain', groups: groups.map((x) => {
+      if (!Array.isArray(x.items) || x.items.length < 2 || x.items.length > 3) throw new Error('mỗi nhóm cần 2-3 ô');
+      return { title: x.title ? text(x.title).toUpperCase() : '', tone: tone(x.tone), items: x.items.map(text) };
+    }) };
+  }
+  const items = Array.isArray(ov.items) ? ov.items : [];
+  if (items.length < 1 || items.length > 2) throw new Error('sides cần 1-2 thẻ');
+  return { type: 'sides', items: items.map((x) => {
+    if (x.tone !== 'up' && x.tone !== 'down') throw new Error('tone của thẻ phải là up hoặc down');
+    return { tag: x.tone === 'up' ? 'ĐƯỢC LỢI' : 'CHỊU THIỆT', tone: x.tone, who: text(x.who), why: text(x.why) };
+  }) };
+}
 let scenes = [];
 let content = {};
 const statDropped = [];
+const overlayDropped = [];
 if (parsed) {
   content = parsed;
   STYLE_BIBLE = styleFor(parsed.thayDoiNhanDinh);
@@ -275,6 +309,12 @@ if (parsed) {
       else statDropped.push(`Scene ${n}: đã bỏ số "${val}" khỏi màn hình (${problem})`);   // khong chan ca ban tin vi 1 con so phu
     }
 
+    let overlay = null;
+    if (src.overlay) {
+      try { overlay = buildOverlay(src.overlay, role, voiceover); }
+      catch (e) { overlayDropped.push(`Scene ${n}: bỏ đồ họa (${e.message})`); }
+    }
+
     // --- visual (prompt hinh tieng Anh) ---
     let vis = Array.isArray(src.visual) ? src.visual : (src.visual ? [src.visual] : []);
     vis = vis.map((p) => String(p).replace(/\s+/g, ' ').trim()).filter(Boolean);
@@ -291,7 +331,7 @@ if (parsed) {
     });
 
     const shots = vis.slice(0, plan.prompts).map((p, k) => ({ sceneId: n, shot: k + 1, kind: plan.kind, prompt: `${p.replace(/[.\s]+$/, '')}. ${STYLE_BIBLE}` }));
-    return { id: n, role, kind: plan.kind, voiceover, voiceoverTts: tts(voiceover), syllables: wc, stat, shots, parseErrors: perr };
+    return { id: n, role, kind: plan.kind, voiceover, voiceoverTts: tts(voiceover), syllables: wc, stat, overlay, shots, parseErrors: perr };
   });
   if (statCount > 1) errors.push('Chỉ được tối đa 1 scene có stat (con số nổi bật nhất).');
   scenes.forEach((s) => s.parseErrors.forEach((e) => errors.push(`Scene ${s.id} (${s.role}): ${e}`)));
@@ -349,6 +389,10 @@ function qualityIssues(list, titles = '') {
     const fake = [...new Set(claims)].filter((x) => !src.includes(x));
     if (fake.length) out.push(`[${fake.join(', ')}] không có trong tin gốc (cả lời đọc, tiêu đề, thumbnail): bỏ hoặc nói đúng mức bài nêu`);
   }
+  // So tren tieu de / thumbnail phai duoc doc trong video
+  const voiced = new Set(nums(list.map((s) => s.voiceover).join(' ')));
+  const unread = READS_DIGITS ? nums(titles).filter((c) => !voiced.has(c)) : [];
+  if (unread.length) out.push(`Số [${[...new Set(unread)].join(', ')}] có trong tieuDeSEO hoặc tieuDeThumbnail nhưng không được đọc: sửa tiêu đề, chỉ dùng số có trong lời đọc`);
   const seen = new Set();
   list.forEach((s) => {
     const n = [...s.voiceover.matchAll(NUMRE)].length;
@@ -401,7 +445,7 @@ const shotList = scenes.flatMap((s) => s.shots);
 const videoClips = shotList.filter((x) => x.kind === 'video').length;
 const images = shotList.filter((x) => x.kind === 'image').length;
 const creditsNeeded = videoClips * CONFIG.creditPerVideoClip;
-const warnings = soft.concat(statDropped);
+const warnings = soft.concat(statDropped, overlayDropped);
 if (!articleOk) warnings.push('chỉ có tóm tắt RSS, không tải được bài gốc: cần duyệt tay');
 if (creditsNeeded > CONFIG.dailyCredits) warnings.push(`cần ${creditsNeeded} credit > ${CONFIG.dailyCredits} credit/ngày`);
 else if (creditsNeeded + CONFIG.creditPerVideoClip > CONFIG.dailyCredits) warnings.push(`chỉ còn ${CONFIG.dailyCredits - creditsNeeded} credit dự phòng`);
