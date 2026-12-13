@@ -126,7 +126,7 @@ When `status` is `"FAIL"`:
 ## Bundled Resources
 
 - `scripts/gatekeeper.js`: Universal multi-channel n8n Code node script (`v3.7`) supporting `reviewhub`, `conam_review`, `vua_nam`, and `healing_podcast` with deterministic word counting, bilingual policy checking, outfit lock validation, and visual identity suffix locking, and a TTS symbol/emoji/parenthesis ban in dialogue.
-- `scripts/gatekeeper_radar.js`: n8n Code node (`v1.7`) for the `radar` channel: validates the 8-scene financial script (per-voice digit rules, number integrity against the source article, banned investment-advice and absolute-claim phrases), builds the shot list and TTS script, and produces the repair prompt. Uses `TTS_HOST` / `RENDER_HOST` placeholders; replace them when pasting into n8n.
+- `scripts/gatekeeper_radar.js`: n8n Code node (`v1.8`) for the `radar` channel: validates the 8-scene financial script (per-voice digit rules, number integrity against the source article, banned investment-advice and absolute-claim phrases), builds the shot list and TTS script, and produces the repair prompt. Uses `TTS_HOST` / `RENDER_HOST` placeholders; replace them when pasting into n8n.
 - `scripts/radar_to_production_wide.js`: n8n Code node that maps the Radar script to `PRODUCTION_WIDE`; leaves `Approved` empty when content warnings remain.
 - `scripts/radar_to_production_wide.js`: maps the Radar script to the sheet, including the two overlay columns.
 - `scripts/compose_radar.py`: VPS compositor (images, clips, TTS, subtitles, explanatory overlays).

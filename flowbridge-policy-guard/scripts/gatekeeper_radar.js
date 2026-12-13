@@ -1,5 +1,5 @@
 /**
- * NODE: Radar Gatekeeper (v1.7) - nguon chuan trong flowbridge-policy-guard (doi TTS_HOST / RENDER_HOST thanh dia chi that khi dan vao n8n) - kenh radar_tai_chinh (Radar Tai Chinh)
+ * NODE: Radar Gatekeeper (v1.8) - nguon chuan trong flowbridge-policy-guard (doi TTS_HOST / RENDER_HOST thanh dia chi that khi dan vao n8n) - kenh radar_tai_chinh (Radar Tai Chinh)
  * Thay cho node "Parse + chuan bi script TTS". Kiem tra ban tin 8 scene do LLM viet, roi:
  *   PASS  -> xuat scenes + shotList + ttsScript (nhu node Parse cu, de cac node phia sau chay y nhu cu)
  *   FAIL  -> needs_repair=true + repair_prompt (n8n: IF -> LLM Sua ban tin -> quay lai node nay)
@@ -15,7 +15,7 @@ const CONFIG = {
   // readsDigits: giong da duoc chu kenh xac nhan doc dung chu so kieu Viet (1,25%  1.280  18.500 ty). rate: tieng/giay khi dang doc (de uoc luong thoi luong).
   // Giong 'co' chua do toc do va chua kiem tra chu so: giu muc cu, coi nhu khong doc duoc chu so.
   voices: {
-    nam: { id: 'custom_nam_taichinh', readsDigits: true, rate: 5.2 },
+    nam: { id: 'custom_nam_taichinh', readsDigits: true, rate: 4.4 },
     co:  { id: 'custom_co_tai_chinh', readsDigits: false, rate: 3.4 },
   },
   ttsEndpoint: 'http://TTS_HOST:8090/tts',
@@ -43,16 +43,16 @@ const styleFor = (m) => `${STYLE_MOOD[m] || STYLE_MOOD.neutral}. ${STYLE_BASE}`;
 let STYLE_BIBLE = styleFor('neutral');
 
 // role -> loai hinh, khoang so tu CHAP NHAN (muc tieu trong prompt hep hon 2 tu moi phia), so prompt hinh
-// Scene VIDEO toi da 40 tieng (clip Veo 8 giay, giong ~5,2 tieng/giay). Tong muc tieu ~280-320 tieng = ~55-60 giay.
+// Do tren video that 13/12: ~4,4 tieng/giay. Tong muc tieu ~235-265 tieng = ~55-62 giay.
 const PLAN = {
-  hook:      { kind: 'video', words: [26, 38], prompts: 1 },
-  context:   { kind: 'image', words: [34, 48], prompts: 2 },
-  data:      { kind: 'image', words: [32, 46], prompts: 2 },
-  mechanism: { kind: 'video', words: [28, 40], prompts: 1 },
-  explain:   { kind: 'image', words: [38, 54], prompts: 2 },
-  impact:    { kind: 'image', words: [34, 48], prompts: 2 },
-  angle:     { kind: 'video', words: [26, 40], prompts: 1 },
-  takeaway:  { kind: 'image', words: [30, 44], prompts: 2 },
+  hook:      { kind: 'video', words: [20, 32], prompts: 1 },
+  context:   { kind: 'image', words: [26, 38], prompts: 2 },
+  data:      { kind: 'image', words: [26, 38], prompts: 2 },
+  mechanism: { kind: 'video', words: [24, 36], prompts: 1 },
+  explain:   { kind: 'image', words: [30, 42], prompts: 2 },
+  impact:    { kind: 'image', words: [26, 38], prompts: 2 },
+  angle:     { kind: 'video', words: [22, 34], prompts: 1 },
+  takeaway:  { kind: 'image', words: [24, 36], prompts: 2 },
 };
 const ROLES = Object.keys(PLAN);
 
