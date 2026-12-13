@@ -1,3 +1,5 @@
+// Lam phang xuong dong: o Sheets co xuong dong se keo gian chieu cao hang. Chi ap dung cho cot ghi vao tab (khong dung cho replyText).
+const flat = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'string' ? v.replace(/\s*[\r\n]+\s*/g, ' | ') : v]));
 // 5. Code: Parse Analysis - reviewhub
 // Thay doi: cot thong nhat voi nhanh /hoc (xem references/sheet_columns.md), chuan hoa hook_type, bo dong khi AI loi, tu cam -> can_xem.
 const parseJson = (t) => { const m = String(t || '').match(/\{[\s\S]*\}/); return JSON.parse(m ? m[0] : '{}'); };
@@ -32,4 +34,4 @@ $input.all().forEach((it, i) => {
     scraped_at: new Date().toISOString(),
   } });
 });
-return out;
+return out.map((o) => ({ json: flat(o.json) }));

@@ -1,3 +1,5 @@
+// Lam phang xuong dong: o Sheets co xuong dong se keo gian chieu cao hang. Chi ap dung cho cot ghi vao tab (khong dung cho replyText).
+const flat = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'string' ? v.replace(/\s*[\r\n]+\s*/g, ' | ') : v]));
 // L10. Code: Kiem tra bai hoc
 // Doc ket qua Gemini (node Chain tra ve text/output; node HTTP tra ve candidates), kiem tra va dung dong ghi Sheet Video Analysis. Loi -> status 'error' (khong ghi Sheet).
 
@@ -213,6 +215,6 @@ return [{
   json: {
     status: 'saved',
     replyText: reply,
-    ...row
+    ...flat(row)
   }
 }];
