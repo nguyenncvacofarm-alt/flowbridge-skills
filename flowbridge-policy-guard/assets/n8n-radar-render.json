@@ -1,0 +1,4476 @@
+{
+  "name": "[RADAR] Render (Flow Bridge, 8 scene) v2 GWR",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Cấu hình [RADAR]').first().json.bridge_url }}/api/refresh",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "150bfcb8-94d0-4d89-aae5-36f540986597",
+      "name": "Refresh tab Flow [RADAR]",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1616,
+        1728
+      ],
+      "notesInFlow": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "THAY_CREDENTIAL_ID",
+          "name": "FlowBridge_Auth"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "notes": "Buộc extension tải lại tab Flow ở cảnh đầu mỗi phiên render. Lỗi ở bước này không làm dừng workflow: xem output để biết có chạy thật không."
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Cấu hình [RADAR]').first().json.sheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "HISTORY"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Video ID": "={{ $('Gom clip [RADAR]').first().json.video_id }}",
+            "Ngày đăng": "={{ $('Gom clip [RADAR]').first().json.today }}",
+            "Hook (câu mở)": "={{ $('Chọn tập & cảnh [RADAR]').first().json.scenes[0].voiceover }}",
+            "Góc mở": "={{ $('Chọn tập & cảnh [RADAR]').first().json.narrative_angle }}",
+            "Tiêu đề": "={{ $('Chọn tập & cảnh [RADAR]').first().json.title }}",
+            "Link": "={{ $('Ghi hoàn thành [RADAR]').first().json.Drive_Link || $('Upload Final MP4 to Drive [RADAR]').first().json.webViewLink }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Video ID",
+              "displayName": "Video ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Ngày đăng",
+              "displayName": "Ngày đăng",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Hook (câu mở)",
+              "displayName": "Hook (câu mở)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Góc mở",
+              "displayName": "Góc mở",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Tiêu đề",
+              "displayName": "Tiêu đề",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Link",
+              "displayName": "Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "USER_ENTERED",
+          "locationDefine": {
+            "values": {
+              "headerRow": 4
+            }
+          }
+        }
+      },
+      "id": "9d4cf59c-9b8e-4f74-bc22-e95409197c1e",
+      "name": "Ghi vào HISTORY [RADAR]",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1392,
+        1728
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "THAY_CREDENTIAL_ID",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Cấu hình [RADAR]').first().json.telegram_chat_id }}",
+        "text": "=🎉 <b>[Radar] Video render xong!</b>\n\n🎬 <b>Tập:</b> <code>{{ $('Gom clip [RADAR]').first().json.video_id }}</code>\n📌 <b>Tiêu đề:</b> {{ $('Gom clip [RADAR]').first().json.title }}\n📁 <b>Link Drive:</b> {{ $('Upload Final MP4 to Drive [RADAR]').first().json.webViewLink }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "691386c4-c907-442f-997b-0187c9317d28",
+      "name": "Telegram: Báo Hoàn Thành [RADAR]",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1888,
+        1728
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "THAY_CREDENTIAL_ID",
+          "name": "Telegram account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "command": "=rm -f \"{{ $('Parse Compose Result [RADAR]').first().json.file }}\""
+      },
+      "id": "2cad15e6-510b-436e-866e-472f264af8b9",
+      "name": "SSH: Dọn file tạm VPS [RADAR]",
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        1648,
+        1728
+      ],
+      "credentials": {
+        "sshPassword": {
+          "id": "THAY_CREDENTIAL_ID",
+          "name": "SSH Password  3"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "name": "={{ $('Gom clip [RADAR]').first().json.video_id }}.mp4",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "={{ $('Cấu hình [RADAR]').first().json.drive_folder_id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "id": "3be86474-d938-4eb9-8c42-b58d520fd37a",
+      "name": "Upload Final MP4 to Drive [RADAR]",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        928,
+        1728
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "THAY_CREDENTIAL_ID",
+          "name": "Google Drive account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "operation": "download",
+        "path": "={{ $json.file }}",
+        "options": {}
+      },
+      "id": "c766f899-5838-4f77-95f7-8a0b7f49ae8f",
+      "name": "Download Final Video [RADAR]",
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        704,
+        1728
+      ],
+      "credentials": {
+        "sshPassword": {
+          "id": "THAY_CREDENTIAL_ID",
+          "name": "SSH Password  3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.status }}",
+              "value2": "SUCCESS"
+            }
+          ]
+        }
+      },
+      "id": "cc83822d-fb1a-4053-9a33-1285357f36d4",
+      "name": "Compose OK? [RADAR]",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        448,
+        1744
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const o = $input.first().json;\nconst lines = String(o.stdout || '').trim().split('\\n').filter(Boolean);\nlet r;\ntry { r = JSON.parse(lines[lines.length - 1]); }\ncatch (e) { r = { status: 'FAILED', error_code: 'CLI_OUTPUT', error: (String(o.stderr || '') || String(o.stdout || '') || 'compose_radar.py không trả kết quả').slice(0, 400), file: null, warnings: [] }; }\nreturn [{ json: r }];"
+      },
+      "id": "8a48f278-81df-471e-8067-c9f6fc26dc99",
+      "name": "Parse Compose Result [RADAR]",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        1744
+      ]
+    },
+    {
+      "parameters": {
+        "command": "={{ $json.ssh_command }}"
+      },
+      "id": "0677e5a2-6b78-41ad-b517-1766ad2218fb",
+      "name": "SSH: Run compose_radar.py [RADAR]",
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        1744
+      ],
+      "credentials": {
+        "sshPassword": {
+          "id": "THAY_CREDENTIAL_ID",
+          "name": "SSH Password  3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// ===== Hàm dùng chung: mọi giá trị lấy từ node \"Cấu hình [RADAR]\". Thiếu thì báo lỗi rõ, KHÔNG tự đoán mặc định. =====\nconst s = v => String(v == null ? '' : v).trim();\nconst cfg = $('Cấu hình [RADAR]').first().json;\nconst need = k => { const v = s(cfg[k]); if (!v) throw new Error('Thiếu cấu hình \"' + k + '\" trong node Cấu hình [RADAR]. Workflow không tự đoán giá trị.'); return v; };\nconst num = (k, min) => { const n = Number(need(k)); if (!isFinite(n) || (min != null && n < min)) throw new Error('Cấu hình \"' + k + '\" phải là số' + (min != null ? ' >= ' + min : '') + ', hiện là \"' + s(cfg[k]) + '\".'); return n; };\nconst numOpt = k => { const v = s(cfg[k]); if (!v) return 0; const n = Number(v); if (!isFinite(n) || n < 0) throw new Error('Cấu hình \"' + k + '\" phải là số >= 0 (hoặc để trống = tắt), hiện là \"' + v + '\".'); return n; };\nconst flag = k => ['1', 'true', 'yes', 'on', 'có'].includes(need(k).toLowerCase());\nconst list = k => need(k).split(',').map(x => x.trim()).filter(Boolean);\nconst listOpt = k => s(cfg[k]).split(',').map(x => x.trim()).filter(Boolean);\nconst parse = (t, fb) => { try { return t ? JSON.parse(t) : fb; } catch (e) { return fb; } };\nconst timeCfg = () => {\n  const tz = need('timezone');\n  const m = need('credit_reset_time').match(/^(\\d{1,2})(?::(\\d{2}))?$/);\n  if (!m) throw new Error('Cấu hình \"credit_reset_time\" phải dạng HH:MM, hiện là \"' + s(cfg.credit_reset_time) + '\".');\n  const resetMin = Math.min(23, Number(m[1])) * 60 + Math.min(59, Number(m[2] || 0));\n  const dayOf = ms => new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(new Date(ms));\n  return { today: dayOf(Date.now()), creditDayOf: ms => dayOf(ms - resetMin * 60000), creditDay: dayOf(Date.now() - resetMin * 60000) };\n};\n// Tên trạng thái của dòng bản tin trong sheet (đổi được trong Cấu hình)\nconst statuses = () => ({ pending: need('status_pending').toUpperCase(), retry: need('status_retry').toUpperCase(), failed: need('status_failed').toUpperCase(), processing: need('status_processing').toUpperCase(), success: need('status_success').toUpperCase() });\n\n// [RADAR] Đóng gói spec cho compose_radar.py. Spec của compose_radar.py nhận media là ĐƯỜNG DẪN FILE trên VPS,\n// nên lệnh SSH tải từng asset từ bridge (/files/<task_id>.<đuôi>) về thư mục tạm, chạy ghép, rồi xóa thư mục tạm.\nconst g = $('Gom clip [RADAR]').first().json;\nconst sel = $('Chọn tập & cảnh [RADAR]').first().json;\nconst dir = need('compose_dir');\nif (!/^\\/opt\\/flowbridge[a-z0-9-]*$/.test(dir)) throw new Error('compose_dir không hợp lệ: ' + dir);\nconst script = need('compose_script');\nif (!/^[A-Za-z0-9_]+\\.py$/.test(script)) throw new Error('compose_script không hợp lệ: ' + script);\nconst bridge = need('bridge_url').replace(/\\/+$/, '');\nconst voice = s(sel.voice || cfg.voice);\nif (!voice || /^THAY_/i.test(voice)) throw new Error('Chưa cấu hình giọng đọc: điền \"voice\" trong node Cấu hình hoặc cột Default_Voice của dòng.');\nconst w = need('out_size').split('x').map(Number);\nif (w.length !== 2 || !w.every(x => x > 0)) throw new Error('Cấu hình \"out_size\" phải dạng RộngxCao, ví dụ 720x1280.');\nconst amb = num('ambient_volume', 0);\nconst dlTimeout = num('download_timeout_s', 1);\n// [GWR] Gỡ watermark cho từng asset (ảnh + video) trước khi ghép. Chạy trên file tạm vừa tải, không đụng file gốc của bridge.\nconst gwrOn = flag('gwr_enabled');\nconst gwrScript = s(cfg.gwr_script), gwrCmd = s(cfg.gwr_cmd);\nconst gwrTimeout = gwrOn ? num('gwr_timeout_s', 1) : 0;\nif (gwrOn) {\n  if (!gwrScript && !gwrCmd) throw new Error('Bật gwr_enabled thì phải điền gwr_script hoặc gwr_cmd trong node Cấu hình [RADAR].');\n  for (const [k, v] of [['gwr_script', gwrScript], ['gwr_cmd', gwrCmd]]) if (v && !/^[A-Za-z0-9_.\\/-]+$/.test(v)) throw new Error('Cấu hình \"' + k + '\" có ký tự lạ: ' + v);\n}\nconst name = String(g.video_id).replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 40) + '_' + Date.now();\nconst D = dir + '/composed/_assets_' + name;\nconst SAFE = /^[A-Za-z0-9:\\/._?=&%-]+$/;\nconst extOf = (c, a) => { const m = (String(c.file_path || '') + ' ' + String(c.video_url || '')).match(/\\.(webp|png|jpe?g|mp4)(?=[\\s?#]|$)/i); return m ? m[1].toLowerCase() : (a.kind === 'video' ? 'mp4' : 'webp'); };\nconst dls = [], missing = [];\nconst scenes = sel.scenes.map(sc => ({\n  id: sc.n, kind: sc.kind, voiceover: sc.voiceover, voice, stat: sc.stat, overlay: sc.overlay,\n  media: sc.assets.map(a => {\n    const c = g.clips.find(x => x.key === a.key && x.status === 'SUCCESS');\n    if (!c || !c.task_id) { missing.push(a.key); return null; }\n    const ext = extOf(c, a);\n    const url = (c.video_url && /^https?:\\/\\//i.test(c.video_url)) ? c.video_url : bridge + '/files/' + c.task_id + '.' + ext;\n    const toPng = gwrOn && a.kind !== 'video';                       // ảnh đi qua gwr luôn ở dạng PNG\n    const path = D + '/' + a.key + '.' + (toPng ? 'png' : ext);\n    const raw = toPng ? D + '/' + a.key + '.src.' + ext : path;\n    if (!SAFE.test(url) || !SAFE.test(path) || !SAFE.test(raw)) throw new Error('URL/đường dẫn asset có ký tự lạ: ' + a.key);\n    dls.push({ key: a.key, url, path, raw, toPng });\n    return path;\n  })\n}));\nif (missing.length) throw new Error('Thiếu asset: ' + missing.join(', '));\n// Scene kết (thẻ kết + lời CTA): chỉ thêm khi đã cấu hình cta_voiceover. Nội dung CTA cố định của kênh, không do LLM viết.\nconst ctaVo = String(cfg.cta_voiceover || '').trim();\nif (ctaVo) {\n  const e = { id: scenes.length + 1, kind: 'endcard', voiceover: ctaVo, voice };\n  if (String(cfg.cta_title || '').trim()) e.title = String(cfg.cta_title).trim();\n  if (String(cfg.cta_line || '').trim()) e.line = String(cfg.cta_line).trim();\n  if (String(cfg.cta_disclaimer || '').trim()) e.disclaimer = String(cfg.cta_disclaimer).trim();\n  scenes.push(e);\n}\nconst spec = { name, width: w[0], height: w[1], voice, ambient_volume: amb, scenes };\nconst b64 = Buffer.from(JSON.stringify(spec), 'utf8').toString('base64');\nconst cmd = [\n  \"D='\" + D + \"'\",\n  'mkdir -p \"$D\" || exit 1',\n  \"fail() { echo '{\\\"status\\\":\\\"FAILED\\\",\\\"error_code\\\":\\\"ASSET_DOWNLOAD\\\",\\\"error\\\":\\\"khong tai duoc '$1'\\\",\\\"file\\\":null,\\\"warnings\\\":[]}'; rm -rf \\\"$D\\\"; exit 0; }\",\n  ...dls.map(d => 'curl -sfL --max-time ' + dlTimeout + ' -o \"' + d.raw + '\" \\'' + d.url + '\\' || fail ' + d.key),\n  ...(gwrOn ? [\n    'export PATH=\"$PATH:/usr/local/bin:$HOME/.local/bin:$HOME/.local/share/pnpm:$HOME/.npm-global/bin\"',\n    '[ -s \"$HOME/.nvm/nvm.sh\" ] && . \"$HOME/.nvm/nvm.sh\" >/dev/null 2>&1',\n    'L=/tmp/radar_gwr; mkdir -p \"$L\"',\n    // In JSON loi kem ma thoat va phan cuoi log (da loai ky tu lam hong JSON/Telegram HTML)\n    'gwr_fail() { local m; m=$(tail -c 300 \"$L/$1.log\" 2>/dev/null | tr \\'\\\\n\\\\r\\\\t\\' \\'   \\' | tr -cd \\'[:print:]\\' | tr -d \\'\"<>&\\\\\\\\\\'); printf \\'{\"status\":\"FAILED\",\"error_code\":\"GWR_ERROR\",\"error\":\"gwr loi o %s (exit %s): %s\",\"file\":null,\"warnings\":[]}\\\\n\\' \"$1\" \"$2\" \"$m\"; rm -rf \"$D\"; exit 0; }',\n    'gwr_clean() { local k=\"$1\" f=\"$2\" t rc x=(); t=\"${f%.*}.gwr.${f##*.}\"; [ \"${f##*.}\" = mp4 ] && x=(--video-timeout-ms 120000); ' + (gwrScript\n      ? 'timeout ' + gwrTimeout + ' \"' + gwrScript + '\" \"$f\" \"$t\"'\n      : 'timeout ' + gwrTimeout + ' ' + gwrCmd + ' remove \"$f\" --output \"$t\" --overwrite \"${x[@]}\"') + ' >\"$L/$k.log\" 2>&1 < /dev/null; rc=$?; [ $rc -eq 0 ] || gwr_fail \"$k\" $rc; [ -s \"$t\" ] || gwr_fail \"$k\" no_output; mv -f \"$t\" \"$f\" || gwr_fail \"$k\" mv; }',\n    ...dls.filter(d => d.toPng).map(d => 'ffmpeg -hide_banner -loglevel error -y -i \"' + d.raw + '\" -frames:v 1 \"' + d.path + '\" < /dev/null >\"$L/' + d.key + '.log\" 2>&1 && rm -f \"' + d.raw + '\" || gwr_fail ' + d.key + ' ffmpeg'),\n    ...dls.map(d => 'gwr_clean ' + d.key + ' \"' + d.path + '\"')\n  ] : []),\n  \"echo '\" + b64 + \"' | base64 -d | python3 \" + dir + '/' + script,\n  'rc=$?',\n  'rm -rf \"$D\"',\n  'exit $rc'\n].join('\\n');\nreturn [{ json: { ssh_command: cmd, spec_preview: spec, asset_count: dls.length, has_endcard: !!ctaVo } }];\n"
+      },
+      "id": "9a39a4bc-4085-4135-90cb-a95981757388",
+      "name": "Build Compose Payload [RADAR]",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -240,
+        1744
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "NEG6frfB2T8ZpAWq",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "ec27db77-7230-406e-b6f1-f537bc6c74b8",
+      "name": "Gọi WF A - Tạo clip [RADAR]",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        -1168,
+        1728
+      ],
+      "notesInFlow": true,
+      "onError": "continueRegularOutput",
+      "notes": "THAY workflowId bằng WF A (Tạo clip) trỏ tới bridge RADAR http://172.17.0.1:8102. KHÔNG dùng WF A của Podcast (8101) hay bridge gốc (8100)."
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c00",
+              "name": "sheet_id",
+              "value": "THAY_SHEET_ID",
+              "type": "string"
+            },
+            {
+              "id": "c01",
+              "name": "telegram_chat_id",
+              "value": "THAY_CHAT_ID",
+              "type": "string"
+            },
+            {
+              "id": "c02",
+              "name": "voice",
+              "value": "custom_mr_tai_chinh",
+              "type": "string"
+            },
+            {
+              "id": "c03",
+              "name": "drive_folder_id",
+              "value": "THAY_DRIVE_FOLDER_ID",
+              "type": "string"
+            },
+            {
+              "id": "c04",
+              "name": "render_statuses",
+              "value": "RETRY,PENDING",
+              "type": "string"
+            },
+            {
+              "id": "c05",
+              "name": "partial_first",
+              "value": "1",
+              "type": "string"
+            },
+            {
+              "id": "c06",
+              "name": "approved_values",
+              "value": "true,1,yes,x,có,duyệt",
+              "type": "string"
+            },
+            {
+              "id": "c07",
+              "name": "skip_id_prefixes",
+              "value": "ví dụ,dòng ví dụ",
+              "type": "string"
+            },
+            {
+              "id": "c08",
+              "name": "status_pending",
+              "value": "PENDING",
+              "type": "string"
+            },
+            {
+              "id": "c09",
+              "name": "status_retry",
+              "value": "RETRY",
+              "type": "string"
+            },
+            {
+              "id": "c10",
+              "name": "status_failed",
+              "value": "FAILED",
+              "type": "string"
+            },
+            {
+              "id": "c11",
+              "name": "status_processing",
+              "value": "PROCESSING",
+              "type": "string"
+            },
+            {
+              "id": "c12",
+              "name": "status_success",
+              "value": "SUCCESS",
+              "type": "string"
+            },
+            {
+              "id": "c13",
+              "name": "max_bulletins_per_day",
+              "value": "3",
+              "type": "string"
+            },
+            {
+              "id": "c14",
+              "name": "daily_credit",
+              "value": "150",
+              "type": "string"
+            },
+            {
+              "id": "c15",
+              "name": "credit_reset_time",
+              "value": "07:00",
+              "type": "string"
+            },
+            {
+              "id": "c16",
+              "name": "timezone",
+              "value": "Asia/Ho_Chi_Minh",
+              "type": "string"
+            },
+            {
+              "id": "c17",
+              "name": "stale_minutes",
+              "value": "120",
+              "type": "string"
+            },
+            {
+              "id": "c18",
+              "name": "test_clips",
+              "value": "0",
+              "type": "string"
+            },
+            {
+              "id": "c19",
+              "name": "retry_codes",
+              "value": "OUT_OF_CREDITS,TIMEOUT,UPLOAD_MISSING,SELECTOR_NOT_FOUND,MODEL_SELECT_FAILED,EXT_ERROR,SUBWORKFLOW_ERROR",
+              "type": "string"
+            },
+            {
+              "id": "c20",
+              "name": "max_retries",
+              "value": "3",
+              "type": "string"
+            },
+            {
+              "id": "c21",
+              "name": "plan",
+              "value": "hook:V,context:I,data:I,mechanism:V,explain:I,impact:I,angle:V,takeaway:I",
+              "type": "string"
+            },
+            {
+              "id": "c22",
+              "name": "images_per_scene",
+              "value": "2",
+              "type": "string"
+            },
+            {
+              "id": "c23",
+              "name": "model_video",
+              "value": "Veo 3.1 - Lite",
+              "type": "string"
+            },
+            {
+              "id": "c_model_image",
+              "name": "model_image",
+              "value": "Nano Banana 3",
+              "type": "string"
+            },
+            {
+              "id": "c24",
+              "name": "video_duration",
+              "value": "8",
+              "type": "string"
+            },
+            {
+              "id": "c25",
+              "name": "video_credit",
+              "value": "10",
+              "type": "string"
+            },
+            {
+              "id": "c26",
+              "name": "video_settings_template",
+              "value": "Video|9:16|720p|{dur} giây|x1",
+              "type": "string"
+            },
+            {
+              "id": "c27",
+              "name": "image_settings_template",
+              "value": "Hình ảnh|9:16|x1",
+              "type": "string"
+            },
+            {
+              "id": "c28",
+              "name": "prompt_max_words",
+              "value": "9000",
+              "type": "string"
+            },
+            {
+              "id": "c29",
+              "name": "prompt_english_only",
+              "value": "1",
+              "type": "string"
+            },
+            {
+              "id": "c30",
+              "name": "voiceover_min_words",
+              "value": "5",
+              "type": "string"
+            },
+            {
+              "id": "c31",
+              "name": "voiceover_forbidden_chars",
+              "value": "$",
+              "type": "string"
+            },
+            {
+              "id": "c32",
+              "name": "compose_dir",
+              "value": "/opt/flowbridge-radar",
+              "type": "string"
+            },
+            {
+              "id": "c33",
+              "name": "compose_script",
+              "value": "compose_radar.py",
+              "type": "string"
+            },
+            {
+              "id": "c34",
+              "name": "bridge_url",
+              "value": "http://172.17.0.1:8102",
+              "type": "string"
+            },
+            {
+              "id": "c35",
+              "name": "out_size",
+              "value": "720x1280",
+              "type": "string"
+            },
+            {
+              "id": "c36",
+              "name": "ambient_volume",
+              "value": "0.2",
+              "type": "string"
+            },
+            {
+              "id": "c37",
+              "name": "download_timeout_s",
+              "value": "180",
+              "type": "string"
+            },
+            {
+              "id": "c38",
+              "name": "cta_voiceover",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "c39",
+              "name": "cta_title",
+              "value": "Radar Tài Chính",
+              "type": "string"
+            },
+            {
+              "id": "c40",
+              "name": "cta_line",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "c41",
+              "name": "cta_disclaimer",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "c42",
+              "name": "gwr_enabled",
+              "value": "1",
+              "type": "string"
+            },
+            {
+              "id": "c43",
+              "name": "gwr_script",
+              "value": "/opt/tools/gwr/remove_watermark.sh",
+              "type": "string"
+            },
+            {
+              "id": "c44",
+              "name": "gwr_cmd",
+              "value": "gwr",
+              "type": "string"
+            },
+            {
+              "id": "c45",
+              "name": "gwr_timeout_s",
+              "value": "900",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fd309e84-5f4b-4708-99fe-ae4cdf775795",
+      "name": "Cấu hình [RADAR]",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2832,
+        1824
+      ]
+    },
+    {
+      "parameters": {
+        "content": "**[RADAR] Render** (Flow Bridge, giọng VieNeuTTS, ghép bằng compose_radar.py)\n\n**Nguyên tắc: mọi con số và quy tắc nằm trong node \"Cấu hình [RADAR]\".** Code không có giá trị mặc định ngầm; thiếu ô nào thì workflow báo lỗi nêu đúng tên ô đó.\n\n**Lọc theo trạng thái:** chỉ dòng có Status nằm trong render_statuses (mặc định RETRY,PENDING) mới được làm, ưu tiên theo thứ tự trong danh sách, nên RETRY chạy trước PENDING. FAILED và mọi status khác bị bỏ qua (muốn chạy lại thì đổi Status về PENDING, chỉ tạo lại asset lỗi). Cùng mức ưu tiên thì bản đang làm dở (partial_first=1) trước, rồi theo thứ tự dòng. PROCESSING còn trong hạn stale_minutes thì chặn chạy chồng, quá hạn được làm sau cùng.\n\n**Model và giá:** model_video = nhãn đúng trong menu Flow (hiện: Omni 1.2 Flash | Omni 1.1 Flash | Veo 3.1 - Lite | Veo 3.1 - Fast | Veo 3.1 - Quality), để trống = dùng FLOW_DEFAULT_MODEL của bridge. Đổi model thì kiểm tra lại video_duration, video_credit (giá 1 video) và video_settings_template. Ảnh miễn phí và không dùng model_video.\n\n**Số bản tin mỗi ngày:** max_bulletins_per_day (0 hoặc trống = không giới hạn) và daily_credit (ngân sách credit). Cái nào chạm trước thì chặn trước. Ngày tính theo timezone và credit_reset_time. Tần suất chạy workflow do Trigger/Master Scheduler quyết định.\n\n**Khung bản tin:** plan (role:V hoặc role:I), images_per_scene (1 hoặc 2). Kiểm tra nội dung: prompt_max_words, prompt_english_only, voiceover_min_words, voiceover_forbidden_chars. Tên trạng thái: status_*.\n\n**Trước khi bật (THAY_...):** sheet_id, drive_folder_id, voice, và node \"Gọi WF A\" chọn workflow \"WF Generate Flowbridge - Radar\". Container flowbridge-radar-flowbridge-1 phải đang chạy, tab Flow đã đăng nhập. Scene kết: cta_voiceover, cta_title, cta_line, cta_disclaimer (để trống cta_voiceover thì không có scene kết).\n\n**Retry:** lỗi nằm trong retry_codes thì chuyển RETRY, tối đa max_retries lần (hết credit hoặc container tắt không tính lượt). Video hết thời gian chờ (TIMEOUT) = UNKNOWN vì Flow có thể đã tạo và trừ credit: kiểm tra /api/status/<task_id>, sửa Clips_JSON rồi mới chạy lại.\n\n**test_clips** > 0: chỉ tạo N asset đầu, không ghép.",
+        "height": 520,
+        "width": 760
+      },
+      "id": "7bf7912e-7711-41ba-8bb7-86aaa67a12ab",
+      "name": "Hướng dẫn cài đặt [RADAR]",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -2896,
+        1040
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Cấu hình [RADAR]').first().json.telegram_chat_id }}",
+        "text": "=❌ <b>[Radar] Ghép video lỗi</b>\n\n🎬 <b>Tập:</b> <code>{{ $('Soạn lỗi ghép [RADAR]').first().json.video_id }}</code>\n• <b>Chi tiết:</b> {{ $('Soạn lỗi ghép [RADAR]').first().json.error_text }}\n\nCác clip đã render được giữ nguyên. Đổi Status về PENDING để ghép lại, không tốn thêm tín dụng.",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "195cc44e-225b-4b9f-a1a4-e1c3e2fe4ae0",
+      "name": "Telegram: Báo Lỗi ghép [RADAR]",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1168,
+        1936
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "THAY_CREDENTIAL_ID",
+          "name": "Telegram account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Cấu hình [RADAR]').first().json.sheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "PRODUCTION_WIDE"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Video_ID": "={{ $json.video_id }}",
+            "Status": "={{ $('Cấu hình [RADAR]').first().json.status_failed }}",
+            "Error_Log": "={{ $json.error_text }}"
+          },
+          "matchingColumns": [
+            "Video_ID"
+          ],
+          "schema": [
+            {
+              "id": "Video_ID",
+              "displayName": "Video_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Video_Title",
+              "displayName": "Video_Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Approved",
+              "displayName": "Approved",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Render_Start",
+              "displayName": "Render_Start",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Run_Date",
+              "displayName": "Run_Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Retry_Count",
+              "displayName": "Retry_Count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Credits_Total",
+              "displayName": "Credits_Total",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Default_Voice",
+              "displayName": "Default_Voice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Narrative_Angle",
+              "displayName": "Narrative_Angle",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Drive_Link",
+              "displayName": "Drive_Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Error_Log",
+              "displayName": "Error_Log",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Clips_JSON",
+              "displayName": "Clips_JSON",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Notes",
+              "displayName": "Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S1_Role",
+              "displayName": "S1_Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S1_Voiceover",
+              "displayName": "S1_Voiceover",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S1_Prompt_1",
+              "displayName": "S1_Prompt_1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S1_Prompt_2",
+              "displayName": "S1_Prompt_2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S1_Stat_Value",
+              "displayName": "S1_Stat_Value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S1_Stat_Label",
+              "displayName": "S1_Stat_Label",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S1_Status",
+              "displayName": "S1_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S1_Task_ID",
+              "displayName": "S1_Task_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S2_Role",
+              "displayName": "S2_Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S2_Voiceover",
+              "displayName": "S2_Voiceover",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S2_Prompt_1",
+              "displayName": "S2_Prompt_1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S2_Prompt_2",
+              "displayName": "S2_Prompt_2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S2_Stat_Value",
+              "displayName": "S2_Stat_Value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S2_Stat_Label",
+              "displayName": "S2_Stat_Label",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S2_Status",
+              "displayName": "S2_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S2_Task_ID",
+              "displayName": "S2_Task_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S3_Role",
+              "displayName": "S3_Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S3_Voiceover",
+              "displayName": "S3_Voiceover",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S3_Prompt_1",
+              "displayName": "S3_Prompt_1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S3_Prompt_2",
+              "displayName": "S3_Prompt_2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S3_Stat_Value",
+              "displayName": "S3_Stat_Value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S3_Stat_Label",
+              "displayName": "S3_Stat_Label",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S3_Status",
+              "displayName": "S3_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S3_Task_ID",
+              "displayName": "S3_Task_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S4_Role",
+              "displayName": "S4_Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S4_Voiceover",
+              "displayName": "S4_Voiceover",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S4_Prompt_1",
+              "displayName": "S4_Prompt_1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S4_Prompt_2",
+              "displayName": "S4_Prompt_2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S4_Stat_Value",
+              "displayName": "S4_Stat_Value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S4_Stat_Label",
+              "displayName": "S4_Stat_Label",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S4_Status",
+              "displayName": "S4_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S4_Task_ID",
+              "displayName": "S4_Task_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S5_Role",
+              "displayName": "S5_Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S5_Voiceover",
+              "displayName": "S5_Voiceover",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S5_Prompt_1",
+              "displayName": "S5_Prompt_1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S5_Prompt_2",
+              "displayName": "S5_Prompt_2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S5_Stat_Value",
+              "displayName": "S5_Stat_Value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S5_Stat_Label",
+              "displayName": "S5_Stat_Label",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S5_Status",
+              "displayName": "S5_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S5_Task_ID",
+              "displayName": "S5_Task_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S6_Role",
+              "displayName": "S6_Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S6_Voiceover",
+              "displayName": "S6_Voiceover",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S6_Prompt_1",
+              "displayName": "S6_Prompt_1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S6_Prompt_2",
+              "displayName": "S6_Prompt_2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S6_Stat_Value",
+              "displayName": "S6_Stat_Value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S6_Stat_Label",
+              "displayName": "S6_Stat_Label",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S6_Status",
+              "displayName": "S6_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S6_Task_ID",
+              "displayName": "S6_Task_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S7_Role",
+              "displayName": "S7_Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S7_Voiceover",
+              "displayName": "S7_Voiceover",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S7_Prompt_1",
+              "displayName": "S7_Prompt_1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S7_Prompt_2",
+              "displayName": "S7_Prompt_2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S7_Stat_Value",
+              "displayName": "S7_Stat_Value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S7_Stat_Label",
+              "displayName": "S7_Stat_Label",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S7_Status",
+              "displayName": "S7_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S7_Task_ID",
+              "displayName": "S7_Task_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S8_Role",
+              "displayName": "S8_Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S8_Voiceover",
+              "displayName": "S8_Voiceover",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S8_Prompt_1",
+              "displayName": "S8_Prompt_1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S8_Prompt_2",
+              "displayName": "S8_Prompt_2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S8_Stat_Value",
+              "displayName": "S8_Stat_Value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S8_Stat_Label",
+              "displayName": "S8_Stat_Label",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S8_Status",
+              "displayName": "S8_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S8_Task_ID",
+              "displayName": "S8_Task_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ]
+        },
+        "options": {
+          "cellFormat": "RAW",
+          "locationDefine": {
+            "values": {
+              "headerRow": 4,
+              "firstDataRow": 5
+            }
+          }
+        }
+      },
+      "id": "e515f632-8d69-4a0e-b6ad-0c541be30e02",
+      "name": "Ghi lỗi ghép [RADAR]",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        928,
+        1936
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "THAY_CREDENTIAL_ID",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Chuẩn hóa lỗi ghép video để ghi sheet và báo Telegram\nconst j = $input.first().json;\nconst g = $('Gom clip [RADAR]').first().json;\nreturn [{ json: { video_id: g.video_id, error_text: ('COMPOSE: [' + (j.error_code || 'COMPOSE_FAILED') + '] ' + (j.error || 'không rõ nguyên nhân')).slice(0, 900) } }];"
+      },
+      "id": "ecd28e3c-bbf9-4d88-952c-a79d8b643068",
+      "name": "Soạn lỗi ghép [RADAR]",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        704,
+        1936
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Cấu hình [RADAR]').first().json.sheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "PRODUCTION_WIDE"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Video_ID": "={{ $('Gom clip [RADAR]').first().json.video_id }}",
+            "Status": "={{ $('Cấu hình [RADAR]').first().json.status_success }}",
+            "Drive_Link": "={{ $json.webViewLink || $json.webContentLink }}",
+            "Error_Log": "",
+            "Run_Date": "={{ $('Gom clip [RADAR]').first().json.today }}",
+            "Retry_Count": "0"
+          },
+          "matchingColumns": [
+            "Video_ID"
+          ],
+          "schema": [
+            {
+              "id": "Video_ID",
+              "displayName": "Video_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Video_Title",
+              "displayName": "Video_Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Approved",
+              "displayName": "Approved",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Render_Start",
+              "displayName": "Render_Start",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Run_Date",
+              "displayName": "Run_Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Retry_Count",
+              "displayName": "Retry_Count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Credits_Total",
+              "displayName": "Credits_Total",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Default_Voice",
+              "displayName": "Default_Voice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Narrative_Angle",
+              "displayName": "Narrative_Angle",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Drive_Link",
+              "displayName": "Drive_Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Error_Log",
+              "displayName": "Error_Log",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Clips_JSON",
+              "displayName": "Clips_JSON",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Notes",
+              "displayName": "Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S1_Role",
+              "displayName": "S1_Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S1_Voiceover",
+              "displayName": "S1_Voiceover",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S1_Prompt_1",
+              "displayName": "S1_Prompt_1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S1_Prompt_2",
+              "displayName": "S1_Prompt_2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S1_Stat_Value",
+              "displayName": "S1_Stat_Value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S1_Stat_Label",
+              "displayName": "S1_Stat_Label",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S1_Status",
+              "displayName": "S1_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S1_Task_ID",
+              "displayName": "S1_Task_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S2_Role",
+              "displayName": "S2_Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S2_Voiceover",
+              "displayName": "S2_Voiceover",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S2_Prompt_1",
+              "displayName": "S2_Prompt_1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S2_Prompt_2",
+              "displayName": "S2_Prompt_2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S2_Stat_Value",
+              "displayName": "S2_Stat_Value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S2_Stat_Label",
+              "displayName": "S2_Stat_Label",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S2_Status",
+              "displayName": "S2_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S2_Task_ID",
+              "displayName": "S2_Task_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S3_Role",
+              "displayName": "S3_Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S3_Voiceover",
+              "displayName": "S3_Voiceover",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S3_Prompt_1",
+              "displayName": "S3_Prompt_1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S3_Prompt_2",
+              "displayName": "S3_Prompt_2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S3_Stat_Value",
+              "displayName": "S3_Stat_Value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S3_Stat_Label",
+              "displayName": "S3_Stat_Label",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S3_Status",
+              "displayName": "S3_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S3_Task_ID",
+              "displayName": "S3_Task_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S4_Role",
+              "displayName": "S4_Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S4_Voiceover",
+              "displayName": "S4_Voiceover",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S4_Prompt_1",
+              "displayName": "S4_Prompt_1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S4_Prompt_2",
+              "displayName": "S4_Prompt_2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S4_Stat_Value",
+              "displayName": "S4_Stat_Value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S4_Stat_Label",
+              "displayName": "S4_Stat_Label",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S4_Status",
+              "displayName": "S4_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S4_Task_ID",
+              "displayName": "S4_Task_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S5_Role",
+              "displayName": "S5_Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S5_Voiceover",
+              "displayName": "S5_Voiceover",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S5_Prompt_1",
+              "displayName": "S5_Prompt_1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S5_Prompt_2",
+              "displayName": "S5_Prompt_2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S5_Stat_Value",
+              "displayName": "S5_Stat_Value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S5_Stat_Label",
+              "displayName": "S5_Stat_Label",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S5_Status",
+              "displayName": "S5_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S5_Task_ID",
+              "displayName": "S5_Task_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S6_Role",
+              "displayName": "S6_Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S6_Voiceover",
+              "displayName": "S6_Voiceover",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S6_Prompt_1",
+              "displayName": "S6_Prompt_1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S6_Prompt_2",
+              "displayName": "S6_Prompt_2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S6_Stat_Value",
+              "displayName": "S6_Stat_Value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S6_Stat_Label",
+              "displayName": "S6_Stat_Label",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S6_Status",
+              "displayName": "S6_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S6_Task_ID",
+              "displayName": "S6_Task_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S7_Role",
+              "displayName": "S7_Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S7_Voiceover",
+              "displayName": "S7_Voiceover",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S7_Prompt_1",
+              "displayName": "S7_Prompt_1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S7_Prompt_2",
+              "displayName": "S7_Prompt_2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S7_Stat_Value",
+              "displayName": "S7_Stat_Value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S7_Stat_Label",
+              "displayName": "S7_Stat_Label",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S7_Status",
+              "displayName": "S7_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S7_Task_ID",
+              "displayName": "S7_Task_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S8_Role",
+              "displayName": "S8_Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S8_Voiceover",
+              "displayName": "S8_Voiceover",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S8_Prompt_1",
+              "displayName": "S8_Prompt_1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S8_Prompt_2",
+              "displayName": "S8_Prompt_2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S8_Stat_Value",
+              "displayName": "S8_Stat_Value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S8_Stat_Label",
+              "displayName": "S8_Stat_Label",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S8_Status",
+              "displayName": "S8_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S8_Task_ID",
+              "displayName": "S8_Task_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ]
+        },
+        "options": {
+          "cellFormat": "RAW",
+          "locationDefine": {
+            "values": {
+              "headerRow": 4,
+              "firstDataRow": 5
+            }
+          }
+        }
+      },
+      "id": "0740069f-e79b-49e0-8c25-3e0b0446abd9",
+      "name": "Ghi hoàn thành [RADAR]",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1168,
+        1728
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "THAY_CREDENTIAL_ID",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Cấu hình [RADAR]').first().json.telegram_chat_id }}",
+        "text": "=📦 <b>[Radar] Tiến độ render</b>\n\n🎬 <b>Bản tin:</b> <code>{{ $('Gom clip [RADAR]').first().json.video_id }}</code>\n🎞 <b>Asset:</b> {{ $('Gom clip [RADAR]').first().json.done_count }}/{{ $('Gom clip [RADAR]').first().json.total_assets }} (credit lượt này: {{ $('Gom clip [RADAR]').first().json.credits_this_run }}, tổng: {{ $('Gom clip [RADAR]').first().json.credits_total }})\n📌 <b>Trạng thái:</b> {{ $('Gom clip [RADAR]').first().json.next_status }}\n{{ $('Gom clip [RADAR]').first().json.error_text ? '⚠️ <code>' + String($('Gom clip [RADAR]').first().json.error_text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</code>' : '' }}\n{{ $('Gom clip [RADAR]').first().json.next_status === 'FAILED' ? 'Sau khi xử lý, đổi Status về PENDING để chạy lại (chỉ tạo lại asset lỗi).' : ($('Gom clip [RADAR]').first().json.next_status === 'RETRY' ? 'Tự thử lại ở lượt chạy sau.' : '') }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "5bfb651f-4c98-4016-a9f7-f55edb2d93e3",
+      "name": "Báo tiến độ [RADAR]",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -240,
+        1968
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "THAY_CREDENTIAL_ID",
+          "name": "Telegram account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $('Gom clip [RADAR]').first().json.ready_to_compose }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "b40daa1c-642f-4215-b1ba-e9ededa8c32c",
+      "name": "Sẵn sàng ghép? [RADAR]",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        1840
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Cấu hình [RADAR]').first().json.sheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "PRODUCTION_WIDE"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Video_ID": "={{ $json.video_id }}",
+            "Status": "={{ $json.next_status }}",
+            "Retry_Count": "={{ $json.retry_count }}",
+            "Credits_Total": "={{ $json.credits_total }}",
+            "Error_Log": "={{ $json.error_text }}",
+            "Clips_JSON": "={{ $json.clips_json }}",
+            "S1_Status": "={{ $json.scene_row.S1_Status }}",
+            "S1_Task_ID": "={{ $json.scene_row.S1_Task_ID }}",
+            "S2_Status": "={{ $json.scene_row.S2_Status }}",
+            "S2_Task_ID": "={{ $json.scene_row.S2_Task_ID }}",
+            "S3_Status": "={{ $json.scene_row.S3_Status }}",
+            "S3_Task_ID": "={{ $json.scene_row.S3_Task_ID }}",
+            "S4_Status": "={{ $json.scene_row.S4_Status }}",
+            "S4_Task_ID": "={{ $json.scene_row.S4_Task_ID }}",
+            "S5_Status": "={{ $json.scene_row.S5_Status }}",
+            "S5_Task_ID": "={{ $json.scene_row.S5_Task_ID }}",
+            "S6_Status": "={{ $json.scene_row.S6_Status }}",
+            "S6_Task_ID": "={{ $json.scene_row.S6_Task_ID }}",
+            "S7_Status": "={{ $json.scene_row.S7_Status }}",
+            "S7_Task_ID": "={{ $json.scene_row.S7_Task_ID }}",
+            "S8_Status": "={{ $json.scene_row.S8_Status }}",
+            "S8_Task_ID": "={{ $json.scene_row.S8_Task_ID }}"
+          },
+          "matchingColumns": [
+            "Video_ID"
+          ],
+          "schema": [
+            {
+              "id": "Video_ID",
+              "displayName": "Video_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Video_Title",
+              "displayName": "Video_Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Approved",
+              "displayName": "Approved",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Render_Start",
+              "displayName": "Render_Start",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Run_Date",
+              "displayName": "Run_Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Retry_Count",
+              "displayName": "Retry_Count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Credits_Total",
+              "displayName": "Credits_Total",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Default_Voice",
+              "displayName": "Default_Voice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Narrative_Angle",
+              "displayName": "Narrative_Angle",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Drive_Link",
+              "displayName": "Drive_Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Error_Log",
+              "displayName": "Error_Log",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Clips_JSON",
+              "displayName": "Clips_JSON",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Notes",
+              "displayName": "Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S1_Role",
+              "displayName": "S1_Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S1_Voiceover",
+              "displayName": "S1_Voiceover",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S1_Prompt_1",
+              "displayName": "S1_Prompt_1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S1_Prompt_2",
+              "displayName": "S1_Prompt_2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S1_Stat_Value",
+              "displayName": "S1_Stat_Value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S1_Stat_Label",
+              "displayName": "S1_Stat_Label",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S1_Status",
+              "displayName": "S1_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S1_Task_ID",
+              "displayName": "S1_Task_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S2_Role",
+              "displayName": "S2_Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S2_Voiceover",
+              "displayName": "S2_Voiceover",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S2_Prompt_1",
+              "displayName": "S2_Prompt_1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S2_Prompt_2",
+              "displayName": "S2_Prompt_2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S2_Stat_Value",
+              "displayName": "S2_Stat_Value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S2_Stat_Label",
+              "displayName": "S2_Stat_Label",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S2_Status",
+              "displayName": "S2_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S2_Task_ID",
+              "displayName": "S2_Task_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S3_Role",
+              "displayName": "S3_Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S3_Voiceover",
+              "displayName": "S3_Voiceover",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S3_Prompt_1",
+              "displayName": "S3_Prompt_1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S3_Prompt_2",
+              "displayName": "S3_Prompt_2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S3_Stat_Value",
+              "displayName": "S3_Stat_Value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S3_Stat_Label",
+              "displayName": "S3_Stat_Label",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S3_Status",
+              "displayName": "S3_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S3_Task_ID",
+              "displayName": "S3_Task_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S4_Role",
+              "displayName": "S4_Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S4_Voiceover",
+              "displayName": "S4_Voiceover",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S4_Prompt_1",
+              "displayName": "S4_Prompt_1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S4_Prompt_2",
+              "displayName": "S4_Prompt_2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S4_Stat_Value",
+              "displayName": "S4_Stat_Value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S4_Stat_Label",
+              "displayName": "S4_Stat_Label",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S4_Status",
+              "displayName": "S4_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S4_Task_ID",
+              "displayName": "S4_Task_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S5_Role",
+              "displayName": "S5_Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S5_Voiceover",
+              "displayName": "S5_Voiceover",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S5_Prompt_1",
+              "displayName": "S5_Prompt_1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S5_Prompt_2",
+              "displayName": "S5_Prompt_2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S5_Stat_Value",
+              "displayName": "S5_Stat_Value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S5_Stat_Label",
+              "displayName": "S5_Stat_Label",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S5_Status",
+              "displayName": "S5_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S5_Task_ID",
+              "displayName": "S5_Task_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S6_Role",
+              "displayName": "S6_Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S6_Voiceover",
+              "displayName": "S6_Voiceover",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S6_Prompt_1",
+              "displayName": "S6_Prompt_1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S6_Prompt_2",
+              "displayName": "S6_Prompt_2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S6_Stat_Value",
+              "displayName": "S6_Stat_Value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S6_Stat_Label",
+              "displayName": "S6_Stat_Label",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S6_Status",
+              "displayName": "S6_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S6_Task_ID",
+              "displayName": "S6_Task_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S7_Role",
+              "displayName": "S7_Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S7_Voiceover",
+              "displayName": "S7_Voiceover",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S7_Prompt_1",
+              "displayName": "S7_Prompt_1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S7_Prompt_2",
+              "displayName": "S7_Prompt_2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S7_Stat_Value",
+              "displayName": "S7_Stat_Value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S7_Stat_Label",
+              "displayName": "S7_Stat_Label",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S7_Status",
+              "displayName": "S7_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S7_Task_ID",
+              "displayName": "S7_Task_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S8_Role",
+              "displayName": "S8_Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S8_Voiceover",
+              "displayName": "S8_Voiceover",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S8_Prompt_1",
+              "displayName": "S8_Prompt_1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S8_Prompt_2",
+              "displayName": "S8_Prompt_2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S8_Stat_Value",
+              "displayName": "S8_Stat_Value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S8_Stat_Label",
+              "displayName": "S8_Stat_Label",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S8_Status",
+              "displayName": "S8_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S8_Task_ID",
+              "displayName": "S8_Task_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "locationDefine": {
+            "values": {
+              "headerRow": 4,
+              "firstDataRow": 5
+            }
+          }
+        }
+      },
+      "id": "856642f6-1f3f-4640-a569-b41fd4918b49",
+      "name": "Ghi tiến độ [RADAR]",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        -704,
+        1840
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "THAY_CREDENTIAL_ID",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// ===== Hàm dùng chung: mọi giá trị lấy từ node \"Cấu hình [RADAR]\". Thiếu thì báo lỗi rõ, KHÔNG tự đoán mặc định. =====\nconst s = v => String(v == null ? '' : v).trim();\nconst cfg = $('Cấu hình [RADAR]').first().json;\nconst need = k => { const v = s(cfg[k]); if (!v) throw new Error('Thiếu cấu hình \"' + k + '\" trong node Cấu hình [RADAR]. Workflow không tự đoán giá trị.'); return v; };\nconst num = (k, min) => { const n = Number(need(k)); if (!isFinite(n) || (min != null && n < min)) throw new Error('Cấu hình \"' + k + '\" phải là số' + (min != null ? ' >= ' + min : '') + ', hiện là \"' + s(cfg[k]) + '\".'); return n; };\nconst numOpt = k => { const v = s(cfg[k]); if (!v) return 0; const n = Number(v); if (!isFinite(n) || n < 0) throw new Error('Cấu hình \"' + k + '\" phải là số >= 0 (hoặc để trống = tắt), hiện là \"' + v + '\".'); return n; };\nconst flag = k => ['1', 'true', 'yes', 'on', 'có'].includes(need(k).toLowerCase());\nconst list = k => need(k).split(',').map(x => x.trim()).filter(Boolean);\nconst listOpt = k => s(cfg[k]).split(',').map(x => x.trim()).filter(Boolean);\nconst parse = (t, fb) => { try { return t ? JSON.parse(t) : fb; } catch (e) { return fb; } };\nconst timeCfg = () => {\n  const tz = need('timezone');\n  const m = need('credit_reset_time').match(/^(\\d{1,2})(?::(\\d{2}))?$/);\n  if (!m) throw new Error('Cấu hình \"credit_reset_time\" phải dạng HH:MM, hiện là \"' + s(cfg.credit_reset_time) + '\".');\n  const resetMin = Math.min(23, Number(m[1])) * 60 + Math.min(59, Number(m[2] || 0));\n  const dayOf = ms => new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(new Date(ms));\n  return { today: dayOf(Date.now()), creditDayOf: ms => dayOf(ms - resetMin * 60000), creditDay: dayOf(Date.now() - resetMin * 60000) };\n};\n// Tên trạng thái của dòng bản tin trong sheet (đổi được trong Cấu hình)\nconst statuses = () => ({ pending: need('status_pending').toUpperCase(), retry: need('status_retry').toUpperCase(), failed: need('status_failed').toUpperCase(), processing: need('status_processing').toUpperCase(), success: need('status_success').toUpperCase() });\n\n// [RADAR] Gộp asset mới với asset đã có, quyết định Status tiếp theo của dòng bản tin (tên trạng thái lấy từ Cấu hình).\n// Giữ SUCCESS và UNKNOWN của VIDEO (UNKNOWN có thể đã tốn credit nên chặn tạo lại). Ảnh miễn phí nên lỗi/timeout coi là FAILED để tạo lại được.\nconst sel = $('Chọn tập & cảnh [RADAR]').first().json;\nconst ST = statuses();\nconst { today, creditDay } = timeCfg();\nconst videoCost = num('video_credit', 0);\nconst retryCodes = list('retry_codes');\nconst maxRetries = num('max_retries', 0);\nconst res = sel.assets_to_render.length ? $input.all().map(i => i.json) : [];\n// Hoãn (không tính lượt thử lại): bridge chạm giới hạn, hoặc container FlowBridge đang tắt/chưa lên (Master Scheduler chỉ bật 1 container theo khung giờ)\nconst isDeferred = f => f.error_code === 'BUSY'\n  || (f.error_code === 'CREATE_TASK_ERROR' && /429|daily|limit|quota/i.test(String(f.error || '')))\n  || (['CREATE_TASK_ERROR', 'SUBWORKFLOW_ERROR'].includes(f.error_code) && /ECONNREFUSED|ECONNRESET|ENOTFOUND|EAI_AGAIN|EHOSTUNREACH|refused|socket hang up|unreachable|bad gateway|\\b50[234]\\b/i.test(String(f.error || '')));\nconst fresh = sel.assets_to_render.map((a, idx) => {\n  const r = res.find(x => x.meta && x.meta.key === a.key) || (res.length === sel.assets_to_render.length ? res[idx] : null) || {};\n  const hasStatus = typeof r.status === 'string';\n  const errMsg = r.error ? (typeof r.error === 'string' ? r.error : (r.error.message || JSON.stringify(r.error))) : null;\n  const noFile = hasStatus && r.status === 'SUCCESS' && !!r.task_id && !(r.video_url || r.file_path);   // bridge báo SUCCESS nhưng không có file: không dùng được\n  const ok = hasStatus && r.status === 'SUCCESS' && !!r.task_id && !noFile;\n  const timedOut = hasStatus && r.status !== 'SUCCESS' && ['TIMEOUT', 'POLL_TIMEOUT'].includes(r.error_code) && !!r.task_id;   // Flow có thể đã tạo clip và trừ credit\n  const unknown = (hasStatus && r.status === 'UNKNOWN' && !!r.task_id) || timedOut || noFile;\n  const isV = a.kind === 'video';\n  return { key: a.key, n: a.n, slot: a.slot, kind: a.kind, task_id: r.task_id || null,\n    status: ok ? 'SUCCESS' : ((unknown && isV) ? 'UNKNOWN' : (hasStatus ? (unknown ? 'FAILED' : r.status) : 'FAILED')),\n    video_url: r.video_url || null, file_path: r.file_path || null, cached: !!r.cached,\n    credits: !isV ? 0 : (ok ? (r.cached ? 0 : videoCost) : (unknown ? videoCost : 0)), date: creditDay,\n    error_code: ok ? null : (noFile ? 'NO_FILE' : (hasStatus ? (r.error_code || null) : 'SUBWORKFLOW_ERROR')),\n    error: ok ? null : (noFile ? 'bridge báo SUCCESS nhưng không có file_path/video_url, kiểm tra thư mục outputs của bridge' : (hasStatus ? (r.error || null) : (errMsg || 'workflow A không trả kết quả'))) };\n});\nfresh.forEach(c => { c.deferred = c.status !== 'SUCCESS' && isDeferred(c); });\nconst failed = fresh.filter(c => c.status !== 'SUCCESS');\nconst unknownClips = failed.filter(c => c.status === 'UNKNOWN');\nconst keep = fresh.filter(c => c.status === 'SUCCESS' || c.status === 'UNKNOWN').map(c => { const o = { ...c }; delete o.deferred; return o; });\nconst byKey = (a, b) => (a.n - b.n) || (a.slot - b.slot);\nconst merged = sel.clips.filter(c => !fresh.some(f => f.key === c.key)).concat(keep).sort(byKey);\nconst allAssets = sel.scenes.flatMap(sc => sc.assets);\nconst okMerged = k => merged.some(c => c.key === k && c.status === 'SUCCESS');\nconst allDone = allAssets.every(a => okMerged(a.key));\nconst creditsTotal = merged.reduce((a, c) => a + (Number(c.credits) || 0), 0);\nconst errText = f => f.key + ': [' + (f.error_code || f.status) + '] ' + (typeof f.error === 'string' ? f.error : JSON.stringify(f.error || '')) + ' (task ' + (f.task_id || 'N/A') + ')';\nlet errorText = failed.map(errText).join(' | ');\nif (unknownClips.length) errorText += ' | KIỂM TRA /api/status/<task_id> trước khi chạy lại: nếu clip đã xong thì sửa status thành SUCCESS trong Clips_JSON, nếu chưa có thì xóa dòng đó, rồi đổi Status về ' + ST.pending + '.';\nif (failed.length > 0 && failed.every(c => c.error_code === 'OUT_OF_CREDITS')) errorText = ('HẾT TÍN DỤNG - tự chạy lại sau ' + s(cfg.credit_reset_time) + ' | ' + errorText);\nif (sel.truncated) errorText = (errorText ? errorText + ' | ' : '') + 'HOÃN video do hết ngân sách credit hôm nay: ' + sel.deferred_assets.join(', ');\nerrorText = errorText.slice(0, 900);\nconst deferredOnly = failed.length > 0 && failed.every(c => c.deferred);\nconst isRetriable = c => c.deferred || (c.status !== 'UNKNOWN' && retryCodes.includes(String(c.error_code || '')));\nconst waitingCredits = failed.length > 0 && failed.every(c => c.error_code === 'OUT_OF_CREDITS');\nconst prevRetries = Number(sel.retry_count || 0);\nconst newRetries = (waitingCredits || deferredOnly) ? prevRetries : prevRetries + 1;   // chờ credit / chờ container không tốn lượt thử lại\nconst canRetry = failed.length > 0 && failed.every(isRetriable) && newRetries <= maxRetries;\nlet nextStatus = (deferredOnly && sel.status_before === ST.retry) ? ST.retry : ST.pending;\nif (failed.length && !deferredOnly) nextStatus = canRetry ? ST.retry : ST.failed;\nelse if (!failed.length && allDone && !sel.test_mode) nextStatus = ST.processing;   // giữ khóa tới khi ghép xong\nif (nextStatus === ST.retry) errorText = (ST.retry + ' ' + newRetries + '/' + maxRetries + (waitingCredits ? ' (hết tín dụng)' : '') + ' | ' + errorText).slice(0, 900);\nelse if (failed.length && nextStatus === ST.failed && failed.every(isRetriable)) errorText = ('HẾT LƯỢT THỬ LẠI ' + maxRetries + ' | ' + errorText).slice(0, 900);\nconst retryCountOut = failed.length ? newRetries : 0;\n// Trạng thái từng scene -> S#_Status / S#_Task_ID (ảnh nhiều slot: task id nối bằng \"|\")\nconst sceneRow = {};\nsel.scenes.forEach(sc => {\n  const cs = sc.assets.map(a => merged.find(x => x.key === a.key));\n  const fs = sc.assets.filter(a => failed.some(f => f.key === a.key));\n  const okCount = cs.filter(c => c && c.status === 'SUCCESS').length;\n  sceneRow['S' + sc.n + '_Status'] = okCount === sc.assets.length ? ST.success : (cs.some(c => c && c.status === 'UNKNOWN') ? 'UNKNOWN' : (fs.length ? ST.failed : (okCount ? 'PARTIAL' : ST.pending)));\n  sceneRow['S' + sc.n + '_Task_ID'] = sc.assets.map(a => { const c = cs[sc.assets.indexOf(a)]; const f = failed.find(x => x.key === a.key); return c ? (c.task_id || '') : (f ? (f.task_id || '') : ''); }).join('|').replace(/^\\|+$/, '');\n});\nreturn [{ json: { video_id: sel.video_id, title: sel.title, clips: merged, clips_json: JSON.stringify(merged), scene_row: sceneRow,\n  credits_total: creditsTotal, credits_this_run: fresh.reduce((a, c) => a + c.credits, 0),\n  done_count: merged.filter(c => c.status === 'SUCCESS').length, total_assets: allAssets.length,\n  failed, error_text: errorText, all_done: allDone, test_mode: sel.test_mode, deferred_only: deferredOnly, waiting_credits: waitingCredits,\n  retry_count: retryCountOut, max_retries: maxRetries, ready_to_compose: !failed.length && allDone && !sel.test_mode, next_status: nextStatus, today } }];\n"
+      },
+      "id": "4ffcb3ff-348b-4a06-ab04-0a8efc632053",
+      "name": "Gom clip [RADAR]",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -944,
+        1840
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ===== Hàm dùng chung: mọi giá trị lấy từ node \"Cấu hình [RADAR]\". Thiếu thì báo lỗi rõ, KHÔNG tự đoán mặc định. =====\nconst s = v => String(v == null ? '' : v).trim();\nconst cfg = $('Cấu hình [RADAR]').first().json;\nconst need = k => { const v = s(cfg[k]); if (!v) throw new Error('Thiếu cấu hình \"' + k + '\" trong node Cấu hình [RADAR]. Workflow không tự đoán giá trị.'); return v; };\nconst num = (k, min) => { const n = Number(need(k)); if (!isFinite(n) || (min != null && n < min)) throw new Error('Cấu hình \"' + k + '\" phải là số' + (min != null ? ' >= ' + min : '') + ', hiện là \"' + s(cfg[k]) + '\".'); return n; };\nconst numOpt = k => { const v = s(cfg[k]); if (!v) return 0; const n = Number(v); if (!isFinite(n) || n < 0) throw new Error('Cấu hình \"' + k + '\" phải là số >= 0 (hoặc để trống = tắt), hiện là \"' + v + '\".'); return n; };\nconst flag = k => ['1', 'true', 'yes', 'on', 'có'].includes(need(k).toLowerCase());\nconst list = k => need(k).split(',').map(x => x.trim()).filter(Boolean);\nconst listOpt = k => s(cfg[k]).split(',').map(x => x.trim()).filter(Boolean);\nconst parse = (t, fb) => { try { return t ? JSON.parse(t) : fb; } catch (e) { return fb; } };\nconst timeCfg = () => {\n  const tz = need('timezone');\n  const m = need('credit_reset_time').match(/^(\\d{1,2})(?::(\\d{2}))?$/);\n  if (!m) throw new Error('Cấu hình \"credit_reset_time\" phải dạng HH:MM, hiện là \"' + s(cfg.credit_reset_time) + '\".');\n  const resetMin = Math.min(23, Number(m[1])) * 60 + Math.min(59, Number(m[2] || 0));\n  const dayOf = ms => new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(new Date(ms));\n  return { today: dayOf(Date.now()), creditDayOf: ms => dayOf(ms - resetMin * 60000), creditDay: dayOf(Date.now() - resetMin * 60000) };\n};\n// Tên trạng thái của dòng bản tin trong sheet (đổi được trong Cấu hình)\nconst statuses = () => ({ pending: need('status_pending').toUpperCase(), retry: need('status_retry').toUpperCase(), failed: need('status_failed').toUpperCase(), processing: need('status_processing').toUpperCase(), success: need('status_success').toUpperCase() });\n\n// [RADAR] Mỗi asset cần tạo -> payload cho WF A (POST /api/create-task qua cầu nối).\n// Model, thời lượng, nhãn tuỳ chọn video/ảnh đều lấy từ Cấu hình. model_video để trống = bridge tự dùng FLOW_DEFAULT_MODEL.\nconst sel = $('Chọn tập & cảnh [RADAR]').first().json;\nconst dur = num('video_duration', 1);\nconst vtpl = need('video_settings_template').replace('{dur}', String(dur));\nconst itpl = need('image_settings_template');\nconst model = s(cfg.model_video);\nconst modelImage = s(cfg.model_image); // để trống = dùng model ảnh đang chọn sẵn\nreturn sel.assets_to_render.map(a => ({ json: {\n  prompt: a.prompt,\n  settings: (a.kind === 'video' ? vtpl : itpl).split('|'),\n  refs: [],\n  ...((a.kind === 'video' ? model : modelImage) ? { model: a.kind === 'video' ? model : modelImage } : {}),\n  meta: { video_id: sel.video_id, key: a.key, scene_index: a.n - 1, slot: a.slot, kind: a.kind, role: a.role, duration: a.kind === 'video' ? dur : 0 }\n} }));\n"
+      },
+      "id": "6bd8c8f6-bfeb-48e0-b4e4-a218da80b98b",
+      "name": "Tách cảnh [RADAR]",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1392,
+        1728
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{ $('Chọn tập & cảnh [RADAR]').first().json.assets_to_render.length }}",
+              "operation": "larger"
+            }
+          ]
+        }
+      },
+      "id": "740f0b98-24f0-45ca-94df-b13a89070ab8",
+      "name": "Có cảnh cần render? [RADAR]",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        -1856,
+        1824
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Cấu hình [RADAR]').first().json.sheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "PRODUCTION_WIDE"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Video_ID": "={{ $json.video_id }}",
+            "Render_Start": "={{ Date.now() }}",
+            "Status": "={{ $('Cấu hình [RADAR]').first().json.status_processing }}"
+          },
+          "matchingColumns": [
+            "Video_ID"
+          ],
+          "schema": [
+            {
+              "id": "Video_ID",
+              "displayName": "Video_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Video_Title",
+              "displayName": "Video_Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Approved",
+              "displayName": "Approved",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Render_Start",
+              "displayName": "Render_Start",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Run_Date",
+              "displayName": "Run_Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Retry_Count",
+              "displayName": "Retry_Count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Credits_Total",
+              "displayName": "Credits_Total",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Default_Voice",
+              "displayName": "Default_Voice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Narrative_Angle",
+              "displayName": "Narrative_Angle",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Drive_Link",
+              "displayName": "Drive_Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Error_Log",
+              "displayName": "Error_Log",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Clips_JSON",
+              "displayName": "Clips_JSON",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Notes",
+              "displayName": "Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S1_Role",
+              "displayName": "S1_Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S1_Voiceover",
+              "displayName": "S1_Voiceover",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S1_Prompt_1",
+              "displayName": "S1_Prompt_1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S1_Prompt_2",
+              "displayName": "S1_Prompt_2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S1_Stat_Value",
+              "displayName": "S1_Stat_Value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S1_Stat_Label",
+              "displayName": "S1_Stat_Label",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S1_Status",
+              "displayName": "S1_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S1_Task_ID",
+              "displayName": "S1_Task_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S2_Role",
+              "displayName": "S2_Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S2_Voiceover",
+              "displayName": "S2_Voiceover",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S2_Prompt_1",
+              "displayName": "S2_Prompt_1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S2_Prompt_2",
+              "displayName": "S2_Prompt_2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S2_Stat_Value",
+              "displayName": "S2_Stat_Value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S2_Stat_Label",
+              "displayName": "S2_Stat_Label",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S2_Status",
+              "displayName": "S2_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S2_Task_ID",
+              "displayName": "S2_Task_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S3_Role",
+              "displayName": "S3_Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S3_Voiceover",
+              "displayName": "S3_Voiceover",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S3_Prompt_1",
+              "displayName": "S3_Prompt_1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S3_Prompt_2",
+              "displayName": "S3_Prompt_2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S3_Stat_Value",
+              "displayName": "S3_Stat_Value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S3_Stat_Label",
+              "displayName": "S3_Stat_Label",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S3_Status",
+              "displayName": "S3_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S3_Task_ID",
+              "displayName": "S3_Task_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S4_Role",
+              "displayName": "S4_Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S4_Voiceover",
+              "displayName": "S4_Voiceover",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S4_Prompt_1",
+              "displayName": "S4_Prompt_1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S4_Prompt_2",
+              "displayName": "S4_Prompt_2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S4_Stat_Value",
+              "displayName": "S4_Stat_Value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S4_Stat_Label",
+              "displayName": "S4_Stat_Label",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S4_Status",
+              "displayName": "S4_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S4_Task_ID",
+              "displayName": "S4_Task_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S5_Role",
+              "displayName": "S5_Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S5_Voiceover",
+              "displayName": "S5_Voiceover",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S5_Prompt_1",
+              "displayName": "S5_Prompt_1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S5_Prompt_2",
+              "displayName": "S5_Prompt_2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S5_Stat_Value",
+              "displayName": "S5_Stat_Value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S5_Stat_Label",
+              "displayName": "S5_Stat_Label",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S5_Status",
+              "displayName": "S5_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S5_Task_ID",
+              "displayName": "S5_Task_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S6_Role",
+              "displayName": "S6_Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S6_Voiceover",
+              "displayName": "S6_Voiceover",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S6_Prompt_1",
+              "displayName": "S6_Prompt_1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S6_Prompt_2",
+              "displayName": "S6_Prompt_2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S6_Stat_Value",
+              "displayName": "S6_Stat_Value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S6_Stat_Label",
+              "displayName": "S6_Stat_Label",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S6_Status",
+              "displayName": "S6_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S6_Task_ID",
+              "displayName": "S6_Task_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S7_Role",
+              "displayName": "S7_Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S7_Voiceover",
+              "displayName": "S7_Voiceover",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S7_Prompt_1",
+              "displayName": "S7_Prompt_1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S7_Prompt_2",
+              "displayName": "S7_Prompt_2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S7_Stat_Value",
+              "displayName": "S7_Stat_Value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S7_Stat_Label",
+              "displayName": "S7_Stat_Label",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S7_Status",
+              "displayName": "S7_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S7_Task_ID",
+              "displayName": "S7_Task_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S8_Role",
+              "displayName": "S8_Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S8_Voiceover",
+              "displayName": "S8_Voiceover",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S8_Prompt_1",
+              "displayName": "S8_Prompt_1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S8_Prompt_2",
+              "displayName": "S8_Prompt_2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S8_Stat_Value",
+              "displayName": "S8_Stat_Value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S8_Stat_Label",
+              "displayName": "S8_Stat_Label",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S8_Status",
+              "displayName": "S8_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "S8_Task_ID",
+              "displayName": "S8_Task_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "locationDefine": {
+            "values": {
+              "headerRow": 4,
+              "firstDataRow": 5
+            }
+          }
+        }
+      },
+      "id": "46969532-e818-405e-a84a-dc33924ad817",
+      "name": "Đánh dấu đang render [RADAR]",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        -2080,
+        1824
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "THAY_CREDENTIAL_ID",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// ===== Hàm dùng chung: mọi giá trị lấy từ node \"Cấu hình [RADAR]\". Thiếu thì báo lỗi rõ, KHÔNG tự đoán mặc định. =====\nconst s = v => String(v == null ? '' : v).trim();\nconst cfg = $('Cấu hình [RADAR]').first().json;\nconst need = k => { const v = s(cfg[k]); if (!v) throw new Error('Thiếu cấu hình \"' + k + '\" trong node Cấu hình [RADAR]. Workflow không tự đoán giá trị.'); return v; };\nconst num = (k, min) => { const n = Number(need(k)); if (!isFinite(n) || (min != null && n < min)) throw new Error('Cấu hình \"' + k + '\" phải là số' + (min != null ? ' >= ' + min : '') + ', hiện là \"' + s(cfg[k]) + '\".'); return n; };\nconst numOpt = k => { const v = s(cfg[k]); if (!v) return 0; const n = Number(v); if (!isFinite(n) || n < 0) throw new Error('Cấu hình \"' + k + '\" phải là số >= 0 (hoặc để trống = tắt), hiện là \"' + v + '\".'); return n; };\nconst flag = k => ['1', 'true', 'yes', 'on', 'có'].includes(need(k).toLowerCase());\nconst list = k => need(k).split(',').map(x => x.trim()).filter(Boolean);\nconst listOpt = k => s(cfg[k]).split(',').map(x => x.trim()).filter(Boolean);\nconst parse = (t, fb) => { try { return t ? JSON.parse(t) : fb; } catch (e) { return fb; } };\nconst timeCfg = () => {\n  const tz = need('timezone');\n  const m = need('credit_reset_time').match(/^(\\d{1,2})(?::(\\d{2}))?$/);\n  if (!m) throw new Error('Cấu hình \"credit_reset_time\" phải dạng HH:MM, hiện là \"' + s(cfg.credit_reset_time) + '\".');\n  const resetMin = Math.min(23, Number(m[1])) * 60 + Math.min(59, Number(m[2] || 0));\n  const dayOf = ms => new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(new Date(ms));\n  return { today: dayOf(Date.now()), creditDayOf: ms => dayOf(ms - resetMin * 60000), creditDay: dayOf(Date.now() - resetMin * 60000) };\n};\n// Tên trạng thái của dòng bản tin trong sheet (đổi được trong Cấu hình)\nconst statuses = () => ({ pending: need('status_pending').toUpperCase(), retry: need('status_retry').toUpperCase(), failed: need('status_failed').toUpperCase(), processing: need('status_processing').toUpperCase(), success: need('status_success').toUpperCase() });\n\n// [RADAR] Lọc dòng theo TRẠNG THÁI rồi chọn các asset (video/ảnh) còn thiếu.\n//  - Chỉ dòng có Status nằm trong \"render_statuses\" mới được làm, theo đúng thứ tự ưu tiên trong danh sách (mặc định RETRY trước PENDING).\n//  - Status khác (FAILED, SUCCESS...) bị bỏ qua. PROCESSING còn trong hạn \"stale_minutes\" thì chặn chạy chồng; quá hạn được làm sau cùng.\n//  - Số liệu (model, giá video, ngân sách, số bản tin/ngày, ngưỡng kiểm tra...) đều đọc từ node Cấu hình.\nconst { creditDayOf, creditDay } = timeCfg();\nconst ST = statuses();\nconst rows = $('Đọc PRODUCTION_WIDE [RADAR]').all().map(i => i.json);\nconst videoDur = num('video_duration', 1);\nconst videoCost = num('video_credit', 0);\nconst daily = num('daily_credit', 0);\nconst staleMs = num('stale_minutes', 1) * 60000;\nconst testClips = numOpt('test_clips');\nconst maxBulletins = numOpt('max_bulletins_per_day');            // 0 hoặc trống = không giới hạn\nconst imagesPer = num('images_per_scene', 1);\nif (imagesPer > 2) throw new Error('images_per_scene tối đa 2 (sheet chỉ có cột S#_Prompt_1 và S#_Prompt_2).');\nconst promptMax = num('prompt_max_words', 1);\nconst voMin = num('voiceover_min_words', 0);\nconst voForbid = s(cfg.voiceover_forbidden_chars).split('').filter(Boolean);\nconst english = flag('prompt_english_only');\nconst partialFirst = flag('partial_first');\nconst order = list('render_statuses').map(x => x.toUpperCase());\nconst approvedVals = list('approved_values').map(x => x.toLowerCase());\nconst skipPrefix = listOpt('skip_id_prefixes').map(x => x.toLowerCase());\nconst PLAN = list('plan').map(x => {\n  const [role, k] = x.split(':'); const kind = s(k).toUpperCase();\n  if (!s(role) || !['V', 'I'].includes(kind)) throw new Error('Cấu hình \"plan\" sai ở \"' + x + '\" (đúng: role:V hoặc role:I).');\n  return { role: s(role).toLowerCase(), kind: kind === 'V' ? 'video' : 'image' };\n});\nconst st = r => s(r['Status']).toUpperCase();\nconst approved = r => approvedVals.includes(s(r['Approved']).toLowerCase());\nconst isEx = r => skipPrefix.some(p => s(r['Video_ID']).toLowerCase().startsWith(p));\nconst started = r => Number(s(r['Render_Start'])) || 0;\n// Chống chạy chồng\nif (rows.some(r => !isEx(r) && st(r) === ST.processing && Date.now() - started(r) < staleMs)) return [];\n// Ngân sách credit hôm nay (chỉ video tốn credit) và số bản tin đã bắt đầu hôm nay\nlet usedToday = 0; const startedToday = new Set();\nrows.forEach(r => parse(s(r['Clips_JSON']), []).forEach(c => { if (c.date === creditDay) { usedToday += Number(c.credits) || 0; startedToday.add(s(r['Video_ID'])); } }));\nconst remaining = daily - usedToday;\n// Dòng RETRY vì hết credit thì chờ sang ngày credit mới\nconst creditGated = x => /OUT_OF_CREDITS|HẾT TÍN DỤNG/.test(s(x['Error_Log']));\nconst waitingForCredit = x => st(x) === ST.retry && creditGated(x) && started(x) && creditDayOf(started(x)) >= creditDay;\nconst hasUnknown = r => parse(s(r['Clips_JSON']), []).some(c => c.status === 'UNKNOWN');\nconst partial = x => parse(s(x['Clips_JSON']), []).some(c => c.status === 'SUCCESS');\nconst VI = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;\nconst build = r => {\n  const id = s(r['Video_ID']); const scenes = [];\n  for (let i = 0; i < PLAN.length; i++) {\n    const n = i + 1, p = PLAN[i];\n    const role = s(r['S' + n + '_Role']).toLowerCase();\n    if (role && role !== p.role) return id + ': S' + n + '_Role là \"' + role + '\" nhưng \"plan\" cần \"' + p.role + '\".';\n    const vo = s(r['S' + n + '_Voiceover']);\n    if (!vo || vo.split(/\\s+/).filter(Boolean).length < voMin) return id + ': S' + n + '_Voiceover trống hoặc ngắn hơn ' + voMin + ' từ.';\n    const bad = voForbid.find(ch => vo.includes(ch));\n    if (bad) return id + ': S' + n + '_Voiceover còn ký tự \"' + bad + '\" (cấm theo voiceover_forbidden_chars).';\n    const cnt = p.kind === 'video' ? 1 : imagesPer;\n    const prompts = []; for (let k = 1; k <= cnt; k++) prompts.push(s(r['S' + n + '_Prompt_' + k]));\n    for (let k = 0; k < prompts.length; k++) {\n      const pr = prompts[k], tag = 'S' + n + '_Prompt_' + (k + 1);\n      if (!pr) return id + ': ' + tag + ' trống (scene ' + p.role + ' cần ' + cnt + ' prompt).';\n      if (english && VI.test(pr)) return id + ': ' + tag + ' có chữ tiếng Việt có dấu, prompt Flow phải bằng tiếng Anh (prompt_english_only).';\n      if (/https?:\\/\\//i.test(pr)) return id + ': ' + tag + ' chứa link.';\n      if (pr.split(/\\s+/).length > promptMax) return id + ': ' + tag + ' dài quá ' + promptMax + ' từ (prompt_max_words).';\n    }\n    const sv = s(r['S' + n + '_Stat_Value']);\n    scenes.push({ n, role: p.role, kind: p.kind, voiceover: vo, stat: sv ? { value: sv, label: s(r['S' + n + '_Stat_Label']) } : null,\n      overlay: parse(s(r['S' + n + '_Overlay']), null),\n      assets: prompts.map((pr, k) => ({ key: 'S' + n + '-' + (k + 1), n, slot: k + 1, kind: p.kind, role: p.role, prompt: pr })) });\n  }\n  return scenes;\n};\n// Ứng viên: Status nằm trong render_statuses (ưu tiên theo thứ tự danh sách); PROCESSING quá hạn xếp sau cùng; FAILED và status khác bị bỏ\nconst tierOf = x => { const i = order.indexOf(st(x)); return i >= 0 ? i : (st(x) === ST.processing ? order.length : -1); };\nconst cands = rows.filter(x => s(x['Video_ID']) && !isEx(x) && approved(x) && tierOf(x) >= 0 && !hasUnknown(x) && !waitingForCredit(x))\n  .map((x, idx) => ({ x, idx, key: tierOf(x) * 10 + ((partialFirst && partial(x)) ? 0 : 1) }))\n  .sort((a, b) => (a.key - b.key) || (a.idx - b.idx)).map(o => o.x);\nconst problems = []; let r = null, scenes = null;\nfor (const x of cands) {\n  if (maxBulletins > 0 && !startedToday.has(s(x['Video_ID'])) && startedToday.size >= maxBulletins) continue;   // đủ số bản tin hôm nay, không mở bản mới\n  const b = build(x);\n  if (typeof b === 'string') { problems.push(b); continue; }\n  r = x; scenes = b; break;\n}\nif (!r) { if (problems.length) throw new Error('Không render được: ' + problems.join(' | ')); return []; }\nconst clips = parse(s(r['Clips_JSON']), []).filter(c => c.status === 'SUCCESS' || c.status === 'UNKNOWN');\nconst okKeys = new Set(clips.filter(c => c.status === 'SUCCESS').map(c => c.key));\nconst pending = scenes.flatMap(sc => sc.assets).filter(a => !okKeys.has(a.key));\nconst chosen = []; let spend = 0; const deferred = [];\nfor (const a of pending) {\n  if (a.kind === 'video') {\n    if (spend + videoCost > remaining) { deferred.push(a.key); continue; }   // hết ngân sách: hoãn video, ảnh (miễn phí) vẫn làm tiếp\n    spend += videoCost;\n  }\n  chosen.push(a);\n  if (testClips && chosen.length >= testClips) break;\n}\nif (pending.length && !chosen.length) return [];\nreturn [{ json: {\n  video_id: s(r['Video_ID']), title: s(r['Video_Title']), voice: s(r['Default_Voice']) || s(cfg.voice),\n  narrative_angle: s(r['Narrative_Angle']), status_before: st(r), retry_count: Number(s(r['Retry_Count']) || 0),\n  scenes, clips, assets_to_render: chosen, video_duration: videoDur,\n  pending_count: pending.length, spend_est: spend, used_today: usedToday, remaining_before: remaining,\n  test_mode: testClips > 0, compose_only: pending.length === 0, truncated: deferred.length > 0, deferred_assets: deferred\n} }];\n"
+      },
+      "id": "bc3f71a5-95de-47e8-a34f-d21cc93065c1",
+      "name": "Chọn tập & cảnh [RADAR]",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2304,
+        1824
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Cấu hình [RADAR]').first().json.sheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "PRODUCTION_WIDE"
+        },
+        "options": {}
+      },
+      "id": "8d38a173-8dcc-43a1-b76b-15fa487a2c24",
+      "name": "Đọc PRODUCTION_WIDE [RADAR]",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        -2560,
+        1824
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "THAY_CREDENTIAL_ID",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "b2bd5aad-edcb-4c4b-b1fb-d1c566fe6569",
+      "name": "Gọi từ Scheduler [RADAR]",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -3056,
+        1824
+      ]
+    }
+  ],
+  "connections": {
+    "Refresh tab Flow [RADAR]": {
+      "main": [
+        [
+          {
+            "node": "Tách cảnh [RADAR]",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ghi vào HISTORY [RADAR]": {
+      "main": [
+        [
+          {
+            "node": "SSH: Dọn file tạm VPS [RADAR]",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SSH: Dọn file tạm VPS [RADAR]": {
+      "main": [
+        [
+          {
+            "node": "Telegram: Báo Hoàn Thành [RADAR]",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Final MP4 to Drive [RADAR]": {
+      "main": [
+        [
+          {
+            "node": "Ghi hoàn thành [RADAR]",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Final Video [RADAR]": {
+      "main": [
+        [
+          {
+            "node": "Upload Final MP4 to Drive [RADAR]",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compose OK? [RADAR]": {
+      "main": [
+        [
+          {
+            "node": "Download Final Video [RADAR]",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Soạn lỗi ghép [RADAR]",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Compose Result [RADAR]": {
+      "main": [
+        [
+          {
+            "node": "Compose OK? [RADAR]",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SSH: Run compose_radar.py [RADAR]": {
+      "main": [
+        [
+          {
+            "node": "Parse Compose Result [RADAR]",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Compose Payload [RADAR]": {
+      "main": [
+        [
+          {
+            "node": "SSH: Run compose_radar.py [RADAR]",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gọi WF A - Tạo clip [RADAR]": {
+      "main": [
+        [
+          {
+            "node": "Gom clip [RADAR]",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cấu hình [RADAR]": {
+      "main": [
+        [
+          {
+            "node": "Đọc PRODUCTION_WIDE [RADAR]",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ghi lỗi ghép [RADAR]": {
+      "main": [
+        [
+          {
+            "node": "Telegram: Báo Lỗi ghép [RADAR]",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Soạn lỗi ghép [RADAR]": {
+      "main": [
+        [
+          {
+            "node": "Ghi lỗi ghép [RADAR]",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ghi hoàn thành [RADAR]": {
+      "main": [
+        [
+          {
+            "node": "Ghi vào HISTORY [RADAR]",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sẵn sàng ghép? [RADAR]": {
+      "main": [
+        [
+          {
+            "node": "Build Compose Payload [RADAR]",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Báo tiến độ [RADAR]",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ghi tiến độ [RADAR]": {
+      "main": [
+        [
+          {
+            "node": "Sẵn sàng ghép? [RADAR]",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gom clip [RADAR]": {
+      "main": [
+        [
+          {
+            "node": "Ghi tiến độ [RADAR]",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tách cảnh [RADAR]": {
+      "main": [
+        [
+          {
+            "node": "Gọi WF A - Tạo clip [RADAR]",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Có cảnh cần render? [RADAR]": {
+      "main": [
+        [
+          {
+            "node": "Refresh tab Flow [RADAR]",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Gom clip [RADAR]",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Đánh dấu đang render [RADAR]": {
+      "main": [
+        [
+          {
+            "node": "Có cảnh cần render? [RADAR]",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chọn tập & cảnh [RADAR]": {
+      "main": [
+        [
+          {
+            "node": "Đánh dấu đang render [RADAR]",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Đọc PRODUCTION_WIDE [RADAR]": {
+      "main": [
+        [
+          {
+            "node": "Chọn tập & cảnh [RADAR]",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gọi từ Scheduler [RADAR]": {
+      "main": [
+        [
+          {
+            "node": "Cấu hình [RADAR]",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {}
+}

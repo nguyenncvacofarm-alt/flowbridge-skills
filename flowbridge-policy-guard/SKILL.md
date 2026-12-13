@@ -130,6 +130,7 @@ When `status` is `"FAIL"`:
 - `scripts/radar_to_production_wide.js`: n8n Code node that maps the Radar script to `PRODUCTION_WIDE`; leaves `Approved` empty when content warnings remain.
 - `scripts/radar_to_production_wide.js`: maps the Radar script to the sheet, including the two overlay columns.
 - `scripts/compose_radar.py`: VPS compositor (images, clips, TTS, subtitles, explanatory overlays).
+- `assets/n8n-radar-render.json`: the Radar render workflow (IDs and credentials replaced with placeholders).
 - `references/radar.md`: Radar scene table, number rules, JSON schema, the four system prompts (News Editor, Content Factory, Sửa bản tin, Viết prompt hình), n8n wiring, tunable constants, gotchas.
 - `references/reviewhub-workflow.md`: Flow of the whole live `reviewhub` n8n workflow (20 nodes): schedule, row filter, data check, repair-from-Sheet, `PRODUCTION_WIDE` row builder (`AUTO_APPROVE`, credits, character/voice), Sheet write columns.
 - `references/n8n-templates.md`: Complete copy-paste templates for n8n (`Node 3b v2.8` 3s Hook & Visual Proof Engine, `Master Prompt v3.2`, and `Surgical Repair v3.1`, copied verbatim from the live workflow).

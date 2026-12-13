@@ -21,6 +21,7 @@ Nguồn: Claude, chat ngày 13/12. Bản tin "Chứng khoán UP" không đọc t
 ### Sửa
 - Chữ viết tắt có trong tin gốc được giữ trong lời đọc.
 - Tiêu đề nhóm của sơ đồ không bám lời đọc thì chỉ bỏ tiêu đề.
+- Đưa workflow render đang chạy lên repo (`assets/n8n-radar-render.json`), gồm node `Refresh tab Flow [RADAR]` và ô `model_image`. Chỉ giữ nhánh Radar; ID đã thay bằng chữ giữ chỗ.
 ### Lưu ý
 - Chưa nghe giọng đọc các tên viết tắt; chưa chạy thật trên n8n.
 

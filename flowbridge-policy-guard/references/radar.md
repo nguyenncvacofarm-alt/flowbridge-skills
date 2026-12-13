@@ -244,6 +244,8 @@ Chuẩn bị dữ liệu thị trường thật -> News Editor -> LLM Chain - Co
 - Sheet `PRODUCTION_WIDE` cần 2 cột `S4_Overlay`, `S5_Overlay`.
 - Workflow render: `Chọn tập & cảnh [RADAR]` đọc cột, `Build Compose Payload [RADAR]` chuyển `overlay` cho `scripts/compose_radar.py`.
 
+**Workflow render** lưu ở `assets/n8n-radar-render.json` (chỉ nhánh `[RADAR]`, bản 13/12). Node `Refresh tab Flow [RADAR]` gọi `bridge_url/api/refresh` trước `Tách cảnh`, lỗi thì vẫn chạy tiếp. Ô `model_image` chọn model ảnh. Sau khi import phải điền lại `THAY_SHEET_ID`, `THAY_CHAT_ID`, `THAY_DRIVE_FOLDER_ID`, `THAY_ID`, chọn lại tài khoản kết nối ở từng node, và chọn lại workflow ở `Gọi WF A`.
+
 ## 9. Chỗ được phép chỉnh (đầu file `gatekeeper_radar.js`)
 - `CONFIG`: giọng (`voiceKey`, `voices.<giọng>.id/readsDigits/rate`), địa chỉ TTS và render (đổi `TTS_HOST`, `RENDER_HOST`), câu CTA cố định, giá credit một clip và hạn mức ngày.
 - `STYLE_BIBLE`: phong cách hình ảnh chung, tự ghép vào mọi prompt sau khi đã kiểm tra.
