@@ -1,5 +1,5 @@
 /**
- * NODE: Radar Gatekeeper (v1.4) - nguon chuan trong flowbridge-policy-guard (doi TTS_HOST / RENDER_HOST thanh dia chi that khi dan vao n8n) - kenh radar_tai_chinh (Radar Tai Chinh)
+ * NODE: Radar Gatekeeper (v1.6) - nguon chuan trong flowbridge-policy-guard (doi TTS_HOST / RENDER_HOST thanh dia chi that khi dan vao n8n) - kenh radar_tai_chinh (Radar Tai Chinh)
  * Thay cho node "Parse + chuan bi script TTS". Kiem tra ban tin 8 scene do LLM viet, roi:
  *   PASS  -> xuat scenes + shotList + ttsScript (nhu node Parse cu, de cac node phia sau chay y nhu cu)
  *   FAIL  -> needs_repair=true + repair_prompt (n8n: IF -> LLM Sua ban tin -> quay lai node nay)
@@ -135,6 +135,43 @@ const jaccard = (a, b) => { let i = 0; a.forEach((x) => { if (b.has(x)) i++; });
 const PRON_ACTIVE = READS_DIGITS ? PRON.filter(([re]) => re.source !== '%') : PRON;
 const tts = (t) => PRON_ACTIVE.reduce((s, [re, rep]) => s.replace(re, rep), String(t)).replace(/\s+/g, ' ').trim();
 
+// --- Kiem stat: so TRON VEN (khong khop mot phan), dung % va dung chieu tang/giam, va co trong loi doc cua scene ---
+const STAT_NUM = /\d+(?:[.,]\d+)*/g;
+function numValues(tok) {            // cac gia tri co the hieu duoc cua 1 chuoi so (kieu Viet va kieu My)
+  const out = [];
+  if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(tok)) out.push(Number(tok.replace(/,/g, '')));
+  if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(tok)) out.push(Number(tok.replace(/\./g, '').replace(',', '.')));
+  if (/^\d+([.,]\d+)?$/.test(tok)) out.push(Number(tok.replace(',', '.')));
+  return out;
+}
+const sameNum = (a, b) => numValues(a).some((x) => numValues(b).includes(x));
+const DOWN = /(giảm|mất|sụt|rớt|lao dốc|bốc hơi|thấp hơn|down|fell|fall|drop|lose|lost|declin|slid|sank|sink|tumbl|plunge|slump|shed|slip|lower|decreas)/i;
+const UP = /(tăng|thêm|vọt|cao hơn|up\b|rose|rise|gain|climb|jump|surg|rall|soar|add|higher|increas|advanc)/i;
+function statProblem(val, text, voiceover) {
+  const toks = val.match(STAT_NUM);
+  if (!toks) return 'stat.value phải chứa chữ số đúng như trong bài gốc';
+  if (voiceover !== null) {
+    const spoken = voiceover.match(STAT_NUM) || [];
+    if (!toks.every((t) => spoken.some((v) => sameNum(t, v)))) return `số trong stat "${val}" không có trong lời đọc của scene này: viết đúng số đó bằng chữ số trong voiceover, hoặc đặt stat = null`;
+  }
+  if (!text) return '';
+  const pct = /%/.test(val);
+  const sign = /^\s*[-–−]/.test(val) ? -1 : (/^\s*\+/.test(val) ? 1 : 0);
+  const found = [...text.matchAll(STAT_NUM)].filter((m) => sameNum(toks[0], m[0]));
+  if (!found.length || !toks.slice(1).every((t) => (text.match(STAT_NUM) || []).some((v) => sameNum(t, v)))) return `stat "${val}" không có trong bài gốc: dùng đúng số trong bài, hoặc đặt stat = null`;
+  const unitOk = found.filter((m) => /^\s?(%|percent|per cent|phần trăm)/i.test(text.slice(m.index + m[0].length)) === pct);
+  if (!unitOk.length) return `stat "${val}" sai đơn vị % so với bài gốc: sửa đúng đơn vị, hoặc đặt stat = null`;
+  if (sign) {
+    const ok = unitOk.some((m) => {
+      const before = text.slice(Math.max(0, m.index - 60), m.index);
+      if (sign < 0 ? /[-–−]\s?$/.test(before) : /\+\s?$/.test(before)) return true;
+      return (sign < 0 ? DOWN : UP).test(before);
+    });
+    if (!ok) return `stat "${val}" có dấu ${sign < 0 ? 'trừ' : 'cộng'} nhưng bài gốc không nói ${sign < 0 ? 'giảm' : 'tăng'} ở con số này: bỏ dấu, hoặc đặt stat = null`;
+  }
+  return '';
+}
+
 // Bai goc (de kiem tra so lieu stat co that) va tin duoc chon
 let article = '', chosen = {}, pickReason = '';
 try {
@@ -162,6 +199,7 @@ else if (!parsed) errors.push('Đầu ra không phải JSON hợp lệ (phải b
 
 let scenes = [];
 let content = {};
+const statDropped = [];
 if (parsed) {
   content = parsed;
   STYLE_BIBLE = styleFor(parsed.thayDoiNhanDinh);
@@ -231,12 +269,10 @@ if (parsed) {
       statCount++;
       const val = String(src.stat.value || '').trim();
       const label = String(src.stat.label || '').trim();
-      const toks = val.match(/\d+(?:[.,]\d+)?/g);
-      if (!val || !toks) perr.push('stat.value phải chứa chữ số đúng như trong bài gốc');
-      else if (article && !toks.every((t) => articleFlat.includes(t) || articleFlat.includes(t.replace(',', '.')) || articleFlat.includes(t.replace('.', ',')))) {
-        perr.push(`stat "${val}" không có trong bài gốc, bỏ stat hoặc dùng đúng số trong bài`);
-      } else if (countWords(label) > 4) perr.push('stat.label tối đa 4 từ');
-      else stat = { value: val, label };
+      const problem = statProblem(val, article, READS_DIGITS ? voiceover : null) || (countWords(label) > 4 ? 'stat.label tối đa 4 từ' : '');
+      if (!problem) stat = { value: val, label };
+      else if (retry < CONFIG.maxRepairs) perr.push(problem);
+      else statDropped.push(`Scene ${n}: đã bỏ số "${val}" khỏi màn hình (${problem})`);   // khong chan ca ban tin vi 1 con so phu
     }
 
     // --- visual (prompt hinh tieng Anh) ---
@@ -283,7 +319,7 @@ if (parsed) {
 // ============ KIEM DE HIEU (bang code, khong ton token) ============
 // Loi "mem": chi goi AI sua MOT lan; sua roi van con thi ghi canh bao, khong chan ban tin.
 const JARGON = ['biên lãi', 'thanh khoản', 'chi phí vốn', 'tiền gửi không kỳ hạn', 'đường bình quân', 'đường giá bình quân', 'kháng cự', 'chỉ báo', 'nhịp hồi'];
-function qualityIssues(list) {
+function qualityIssues(list, titles = '') {
   const out = [];
   if (list.length < 2) return out;
   const nums = (t) => [...String(t).matchAll(NUMRE)].map((m) => canon(m[1], m[2])).filter((c) => !/^(10|\d)$/.test(c));
@@ -295,6 +331,23 @@ function qualityIssues(list) {
   const head = (list[0].voiceover + ' ' + list[1].voiceover).toLowerCase();
   if (/dự báo|báo cáo/.test(all) && !/theo |công ty|chuyên gia|tổ chức|quỹ |cục |bộ |ngân hàng |fed/.test(head)) {
     out.push('Có dự báo hoặc báo cáo nhưng scene 1-2 chưa nói của ai (chỉ dùng nguồn có trong tin gốc)');
+  }
+  // So moi toanh o 2 scene cuoi thi nguoi nghe khong kip hieu
+  const early = new Set(nums(list.slice(0, -2).map((s) => s.voiceover).join(' ')));
+  const late = nums(list.slice(-2).map((s) => s.voiceover).join(' ')).filter((c) => !early.has(c));
+  if (late.length) out.push(`Số [${late.join(', ')}] lần đầu xuất hiện ở scene 7-8: bỏ, hoặc giới thiệu ở scene trước`);
+  // Dieu kien di kem con so (khong tinh nhom nao) phai co ca o scene 1
+  const COND = /loại (trừ |bỏ )?nhóm|không tính|nếu bỏ|bỏ nhóm|ngoại trừ|trừ nhóm/i;
+  const cond = new Set(list.slice(1).filter((s) => COND.test(s.voiceover))
+    .flatMap((s) => s.voiceover.split(/(?<=[.?])\s+/).reduce((a, x) => (COND.test(x) ? a.concat(nums(x)) : a), [])));
+  const bare = nums(list[0].voiceover).filter((c) => cond.has(c));
+  if (bare.length && !COND.test(list[0].voiceover)) out.push(`Số [${bare.join(', ')}] chỉ đúng kèm điều kiện (không tính một nhóm): nêu điều kiện đó ngay ở scene 1 và stat.label`);
+  // "re nhat", "ky luc"... chi duoc noi khi bai goc noi vay
+  if (article) {
+    const src = article.toLowerCase();
+    const claims = (all + ' ' + titles.toLowerCase()).match(/(rẻ|đắt|cao|thấp|mạnh|lớn|sâu) nhất|kỷ lục/g) || [];
+    const fake = [...new Set(claims)].filter((x) => !src.includes(x));
+    if (fake.length) out.push(`[${fake.join(', ')}] không có trong tin gốc (cả lời đọc, tiêu đề, thumbnail): bỏ hoặc nói đúng mức bài nêu`);
   }
   const seen = new Set();
   list.forEach((s) => {
@@ -312,7 +365,7 @@ function qualityIssues(list) {
   });
   return out;
 }
-const soft = qualityIssues(scenes);
+const soft = qualityIssues(scenes, `${content.tieuDeSEO || ''} ${content.tieuDeThumbnail || ''}`);
 
 // ============ 5. KET QUA ============
 const ok = errors.length === 0;
@@ -348,7 +401,7 @@ const shotList = scenes.flatMap((s) => s.shots);
 const videoClips = shotList.filter((x) => x.kind === 'video').length;
 const images = shotList.filter((x) => x.kind === 'image').length;
 const creditsNeeded = videoClips * CONFIG.creditPerVideoClip;
-const warnings = soft.slice();
+const warnings = soft.concat(statDropped);
 if (!articleOk) warnings.push('chỉ có tóm tắt RSS, không tải được bài gốc: cần duyệt tay');
 if (creditsNeeded > CONFIG.dailyCredits) warnings.push(`cần ${creditsNeeded} credit > ${CONFIG.dailyCredits} credit/ngày`);
 else if (creditsNeeded + CONFIG.creditPerVideoClip > CONFIG.dailyCredits) warnings.push(`chỉ còn ${CONFIG.dailyCredits - creditsNeeded} credit dự phòng`);
@@ -374,6 +427,7 @@ return [{
     estDurationSec: Math.round(totalSyl / (VOICE.rate || 3.4)),
     articleOk, voiceReadsDigits: READS_DIGITS,
     scriptWarnings: warnings.join(' | '),
+    reviewNeeded: soft.length > 0,   // con loi de hieu / noi qua bai goc: khong tu duyet
     needs_repair: false, parse_status: 'PASS', parse_errors: [], retry_count: retry,
     sourceTitle: chosen.title || '', sourceLink: chosen.link || '', pickReason,
     jobId, voiceId: VOICE_ID, voiceKey: CONFIG.voiceKey, ttsEndpoint: CONFIG.ttsEndpoint, renderEndpoint: CONFIG.renderEndpoint,
