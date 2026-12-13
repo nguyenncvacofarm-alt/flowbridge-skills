@@ -16,6 +16,22 @@ Nguồn: Claude, chat ngày 10/12
 
 ---
 
+## 2026-12-13 · viral-lesson-learner 1.1.0
+Nguồn: Claude, chat ngày 13/12 (chưa rõ tài khoản; phiên https://claude.ai/code/session_014FxmuscCqHMzjqYsaHmUEd). Chủ kênh chạy thử workflow tuần và báo dòng Formula có lỗi.
+### Thêm
+- Workflow viết đọc tab Formula: node mới `3d-3. Sheets: Doc Formula`, nối `3d-1` → `3d-3` → `3d-2`. `3d-2` lấy tối đa 3 khuôn hook nhãn `cong_thuc` của dòng mới nhất (không quá 21 ngày, `canh_bao_luat` trống hoặc `OK`, tự đạt 3 video 3 tác giả), thêm vào mục "tham khảo, không bắt buộc". Không lấy câu ví dụ, kịch bản mẫu, `scene_formula`. Thiếu node `3d-3` thì chạy như cũ.
+- `canh_bao_luat` bắt thêm chữ Hán/ngoại ngữ lọt vào (Qwen từng chèn "铺垫" vào `donts`) và từ gần nghĩa từ cấm (`bảo đảm`, `cam đoan`; chỉ cảnh báo, danh sách chuẩn vẫn là gatekeeper).
+- 13 phép thử mới (tổng 47).
+### Sửa
+- Node 7 (công thức tuần) bỏ video không có lời nói: video không tiếng không kiểm chứng được quy tắc về lời thoại nhưng vẫn bị tính vào "công thức" và sinh mẫu hook rỗng. Prompt thêm dòng cấm chữ Hán.
+- Node 5, 9 và L10 bỏ ký tự xuống dòng trước khi ghi Sheets (thay bằng ` | `) để hàng không bị kéo cao.
+### Lưu ý
+- Đã thử bằng dữ liệu giả; chưa chạy thật trên n8n. Dán lại code node 5, 7, 9, L10, `3d-2` và thêm `3d-3`.
+- Bản gộp "Phân tích video Tiktok" đang chạy trên n8n của chủ kênh khác bản trong repo (tên cảnh Hook/Answer thay vì HOOK/PRODUCT_INTRO, prompt thiếu luật 11-14 và 18-21 từ của policy-guard, L1 không còn `startsWith /hoc`). Nên thay bằng file trong `assets/` thay vì bản gộp đó.
+- Cần thêm tiêu đề `canh_bao_luat` vào hàng 1 tab Formula. Ghi chú trên file JSON sinh lại có UUID node mới (do `build_workflows.py` tạo ngẫu nhiên mỗi lần).
+
+---
+
 ## 2026-12-13 · flowbridge-policy-guard 3.12.0 (gatekeeper_radar 1.6)
 Nguồn: Claude, chat ngày 13/12. Rà bản thiết kế Video Bible cùng workflow v3.2 đang chạy.
 ### Sửa

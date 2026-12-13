@@ -81,6 +81,11 @@ const L6N = 'L6. Code: Tinh chi so + lay transcript', L3N = 'L3. Code: Giai ma l
   const qwen = (o) => ({ text: JSON.stringify(o) });
   r = await run('W5-parse-phan-tich.js', { input: [qwen(lesson), qwen({})], nodes: { '3. Code: Transcript + Prompt - reviewhub': [w3, w3] } });
   ok(r.length === 1 && r[0].json.key === 'video_1' && r[0].json.nguon === 'tuan' && r[0].json.trang_thai === 'moi' && !('userPrompt' in r[0].json) && r[0].json.hook_type === 'price_deal', 'W5 cot thong nhat, bo dong AI loi');
+  const w5row = r[0].json;
+  let rx = await run('W5-parse-phan-tich.js', { input: [qwen({ ...lesson, why_viral: 'dòng một\n\ndòng hai' })], nodes: { '3. Code: Transcript + Prompt - reviewhub': [{ ...w3, caption: 'cap một\ncap hai' }] } });
+  ok(rx[0].json.why_viral === 'dòng một | dòng hai' && !/[\r\n]/.test(rx[0].json.caption), 'W5 lam phang xuong dong de hang Sheets khong gian');
+  rx = await run('W7-prompt-cong-thuc.js', { input: [{ ...w5row }, { ...w5row, hasTranscript: false }, { ...w5row, hasTranscript: 'FALSE' }] });
+  ok(rx[0].json.videosAnalyzed === 1 && rx[0].json.userPrompt.includes('chữ Hán'), 'W7 bo dong khong co loi noi, prompt cam chu Han');
   r = await run('W7-prompt-cong-thuc.js', { input: [{ ...r[0].json }, { ...r[0].json, trang_thai: 'can_xem' }] });
   ok(r[0].json.videosAnalyzed === 1 && r[0].json.userPrompt.includes('ít nhất 3 tác giả'), 'W7 luat 3 video 3 tac gia, bo can_xem');
 
@@ -96,6 +101,14 @@ const L6N = 'L6. Code: Tinh chi so + lay transcript', L3N = 'L3. Code: Giai ma l
   const fOk = { top_hook_patterns: [{ template: 'Mình chấm điểm {san_pham}', example: 'Ví dụ sạch' }], cta_patterns: ['Mở giỏ hàng ở góc trái'], ideal_duration_sec: { min: 24, max: 24 }, script_template_vi: '[Hook - bốn giây] Món này {noi_dau} có thật không?' };
   r = await run('W9-parse-formula.js', { input: [{ text: JSON.stringify(fOk) }], nodes: { [W7N]: [{ videosAnalyzed: 10, avgDuration: 147 }] } });
   ok(r[0].json.canh_bao_luat === '' && r[0].json.videos_analyzed === 10, 'W9 du lieu sach -> khong canh bao, giu so video');
+
+  const w9run = async (f) => (await run('W9-parse-formula.js', { input: [{ text: JSON.stringify(f) }], nodes: { [W7N]: [{ videosAnalyzed: 4, avgDuration: 125 }] } }))[0].json;
+  let w9o = await w9run({ ...fOk, dont: ['Không铺垫 dài'] });
+  ok(w9o.canh_bao_luat.includes('chữ Hán'), 'W9 bat chu Han lot vao (ca phan donts)');
+  w9o = await w9run({ ...fOk, script_template_vi: '[Hook - bốn giây] Coi hết cái này, bảo đảm mê.' });
+  ok(w9o.canh_bao_luat.includes('gần nghĩa từ cấm "bảo đảm"'), 'W9 canh bao tu gan nghia tu cam (bao dam)');
+  w9o = await w9run({ ...fOk, script_template_vi: 'Cảnh một: câu một.\n\nCảnh hai: câu hai.' });
+  ok(!/[\r\n]/.test(w9o.script_template) && w9o.script_template.includes('câu một. | Cảnh hai') && w9o.canh_bao_luat === '', 'W9 lam phang xuong dong script_template, du lieu sach van de trong');
 
   // ---- Writer 3d-2 ----
   const today = new Date().toISOString(), old = new Date(Date.now() - 90 * 86400000).toISOString();
@@ -115,6 +128,29 @@ const L6N = 'L6. Code: Tinh chi so + lay transcript', L3N = 'L3. Code: Giai ma l
   ok(r[0].json.llm_user_prompt === 'PROMPT GOC', '3d sheet trong -> prompt khong doi');
   r = await run('3d2-gom-bai-hoc.js', { input: [{}], nodes: n3([mk('a', { trang_thai: '', quy_tac: '', replicable: 'R', scraped_at: today })]) });
   ok(r[0].json.llm_user_prompt.includes('Quy tắc: R'), '3d dong tu workflow tuan (trang_thai trong, dung replicable)');
+
+  // ---- Writer 3d-2 doc tab Formula (node 3d-3) ----
+  const F3 = '3d-3. Sheets: Doc Formula - reviewhub', day = today.slice(0, 10), oldDay = old.slice(0, 10);
+  const pats = JSON.stringify([{ template: 'KHUON A {noi_dau}', example: 'VÍ DỤ SẠCH', videos: 3, authors: 3, label: 'cong_thuc' }, { template: 'GT YEU', videos: 1, authors: 1, label: 'gia_thuyet' },
+    { template: 'Không rút được khuôn hook', videos: 3, authors: 3, label: 'cong_thuc' }]);
+  const fr = (o = {}) => ({ run_date: day, videos_analyzed: '4', hook_patterns: pats, canh_bao_luat: '', script_template: 'KICH BAN MAU', ...o });
+  const n3f = (rows, frows) => ({ ...n3(rows), [F3]: frows });
+  r = await run('3d2-gom-bai-hoc.js', { input: [{}], nodes: n3f([{}], [fr()]) });
+  o = r[0].json;
+  ok(o.llm_user_prompt.includes('KHUÔN HOOK CHUNG') && o.llm_user_prompt.includes('KHUON A {noi_dau}') && o.formula_used === day, '3d Formula: lay khuon hook cong_thuc, ghi formula_used');
+  ok(!o.llm_user_prompt.includes('VÍ DỤ SẠCH') && !o.llm_user_prompt.includes('GT YEU') && !o.llm_user_prompt.includes('KICH BAN MAU') && !o.llm_user_prompt.includes('Không rút được'), '3d Formula: khong dua vi du, gia thuyet, kich ban mau, mau rong vao prompt');
+  r = await run('3d2-gom-bai-hoc.js', { input: [{}], nodes: n3f([{}], [fr({ canh_bao_luat: 'OK' })]) });
+  ok(r[0].json.llm_user_prompt.includes('KHUON A'), '3d Formula: canh_bao_luat = OK van dung duoc');
+  r = await run('3d2-gom-bai-hoc.js', { input: [{}], nodes: n3f([{}], [fr({ canh_bao_luat: 'script_template: từ cấm "nha"' })]) });
+  ok(r[0].json.llm_user_prompt === 'PROMPT GOC', '3d Formula: dong co canh bao luat kenh -> bo qua');
+  r = await run('3d2-gom-bai-hoc.js', { input: [{}], nodes: n3f([{}], [fr({ run_date: oldDay })]) });
+  ok(r[0].json.llm_user_prompt === 'PROMPT GOC', '3d Formula: dong cu hon 21 ngay -> bo qua');
+  r = await run('3d2-gom-bai-hoc.js', { input: [{}], nodes: n3f([{}], [fr({ run_date: oldDay, hook_patterns: JSON.stringify([{ template: 'KHUON CU', videos: 3, authors: 3, label: 'cong_thuc' }]) }), fr()]) });
+  ok(r[0].json.llm_user_prompt.includes('KHUON A') && !r[0].json.llm_user_prompt.includes('KHUON CU'), '3d Formula: chon dong moi nhat');
+  r = await run('3d2-gom-bai-hoc.js', { input: [{}], nodes: n3f([{}], [{ error: 'Sheet loi' }]) });
+  ok(r[0].json.llm_user_prompt === 'PROMPT GOC', '3d Formula: tab loi/trong -> prompt khong doi');
+  r = await run('3d2-gom-bai-hoc.js', { input: [{}], nodes: n3f([mk('a'), mk('b'), mk('c')], [fr()]) });
+  ok(r[0].json.llm_user_prompt.includes('BÀI HỌC TỪ VIDEO VIRAL') && r[0].json.llm_user_prompt.includes('KHUÔN HOOK CHUNG'), '3d co ca bai hoc tu Video Analysis lan khuon tu Formula');
 
   console.log(`\n${total - fails}/${total} dat`);
   if (fails) process.exitCode = 1;

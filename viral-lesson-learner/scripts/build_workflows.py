@@ -91,13 +91,18 @@ learn = {"nodes": [
   "Gemini Chat Model": {"ai_languageModel": [[{"node": N[9], "type": "ai_languageModel", "index": 0}]]}},
  "pinData": {}, "meta": {"templateCredsSetupCompleted": True}}
 
+FORMULA_TAB = {"__rl": True, "value": "Formula", "mode": "name"}
+W1, W3F, W2D = "3d-1. Sheets: Doc Video Analysis - reviewhub", "3d-3. Sheets: Doc Formula - reviewhub", "3d-2. Code: Gom bai hoc video - reviewhub"
 writer = {"nodes": [
-  node("3d-1. Sheets: Doc Video Analysis - reviewhub", "n8n-nodes-base.googleSheets", 4,
+  node(W1, "n8n-nodes-base.googleSheets", 4,
        {"documentId": SHEET_DOC, "sheetName": SHEET_TAB, "options": {}}, [0, 0], alwaysOutputData=True, continueOnFail=True, credentials=GS_CRED,
        notes="Đọc tab Video Analysis. Lỗi hoặc tab trống thì vẫn đi tiếp, workflow viết không bị chặn."),
-  code_node("3d-2. Code: Gom bai hoc video - reviewhub", code("3d2-gom-bai-hoc.js"), [240, 0],
-            "Nối: 'IF: Dong sua lai?' nhánh KHÔNG -> 3d-1 -> 3d-2 -> 'LLM Chain - Master Prompt - reviewhub'. Bảng NGANH_KW ở đầu node là phép khớp ngành thô, chỉnh theo giá trị category_group thật của 3b."),
-], "connections": conn(("3d-1. Sheets: Doc Video Analysis - reviewhub", [["3d-2. Code: Gom bai hoc video - reviewhub"]])),
+  node(W3F, "n8n-nodes-base.googleSheets", 4,
+       {"documentId": SHEET_DOC, "sheetName": FORMULA_TAB, "options": {}}, [240, 0], alwaysOutputData=True, continueOnFail=True, credentials=GS_CRED,
+       notes="Đọc tab Formula (workflow nghiên cứu tuần ghi mỗi tuần một dòng). Lỗi hoặc tab trống thì vẫn đi tiếp. 3d-2 chỉ dùng dòng mới nhất, trong 21 ngày, không có cảnh báo luật kênh."),
+  code_node(W2D, code("3d2-gom-bai-hoc.js"), [480, 0],
+            "Nối: 'IF: Dong sua lai?' nhánh KHÔNG -> 3d-1 -> 3d-3 -> 3d-2 -> 'LLM Chain - Master Prompt - reviewhub'. Bảng NGANH_KW ở đầu node là phép khớp ngành thô, chỉnh theo giá trị category_group thật của 3b."),
+], "connections": conn((W1, [[W3F]]), (W3F, [[W2D]])),
  "pinData": {}, "meta": {"templateCredsSetupCompleted": True}}
 
 # ---------------- Workflow nghien cuu tuan (ban va) ----------------

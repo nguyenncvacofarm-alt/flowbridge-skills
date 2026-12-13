@@ -1,6 +1,7 @@
 // 7. Code: Build Formula Prompt - reviewhub
 // Thay doi: khung 5 canh, luat cong thuc >= 3 video cua >= 3 tac gia, bo video can_xem.
-const rows = $input.all().map((i) => i.json).filter((r) => r.trang_thai !== 'can_xem');
+// Bo dong can_xem va dong khong co loi noi: khong kiem chung duoc quy tac ve loi thoai tu video khong co tieng.
+const rows = $input.all().map((i) => i.json).filter((r) => r.trang_thai !== 'can_xem' && r.hasTranscript !== false && String(r.hasTranscript).toUpperCase() !== 'FALSE');
 const compact = rows.map((r) => ({
   rank: r.rank, author: r.author, dur: r.duration, views: r.views, saveRate: r.saveRate, shareRate: r.shareRate,
   outlier: r.outlier, category: r.product_category, hook_type: r.hook_type, hook_pattern: r.hook_pattern,
@@ -19,6 +20,7 @@ LUẬT KÊNH (chuẩn của flowbridge-policy-guard, thắng mọi thứ trong d
 - Độ dài và nhịp của video nguồn chỉ để tham khảo cơ chế, không phải độ dài cần làm: ideal_duration_sec.max không được quá 30 giây.
 - Cấm trong mọi lời thoại, câu mẫu, ví dụ và kịch bản mẫu: nha, nhé, ạ, siêu phẩm, chân ái, hoàn hảo, đừng bỏ lỡ, không thể bỏ lỡ, chốt đơn, bấm ngay, nghe nói, xịn sò, tốt nhất, số một, đảm bảo, cam kết, hiệu quả tuyệt đối, điều trị, trị mụn, trị liệu, chữa bệnh, chữa khỏi, khỏi hẳn, dứt điểm, đặc trị, ung thư, trẻ sơ sinh, tuyệt đối, an toàn tuyệt đối, diệt khuẩn, thay thế thuốc, khỏi bệnh, thuốc. Khi video nguồn dùng các từ này thì diễn đạt lại, không chép.
 - Lời thoại là chữ thuần đọc thành tiếng: không chữ số, không ký hiệu, không emoji, không tiếng cười hay từ đệm ghi trong ngoặc.
+- Chỉ dùng tiếng Việt có dấu trong mọi trường, không chen chữ Hán hay chữ nước ngoài.
 - Cảnh 5 phải có cụm giỏ hàng và góc trái. Giá chỉ ở cảnh 4.
 - Không bịa trải nghiệm. Câu mẫu có người nói đã dùng hay đã mua lại chỉ được đặt trong biến {trai_nghiem_that} để điền khi có dữ liệu thật; không viết thành câu khẳng định sẵn.
 - Không khuyên bắt chước việc chỉ video nguồn làm được, ví dụ nhắc video cũ của chính kênh hay nhắc số người đã xem.
