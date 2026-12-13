@@ -1,6 +1,6 @@
 ---
 name: viral-lesson-learner
-version: 1.1.0
+version: 1.1.1
 description: Tích lũy bài học từ video TikTok viral do chủ kênh tự chọn. Gửi `/hoc <link>` vào Telegram, workflow lấy số liệu và lời nói qua Apify, Gemini rút bài học, lưu vào tab Video Analysis cùng với video do workflow nghiên cứu tuần cào về; workflow viết nội dung của kênh reviewhub đọc tab này và chỉ dùng bài học nào hợp sản phẩm đang viết; đọc thêm tab Formula (khuôn hook chung do workflow nghiên cứu tuần tổng hợp). Use whenever the user mentions học từ video viral, bài học hook, /hoc, tab Video Analysis, hoặc muốn cho workflow viết nội dung học dần từ video hay.
 ---
 
@@ -41,6 +41,7 @@ Workflow viết: IF dòng sửa lại? (KHÔNG) → 3d-1 đọc Video Analysis �
 2. **Nhánh tay:** dán `assets/n8n-hoc-video-viral.json` (14 node) vào workflow chứa `M1. Telegram Trigger`. Nối `M1` → `L1`; nhánh FALSE của `L1` → `M2` như cũ. **Không tạo Telegram Trigger thứ hai trên cùng bot**, nó đè webhook của M1. Mở `L12`, chọn lại tab `Video Analysis`.
 3. **Nhánh tuần:** thay workflow nghiên cứu tuần bằng `assets/n8n-nghien-cuu-viral-tuan.json`. Mở node `4b` và `8b` chọn model Qwen thật; chọn lại tab ở các node Sheets.
 4. **Workflow viết:** dán `assets/n8n-bai-hoc-cho-viet-noi-dung.json` (3 node). Thay dây `IF: Dong sua lai?` (nhánh KHÔNG) → LLM bằng nhánh KHÔNG → `3d-1` → `3d-3` → `3d-2` → LLM. Mở `3d-1` và `3d-3`, chọn lại tab. Đã dán bản 2 node từ 1.0.x: chỉ cần dán thêm `3d-3`, nối `3d-1` → `3d-3` → `3d-2`, và dán lại code `3d-2`. Chưa có `3d-3` thì `3d-2` vẫn chạy như cũ.
+   **Bản đầy đủ:** `assets/n8n-wf-viet-reviewhub-day-du.json` là cả workflow viết reviewhub (23 node) đã gắn sẵn `3d-1` → `3d-3` → `3d-2`, import thẳng được. Đây là bản chụp từ workflow đang chạy của chủ kênh, **không** do `build_workflows.py` sinh ra; sửa code ở `scripts/n8n-code/` thì phải dán lại vào file này bằng tay.
 
 ## Chưa kiểm chứng trên n8n thật
 - Đọc redirect link rút gọn (L3): nếu lỗi, gửi link đầy đủ `tiktok.com/@tên/video/số`.
