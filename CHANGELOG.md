@@ -16,6 +16,28 @@ Nguồn: Claude, chat ngày 10/12
 
 ---
 
+## 2026-12-13 · flowbridge-policy-guard 3.12.0 (gatekeeper_radar 1.6)
+Nguồn: Claude, chat ngày 13/12. Rà bản thiết kế Video Bible cùng workflow v3.2 đang chạy.
+### Sửa
+- `stat` kiểm trọn con số, đúng đơn vị %, đúng chiều tăng giảm, và phải có trong lời đọc của scene. Trước đây "-3,2" khớp được với "13,2" trong bài.
+- Còn cảnh báo nội dung thì để trống `Approved` (thêm `scripts/radar_to_production_wide.js`).
+- Gộp bản 1.5 của PR #24 (chưa Merge).
+### Lưu ý
+- Đã thử bằng dữ liệu giả; chưa chạy thật trên n8n. Dán lại 2 node Code.
+- Kiểm chiều tăng giảm dựa trên từ đứng trước con số trong bài, không hiểu nghĩa.
+- Sẽ có nhiều bản tin phải duyệt tay hơn.
+
+---
+
+## 2026-12-09 · flowbridge-policy-guard 3.11.1 (workflow v3.2, gatekeeper_radar 1.5)
+Nguồn: Claude Code, chat 09/12. Bản chạy v3.1 (tin định giá VN-Index) gắn sai 8,9 lần, số lạ ở cảnh 7.
+### Sửa
+- Kiểm bằng code: số mới ở scene 7-8; điều kiện đi kèm số phải có ở hook; "nhất", "kỷ lục" phải có trong tin gốc.
+### Lưu ý
+- Kiểm theo mẫu chữ, không hiểu nghĩa; vẫn cần đọc lại trước khi đăng.
+
+---
+
 ## 2026-12-12 · viral-lesson-learner 1.0.1 · reviewhub-review-script 1.0.1
 Nguồn: Claude Code, chat ngày 12/12. Người dùng gửi tab `Formula` thật: 2 dòng cùng ngày 07/12, dòng mới ghi số từ 16–20 và 24–30 cho cảnh 4s và 6s (luật chuẩn là 11–14 và 18–21), có từ cấm "nha" trong kịch bản mẫu.
 ### Sửa

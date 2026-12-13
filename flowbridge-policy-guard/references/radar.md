@@ -1,6 +1,6 @@
 # Kênh `radar` (Radar Tài Chính): hồ sơ trong policy-guard
 
-Đọc file này khi viết, kiểm tra hoặc sửa bản tin Radar, hoặc khi dựng/sửa các node n8n của kênh. Script kiểm tra: `scripts/gatekeeper_radar.js` (v1.4). Workflow tham chiếu: "Radar Tài Chính - Pipeline chính (v3.1 sheet map cố định)". Giọng đọc và sổ giọng: skill `radar-voice-director`.
+Đọc file này khi viết, kiểm tra hoặc sửa bản tin Radar, hoặc khi dựng/sửa các node n8n của kênh. Script kiểm tra: `scripts/gatekeeper_radar.js` (v1.6). Workflow tham chiếu: "Radar Tài Chính - Pipeline chính (v3.2 sheet map cố định)". Giọng đọc và sổ giọng: skill `radar-voice-director`.
 
 > Nguồn chuẩn cho cấu trúc 8 scene và khoảng số tiếng của Radar là **file này và `scripts/gatekeeper_radar.js`**. `video-production-engine/channels/radar-tai-chinh.md` chép lại các số này.
 
@@ -48,8 +48,8 @@ Bản tin phải có đầu, có giữa, có cuối và người chưa đọc ti
 - **Motif** là tùy chọn, tối đa 3 shot, không dùng đồng hồ cát.
 - `Kiểm tra prompt hình` chỉ cảnh báo mềm (trong `promptWarnings`) khi dưới 4/13 shot có người. Scene nào không qua kiểm tra thì dùng prompt nháp của Content Factory và ghi vào `promptWarnings`; hãy xem trường này khi hình có vẻ lạc đề.
 
-## Kiểm dễ hiểu bằng code (v1.4, workflow v3.1)
-`qualityIssues` trong gatekeeper, không tốn token: số ở scene 1 phải quay lại; dự báo phải có nguồn; tối đa 3 số mỗi scene; thuật ngữ phải giải thích. Lỗi loại này chỉ gọi AI sửa một lần, sau đó ghi vào `scriptWarnings`, không chặn bản tin.
+## Kiểm dễ hiểu bằng code (v1.5, workflow v3.2)
+`qualityIssues` trong gatekeeper, không tốn token: số ở scene 1 phải quay lại; dự báo phải có nguồn; tối đa 3 số mỗi scene; thuật ngữ phải giải thích; không có số mới ở scene 7-8; điều kiện đi kèm con số phải có ở hook; "nhất", "kỷ lục" phải có trong tin gốc. Lỗi loại này chỉ gọi AI sửa một lần, sau đó ghi vào `scriptWarnings`, không chặn bản tin nhưng đặt `reviewNeeded` để ô `Approved` để trống (duyệt tay).
 
 ## 2. Cấu trúc 8 scene (thứ tự cố định)
 | # | role | Hình | Số tiếng mục tiêu | Số tiếng chấp nhận | Prompt hình |
@@ -88,7 +88,7 @@ Cờ `readsDigits` của từng giọng nằm trong `CONFIG.voices` (nguồn: `r
   "narrativeAngle": "question | shocking_number | paradox | warning"
 }
 ```
-`stat` chỉ tối đa 1 scene, và chữ số trong `stat.value` phải có trong bài gốc (script đối chiếu). `stat.value` giữ chữ số và dấu như bài gốc; lời đọc chỉ là chữ số kiểu Việt hoặc chữ, theo mục 3.
+`stat` chỉ tối đa 1 scene, và script đối chiếu `stat.value` (v1.6): khớp trọn con số, đúng đơn vị `%`, đúng chiều tăng giảm so với bài gốc, và có chữ số đó trong lời đọc của cùng scene. Sai thì gọi sửa; hết lượt sửa vẫn sai thì bỏ số khỏi màn hình và ghi `scriptWarnings`. `stat.value` giữ chữ số và dấu như bài gốc; lời đọc chỉ là chữ số kiểu Việt hoặc chữ, theo mục 3.
 
 ## 5. System prompt "Content Factory"
 Dán nguyên văn vào node `LLM Chain - Content Factory` (nhiệt độ 0 trong workflow hiện tại; JSON ổn định hơn). Khối `QUY TẮC BẮT BUỘC khi chọn narrativeAngle` ở cuối là luật chọn góc mở đầu, giữ nguyên từ pipeline gốc. Các góc `question`, `shocking_number`, `paradox`, `warning` là bản rút gọn cho tin tài chính của `evidence-content-engine/references/angle_matrix.md`.
@@ -146,6 +146,7 @@ QUY TẮC BẮT BUỘC khi chọn giá trị 'narrativeAngle' (field này QUYẾ
 
 Chỉ dùng thông tin CÓ THẬT trong bài đầu vào để quyết định narrativeAngle, không tự suy diễn hay bịa số liệu không có trong bài.
 - Hệ thống kiểm bằng code: số nêu ở scene 1 phải được nhắc và giải thích lại ở scene sau; có dự báo hay báo cáo thì scene 1-2 nói rõ của ai; mỗi scene tối đa 3 con số; thuật ngữ tài chính kèm ", tức ..." ở lần đầu.
+- Con số chỉ đúng kèm điều kiện (ví dụ không tính một nhóm cổ phiếu) thì luôn nói cả điều kiện, kể cả ở hook, stat.label và tiêu đề. Không nói "rẻ nhất", "kỷ lục" nếu bài không nói. Không đưa số mới ở scene 7 và 8. CPI là chỉ số giá hàng tiêu dùng. Không lặp lại tên nguồn nguyên văn ở hai scene liền nhau.
 ```
 
 ## 6. System prompt "Sửa bản tin"
@@ -221,7 +222,7 @@ Chuẩn bị dữ liệu thị trường thật -> News Editor -> LLM Chain - Co
 ```
 - Số lần sửa lấy từ `$runIndex` của node Parse: lần 0 là từ Content Factory, lần 1 và 2 là sau Repair. Quá 2 lần sửa mà vẫn lỗi thì node ném lỗi để dừng, không render video hỏng và không tốn credit.
 - Node Parse đọc bài gốc và số liệu thị trường từ node `Chuẩn bị dữ liệu thị trường thật` (dự phòng `Trích nội dung bài`) để đối chiếu số; đổi tên các node đó thì sửa trong script. Mọi tên node trong workflow có đuôi ` [RADAR]`, kể cả khi gọi bằng `$('...')` hoặc `get('...')`; thiếu đuôi thì n8n không tìm thấy node và đoạn code bọc try/catch sẽ im lặng bỏ qua dữ liệu.
-- Ô `Approved` của `PRODUCTION_WIDE` chỉ tự điền khi script PASS **và** tải được bài gốc (`articleOk`). Chỉ có tóm tắt RSS thì để duyệt tay (theo luật `INSUFFICIENT_EVIDENCE` của `evidence-content-engine`: không bịa số liệu để lấp bản tin).
+- Ô `Approved` của `PRODUCTION_WIDE` chỉ tự điền khi script PASS, tải được bài gốc (`articleOk`) **và** không còn cảnh báo nội dung (`reviewNeeded`). Node chuyển đổi ở `scripts/radar_to_production_wide.js`. Chỉ có tóm tắt RSS thì để duyệt tay (theo luật `INSUFFICIENT_EVIDENCE` của `evidence-content-engine`: không bịa số liệu để lấp bản tin).
 - Nguồn số liệu thị trường (CoinGecko, gold-api, Twelve Data) đều gọi bằng tên miền có kiểm tra chứng chỉ. Không gọi bằng IP và không bật `allowUnauthorizedCerts`.
 
 ## 9. Chỗ được phép chỉnh (đầu file `gatekeeper_radar.js`)
