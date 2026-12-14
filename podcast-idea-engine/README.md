@@ -1,5 +1,7 @@
 # podcast-idea-engine
 
+Workflow n8n đi kèm trong `assets/`: radar tự tìm tín hiệu và kế hoạch 7 ngày. Cách dùng ở `references/n8n_tin_hieu.md`.
+
 Sinh và chấm đề tài cho Podcast chữa lành (30s, 4/10/10/6).
 
 - Đầu vào: file .xlsx PRODUCTION_WIDE mới nhất (**không đưa file này vào repo**).

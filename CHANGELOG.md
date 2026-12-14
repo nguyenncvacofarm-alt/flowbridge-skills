@@ -16,6 +16,17 @@ Nguồn: Claude, chat ngày 10/12
 
 ---
 
+## 2026-12-14 · podcast-idea-engine 1.4.0
+Nguồn: Claude, chat ngày 14/12 (chưa rõ tài khoản; phiên https://claude.ai/code/session_014Fxmuv9mSQFJ9P1u7qKz2Q). Chủ kênh muốn việc tìm tín hiệu tự chạy.
+### Thêm
+- `assets/n8n-radar-tin-hieu.json`: hằng tuần đọc Google News, Gemini rút áp lực, code kiểm, ghi vào tab `TIN_HIEU`.
+- `assets/n8n-ke-hoach-7-ngay.json`: xếp đề tài 7 ngày vào tab `KE_HOACH_TUAN` (không bắt buộc), thay ý tưởng series 7 tập cùng một nỗi đau.
+### Lưu ý
+- Radar mới thử phần lọc và kiểm bằng tin giả, chưa chạy thật với Google News, Gemini hay bảng thật.
+- File trong repo đã bỏ ID bảng và tài khoản vì repo để công khai; import xong phải chọn lại.
+
+---
+
 ## 2026-12-13 · viral-lesson-learner 1.1.1
 Nguồn: Claude, chat ngày 13/12 (chưa rõ tài khoản; phiên https://claude.ai/code/session_014FxmuscCqHMzjqYsaHmUEd). Chủ kênh yêu cầu lưu cả workflow viết đã đọc được tab Formula.
 ### Thêm
