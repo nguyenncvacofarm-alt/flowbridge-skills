@@ -1,0 +1,128 @@
+{
+  "name": "[PODCAST] Ke hoach 7 ngay da dang",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                0
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "a1",
+      "name": "Chủ Nhật 8h",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://sheets.googleapis.com/v4/spreadsheets/YOUR_GOOGLE_SHEET_ID/values:batchGet?ranges=TIN_HIEU&ranges=SEEDS&ranges=CALENDAR&ranges=IDEAS&ranges=KE_HOACH_TUAN",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "options": {}
+      },
+      "id": "a2",
+      "name": "1. Đọc 5 tab",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Lập kế hoạch 7 ngày tới, mỗi ngày một đề tài khác nhau. Không gọi AI: chỉ chọn và xếp lịch.\n// ===== CHỈNH Ở ĐÂY =====\nconst CHUYEN_MUC = ['Tin nhắn chưa gửi', 'Đồ vật kể chuyện', 'Một phút ngoài đường', 'Lời người lớn ngày xưa', 'Thư người xem', 'Hỏi rồi để ngỏ'];\nconst NHOM_NHAY_CAM = ['mất việc', 'tiền', 'mất mát', 'nợ'];\nconst TOI_DA_MOI_NHOM = 2, TOI_DA_NHAY_CAM = 2, SO_Y_BEN = 2, NGAY_CON_TUOI = 21;\n// =======================\n\nconst vr = $input.first().json.valueRanges || [];\nconst [tinRaw, seedRaw, calRaw, ideaRaw, planRaw] = [0, 1, 2, 3, 4].map(i => vr[i]?.values || []);\nconst s = v => String(v ?? '').trim();\nconst low = v => s(v).toLowerCase().normalize('NFC');\n\n// Tìm hàng tiêu đề ở bất kỳ đâu (bảng có thể có vài dòng ghi chú phía trên, hoặc hai bảng trong một tab)\nfunction table(values, key) {\n  const h = values.findIndex(r => r.some(c => s(c) === key));\n  if (h < 0) return [];\n  const head = values[h].map(s);\n  const out = [];\n  for (const r of values.slice(h + 1)) {\n    const o = Object.fromEntries(head.map((k, i) => [k, s(r[i])]).filter(([k]) => k));\n    if (Object.values(o).some(Boolean)) out.push(o);\n  }\n  return out;\n}\nfunction parseDate(v) {\n  let m = s(v).match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})/);\n  if (m) return Date.UTC(+m[1], m[2] - 1, +m[3]);\n  m = s(v).match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/);\n  return m ? Date.UTC(+m[3], m[2] - 1, +m[1]) : null;\n}\nconst DAY = 86400000;\n// \"Hôm nay\" theo giờ Việt Nam\nconst vn = new Date(Date.now() + 7 * 3600000);\nconst today = Date.UTC(vn.getUTCFullYear(), vn.getUTCMonth(), vn.getUTCDate());\nconst iso = t => new Date(t).toISOString().slice(0, 10);\nconst week = Array.from({ length: 7 }, (_, i) => today + (i + 1) * DAY);\n\nconst plan = table(planRaw, 'Plan_ID');\n// Chỉ lập những ngày chưa có trong bảng (so theo Plan_ID vì Sheet có thể đổi định dạng ngày)\nconst days = week.filter(t => !plan.some(p => p.Plan_ID === `KH_${iso(t).replace(/-/g, '')}`));\n\n// Mã đã dùng: trong IDEAS hoặc kế hoạch cũ\nconst usedText = ideaRaw.concat(planRaw).map(r => r.join(' | ')).join('\\n');\nconst used = id => new RegExp(`(^|[^A-Za-z0-9])${id.replace(/[^A-Za-z0-9]/g, '')}($|[^A-Za-z0-9])`).test(usedText);\n\nconst signals = table(tinRaw, 'ID')\n  .filter(r => r.ID && ['mới', 'dùng được'].includes(low(r['Trạng thái'])) && !used(r.ID) && parseDate(r['Ngày tìm']) !== null)\n  .map(r => ({ loai: 'tin_hieu', id: r.ID, nhom: low(r['Nhóm']), ap_luc: r['Áp lực'], khoanh_khac: r['Khoảnh khắc'],\n    cau: r['Câu nói thầm'], rui_ro: r['Cờ rủi ro'], manh: Number(r['Độ mạnh (1-5)']) || 3, ngay: parseDate(r['Ngày tìm']) }));\n\nconst seeds = table(seedRaw, 'ID')\n  .filter(r => r.ID && r.ID !== 'S001' && !low(r['Ghi chú']).includes('ví dụ') && low(r['Đồng ý dùng ý tưởng']) === 'có'\n    && low(r['Trạng thái']) === 'mới' && r['Tình huống / câu hỏi (đã ẩn danh)'] && !used(r.ID))\n  .map(r => ({ loai: 'seed', id: r.ID, nhom: low(r['Nhóm']), ap_luc: r['Tình huống / câu hỏi (đã ẩn danh)'], khoanh_khac: '',\n    cau: '', rui_ro: r['Cờ rủi ro'] || '', manh: 9, ngay: null }));\n\nconst pool = seeds.concat(signals);\nconst cal = table(calRaw, 'Thứ / Thời điểm');\nconst special = table(calRaw, 'Ngày cụ thể (bạn điền)');\nconst THU = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];\n\nconst count = {};\nlet sensitiveCount = 0, taken = 0, column = Math.floor(today / (7 * DAY)) % CHUYEN_MUC.length;\nlet prevGroup = low(plan[plan.length - 1]?.Nhom);\nconst isSensitive = c => NHOM_NHAY_CAM.some(n => c.nhom.includes(n));\nconst benSlots = [2, 5].slice(0, SO_Y_BEN);\n\nreturn days.map((t, i) => {\n  const d = new Date(t);\n  const dd = String(d.getUTCDate()).padStart(2, '0'), mm = String(d.getUTCMonth() + 1).padStart(2, '0');\n  const thu = THU[d.getUTCDay()];\n  const dip = special.find(r => {\n    const v = s(r['Ngày cụ thể (bạn điền)']);\n    const m = v.match(/^(\\d{1,2})(?:\\/(\\d{1,2}))?(?:\\/\\d{4})?$/);\n    return m && m[1].padStart(2, '0') === dd && (!m[2] || m[2].padStart(2, '0') === mm);\n  });\n  const nhip = cal.find(r => r['Thứ / Thời điểm'] === thu);\n\n  let pick = null;\n  if (!benSlots.includes(i)) {\n    const ok = pool.filter(c => !c.taken\n      && (c.ngay === null || t - c.ngay <= NGAY_CON_TUOI * DAY)\n      && (!c.nhom || (c.nhom !== prevGroup && (count[c.nhom] || 0) < TOI_DA_MOI_NHOM))\n      && (!isSensitive(c) || sensitiveCount < TOI_DA_NHAY_CAM));\n    ok.sort((a, b) => (count[a.nhom] || 0) - (count[b.nhom] || 0) || b.manh - a.manh || (b.ngay || 0) - (a.ngay || 0));\n    pick = ok[0] || null;\n  }\n  if (pick) {\n    pick.taken = true; taken++;\n    if (pick.nhom) count[pick.nhom] = (count[pick.nhom] || 0) + 1;\n    if (isSensitive(pick)) sensitiveCount++;\n  }\n  prevGroup = pick?.nhom || '';\n\n  // \"Thư người xem\" chỉ dùng khi có chuyện thật đã đồng ý, không giả thư\n  let muc = CHUYEN_MUC[column++ % CHUYEN_MUC.length];\n  if (muc === 'Thư người xem' && pick?.loai !== 'seed') muc = CHUYEN_MUC[column++ % CHUYEN_MUC.length];\n\n  const ben = benSlots.includes(i);\n  const review = pick && (pick.rui_ro || isSensitive(pick) || pick.loai === 'seed');\n  return { json: {\n    Plan_ID: `KH_${iso(t).replace(/-/g, '')}`,\n    Ngay: iso(t),\n    Thu: thu,\n    Loai: pick ? pick.loai : ben ? 'bền' : 'thiếu tín hiệu',\n    Nguon_ID: pick?.id || '',\n    Nhom: pick?.nhom || '',\n    Ap_luc: pick?.ap_luc || '',\n    Khoanh_khac: pick?.khoanh_khac || '',\n    Cau_noi_tham: pick?.cau || '',\n    Chuyen_muc: muc,\n    Nhip_tuan: nhip?.['Chủ đề gợi ý'] || '',\n    Dip_dac_biet: dip?.['Chủ đề gợi ý'] || '',\n    Co_rui_ro: pick?.rui_ro || '',\n    Trang_thai: pick ? (review ? 'cần duyệt' : 'chờ dùng') : ben ? 'chờ dùng' : 'cần nghiên cứu thêm',\n  } };\n});\n"
+      },
+      "id": "a3",
+      "name": "2. Xếp lịch 7 ngày",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "KE_HOACH_TUAN",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "a4",
+      "name": "3. Ghi KE_HOACH_TUAN",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        720,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Chủ Nhật 8h": {
+      "main": [
+        [
+          {
+            "node": "1. Đọc 5 tab",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "1. Đọc 5 tab": {
+      "main": [
+        [
+          {
+            "node": "2. Xếp lịch 7 ngày",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2. Xếp lịch 7 ngày": {
+      "main": [
+        [
+          {
+            "node": "3. Ghi KE_HOACH_TUAN",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Ho_Chi_Minh"
+  }
+}
