@@ -16,6 +16,20 @@ Nguồn: Claude, chat ngày 10/12
 
 ---
 
+## 2026-12-19 · flowbridge-policy-guard 3.13.2 (gatekeeper_radar 1.9.1)
+Nguồn: Claude, chat ngày 19/12 (claude.ai, chưa rõ tài khoản). Đưa gói vá Gatekeeper Radar dựng ngày 16/12 lên repo.
+### Sửa
+- `scripts/gatekeeper_radar.js` v1.9 → v1.9.1: nhãn `narrativeAngle` / `thayDoiNhanDinh` được chuẩn hóa thay vì bắt lỗi; chép nguyên mẫu "a hoặc b hoặc c", để trống hoặc giá trị lạ thì dùng mặc định `question` / `neutral` kèm cảnh báo trong `scriptWarnings`, không gọi AI sửa, không chặn bản tin.
+- Prompt sửa đưa trọn bản trước (giới hạn `CONFIG.repairKeepChars` = 30000 ký tự) thay vì cắt ở 7000 làm JSON cụt.
+- `references/radar.md`: mẫu JSON prompt Content Factory không còn chuỗi "bullish hoặc bearish hoặc neutral"; thêm lời dặn "đúng một từ" và mục Gotchas về nhãn.
+### Thêm
+- `scripts/test_gatekeeper_radar.js`: chạy gatekeeper bằng node với dữ liệu giả (15 kiểm tra, đã chạy đạt).
+### Lưu ý
+- Bản này làm trên nền v1.9 (cố định 8 scene). Workflow v3.9 đang chạy đã có thêm: 4-8 scene, sửa theo phần đổi, bước duyệt cuối; những phần đó CHƯA có trong repo. Không dán đè file này lên node đang chạy v3.9.
+- Sau khi dán vào n8n phải giữ nguyên địa chỉ `TTS_HOST`, `RENDER_HOST` và `voiceKey` đang dùng.
+
+---
+
 ## 2026-12-16 · podcast-idea-engine 1.5.0
 Nguồn: Claude, chat ngày 16/12 (chưa rõ tài khoản; phiên https://claude.ai/code/session_014FxmurojMDcxabnkMfBA9e). Chủ kênh muốn gom các lần sửa workflow trong ngày về một chỗ để khỏi sửa lặp.
 ### Thêm
