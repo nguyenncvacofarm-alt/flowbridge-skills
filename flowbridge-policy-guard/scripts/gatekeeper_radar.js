@@ -1,11 +1,12 @@
 /**
- * NODE: Radar Gatekeeper (v1.9) - nguon chuan trong flowbridge-policy-guard (doi TTS_HOST / RENDER_HOST thanh dia chi that khi dan vao n8n) - kenh radar_tai_chinh (Radar Tai Chinh)
- * Thay cho node "Parse + chuan bi script TTS". Kiem tra ban tin 8 scene do LLM viet, roi:
+ * NODE: Radar Gatekeeper (v2.0.0 = pipeline v3.9) - nguon chuan trong flowbridge-policy-guard (doi TTS_HOST / RENDER_HOST thanh dia chi that khi dan vao n8n) - kenh radar_tai_chinh (Radar Tai Chinh)
+ * Thay cho node "Parse + chuan bi script TTS". Kiem tra ban tin 4-8 scene do LLM viet (bat buoc hook, data, mechanism, takeaway), roi:
  *   PASS  -> xuat scenes + shotList + ttsScript (nhu node Parse cu, de cac node phia sau chay y nhu cu)
- *   FAIL  -> needs_repair=true + repair_prompt (n8n: IF -> LLM Sua ban tin -> quay lai node nay)
+ *   FAIL  -> needs_repair=true + repair_prompt (n8n: IF -> LLM Sua ban tin -> quay lai node nay). Ban sua chi chua PHAN DOI, code tu ghep vao ban truoc.
  *   FAIL sau 2 lan sua -> throw Error (khong render video loi, tranh ton credit)
- * Vong lap dem so lan chay bang $runIndex (lan 0 = tu Content Factory, lan 1-2 = sau Repair).
+ * Vong lap dem so lan chay bang $runIndex (lan 0 = tu Content Factory, lan 1-2 = sau Repair; sau buoc duyet cuoi cung dung chung).
  * Giong noi do VieNeuTTS doc rieng, nen so tu moi scene theo ban tin, KHONG tinh theo do dai clip Flow.
+ * v2.0.0: dua tu workflow v3.9 dang chay (4-8 scene, ban sua theo phan doi, de cuong "BO TIN", redo hinh sau duyet); nhan narrativeAngle/thayDoiNhanDinh chuan hoa ky (tu v1.9.1).
  */
 
 // ============ CAU HINH KENH ============
@@ -55,6 +56,7 @@ const PLAN = {
   takeaway:  { kind: 'image', words: [24, 36], prompts: 2 },
 };
 const ROLES = Object.keys(PLAN);
+const REQUIRED = ['hook', 'data', 'mechanism', 'takeaway'];
 
 // Ten rieng / viet tat duoc phep giu nguyen chu trong voiceover (bang PRON ben duoi doi sang cach doc cho TTS)
 const ALLOWED_TOKENS = ['VN-Index', 'VNINDEX', 'VN30', 'HOSE', 'HNX', 'UPCoM', 'GDP', 'CPI', 'PMI', 'ETF', 'USD', 'VND', 'BTC', 'FED', 'OPEC', 'IMF', 'SJC', 'NHNN'];
@@ -81,6 +83,11 @@ const BANNED_FLOW_EN = [
 ];
 const SPEECH_EN = ['speaking', 'talking', 'saying', 'says', 'narrator', 'news anchor', 'interview', 'lip sync', 'dialogue'];
 const VI_CHARS = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
+
+// Đề cương báo tin không đủ chất liệu thì dừng, không viết
+let outline = '';
+try { outline = String($('LLM Chain - News Editor [RADAR]').first().json.text || ''); } catch (e) { /* chạy riêng lẻ */ }
+if (/^\s*\**\s*BỎ TIN/i.test(outline)) throw new Error(outline.trim().slice(0, 300));
 
 // ============ TIEN ICH ============
 const input = $input.first()?.json ?? {};
@@ -193,7 +200,30 @@ function extractJson(t) {
   try { return JSON.parse(s.slice(a, b + 1)); } catch (e) { return null; }
 }
 const errors = [];
-const parsed = rawText ? extractJson(rawText) : null;
+// Bản sửa chỉ chứa phần đã đổi: ghép vào bản trước (lấy từ node đứng trước vòng sửa), không viết lại cả bản tin
+function pickBase() {
+  let best = null;
+  ['Cần sửa bản tin? [RADAR]', 'Cần sửa lời? [RADAR]'].forEach((nm) => {
+    try { const j = $(nm).last()?.json; if (j && j.base_json && (!best || (j.base_ts || 0) > best.ts)) best = { ts: j.base_ts || 0, json: j.base_json }; } catch (e) { /* node chưa chạy */ }
+  });
+  try { return best ? JSON.parse(best.json) : null; } catch (e) { return null; }
+}
+function mergePatch(base, patch) {
+  const out = JSON.parse(JSON.stringify(base));
+  Object.keys(patch).forEach((k) => { if (k !== 'scenes' && patch[k] !== undefined && patch[k] !== null) out[k] = patch[k]; });
+  out.scenes = Array.isArray(out.scenes) ? out.scenes : [];
+  (Array.isArray(patch.scenes) ? patch.scenes : []).forEach((p) => {
+    if (!p || !p.role) return;
+    const i = out.scenes.findIndex((x) => x && x.role === p.role);
+    if (i < 0) { out.scenes.push(p); return; }
+    Object.keys(p).forEach((k) => { if (k !== 'role' && p[k] !== undefined) out.scenes[i][k] = p[k]; });
+  });
+  out.scenes.sort((a, b) => ROLES.indexOf(a.role) - ROLES.indexOf(b.role));
+  return out;
+}
+const baseObj = retry > 0 ? pickBase() : null;
+let parsed = rawText ? extractJson(rawText) : null;
+if (parsed && baseObj) parsed = mergePatch(baseObj, parsed);
 if (!rawText) errors.push('LLM không trả về nội dung (có thể lỗi API).');
 else if (!parsed) errors.push('Đầu ra không phải JSON hợp lệ (phải bắt đầu bằng { và kết thúc bằng }).');
 
@@ -236,17 +266,54 @@ let scenes = [];
 let content = {};
 const statDropped = [];
 const overlayDropped = [];
+
+// --- Truong phan loai (enum): tu chuan hoa, khong de 1 truong phu lam huy ca ban tin ---
+const metaNotes = [];
+const deburr = (t) => String(t ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, ' ').trim();
+// Chuẩn hóa nhãn (không phân biệt hoa thường, dấu): nhận khi trong chuỗi có ĐÚNG MỘT nhãn hợp lệ.
+// Chép cả mẫu "a hoặc b hoặc c", để trống hoặc giá trị lạ thì dùng mặc định và ghi vào metaNotes.
+const LABEL_ALIAS = {
+  narrativeAngle: { 'cau hoi': 'question', 'con so gay soc': 'shocking_number', 'so gay soc': 'shocking_number', 'shocking': 'shocking_number', 'nghich ly': 'paradox', 'canh bao': 'warning' },
+  thayDoiNhanDinh: { 'tang': 'bullish', 'tich cuc': 'bullish', 'lac quan': 'bullish', 'positive': 'bullish', 'giam': 'bearish', 'tieu cuc': 'bearish', 'bi quan': 'bearish', 'negative': 'bearish', 'trung lap': 'neutral', 'trung tinh': 'neutral', 'di ngang': 'neutral', 'flat': 'neutral' },
+};
+function fixEnum(obj, key, allowed, alias, fallback) {
+  const raw = obj[key];
+  const d = deburr(raw);
+  const shown = String(raw ?? '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  const has = (ph) => new RegExp(`(^| )${ph}( |$)`).test(d);
+  const found = new Set();
+  allowed.forEach((v) => { if (has(v.replace(/_/g, ' '))) found.add(v); });
+  Object.keys(LABEL_ALIAS[key] || {}).forEach((k) => { if (has(k)) found.add(LABEL_ALIAS[key][k]); });
+  if (d && found.size === 1) {
+    const v = [...found][0];
+    obj[key] = v;
+    if (v !== raw) metaNotes.push(`${key} "${shown}" đã chuẩn hóa thành "${v}"`);
+    return;
+  }
+  obj[key] = fallback;
+  metaNotes.push(`${key} không hợp lệ ("${shown}"), đã dùng mặc định "${fallback}"`);
+}
+
 if (parsed) {
   content = parsed;
+  fixEnum(parsed, 'narrativeAngle', ['question', 'shocking_number', 'paradox', 'warning'],
+    {}, 'question');
+  fixEnum(parsed, 'thayDoiNhanDinh', ['bullish', 'bearish', 'neutral'],
+    {}, 'neutral');
   STYLE_BIBLE = styleFor(parsed.thayDoiNhanDinh);
 
   // ============ 2. SCENES ============
   const arr = Array.isArray(parsed.scenes) ? parsed.scenes : [];
-  if (arr.length !== ROLES.length) errors.push(`Cần đúng ${ROLES.length} scene theo thứ tự ${ROLES.join(', ')}, hiện có ${arr.length}.`);
+  const got = arr.map((x) => String((x && x.role) || ''));
+  const present = ROLES.filter((r) => got.includes(r));
+  const lack = REQUIRED.filter((r) => !got.includes(r));
+  if (lack.length) errors.push(`Thiếu scene bắt buộc: ${lack.join(', ')}.`);
+  if (got.join() !== present.join()) errors.push(`role chỉ được thuộc ${ROLES.join(', ')}, đúng thứ tự, không lặp (đang là ${got.join(', ')}).`);
 
   let statCount = 0;
-  scenes = ROLES.map((role, i) => {
-    const n = i + 1, plan = PLAN[role], src = arr[i] || {};
+  scenes = ROLES.filter((r) => got.includes(r) || REQUIRED.includes(r)).map((role) => {
+    // id = vị trí cột S# cố định theo role, scene bỏ qua thì cột để trống
+    const n = ROLES.indexOf(role) + 1, plan = PLAN[role], src = arr[got.indexOf(role)] || {};
     const perr = [];
     if (src.role && src.role !== role) perr.push(`role phải là "${role}" (đang là "${src.role}")`);
 
@@ -344,8 +411,6 @@ if (parsed) {
   const th = countWords(parsed.tieuDeThumbnail);
   if (!th || th > 8) errors.push(`tieuDeThumbnail có ${th} từ, cần 1 đến 8 từ.`);
   if (!Array.isArray(parsed.hashtags) || !parsed.hashtags.length) errors.push('hashtags phải là mảng không rỗng.');
-  if (!['question', 'shocking_number', 'paradox', 'warning'].includes(parsed.narrativeAngle)) errors.push('narrativeAngle phải là question, shocking_number, paradox hoặc warning.');
-  if (!['bullish', 'bearish', 'neutral'].includes(parsed.thayDoiNhanDinh)) errors.push('thayDoiNhanDinh phải là bullish, bearish hoặc neutral.');
 
   // ============ 4. CHONG LAP VOI BAN TIN GAN DAY ============
   const allVo = scenes.map((s) => s.voiceover).join(' ');
@@ -433,22 +498,33 @@ if (needsRepair) {
       : 'Số liệu trong voiceover viết bằng chữ; chỉ dùng số liệu có trong bài gốc.',
     ...(soft.length && article ? ['## TIN GỐC (chỉ lấy nguồn và số liệu ở đây, không bịa)', article.slice(0, 4000)] : []),
     '## BẢN TRƯỚC (JSON)',
-    rawText ? rawText.slice(0, 7000) : '(trống)',
+    parsed ? JSON.stringify(parsed) : (baseObj ? JSON.stringify(baseObj) : (rawText.slice(0, 12000) || '(trống)')),
     '## DANH SÁCH LỖI BẮT BUỘC SỬA',
     ...errors.concat(soft).map((e) => `- ${e}`),
-    'Trả về TOÀN BỘ JSON hoàn chỉnh cùng schema, bắt đầu bằng { và kết thúc bằng }.',
+    (parsed || baseObj) ? 'CHỈ trả về PHẦN SỬA, không lặp lại scene hay trường đã đạt, theo dạng {"scenes": [{"role": "<role>", "<trường cần đổi>": "..."}], "<trường cấp trên cần đổi, nếu có>": "..."}. Mỗi scene chỉ ghi "role" và đúng các trường cần đổi (voiceover, stat, visual, overlay); hệ thống tự ghép vào bản trước. Sửa tối thiểu: thừa hoặc thiếu bao nhiêu tiếng thì chỉ bỏ hoặc thêm đúng chừng đó tiếng, giữ nguyên các câu khác. Bắt đầu bằng { và kết thúc bằng }.' : 'Trả về TOÀN BỘ JSON hoàn chỉnh cùng schema, bắt đầu bằng { và kết thúc bằng }.',
   ].join('\n');
-  return [{ json: { needs_repair: true, parse_status: 'FAIL', parse_errors: errors.concat(soft), retry_count: retry, repair_prompt: repairPrompt } }];
+  return [{ json: { needs_repair: true, parse_status: 'FAIL', parse_errors: errors.concat(soft), retry_count: retry, repair_prompt: repairPrompt, base_json: (parsed || baseObj) ? JSON.stringify(parsed || baseObj) : '', base_ts: Date.now() } }];
 }
 
+// Sau bước duyệt: chỉ scene đổi lời đọc mới phải viết lại hình, scene còn lại giữ hình đã đạt
+let keptScenes = null, redoIds = null;
+if (retry > 0) {
+  try {
+    const k = $('Kiểm tra prompt hình [RADAR]').last()?.json;
+    if (k && Array.isArray(k.scenes)) {
+      keptScenes = k.scenes;
+      redoIds = scenes.filter((s) => { const o = k.scenes.find((x) => x.id === s.id); return !o || o.voiceover !== s.voiceover; }).map((s) => s.id);
+    }
+  } catch (e) { /* chưa qua bước hình */ }
+}
 // PASS: dong goi dau ra giong node Parse cu
-scenes.push({ id: scenes.length + 1, role: 'cta', kind: 'endcard', voiceover: CONFIG.ctaText, voiceoverTts: tts(CONFIG.ctaText), syllables: READS_DIGITS ? countRead(CONFIG.ctaText) : countWords(CONFIG.ctaText), stat: null, shots: [], parseErrors: [] });
+scenes.push({ id: ROLES.length + 1, role: 'cta', kind: 'endcard', voiceover: CONFIG.ctaText, voiceoverTts: tts(CONFIG.ctaText), syllables: READS_DIGITS ? countRead(CONFIG.ctaText) : countWords(CONFIG.ctaText), stat: null, shots: [], parseErrors: [] });
 scenes.forEach((s) => delete s.parseErrors);
 const shotList = scenes.flatMap((s) => s.shots);
 const videoClips = shotList.filter((x) => x.kind === 'video').length;
 const images = shotList.filter((x) => x.kind === 'image').length;
 const creditsNeeded = videoClips * CONFIG.creditPerVideoClip;
-const warnings = soft.concat(statDropped, overlayDropped);
+const warnings = soft.concat(statDropped, overlayDropped, metaNotes);
 if (!articleOk) warnings.push('chỉ có tóm tắt RSS, không tải được bài gốc: cần duyệt tay');
 if (creditsNeeded > CONFIG.dailyCredits) warnings.push(`cần ${creditsNeeded} credit > ${CONFIG.dailyCredits} credit/ngày`);
 else if (creditsNeeded + CONFIG.creditPerVideoClip > CONFIG.dailyCredits) warnings.push(`chỉ còn ${CONFIG.dailyCredits - creditsNeeded} credit dự phòng`);
@@ -479,5 +555,6 @@ return [{
     sourceTitle: chosen.title || '', sourceLink: chosen.link || '', pickReason,
     jobId, voiceId: VOICE_ID, voiceKey: CONFIG.voiceKey, ttsEndpoint: CONFIG.ttsEndpoint, renderEndpoint: CONFIG.renderEndpoint,
     channelName: CONFIG.channelName, fps: CONFIG.fps, generatedAt: new Date().toISOString(),
+    base_json: JSON.stringify(parsed), base_ts: Date.now(), redo_ids: redoIds, redo_ts: Date.now(), kept_scenes: keptScenes,
   },
 }];

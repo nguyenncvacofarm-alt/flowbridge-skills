@@ -16,6 +16,22 @@ Nguồn: Claude, chat ngày 10/12
 
 ---
 
+## 2026-12-19 · flowbridge-policy-guard 3.14.0 (gatekeeper_radar 2.0.0)
+Nguồn: Claude, chat ngày 19/12 (claude.ai, chưa rõ tài khoản). Đối chiếu repo với workflow "Radar Tài Chính - Pipeline chính v3.9 Gemini" đang chạy; repo còn ở bản 8 scene cố định.
+### Sửa
+- `scripts/gatekeeper_radar.js` v1.9 → v2.0.0, lấy từ workflow v3.9: bản tin 4-8 scene (bắt buộc hook, data, mechanism, takeaway), sửa lỗi chỉ trả phần đổi rồi tự ghép, dừng khi đề cương là "BỎ TIN", giữ hình đã đạt khi viết lại sau bước duyệt. Nhãn `narrativeAngle` / `thayDoiNhanDinh` dùng hàm chuẩn hóa kỹ của bản vá v1.9.1 (không phân biệt dấu, nhận nhãn nằm trong câu, nhiều từ đồng nghĩa tiếng Việt).
+- `scripts/radar_to_production_wide.js`: cột `Notes` ghi lý do chưa tự duyệt (trước để trống).
+- `assets/n8n-radar-render.json`: node `Chọn tập & cảnh [RADAR]` bỏ qua scene trống. Trước đây bản tin dưới 8 scene báo lỗi `S#_Voiceover trống` và nằm mãi ở PENDING.
+- `references/radar.md`: thêm mục "Bản v3.9" nêu các điểm khác bản 8 scene.
+### Thêm
+- `scripts/test_gatekeeper_radar.js`: 19 phép thử bằng dữ liệu giả, gồm bản 4 và 7 scene.
+### Lưu ý
+- Thay thế PR #34 (v1.9.1 làm trên nền 8 scene, đã đóng).
+- Chưa đưa lên repo: bản pipeline chính (có ID Google Sheet và credential), prompt News Editor / Content Factory / Sửa bản tin / Viết prompt hình / Duyệt của v3.9 (mục 5-7 của `radar.md` vẫn là bản cũ), hạn mức credit (pipeline 50 mỗi ngày, render 150) và `cta_voiceover` của render còn trống.
+- Đã thử bằng dữ liệu giả, chưa chạy thật trên n8n. Dán lại code vào node n8n phải giữ nguyên `TTS_HOST`, `RENDER_HOST`, `voiceKey`.
+
+---
+
 ## 2026-12-16 · podcast-idea-engine 1.5.0
 Nguồn: Claude, chat ngày 16/12 (chưa rõ tài khoản; phiên https://claude.ai/code/session_014FxmurojMDcxabnkMfBA9e). Chủ kênh muốn gom các lần sửa workflow trong ngày về một chỗ để khỏi sửa lặp.
 ### Thêm
