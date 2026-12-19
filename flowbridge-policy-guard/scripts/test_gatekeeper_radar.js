@@ -10,7 +10,7 @@ const path = require('path');
 
 const file = process.argv[2] || path.join(__dirname, 'gatekeeper_radar.js');
 const code = fs.readFileSync(file, 'utf8');
-const version = (code.match(/Radar Gatekeeper \((v[\d.]+)\)/) || [])[1] || '?';
+const version = (code.match(/Radar Gatekeeper \((v[\d.]+)/) || [])[1] || '?';
 
 // ---------- du lieu gia ----------
 const ARTICLE = 'VN-Index đóng cửa ở 1.280 điểm trong phiên hôm nay, khi nhiều nhóm cổ phiếu lớn điều chỉnh nhẹ và dòng tiền luân chuyển giữa các ngành.';
@@ -49,7 +49,7 @@ function run(content, { retry = 0, raw } = {}) {
   const text = raw !== undefined ? raw : JSON.stringify(content);
   const stat = {};
   const nodeData = { json: { data: ARTICLE, chosen: { title: 'Tin thử', link: 'http://x' }, pickReason: '', articleOk: true } };
-  const $ = () => ({ first: () => nodeData });
+  const $ = () => ({ first: () => nodeData, last: () => nodeData });
   const fn = new Function('$input', '$runIndex', '$', '$getWorkflowStaticData', code);
   try {
     const out = fn({ first: () => ({ json: { output: text } }) }, retry, $, () => stat);
@@ -103,7 +103,7 @@ const check = (name, cond, detail = '') => results.push({ name, ok: !!cond, deta
   const r = run(c);
   const p = (r.out && r.out.repair_prompt) || '';
   check('7. Prompt sửa chứa trọn bản trước (không cắt ở 7000 ký tự)', r.out && r.out.needs_repair && p.includes('DAU_CUOI_BAN_TRUOC'), `độ dài prompt ${p.length}`);
-  check('7b. Prompt sửa dặn chỉ chọn MỘT giá trị nhãn', /chỉ MỘT trong question/.test(p), '');
+  check('7b. Prompt sửa yêu cầu chỉ trả PHẦN SỬA', /CHỈ trả về PHẦN SỬA/.test(p), '');
 }
 { // 8. het luot sua van sai that -> van throw (hanh vi cu giu nguyen)
   const c = baseContent(); c.scenes[1].voiceover = 'Câu ngắn. Câu hai ngắn.';
@@ -115,6 +115,17 @@ const check = (name, cond, detail = '') => results.push({ name, ok: !!cond, deta
 { // 9. dau ra khong hong
   const r = run(baseContent());
   check('9. PASS có đủ 9 scene (8 + CTA), 3 video và 10 ảnh', r.out && r.out.scenes.length === 9 && r.out.videoClips === 3 && r.out.images === 10, r.out && `${r.out.scenes && r.out.scenes.length} scene, ${r.out.videoClips} video, ${r.out.images} ảnh`);
+}
+
+{ // 10. ban tin 4-8 scene (v3.9): bat buoc hook, data, mechanism, takeaway
+  const keep = (roles) => { const c = baseContent(); c.scenes = c.scenes.filter((x) => roles.includes(x.role)); return c; };
+  const r4 = run(keep(['hook', 'data', 'mechanism', 'takeaway']));
+  check('10. Bản 4 scene (hook, data, mechanism, takeaway) → PASS', r4.out && r4.out.parse_status === 'PASS', JSON.stringify(r4).slice(0, 300));
+  check('10b. id scene giữ đúng vị trí cột (1,3,4,8,9=CTA)', r4.out && r4.out.scenes.map((x) => x.id).join() === '1,3,4,8,9', r4.out && r4.out.scenes.map((x) => x.id).join());
+  const r7 = run(keep(['hook', 'context', 'data', 'mechanism', 'explain', 'impact', 'takeaway']));
+  check('10c. Bản 7 scene (bỏ angle) → PASS', r7.out && r7.out.parse_status === 'PASS', JSON.stringify(r7).slice(0, 300));
+  const bad = run(keep(['hook', 'context', 'data', 'takeaway']));
+  check('10d. Thiếu mechanism → báo lỗi scene bắt buộc', bad.out && bad.out.needs_repair && /Thiếu scene bắt buộc: mechanism/.test(bad.out.parse_errors.join(' ')), JSON.stringify(bad).slice(0, 300));
 }
 
 const fails = results.filter((x) => !x.ok);
