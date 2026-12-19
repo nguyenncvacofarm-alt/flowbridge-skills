@@ -16,6 +16,25 @@ Nguồn: Claude, chat ngày 10/12
 
 ---
 
+## 2026-12-19 · podcast-idea-engine 1.5.1
+Nguồn: Claude, chat ngày 19/12 (claude.ai, chưa rõ tài khoản; phiên https://claude.ai/code/session_014FxmustQfHhbRmrtDA83kV). Chủ kênh chạy thật radar nhiều lần, gửi kết quả và log; các sửa dưới đây đến từ chính kết quả đó. Bản v3.7 là bản chủ kênh đã chỉnh thêm từ v3.6 của Claude.
+### Sửa
+- `assets/n8n-ke-hoach-va-tin-hieu.json` v3.2 → v3.7 (lịch sử từng bản trong `references/n8n_tin_hieu.md`):
+  - Lỗi gốc: node RSS làm mất nhóm từ khóa nên mọi ràng buộc theo nhóm hỏng; đổi sang HTTP Request và để `Gom tin` đọc RSS.
+  - Bài đã dùng cho tín hiệu cũ không còn được đưa lại cho Gemini (trước đây 4/5 ý bị loại vì dùng lại bài).
+  - Kiểm tra: bỏ "nên" khỏi giọng khuyên; tên ứng dụng không phải tên riêng; nhóm gần nhau tính chung khi đếm 2 tờ báo; bỏ bài chuyện một người và bài nước ngoài khỏi bằng chứng; chặn ngày tương lai.
+  - Thêm dòng chẩn đoán `_debug` ở node `Kiểm tra` (không ghi vào sheet) để thấy lý do loại.
+  - Kế hoạch: chỉ lấp ngày còn thiếu; nhóm nhạy cảm đồng bộ hai node; `TIN_HIEU` ghi dạng chữ; `timezone` Asia/Ho_Chi_Minh.
+  - **Bỏ ngày `bền`**: ngày không có tín hiệu ghi `thiếu tín hiệu` / `cần nghiên cứu thêm`, WF sinh prompt tự chọn như khi không có kế hoạch. Dòng `bền` đã ghi từ trước vẫn được hiểu.
+- `references/n8n_tin_hieu.md`: bảng phiên bản v3.3 → v3.7, mô tả luật mới, dòng chẩn đoán, giới hạn mới.
+### Lưu ý
+- Radar đã chạy thật nhiều lần (Google News, Gemini, bảng thật). Kế hoạch tuần mới chạy tay một lần. WF sinh prompt (v6.4, không đổi trong lần này) chưa thử với kế hoạch v3.7; cần đặt `test_date` và chạy cả workflow trước khi bật.
+- Code không bắt được trùng nghĩa giữa các tín hiệu và bài lạc đề; cần liếc `TIN_HIEU` sau mỗi lần radar chạy và đổi ý trùng sang `bỏ`.
+- `scripts/ideas.py tinhieu-check` vẫn chưa có các luật mới của radar (chữ số, giọng khuyên, tên riêng, dùng lại bài báo, sửa nhóm, bài chuyện một người, bài nước ngoài); hai nơi đang lệch.
+- File đã bỏ ID bảng, tài khoản Google Sheets và Gemini, mã phiên bản n8n vì repo công khai; import xong phải điền lại `YOUR_GOOGLE_SHEET_ID` và chọn lại tài khoản. Đã quét, không có khóa bí mật.
+
+---
+
 ## 2026-12-19 · flowbridge-policy-guard 3.15.0 (gatekeeper_radar 2.1.0)
 Nguồn: Claude, chat ngày 19/12 (claude.ai, chưa rõ tài khoản). Chủ kênh gửi hai bản workflow v3.9 khác nhau ở 7 node và nhờ gộp phần tốt của cả hai.
 ### Thêm
