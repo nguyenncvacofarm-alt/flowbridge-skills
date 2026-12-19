@@ -126,10 +126,10 @@ When `status` is `"FAIL"`:
 ## Bundled Resources
 
 - `scripts/gatekeeper.js`: Universal multi-channel n8n Code node script (`v3.7`) supporting `reviewhub`, `conam_review`, `vua_nam`, and `healing_podcast` with deterministic word counting, bilingual policy checking, outfit lock validation, and visual identity suffix locking, and a TTS symbol/emoji/parenthesis ban in dialogue.
-- `scripts/gatekeeper_radar.js`: n8n Code node (`v2.0.0`, = live pipeline v3.9) for the `radar` channel: validates the 4-8-scene financial script (per-voice digit rules, number integrity against the source article, banned investment-advice and absolute-claim phrases), builds the shot list and TTS script, and produces a patch-only repair prompt (the repair is merged back into the previous draft by code). Uses `TTS_HOST` / `RENDER_HOST` placeholders; replace them when pasting into n8n.
+- `scripts/gatekeeper_radar.js`: n8n Code node (`v2.0.0`, = live pipeline v3.9) for the `radar` channel: validates the 4-8-scene financial script (per-voice digit rules, number integrity against the source article, banned investment-advice and absolute-claim phrases), builds the shot list and TTS script, and produces a patch-only repair prompt (merged back into the previous draft by code). Uses `TTS_HOST` / `RENDER_HOST` placeholders; replace them when pasting into n8n.
+- `scripts/test_gatekeeper_radar.js`: runs `gatekeeper_radar.js` under node with fake data (no network, no AI; 19 checks incl. 4- and 7-scene bulletins): `node scripts/test_gatekeeper_radar.js`.
 - `scripts/radar_to_production_wide.js`: n8n Code node that maps the Radar script to `PRODUCTION_WIDE`; leaves `Approved` empty when content warnings remain.
 - `scripts/radar_to_production_wide.js` also writes the two overlay columns and, in `Notes`, the reason a bulletin was not auto-approved.
-- `scripts/test_gatekeeper_radar.js`: runs `gatekeeper_radar.js` under node with fake data (no network, no AI): `node scripts/test_gatekeeper_radar.js`.
 - `scripts/compose_radar.py`: VPS compositor (images, clips, TTS, subtitles, explanatory overlays).
 - `assets/n8n-radar-render.json`: the Radar render workflow (IDs and credentials replaced with placeholders).
 - `references/radar.md`: Radar scene table, number rules, JSON schema, the four system prompts (News Editor, Content Factory, Sửa bản tin, Viết prompt hình), n8n wiring, tunable constants, gotchas.

@@ -26,9 +26,21 @@ Nguồn: Claude, chat ngày 19/12 (claude.ai, chưa rõ tài khoản). Đối ch
 ### Thêm
 - `scripts/test_gatekeeper_radar.js`: 19 phép thử bằng dữ liệu giả, gồm bản 4 và 7 scene.
 ### Lưu ý
-- Thay thế PR #34 (v1.9.1 làm trên nền 8 scene, đã đóng).
+- Làm tiếp trên PR #34 (v1.9.1, đã Merge): bản này thay file gatekeeper và test của #34 bằng bản v3.9.
 - Chưa đưa lên repo: bản pipeline chính (có ID Google Sheet và credential), prompt News Editor / Content Factory / Sửa bản tin / Viết prompt hình / Duyệt của v3.9 (mục 5-7 của `radar.md` vẫn là bản cũ), hạn mức credit (pipeline 50 mỗi ngày, render 150) và `cta_voiceover` của render còn trống.
 - Đã thử bằng dữ liệu giả, chưa chạy thật trên n8n. Dán lại code vào node n8n phải giữ nguyên `TTS_HOST`, `RENDER_HOST`, `voiceKey`.
+
+## 2026-12-19 · flowbridge-policy-guard 3.13.2 (gatekeeper_radar 1.9.1)
+Nguồn: Claude, chat ngày 19/12 (claude.ai, chưa rõ tài khoản). Đưa gói vá Gatekeeper Radar dựng ngày 16/12 lên repo.
+### Sửa
+- `scripts/gatekeeper_radar.js` v1.9 → v1.9.1: nhãn `narrativeAngle` / `thayDoiNhanDinh` được chuẩn hóa thay vì bắt lỗi; chép nguyên mẫu "a hoặc b hoặc c", để trống hoặc giá trị lạ thì dùng mặc định `question` / `neutral` kèm cảnh báo trong `scriptWarnings`, không gọi AI sửa, không chặn bản tin.
+- Prompt sửa đưa trọn bản trước (giới hạn `CONFIG.repairKeepChars` = 30000 ký tự) thay vì cắt ở 7000 làm JSON cụt.
+- `references/radar.md`: mẫu JSON prompt Content Factory không còn chuỗi "bullish hoặc bearish hoặc neutral"; thêm lời dặn "đúng một từ" và mục Gotchas về nhãn.
+### Thêm
+- `scripts/test_gatekeeper_radar.js`: chạy gatekeeper bằng node với dữ liệu giả (15 kiểm tra, đã chạy đạt).
+### Lưu ý
+- Bản này làm trên nền v1.9 (cố định 8 scene). Workflow v3.9 đang chạy đã có thêm: 4-8 scene, sửa theo phần đổi, bước duyệt cuối; những phần đó CHƯA có trong repo. Không dán đè file này lên node đang chạy v3.9.
+- Sau khi dán vào n8n phải giữ nguyên địa chỉ `TTS_HOST`, `RENDER_HOST` và `voiceKey` đang dùng.
 
 ---
 
