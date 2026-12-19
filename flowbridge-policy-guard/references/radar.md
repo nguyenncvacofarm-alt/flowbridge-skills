@@ -1,6 +1,6 @@
 # Kênh `radar` (Radar Tài Chính): hồ sơ trong policy-guard
 
-Đọc file này khi viết, kiểm tra hoặc sửa bản tin Radar, hoặc khi dựng/sửa các node n8n của kênh. Script kiểm tra: `scripts/gatekeeper_radar.js` (v1.9). Workflow tham chiếu: "Radar Tài Chính - Pipeline chính (v3.2 sheet map cố định)". Giọng đọc và sổ giọng: skill `radar-voice-director`.
+Đọc file này khi viết, kiểm tra hoặc sửa bản tin Radar, hoặc khi dựng/sửa các node n8n của kênh. Script kiểm tra: `scripts/gatekeeper_radar.js` (v1.9.1). Workflow tham chiếu: "Radar Tài Chính - Pipeline chính (v3.2 sheet map cố định)". Giọng đọc và sổ giọng: skill `radar-voice-director`.
 
 > Nguồn chuẩn cho cấu trúc 8 scene và khoảng số tiếng của Radar là **file này và `scripts/gatekeeper_radar.js`**. `video-production-engine/channels/radar-tai-chinh.md` chép lại các số này.
 
@@ -103,9 +103,10 @@ Schema JSON bắt buộc: {
   ],
   "scriptTiktok": "Kịch bản ngắn bullet point", "tieuDeSEO": "Tiêu đề SEO", "tieuDeThumbnail": "Tối đa 8 từ", "moTaYoutube": "Mô tả 100-150 từ",
   "hashtags": ["#tag1", "#tag2"], "nhanDinhNgan": "Nhận định ngắn <80 từ", "yTuongTiepTheo": ["Ý 1", "Ý 2", "Ý 3"],
-  "deXuatHinhAnh": ["stock trading", "vietnam market"], "thayDoiNhanDinh": "bullish hoặc bearish hoặc neutral",
-  "narrativeAngle": "question hoặc shocking_number hoặc paradox hoặc warning"
+  "deXuatHinhAnh": ["stock trading", "vietnam market"], "thayDoiNhanDinh": "neutral",
+  "narrativeAngle": "question"
 }
+Hai trường cuối là NHÃN, mỗi trường đúng MỘT từ viết thường (giá trị trong ví dụ chỉ là minh họa): thayDoiNhanDinh là bullish, bearish hoặc neutral; narrativeAngle là question, shocking_number, paradox hoặc warning. Không ghép nhiều giá trị, không thêm giải thích.
 
 8 SCENE, ĐÚNG THỨ TỰ (role / loại hình / số tiếng đọc của voiceover; mỗi từ là một tiếng, mỗi con số bằng chữ số tính theo số tiếng khi đọc ra, ví dụ 1.280 là sáu tiếng, 1,25% là sáu tiếng, 320 là bốn tiếng; hệ thống đếm lại và báo nếu lệch). Mỗi scene là một đoạn mạch lạc gồm 2-4 câu đầy đủ:
 1. hook / VIDEO / 22-30 tiếng: ĐOẠN DẪN. Nói đủ ai làm gì, con số chính, và vì sao người nghe cần quan tâm, theo narrativeAngle. Người chưa đọc tin nghe xong câu đầu phải hiểu chuyện gì đang xảy ra. Không mở bằng câu lửng kiểu "con số này đáng chú ý".
@@ -258,4 +259,5 @@ Chuẩn bị dữ liệu thị trường thật -> News Editor -> LLM Chain - Co
 - **Whitelist trong lời đọc là cố ý:** `VN-Index`, `Fed` giữ nguyên chữ (`ALLOWED_TOKENS`), `PRON` đổi sang cách đọc cho TTS. Nghe thử giọng một lần rồi chỉnh `PRON` thay vì nới kiểm tra chữ số.
 - **Đổi giọng thì đổi cả chế độ số:** chuyển `voiceKey` sang giọng `readsDigits: false` thì gatekeeper báo lỗi chữ số và vòng sửa đổi sang viết chữ; nên đổi luôn đoạn "Số liệu trong voiceover" của prompt Content Factory cho khỏi tốn lượt sửa.
 - **Ước tính số tiếng của số lạ:** quy đổi chữ số sang số tiếng là ước tính (đúng với 1.280, 18.500, 320, 2026), có thể lệch vài tiếng với số lạ; `voice_qa.py` của `radar-voice-director` dùng cùng cách tính.
+- **Nhãn `narrativeAngle` / `thayDoiNhanDinh` (v1.9.1):** mẫu cũ ghi `"bullish hoặc bearish hoặc neutral"` khiến LLM có thể chép nguyên chuỗi; v1.9 coi đó là lỗi và, sau 2 lần sửa, dừng cả bản tin ("Bản tin không đạt sau 2 lần sửa"). Từ v1.9.1 gatekeeper chuẩn hóa nhãn (hoa/thường, dấu, tiếng Việt như "tăng", "trung lập"); nếu vẫn không xác định được thì dùng mặc định `neutral` / `question` và ghi vào `scriptWarnings`, không chặn bản tin. Prompt sửa nay đưa trọn bản trước (tối đa `CONFIG.repairKeepChars` = 30000 ký tự; v1.9 cắt ở 7000 làm JSON cụt). Chạy thử: `node scripts/test_gatekeeper_radar.js`.
 - **Repo công khai:** không ghi IP máy chủ, ID Google Sheet, khóa API vào skill; dùng `TTS_HOST`, `RENDER_HOST`.

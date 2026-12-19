@@ -1,11 +1,16 @@
 /**
- * NODE: Radar Gatekeeper (v1.9) - nguon chuan trong flowbridge-policy-guard (doi TTS_HOST / RENDER_HOST thanh dia chi that khi dan vao n8n) - kenh radar_tai_chinh (Radar Tai Chinh)
+ * NODE: Radar Gatekeeper (v1.9.1) - nguon chuan trong flowbridge-policy-guard (doi TTS_HOST / RENDER_HOST thanh dia chi that khi dan vao n8n) - kenh radar_tai_chinh (Radar Tai Chinh)
  * Thay cho node "Parse + chuan bi script TTS". Kiem tra ban tin 8 scene do LLM viet, roi:
  *   PASS  -> xuat scenes + shotList + ttsScript (nhu node Parse cu, de cac node phia sau chay y nhu cu)
  *   FAIL  -> needs_repair=true + repair_prompt (n8n: IF -> LLM Sua ban tin -> quay lai node nay)
  *   FAIL sau 2 lan sua -> throw Error (khong render video loi, tranh ton credit)
  * Vong lap dem so lan chay bang $runIndex (lan 0 = tu Content Factory, lan 1-2 = sau Repair).
  * Giong noi do VieNeuTTS doc rieng, nen so tu moi scene theo ban tin, KHONG tinh theo do dai clip Flow.
+ *
+ * v1.9.1 (sua loi "Ban tin khong dat sau 2 lan sua"):
+ *   - narrativeAngle / thayDoiNhanDinh: chuan hoa nhan (hoa thuong, dau, dau cach, tieng Viet) thay vi bat loi. LLM chep nguyen mau
+ *     "bullish hoac bearish hoac neutral" hoac tra gia tri la thi dung gia tri mac dinh + canh bao, KHONG goi AI sua va KHONG chan ban tin.
+ *   - Prompt sua khong con cat ban truoc o 7000 ky tu (cat giua chung lam JSON cut, AI sua khong thay het ban tin). Gioi han an toan: CONFIG.repairKeepChars.
  */
 
 // ============ CAU HINH KENH ============
@@ -26,6 +31,7 @@ const CONFIG = {
   creditPerVideoClip: 10,   // Veo 3.1 Lite 720p; sua theo so credit Flow hien thi
   dailyCredits: 50,
   maxRepairs: 2,
+  repairKeepChars: 30000,   // gioi han an toan khi dua ban truoc vao prompt sua (v1.9 cat o 7000 lam JSON cut)
 };
 const VOICE = CONFIG.voices[CONFIG.voiceKey] || CONFIG.voices.nam;
 const VOICE_ID = VOICE.id;
@@ -88,6 +94,35 @@ const retry = Number($runIndex) || 0;
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const hasWord = (text, kw) => new RegExp(`(^|[^\\p{L}\\p{N}])${esc(kw)}($|[^\\p{L}\\p{N}])`, 'u').test(text);
 const countWords = (s) => String(s || '').trim().split(/\s+/).filter(Boolean).length;
+
+// --- Chuan hoa nhan (v1.9.1): narrativeAngle va thayDoiNhanDinh la nhan metadata, khong dang de chan ca ban tin ---
+const deburr = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, ' ').trim();
+const LABELS = {
+  narrativeAngle: {
+    values: ['question', 'shocking_number', 'paradox', 'warning'], def: 'question',
+    alias: { 'cau hoi': 'question', 'con so gay soc': 'shocking_number', 'so gay soc': 'shocking_number', 'shocking': 'shocking_number', 'nghich ly': 'paradox', 'canh bao': 'warning' },
+  },
+  thayDoiNhanDinh: {
+    values: ['bullish', 'bearish', 'neutral'], def: 'neutral',
+    alias: { 'tang': 'bullish', 'tich cuc': 'bullish', 'lac quan': 'bullish', 'positive': 'bullish', 'giam': 'bearish', 'tieu cuc': 'bearish', 'bi quan': 'bearish', 'negative': 'bearish', 'trung lap': 'neutral', 'trung tinh': 'neutral', 'di ngang': 'neutral', 'flat': 'neutral' },
+  },
+};
+// Tra ve { value, note }. Dung khi co DUNG MOT nhan hop le trong chuoi; chep ca mau ("a hoac b hoac c"), rong hoac la thi dung mac dinh.
+function normalizeLabel(key, raw) {
+  const { values, def, alias } = LABELS[key];
+  const d = deburr(raw);
+  const shown = String(raw ?? '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  if (!d) return { value: def, note: `${key} bị trống, đã dùng mặc định "${def}"` };
+  const found = new Set();
+  const has = (phrase) => new RegExp(`(^| )${phrase}( |$)`).test(d);
+  values.forEach((v) => { if (has(v.replace(/_/g, ' '))) found.add(v); });
+  Object.keys(alias).forEach((k) => { if (has(k)) found.add(alias[k]); });
+  if (found.size === 1) {
+    const value = [...found][0];
+    return { value, note: value === raw ? '' : `${key} "${shown}" đã chuẩn hóa thành "${value}"` };
+  }
+  return { value: def, note: `${key} không hợp lệ ("${shown}"), đã dùng mặc định "${def}"` };
+}
 
 // --- So lieu dang chu so (chi giong READS_DIGITS). Dinh dang Viet: 1.280 (cham nghin), 1,25 (phay thap phan), 1,25% ---
 const NUMRE = /(?<![\p{L}\p{N}.,])(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d+))?(%)?/gu;
@@ -235,9 +270,16 @@ function buildOverlay(ov, role, voiceover) {
 let scenes = [];
 let content = {};
 const statDropped = [];
+const labelNotes = [];
 const overlayDropped = [];
 if (parsed) {
   content = parsed;
+  // v1.9.1: chuan hoa nhan truoc, de STYLE_BIBLE va dau ra luon nhan gia tri hop le
+  Object.keys(LABELS).forEach((key) => {
+    const r = normalizeLabel(key, parsed[key]);
+    parsed[key] = r.value;
+    if (r.note) labelNotes.push(r.note);
+  });
   STYLE_BIBLE = styleFor(parsed.thayDoiNhanDinh);
 
   // ============ 2. SCENES ============
@@ -344,8 +386,6 @@ if (parsed) {
   const th = countWords(parsed.tieuDeThumbnail);
   if (!th || th > 8) errors.push(`tieuDeThumbnail có ${th} từ, cần 1 đến 8 từ.`);
   if (!Array.isArray(parsed.hashtags) || !parsed.hashtags.length) errors.push('hashtags phải là mảng không rỗng.');
-  if (!['question', 'shocking_number', 'paradox', 'warning'].includes(parsed.narrativeAngle)) errors.push('narrativeAngle phải là question, shocking_number, paradox hoặc warning.');
-  if (!['bullish', 'bearish', 'neutral'].includes(parsed.thayDoiNhanDinh)) errors.push('thayDoiNhanDinh phải là bullish, bearish hoặc neutral.');
 
   // ============ 4. CHONG LAP VOI BAN TIN GAN DAY ============
   const allVo = scenes.map((s) => s.voiceover).join(' ');
@@ -433,9 +473,10 @@ if (needsRepair) {
       : 'Số liệu trong voiceover viết bằng chữ; chỉ dùng số liệu có trong bài gốc.',
     ...(soft.length && article ? ['## TIN GỐC (chỉ lấy nguồn và số liệu ở đây, không bịa)', article.slice(0, 4000)] : []),
     '## BẢN TRƯỚC (JSON)',
-    rawText ? rawText.slice(0, 7000) : '(trống)',
+    rawText ? (rawText.length > CONFIG.repairKeepChars ? `${rawText.slice(0, CONFIG.repairKeepChars)}\n[...đã cắt bớt phần sau vì quá dài]` : rawText) : '(trống)',
     '## DANH SÁCH LỖI BẮT BUỘC SỬA',
     ...errors.concat(soft).map((e) => `- ${e}`),
+    'narrativeAngle chỉ MỘT trong question, shocking_number, paradox, warning; thayDoiNhanDinh chỉ MỘT trong bullish, bearish, neutral (đúng một từ, không ghép nhiều giá trị, không giải thích).',
     'Trả về TOÀN BỘ JSON hoàn chỉnh cùng schema, bắt đầu bằng { và kết thúc bằng }.',
   ].join('\n');
   return [{ json: { needs_repair: true, parse_status: 'FAIL', parse_errors: errors.concat(soft), retry_count: retry, repair_prompt: repairPrompt } }];
@@ -448,7 +489,7 @@ const shotList = scenes.flatMap((s) => s.shots);
 const videoClips = shotList.filter((x) => x.kind === 'video').length;
 const images = shotList.filter((x) => x.kind === 'image').length;
 const creditsNeeded = videoClips * CONFIG.creditPerVideoClip;
-const warnings = soft.concat(statDropped, overlayDropped);
+const warnings = soft.concat(statDropped, overlayDropped, labelNotes);
 if (!articleOk) warnings.push('chỉ có tóm tắt RSS, không tải được bài gốc: cần duyệt tay');
 if (creditsNeeded > CONFIG.dailyCredits) warnings.push(`cần ${creditsNeeded} credit > ${CONFIG.dailyCredits} credit/ngày`);
 else if (creditsNeeded + CONFIG.creditPerVideoClip > CONFIG.dailyCredits) warnings.push(`chỉ còn ${CONFIG.dailyCredits - creditsNeeded} credit dự phòng`);
