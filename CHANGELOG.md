@@ -16,6 +16,26 @@ Nguồn: Claude, chat ngày 10/12
 
 ---
 
+## 2026-12-16 · podcast-idea-engine 1.5.0
+Nguồn: Claude, chat ngày 16/12 (chưa rõ tài khoản; phiên https://claude.ai/code/session_014FxmurojMDcxabnkMfBA9e). Chủ kênh muốn gom các lần sửa workflow trong ngày về một chỗ để khỏi sửa lặp.
+### Thêm
+- `assets/n8n-wf-sinh-prompt-podcast.json` (v6.4): workflow sinh prompt hằng ngày, đọc thêm tab `KE_HOACH_TUAN` để lấy chủ đề, chuyên mục và ghim tín hiệu của ngày; ngày `bền` không dùng tín hiệu. `prompt_version` lên `podcast-prompts 1.1`.
+- `assets/n8n-ke-hoach-va-tin-hieu.json` (v3.2): radar tìm tín hiệu và kế hoạch 7 ngày gộp một file, thay hai file 1.4.0.
+- Bảng lịch sử phiên bản trong `references/n8n_tin_hieu.md` (sinh prompt v6.1 → v6.4; kế hoạch + tín hiệu v1 → v3.2).
+### Sửa
+- Radar tự duyệt bằng code: đạt thì ghi `mới`, sai thì bỏ; nhóm lấy theo nhóm từ khóa; không dùng lại bài báo cũ; tìm việc chuyển sang nhóm `mất việc`; không ý nào đạt thì báo lỗi kèm lý do.
+- Kế hoạch: `Cờ rủi ro` không còn bắt duyệt tay (trước đây gần như mọi dòng thành `cần duyệt`); so ngày nhận cả `2026-12-17` và `17/12/2026`; ý `SEEDS` tạm chưa xếp lịch (`DUNG_SEEDS = false`).
+- WF sinh prompt: ghi chú IDEAS 5000 ký tự (trước 1800 làm mất dòng `Phản biện`); `Input [SX]` ưu tiên ý sinh hôm nay.
+### Lưu ý
+- Chưa chạy thật trên n8n: chỉ thử code bằng dữ liệu giả. Cần chạy tay từng workflow trước khi bật (xem mục "Cài đặt sau khi import").
+- `scripts/ideas.py tinhieu-check` chưa có các luật mới của radar (chữ số, giọng khuyên, tên riêng, dùng lại bài báo, sửa nhóm); hai nơi đang lệch.
+- Ý `SEEDS` chưa dùng được vì WF sinh prompt chưa đọc `SEEDS`.
+- Chỉ có tên chuyên mục "Thư người xem" bị chặn ở WF sinh prompt để khỏi viết thư giả.
+- File đã bỏ ID bảng, tài khoản, chat Telegram và địa chỉ API sách vì repo công khai; import xong phải điền lại (`YOUR_GOOGLE_SHEET_ID`, `YOUR_TELEGRAM_CHAT_ID`, `YOUR_BOOKS_API_URL`) và chọn lại tài khoản.
+- Đã quét không có khóa bí mật. Ô `api_key` trong `Cấu hình [TC]` để trống.
+
+---
+
 ## 2026-12-14 · podcast-idea-engine 1.4.0
 Nguồn: Claude, chat ngày 14/12 (chưa rõ tài khoản; phiên https://claude.ai/code/session_014Fxmuv9mSQFJ9P1u7qKz2Q). Chủ kênh muốn việc tìm tín hiệu tự chạy.
 ### Thêm
