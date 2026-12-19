@@ -1,6 +1,6 @@
 ---
 name: flowbridge-policy-guard
-version: 3.14.0
+version: 3.15.0
 description: Master policy guardrail, dynamic word-count controller, and surgical self-healing editor for AI video scripts and FlowBridge prompts across all channels (Vua Nam, Co Nam Review, Healing Podcast, TikTok Shop, Radar Tai Chinh). Use when generating, auditing, or repairing multi-scene video scripts (4s/6s/8s/10s), enforcing Google Flow and TikTok Shop compliance, preventing word-count overflow, locking per-video outfit/identity, or building n8n Gatekeeper, Hook Matrix, and Repair nodes.
 ---
 
@@ -126,7 +126,9 @@ When `status` is `"FAIL"`:
 ## Bundled Resources
 
 - `scripts/gatekeeper.js`: Universal multi-channel n8n Code node script (`v3.7`) supporting `reviewhub`, `conam_review`, `vua_nam`, and `healing_podcast` with deterministic word counting, bilingual policy checking, outfit lock validation, and visual identity suffix locking, and a TTS symbol/emoji/parenthesis ban in dialogue.
-- `scripts/gatekeeper_radar.js`: n8n Code node (`v2.0.0`, = live pipeline v3.9) for the `radar` channel: validates the 4-8-scene financial script (per-voice digit rules, number integrity against the source article, banned investment-advice and absolute-claim phrases), builds the shot list and TTS script, and produces a patch-only repair prompt (merged back into the previous draft by code). Uses `TTS_HOST` / `RENDER_HOST` placeholders; replace them when pasting into n8n.
+- `scripts/gatekeeper_radar.js`: n8n Code node (`v2.1.0`, = live pipeline v3.9 merged) for the `radar` channel: validates the 4-8-scene financial script (per-voice digit rules, number integrity against the source article, banned investment-advice and absolute-claim phrases), builds the shot list and TTS script, and produces a patch-only repair prompt (merged back into the previous draft by code). Uses `TTS_HOST` / `RENDER_HOST` placeholders; replace them when pasting into n8n.
+- `scripts/radar_chot_duyet.js`: n8n Code node `Chốt duyệt [RADAR]` (final-review decision): checks the AI reviewer's quoted fragments against the real text, adds code-side visual checks, patches only the faulty shots, allows one script fix and two visual patch rounds.
+- `scripts/test_radar_vong_sua.js`: tests the repair loop (patch-merge repair, review-driven fix, give-up after 2, 4-scene bulletin).
 - `scripts/test_gatekeeper_radar.js`: runs `gatekeeper_radar.js` under node with fake data (no network, no AI; 19 checks incl. 4- and 7-scene bulletins): `node scripts/test_gatekeeper_radar.js`.
 - `scripts/radar_to_production_wide.js`: n8n Code node that maps the Radar script to `PRODUCTION_WIDE`; leaves `Approved` empty when content warnings remain.
 - `scripts/radar_to_production_wide.js` also writes the two overlay columns and, in `Notes`, the reason a bulletin was not auto-approved.

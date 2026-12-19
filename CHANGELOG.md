@@ -16,6 +16,21 @@ Nguồn: Claude, chat ngày 10/12
 
 ---
 
+## 2026-12-19 · flowbridge-policy-guard 3.15.0 (gatekeeper_radar 2.1.0)
+Nguồn: Claude, chat ngày 19/12 (claude.ai, chưa rõ tài khoản). Chủ kênh gửi hai bản workflow v3.9 khác nhau ở 7 node và nhờ gộp phần tốt của cả hai.
+### Thêm
+- `scripts/radar_chot_duyet.js`: node `Chốt duyệt [RADAR]` của bản "vá cục bộ": bước duyệt chỉ ra đúng đoạn sai (trích nguyên văn, đoạn không có thật bị bỏ), thêm kiểm bằng code các lỗi hình hay gặp, chỉ vá đúng shot lỗi.
+- `scripts/test_radar_vong_sua.js`: 6 phép thử vòng sửa.
+### Sửa
+- `scripts/gatekeeper_radar.js` v2.0.0 → v2.1.0: giữ cách sửa "chỉ trả phần đổi rồi ghép" của bản 1; thêm cách đếm vòng của bản 2 (trừ số lần bước duyệt đã sửa lời đọc khỏi `$runIndex`); bỏ cơ chế viết lại cả scene sau duyệt (bản 2 thay bằng vá từng shot).
+- Nối hai phần: `Chốt duyệt` đưa `base_json` + `base_ts` để Parse ghép bản sửa lời đọc vào đúng bản vừa qua Gatekeeper; prompt sửa của `Chốt duyệt` yêu cầu chỉ trả phần đổi, khớp prompt node `LLM Chain - Sửa bản tin`.
+- `references/radar.md`: mục "Bản v3.9" ghi hai vòng sửa và bước duyệt mới.
+### Lưu ý
+- Node `Đề bài prompt hình`, `LLM Chain - Viết prompt hình`, `Kiểm tra prompt hình`, `LLM Chain - Duyệt bản tin` lấy nguyên từ bản 2; chưa đưa vào repo (prompt dài, nằm trong file workflow).
+- Đã thử bằng dữ liệu giả (19 + 6 phép thử), chưa chạy thật trên n8n. Nên Test step một lần chạy thật trước khi bật lịch.
+
+---
+
 ## 2026-12-19 · flowbridge-policy-guard 3.14.0 (gatekeeper_radar 2.0.0)
 Nguồn: Claude, chat ngày 19/12 (claude.ai, chưa rõ tài khoản). Đối chiếu repo với workflow "Radar Tài Chính - Pipeline chính v3.9 Gemini" đang chạy; repo còn ở bản 8 scene cố định.
 ### Sửa

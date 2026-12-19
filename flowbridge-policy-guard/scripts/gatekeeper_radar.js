@@ -1,12 +1,12 @@
 /**
- * NODE: Radar Gatekeeper (v2.0.0 = pipeline v3.9) - nguon chuan trong flowbridge-policy-guard (doi TTS_HOST / RENDER_HOST thanh dia chi that khi dan vao n8n) - kenh radar_tai_chinh (Radar Tai Chinh)
+ * NODE: Radar Gatekeeper (v2.1.0 = pipeline v3.9 gop) - nguon chuan trong flowbridge-policy-guard (doi TTS_HOST / RENDER_HOST thanh dia chi that khi dan vao n8n) - kenh radar_tai_chinh (Radar Tai Chinh)
  * Thay cho node "Parse + chuan bi script TTS". Kiem tra ban tin 4-8 scene do LLM viet (bat buoc hook, data, mechanism, takeaway), roi:
  *   PASS  -> xuat scenes + shotList + ttsScript (nhu node Parse cu, de cac node phia sau chay y nhu cu)
- *   FAIL  -> needs_repair=true + repair_prompt (n8n: IF -> LLM Sua ban tin -> quay lai node nay). Ban sua chi chua PHAN DOI, code tu ghep vao ban truoc.
+ *   FAIL  -> needs_repair=true + repair_prompt (n8n: IF -> LLM Sua ban tin -> quay lai node nay). Ban sua chi chua PHAN DOI, code tu ghep vao ban truoc (base_json).
  *   FAIL sau 2 lan sua -> throw Error (khong render video loi, tranh ton credit)
- * Vong lap dem so lan chay bang $runIndex (lan 0 = tu Content Factory, lan 1-2 = sau Repair; sau buoc duyet cuoi cung dung chung).
- * Giong noi do VieNeuTTS doc rieng, nen so tu moi scene theo ban tin, KHONG tinh theo do dai clip Flow.
- * v2.0.0: dua tu workflow v3.9 dang chay (4-8 scene, ban sua theo phan doi, de cuong "BO TIN", redo hinh sau duyet); nhan narrativeAngle/thayDoiNhanDinh chuan hoa ky (tu v1.9.1).
+ * Dem vong: retry = $runIndex tru so lan buoc duyet da sua loi doc (Chot duyet.fix_script_n). Viec ghep ban sua dung $runIndex that.
+ * Buoc duyet cuoi (Chot duyet, scripts/radar_chot_duyet.js) goi lai node nay toi da 1 lan de sua loi doc; loi hinh thi va cuc bo tung shot.
+ * v2.1.0: gop 2 ban pipeline v3.9 (sua theo phan doi + va cuc bo); nhan narrativeAngle/thayDoiNhanDinh chuan hoa ky (tu v1.9.1).
  */
 
 // ============ CAU HINH KENH ============
@@ -91,7 +91,11 @@ if (/^\s*\**\s*BỎ TIN/i.test(outline)) throw new Error(outline.trim().slice(0,
 
 // ============ TIEN ICH ============
 const input = $input.first()?.json ?? {};
-const retry = Number($runIndex) || 0;
+// v3.9: $runIndex đếm cả lần chạy lại do bước duyệt sửa lời đọc; trừ đi để retry chỉ đếm số lần Gatekeeper tự sửa
+let fixedByReview = 0;
+try { fixedByReview = Number($('Chốt duyệt [RADAR]').last().json.fix_script_n) || 0; } catch (e) { /* chưa qua bước duyệt */ }
+const retry = Math.max(0, (Number($runIndex) || 0) - fixedByReview);
+const runIdx = Number($runIndex) || 0;   // dùng để quyết định có ghép bản sửa vào bản trước hay không (retry đã trừ lần sửa của bước duyệt)
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const hasWord = (text, kw) => new RegExp(`(^|[^\\p{L}\\p{N}])${esc(kw)}($|[^\\p{L}\\p{N}])`, 'u').test(text);
 const countWords = (s) => String(s || '').trim().split(/\s+/).filter(Boolean).length;
@@ -221,7 +225,7 @@ function mergePatch(base, patch) {
   out.scenes.sort((a, b) => ROLES.indexOf(a.role) - ROLES.indexOf(b.role));
   return out;
 }
-const baseObj = retry > 0 ? pickBase() : null;
+const baseObj = runIdx > 0 ? pickBase() : null;
 let parsed = rawText ? extractJson(rawText) : null;
 if (parsed && baseObj) parsed = mergePatch(baseObj, parsed);
 if (!rawText) errors.push('LLM không trả về nội dung (có thể lỗi API).');
@@ -506,17 +510,6 @@ if (needsRepair) {
   return [{ json: { needs_repair: true, parse_status: 'FAIL', parse_errors: errors.concat(soft), retry_count: retry, repair_prompt: repairPrompt, base_json: (parsed || baseObj) ? JSON.stringify(parsed || baseObj) : '', base_ts: Date.now() } }];
 }
 
-// Sau bước duyệt: chỉ scene đổi lời đọc mới phải viết lại hình, scene còn lại giữ hình đã đạt
-let keptScenes = null, redoIds = null;
-if (retry > 0) {
-  try {
-    const k = $('Kiểm tra prompt hình [RADAR]').last()?.json;
-    if (k && Array.isArray(k.scenes)) {
-      keptScenes = k.scenes;
-      redoIds = scenes.filter((s) => { const o = k.scenes.find((x) => x.id === s.id); return !o || o.voiceover !== s.voiceover; }).map((s) => s.id);
-    }
-  } catch (e) { /* chưa qua bước hình */ }
-}
 // PASS: dong goi dau ra giong node Parse cu
 scenes.push({ id: ROLES.length + 1, role: 'cta', kind: 'endcard', voiceover: CONFIG.ctaText, voiceoverTts: tts(CONFIG.ctaText), syllables: READS_DIGITS ? countRead(CONFIG.ctaText) : countWords(CONFIG.ctaText), stat: null, shots: [], parseErrors: [] });
 scenes.forEach((s) => delete s.parseErrors);
@@ -555,6 +548,6 @@ return [{
     sourceTitle: chosen.title || '', sourceLink: chosen.link || '', pickReason,
     jobId, voiceId: VOICE_ID, voiceKey: CONFIG.voiceKey, ttsEndpoint: CONFIG.ttsEndpoint, renderEndpoint: CONFIG.renderEndpoint,
     channelName: CONFIG.channelName, fps: CONFIG.fps, generatedAt: new Date().toISOString(),
-    base_json: JSON.stringify(parsed), base_ts: Date.now(), redo_ids: redoIds, redo_ts: Date.now(), kept_scenes: keptScenes,
+    base_json: JSON.stringify(parsed), base_ts: Date.now(),
   },
 }];
