@@ -1,13 +1,15 @@
 # Kênh `radar` (Radar Tài Chính): hồ sơ trong policy-guard
 
-Đọc file này khi viết, kiểm tra hoặc sửa bản tin Radar, hoặc khi dựng/sửa các node n8n của kênh. Script kiểm tra: `scripts/gatekeeper_radar.js` (v2.0.0). Workflow tham chiếu: "Radar Tài Chính - Pipeline chính" bản v3.9. Giọng đọc và sổ giọng: skill `radar-voice-director`.
+Đọc file này khi viết, kiểm tra hoặc sửa bản tin Radar, hoặc khi dựng/sửa các node n8n của kênh. Script kiểm tra: `scripts/gatekeeper_radar.js` (v2.1.0). Workflow tham chiếu: "Radar Tài Chính - Pipeline chính" bản v3.9. Giọng đọc và sổ giọng: skill `radar-voice-director`.
 
 > Nguồn chuẩn cho cấu trúc 8 scene và khoảng số tiếng của Radar là **file này và `scripts/gatekeeper_radar.js`**. `video-production-engine/channels/radar-tai-chinh.md` chép lại các số này.
 
-## Bản v3.9 / gatekeeper 2.0.0 (đọc mục này trước, nó thắng các mục cũ bên dưới nếu lệch)
+## Bản v3.9 (gộp) / gatekeeper 2.1.0 (đọc mục này trước, nó thắng các mục cũ bên dưới nếu lệch)
 Code `gatekeeper_radar.js` và `radar_to_production_wide.js` trong repo là bản đang chạy ở pipeline v3.9. Các mục dưới đây viết cho bản 8 scene cố định (v1.x) vẫn đúng về khoảng số tiếng và luật viết, nhưng khác ở các điểm sau:
 - **4 đến 8 scene.** Luôn có `hook`, `data`, `mechanism`, `takeaway`; `context`, `explain`, `impact`, `angle` chỉ khi tin gốc có chất liệu. Thứ tự cố định, không lặp. `id` của scene = vị trí cột `S#` theo role (takeaway luôn là S8), scene bỏ qua thì cột để trống; scene CTA là scene thứ 9.
 - **News Editor chỉ lập đề cương** (dữ kiện, người cần nghe, câu hỏi của họ, thông điệp, mạch kể), không viết bài. Tin không đủ chất liệu thì trả `BỎ TIN: <lý do>` và gatekeeper dừng cả luồng.
+- **Hai vòng sửa, hai cách.** Gatekeeper tự sửa tối đa 2 lần; bước duyệt cuối sửa lời đọc tối đa 1 lần (đếm bằng `fix_script_n`, Parse trừ số này khỏi `$runIndex`) và vá hình tối đa 2 vòng (`fix_visual_n`). Lỗi hình chỉ thay đúng shot bị chê; vá hỏng thì giữ bản cũ.
+- **Bước duyệt chỉ ra đúng đoạn sai** (`doan_sai`, trích nguyên văn). Đoạn không có thật trong lời đọc hoặc prompt thì bị bỏ. Thêm kiểm bằng code: dựng họp báo/bục phát biểu mà lời lời đọc không nhắc, vẽ số bậc cụ thể khi lời đọc nói "chưa rõ", thiếu `event`. Code ở `scripts/radar_chot_duyet.js`.
 - **Sửa lỗi chỉ trả phần đổi** (`{"scenes":[{"role":...,"voiceover":...}]}`); code ghép vào bản trước (`base_json`). Prompt "Sửa bản tin" nằm trong workflow, không phải bản ở mục 6.
 - **Nhãn** `narrativeAngle` / `thayDoiNhanDinh` được chuẩn hóa (không phân biệt hoa thường, dấu; chép cả mẫu "a hoặc b hoặc c" thì dùng mặc định `question` / `neutral` và ghi `scriptWarnings`), không bao giờ làm hỏng bản tin.
 - **Bước duyệt cuối bằng AI** (`Đề bài duyệt` → `LLM Chain - Duyệt bản tin` → `Chốt duyệt`): lỗi lời đọc gọi sửa một lần; lỗi hình chỉ viết lại scene bị chê; còn lỗi thì `Approved` để trống và lý do ghi vào cột `Notes`.
