@@ -10,7 +10,7 @@ Mẫu:
 Nguồn: Claude, chat ngày 20/12 (yêu cầu của chủ kênh: đã tốn tiền gọi AI thì phải có bản tin, sửa phải sửa được)
 ### Sửa
 - Scene ảnh thiếu/thừa prompt hình: code tự bù (nhân bản từ prompt đầu) hoặc cắt, không bắt AI sửa nữa (node "Viết prompt hình" sẽ viết lại).
-- Báo lỗi số từ kèm số tiếng từng câu và khoảng cần thêm/bớt, để AI sửa trúng ngay lượt đầu.
+- Báo lỗi số từ kèm số tiếng từng câu; lệnh sửa bảo AI nhắm vào GIỮA khoảng (đúng nguyên tắc "AI nhắm số hẹp, code giữ khoảng rộng"), không đẩy về sát mép.
 - Hết 2 lượt sửa mà còn lỗi: KHÔNG throw nữa. Giao bản nháp tốt nhất, `reviewNeeded=true`, `scriptWarnings` ghi "CHƯA SỬA ĐƯỢC: ..." nên không tự duyệt/không render. Chỉ throw khi không có gì để giao (không đọc được JSON hoặc scene trống lời đọc).
 ### Lưu ý
 - Dán lại code node "Parse + chuẩn bị script TTS" vào n8n sau khi Merge (giữ nguyên địa chỉ TTS/render thật).

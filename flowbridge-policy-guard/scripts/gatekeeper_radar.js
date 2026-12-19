@@ -331,8 +331,10 @@ if (parsed) {
       const [lo, hi] = plan.words;
       const perSent = voiceover.split(/(?<=[.?!…])\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x)).map((x) => (READS_DIGITS ? countRead(x) : countWords(x)));
       const detail = ` Số tiếng từng câu: ${perSent.join(' + ')} = ${wc}.`;
-      if (wc < lo) perr.push(`Thiếu ${lo - wc} từ (hiện ${wc}, cần ${lo}-${hi}): thêm ít nhất ${lo - wc} và nhiều nhất ${hi - wc} tiếng.${detail}`);
-      if (wc > hi) perr.push(`Thừa ${wc - hi} từ (hiện ${wc}, cần ${lo}-${hi}): bỏ ít nhất ${wc - hi} và nhiều nhất ${wc - lo} tiếng.${detail}`);
+      // Nguyen tac: AI nham vao GIUA khoang (de dem lech 1-2 tieng van dat), code moi la ben giu mep khoang.
+      const mid = Math.round((lo + hi) / 2), aim = `nhắm ${mid - 1}-${mid + 1} tiếng (giữa khoảng, để đếm lệch vài tiếng vẫn đạt)`;
+      if (wc < lo) perr.push(`Thiếu ${lo - wc} từ (hiện ${wc}, cần ${lo}-${hi}): thêm cho đủ, ${aim}.${detail}`);
+      if (wc > hi) perr.push(`Thừa ${wc - hi} từ (hiện ${wc}, cần ${lo}-${hi}): bỏ bớt, ${aim}.${detail}`);
       // Ky thuat viet ban tin: cau day du chu vi, khong cau cut, khong cau qua dai, moi scene it nhat 2 cau
       const sents = voiceover.split(/(?<=[.?!…])\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x));
       const cnt = (x) => (READS_DIGITS ? countRead(x) : countWords(x));
@@ -511,7 +513,7 @@ if (needsRepair) {
     '## NHIỆM VỤ PHẪU THUẬT CỤC BỘ (SURGICAL REPAIR - KÊNH RADAR TÀI CHÍNH)',
     'Chỉ sửa đúng scene hoặc trường có tên trong danh sách lỗi. GIỮ NGUYÊN từng chữ của mọi scene và trường đã đạt chuẩn.',
     `Tin gốc: ${chosen.title || '(không rõ)'}`,
-    `Khoảng số tiếng voiceover (con số tính theo số tiếng đọc): ${ROLES.map((r) => `${r} ${PLAN[r].words[0]}-${PLAN[r].words[1]}`).join(', ')}.`,
+    `Số tiếng voiceover mục tiêu (tính theo số tiếng đọc; nhắm vào số này, không sát mép): ${ROLES.map((r) => `${r} ${Math.round((PLAN[r].words[0] + PLAN[r].words[1]) / 2)}`).join(', ')}. Hệ thống chỉ chấp nhận khoảng: ${ROLES.map((r) => `${r} ${PLAN[r].words[0]}-${PLAN[r].words[1]}`).join(', ')}.`,
     'Scene video (hook, mechanism, angle) có đúng 1 prompt hình; scene ảnh có đúng 2 prompt hình. Prompt hình bằng tiếng Anh, không có người nói, không chữ, không logo.',
     READS_DIGITS
       ? 'Số liệu trong voiceover: chữ số kiểu Việt (1.280, 1,25%) cho số không âm; số âm, năm, khoảng, ngày viết bằng chữ. Chỉ dùng số liệu có trong bài gốc, giữ nguyên số.'
