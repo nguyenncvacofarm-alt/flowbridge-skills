@@ -35,4 +35,9 @@ try{runParse(JSON.stringify({scenes:[{role:'context',voiceover:'Câu ngắn. Câ
 // S4: bản tin 4 scene
 let c4=content();c4.scenes=c4.scenes.filter(s=>['hook','data','mechanism','takeaway'].includes(s.role));
 const o4=runParse(JSON.stringify(c4),0,{});T('S4 bản 4 scene → PASS',o4.parse_status==='PASS',JSON.stringify(o4).slice(0,200));
+// S5: bước duyệt trả "[]" (không có lỗi) -> hợp lệ, không có lỗi; trả rỗng thì vẫn không hợp lệ
+{const run=(t)=>new Function('$input','$','$runIndex','$getWorkflowStaticData',chot)({first:()=>({json:{text:t}})},$c,0,()=>({}))[0].json;
+ const e1=run('[]'),e2=run('');
+ T('S5a "[]" = không có lỗi: không ghi "không hợp lệ"',!/không trả kết quả hợp lệ/.test(e1.reviewNotes||''),e1.reviewNotes);
+ T('S5b trả rỗng (lỗi API) vẫn bị coi là không hợp lệ',/không trả kết quả hợp lệ/.test(e2.reviewNotes||''),e2.reviewNotes);}
 console.log(`${ok}/${ok+bad} đạt`);process.exit(bad?1:0);

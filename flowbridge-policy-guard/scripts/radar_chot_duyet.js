@@ -8,6 +8,8 @@ const g = $('Kiểm tra prompt hình [RADAR]').last().json;
 const raw = String($input.first().json.text ?? $input.first().json.output ?? '').replace(/```json|```/gi, '').trim();
 let r = null;
 try { r = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1)); } catch (e) {}
+// Model đôi khi trả "[]" khi không thấy lỗi: coi là không có lỗi nào (rỗng hoặc lỗi API thì vẫn không hợp lệ)
+if (!r && /^\[\s*\]$/.test(raw)) r = { loi_kich_ban: [], loi_hinh: [] };
 // Không đọc được kết quả duyệt thì KHÔNG tự duyệt
 const valid = !!r && Array.isArray(r.loi_kich_ban) && Array.isArray(r.loi_hinh);
 const style = String(g.styleBible || '');
