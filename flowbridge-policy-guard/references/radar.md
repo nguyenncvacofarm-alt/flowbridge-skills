@@ -16,6 +16,19 @@ Code `gatekeeper_radar.js` và `radar_to_production_wide.js` trong repo là bả
 - **Workflow render** phải bỏ qua scene trống của bản tin dưới 8 scene (dòng sửa trong node `Chọn tập & cảnh`, đã có trong `assets/n8n-radar-render.json`).
 - Ba node LLM đang dùng model Gemini (`gemini-4-hydrogen`, `gemini-3.6-flash`) và `Chọn tin hot` dùng Qwen; ghi theo workflow, kiểm lại tên model khi Google đổi.
 
+## Lịch sử bản workflow Radar (đặt tên v3.9.N, N tăng dần, ghi trong tên workflow và ghi chú vàng trên canvas)
+| Workflow | Gatekeeper | Nội dung chính |
+|---|---|---|
+| v3.9.0 | 2.1.0 | Gộp 2 bản v3.9 (sửa theo phần đổi + vá cục bộ) |
+| v3.9.1 | 2.1.0 | Sửa bước duyệt: AI trả `[]` không còn bị coi là lỗi |
+| v3.9.2 | 2.1.0 | Chặn sớm: bài gốc quá ngắn hoặc BỎ TIN thì dừng trước khi tốn AI |
+| v3.9.3 | 2.1.0 | Chọn tin: tải thử, chỉ giữ tin đủ dài trước khi nhờ AI chọn |
+| v3.9.4 | 2.2.0 | Không vứt bản tin: tự bù prompt hình, hết lượt sửa vẫn giao bản nháp cần duyệt tay |
+| v3.9.5 | 2.2.1 | Giọng nam đọc chữ số: cấm viết "phẩy", "phần trăm" bằng chữ; lệnh sửa nhắm giữa khoảng |
+| v3.9.6 | 2.3.0 | Mọi số viết bằng chữ số (âm, khoảng, năm, ngày, S&P 500); tự thêm dấu phẩy sau cụm thời gian |
+
+Muốn biết đang chạy bản nào: xem tên workflow trong n8n và dòng đầu của code node Parse (`Radar Gatekeeper (v2.3.0 = dung cho workflow v3.9.6)`). Mỗi lần giao file workflow mới phải tăng N, ghi vào bảng này.
+
 ## Mục lục
 1. Đặc điểm kênh
 2. Cấu trúc 8 scene
