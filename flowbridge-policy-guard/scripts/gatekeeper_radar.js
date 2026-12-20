@@ -355,6 +355,15 @@ if (parsed) {
         if (unusual) {
           perr.push('Số viết dạng chưa kiểm tra giọng đọc (số âm, khoảng, năm, ngày, thập phân bằng dấu chấm, số từ nghìn trở lên thiếu dấu chấm nghìn): viết dạng đó bằng chữ, hoặc dùng đúng 1.280 và 1,25%');
         }
+        // Giong doc duoc chu so (da kiem tra 20/12/2026): so thap phan va phan tram phai viet bang chu so, khong viet "phay"/"phan tram" bang chu.
+        // Tru so am, khoang so (tu...den, khoang...) vi luat quy dinh cac dang do viet bang chu.
+        const spelled = [];
+        voiceover.split(/\s+/).forEach((w, i, a) => {
+          if (!/^(phẩy|phần)$/i.test(w) || (w.toLowerCase() === 'phần' && !/^trăm/i.test(a[i + 1] || ''))) return;
+          if (/(^|\s)(âm|từ|đến|tới|khoảng|giữa)(\s|$)/i.test(a.slice(Math.max(0, i - 8), i).join(' '))) return;
+          spelled.push(a.slice(Math.max(0, i - 4), i + 3).join(' '));
+        });
+        if (spelled.length) perr.push(`Số thập phân hoặc phần trăm đang viết bằng chữ ("${spelled[0]}"): giọng này đọc đúng chữ số, hãy viết bằng chữ số kiểu Việt (ví dụ 14,245 tấn, 1,25%, 1.280 điểm), không viết "phẩy" hay "phần trăm" bằng chữ`);
         // Toàn vẹn số liệu: mọi số trong lời đọc phải có trong bài gốc hoặc dữ liệu thị trường (trừ số đếm nhỏ 0-10)
         if (article) {
           const bad = [];

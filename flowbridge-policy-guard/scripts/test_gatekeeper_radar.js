@@ -105,6 +105,14 @@ const check = (name, cond, detail = '') => results.push({ name, ok: !!cond, deta
   check('7. Prompt sửa chứa trọn bản trước (không cắt ở 7000 ký tự)', r.out && r.out.needs_repair && p.includes('DAU_CUOI_BAN_TRUOC'), `độ dài prompt ${p.length}`);
   check('7b. Prompt sửa yêu cầu chỉ trả PHẦN SỬA', /CHỈ trả về PHẦN SỬA/.test(p), '');
 }
+{ // 9. giong doc duoc chu so: viet "phay"/"phan tram" bang chu bi bat; so am va khoang van duoc viet bang chu
+  const c = baseContent(); c.scenes[1].voiceover = c.scenes[1].voiceover.replace(/\.$/, '') + ' mười bốn phẩy hai bốn năm tấn.';
+  const r = run(c);
+  check('9. "phẩy" viết bằng chữ ở giọng đọc được chữ số → báo lỗi, yêu cầu chữ số', r.out && r.out.needs_repair && /viết bằng chữ số/.test(r.out.repair_prompt || ''), JSON.stringify(r).slice(0, 200));
+  const c2 = baseContent(); c2.scenes[1].voiceover = c2.scenes[1].voiceover.replace(/\.$/, '') + ' âm hai phẩy năm phần trăm.';
+  const r2 = run(c2);
+  check('9b. số âm viết bằng chữ không bị bắt nhầm', !(r2.out && /viết bằng chữ số/.test(r2.out.repair_prompt || '')), JSON.stringify(r2).slice(0, 200));
+}
 { // 8. het luot sua van sai that -> van throw (hanh vi cu giu nguyen)
   const c = baseContent(); c.scenes[1].voiceover = 'Câu ngắn. Câu hai ngắn.';
   const r = run(c, { retry: 2 });

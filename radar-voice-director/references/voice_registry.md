@@ -16,6 +16,9 @@ Mỗi giọng có thể khác nhau về khả năng đọc chữ số và tốc 
 | `custom_co_tai_chinh` | Chưa kiểm tra, coi như **không** | Chưa đo | Viết số bằng chữ |
 
 - Câu thử đã đọc đúng: `VN-Index tăng 1,25% lên 1.280 điểm, thanh khoản đạt 18.500 tỷ đồng, khối ngoại bán ròng 320 tỷ.` (số thập phân dấu phẩy, `%`, dấu chấm nghìn, `tỷ`, `VN-Index`).
+- **Đã kiểm tra lại 20/12/2026 (chủ kênh nghe và xác nhận chuẩn, không sai chữ nào, 14 câu):** `custom_nam_taichinh` **đọc đúng chữ số, không cần viết khác đi**, và phân biệt được dấu phẩy (thập phân) với dấu chấm (ngăn nghìn), kể cả cặp `14,245` (mười bốn phẩy hai trăm bốn mươi lăm) và `14.245` (mười bốn nghìn hai trăm bốn mươi lăm). Kịch bản thử:
+  `Lãi suất tăng lên 1,25% trong phiên. Chỉ số giảm 0,5 điểm. Quỹ mua thêm 14,245 tấn vàng. Tăng trưởng đạt 3,2%. Giá dầu đứng ở 78,50 đô la. VN-Index đóng cửa ở 1.280 điểm. Thanh khoản đạt 18.500 tỷ đồng. Quỹ nắm giữ 1.039 tấn vàng. Khối ngoại bán ròng 2.350 tỷ đồng. Có 14.245 tấn trong kho. Lượng vàng nắm giữ đạt 1.039,5 tấn. Vốn hóa đạt 12.450,75 tỷ đồng. Con số 14,245 và con số 14.245 là hai số khác nhau. Tăng 1,280 so với 1.280.`
+  Quy chuẩn: **dấu phẩy là thập phân, dấu chấm là ngăn nghìn**. Với giọng này, viết số thành chữ ("mười bốn phẩy hai bốn năm") là **sai**: không cần thiết và không đối chiếu được với bài gốc.
 - **Chưa thử:** số âm (`-3,2%`), dấu `+`, năm (`2026`), khoảng (`5-7%`), ngày (`07/12`), `$`, số có chữ (`S&P 500`, `Q3`), số rất lớn (`1,2 triệu tỷ`), nhiều số liền nhau trong một câu. Muốn dùng kiểu nào thì đọc thử trước rồi ghi vào đây.
 - Mức 3,3-3,5 tiếng/giây từng ghi trong tài liệu kênh Radar cũ thuộc một giọng khác (không rõ id), **không áp dụng** cho `custom_nam_taichinh`. Với tốc độ 5,2-5,4, bản tin 280-320 tiếng đọc xong trong khoảng 55-60 giây (chưa tính nhịp nghỉ giữa scene); bản 190-230 tiếng chỉ ra 36-45 giây.
 
