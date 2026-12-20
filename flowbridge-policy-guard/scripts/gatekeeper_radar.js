@@ -270,6 +270,7 @@ let scenes = [];
 let content = {};
 const statDropped = [];
 const overlayDropped = [];
+const visualPadded = [];
 
 // --- Truong phan loai (enum): tu chuan hoa, khong de 1 truong phu lam huy ca ban tin ---
 const metaNotes = [];
@@ -328,8 +329,12 @@ if (parsed) {
     else {
       wc = READS_DIGITS ? countRead(voiceover) : countWords(voiceover);
       const [lo, hi] = plan.words;
-      if (wc < lo) perr.push(`Thiếu ${lo - wc} từ (hiện ${wc}, cần ${lo}-${hi})`);
-      if (wc > hi) perr.push(`Thừa ${wc - hi} từ (hiện ${wc}, cần ${lo}-${hi})`);
+      const perSent = voiceover.split(/(?<=[.?!…])\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x)).map((x) => (READS_DIGITS ? countRead(x) : countWords(x)));
+      const detail = ` Số tiếng từng câu: ${perSent.join(' + ')} = ${wc}.`;
+      // Nguyen tac: AI nham vao GIUA khoang (de dem lech 1-2 tieng van dat), code moi la ben giu mep khoang.
+      const mid = Math.round((lo + hi) / 2), aim = `nhắm ${mid - 1}-${mid + 1} tiếng (giữa khoảng, để đếm lệch vài tiếng vẫn đạt)`;
+      if (wc < lo) perr.push(`Thiếu ${lo - wc} từ (hiện ${wc}, cần ${lo}-${hi}): thêm cho đủ, ${aim}.${detail}`);
+      if (wc > hi) perr.push(`Thừa ${wc - hi} từ (hiện ${wc}, cần ${lo}-${hi}): bỏ bớt, ${aim}.${detail}`);
       // Ky thuat viet ban tin: cau day du chu vi, khong cau cut, khong cau qua dai, moi scene it nhat 2 cau
       const sents = voiceover.split(/(?<=[.?!…])\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x));
       const cnt = (x) => (READS_DIGITS ? countRead(x) : countWords(x));
@@ -392,7 +397,16 @@ if (parsed) {
     // --- visual (prompt hinh tieng Anh) ---
     let vis = Array.isArray(src.visual) ? src.visual : (src.visual ? [src.visual] : []);
     vis = vis.map((p) => String(p).replace(/\s+/g, ' ').trim()).filter(Boolean);
-    if (vis.length !== plan.prompts) perr.push(`Scene ${plan.kind === 'video' ? 'video cần đúng 1' : 'ảnh cần đúng 2'} prompt hình trong "visual" (hiện ${vis.length})`);
+    // Tu dong bu/cat so prompt hinh: day chi la ban nhap, node "Viet prompt hinh" se viet lai. Khong de loi co hoc nay lam hong ca ban tin.
+    if (vis.length !== plan.prompts) {
+      const before = vis.length;
+      if (vis.length > plan.prompts) vis = vis.slice(0, plan.prompts);
+      while (vis.length < plan.prompts) {
+        vis.push(vis.length ? `${vis[0].replace(/[.\s]+$/, '')}, alternate close-up angle` : 'abstract cinematic financial market scene, glowing charts over a city skyline at dusk, no people, no text');
+      }
+      visualPadded.push(`Scene ${n}: prompt hình có ${before}, đã tự bù/cắt thành ${plan.prompts}`);
+    }
+    if (false) perr.push(`Scene ${plan.kind === 'video' ? 'video cần đúng 1' : 'ảnh cần đúng 2'} prompt hình trong "visual" (hiện ${vis.length})`);
     vis.forEach((p, k) => {
       const tag = `visual[${k}]`;
       const pl = p.toLowerCase();
@@ -486,7 +500,11 @@ const soft = qualityIssues(scenes, `${content.tieuDeSEO || ''} ${content.tieuDeT
 // ============ 5. KET QUA ============
 const ok = errors.length === 0;
 const needsRepair = (!ok && retry < CONFIG.maxRepairs) || (soft.length > 0 && retry < 1);
-if (!ok && !needsRepair) {
+// Nguyen tac: da goi AI ton tien thi phai co san pham. Het luot sua ma van con loi co hoc thi van giao ban nhap tot nhat,
+// danh dau reviewNeeded (khong tu duyet, khong render). Chi bao loi khi khong co gi de giao.
+const deliverable = !!parsed && scenes.length > 0 && scenes.every((x) => x.voiceover);
+const forced = !ok && !needsRepair && deliverable;
+if (!ok && !needsRepair && !deliverable) {
   throw new Error(`Bản tin không đạt sau ${CONFIG.maxRepairs} lần sửa, cần soát lại thủ công:\n- ${errors.slice(0, 12).join('\n- ')}`);
 }
 
@@ -495,7 +513,7 @@ if (needsRepair) {
     '## NHIỆM VỤ PHẪU THUẬT CỤC BỘ (SURGICAL REPAIR - KÊNH RADAR TÀI CHÍNH)',
     'Chỉ sửa đúng scene hoặc trường có tên trong danh sách lỗi. GIỮ NGUYÊN từng chữ của mọi scene và trường đã đạt chuẩn.',
     `Tin gốc: ${chosen.title || '(không rõ)'}`,
-    `Khoảng số tiếng voiceover (con số tính theo số tiếng đọc): ${ROLES.map((r) => `${r} ${PLAN[r].words[0]}-${PLAN[r].words[1]}`).join(', ')}.`,
+    `Số tiếng voiceover mục tiêu (tính theo số tiếng đọc; nhắm vào số này, không sát mép): ${ROLES.map((r) => `${r} ${Math.round((PLAN[r].words[0] + PLAN[r].words[1]) / 2)}`).join(', ')}. Hệ thống chỉ chấp nhận khoảng: ${ROLES.map((r) => `${r} ${PLAN[r].words[0]}-${PLAN[r].words[1]}`).join(', ')}.`,
     'Scene video (hook, mechanism, angle) có đúng 1 prompt hình; scene ảnh có đúng 2 prompt hình. Prompt hình bằng tiếng Anh, không có người nói, không chữ, không logo.',
     READS_DIGITS
       ? 'Số liệu trong voiceover: chữ số kiểu Việt (1.280, 1,25%) cho số không âm; số âm, năm, khoảng, ngày viết bằng chữ. Chỉ dùng số liệu có trong bài gốc, giữ nguyên số.'
@@ -517,7 +535,7 @@ const shotList = scenes.flatMap((s) => s.shots);
 const videoClips = shotList.filter((x) => x.kind === 'video').length;
 const images = shotList.filter((x) => x.kind === 'image').length;
 const creditsNeeded = videoClips * CONFIG.creditPerVideoClip;
-const warnings = soft.concat(statDropped, overlayDropped, metaNotes);
+const warnings = soft.concat(statDropped, overlayDropped, metaNotes, visualPadded, forced ? errors.map((e) => 'CHƯA SỬA ĐƯỢC: ' + e) : []);
 if (!articleOk) warnings.push('chỉ có tóm tắt RSS, không tải được bài gốc: cần duyệt tay');
 if (creditsNeeded > CONFIG.dailyCredits) warnings.push(`cần ${creditsNeeded} credit > ${CONFIG.dailyCredits} credit/ngày`);
 else if (creditsNeeded + CONFIG.creditPerVideoClip > CONFIG.dailyCredits) warnings.push(`chỉ còn ${CONFIG.dailyCredits - creditsNeeded} credit dự phòng`);
@@ -543,7 +561,7 @@ return [{
     estDurationSec: Math.round(totalSyl / (VOICE.rate || 3.4)),
     articleOk, voiceReadsDigits: READS_DIGITS,
     scriptWarnings: warnings.join(' | '),
-    reviewNeeded: soft.length > 0,   // con loi de hieu / noi qua bai goc: khong tu duyet
+    reviewNeeded: soft.length > 0 || forced,   // con loi de hieu / noi qua bai goc: khong tu duyet
     needs_repair: false, parse_status: 'PASS', parse_errors: [], retry_count: retry,
     sourceTitle: chosen.title || '', sourceLink: chosen.link || '', pickReason,
     jobId, voiceId: VOICE_ID, voiceKey: CONFIG.voiceKey, ttsEndpoint: CONFIG.ttsEndpoint, renderEndpoint: CONFIG.renderEndpoint,

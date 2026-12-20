@@ -108,7 +108,10 @@ const check = (name, cond, detail = '') => results.push({ name, ok: !!cond, deta
 { // 8. het luot sua van sai that -> van throw (hanh vi cu giu nguyen)
   const c = baseContent(); c.scenes[1].voiceover = 'Câu ngắn. Câu hai ngắn.';
   const r = run(c, { retry: 2 });
-  check('8. Hết 2 lượt sửa mà lỗi thật còn → vẫn throw', r.error && /không đạt sau 2 lần sửa/.test(r.error), JSON.stringify(r).slice(0, 200));
+  check('8. Hết 2 lượt sửa mà lỗi còn → vẫn giao bản nháp, reviewNeeded, ghi CHƯA SỬA ĐƯỢC', r.out && r.out.parse_status === 'PASS' && r.out.reviewNeeded === true && /CHƯA SỬA ĐƯỢC/.test(r.out.scriptWarnings), JSON.stringify(r).slice(0, 200));
+  const c2 = baseContent(); c2.scenes[1].visual = ['only one English prompt about a bank'];
+  const r2 = run(c2);
+  check('8b. Scene ảnh chỉ có 1 prompt → tự bù thành 2, không báo lỗi', r2.out && r2.out.parse_status === 'PASS' && JSON.parse(r2.out.scenesJson)[1].shots.length === 2, JSON.stringify(r2).slice(0, 200));
   const r1 = run(baseContent(), { retry: 1 });
   check('8b. Bản đã sửa đúng ở lần 1 → PASS', r1.out && r1.out.parse_status === 'PASS', JSON.stringify(r1).slice(0, 200));
 }
