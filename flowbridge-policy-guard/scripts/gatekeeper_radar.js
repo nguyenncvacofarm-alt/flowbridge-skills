@@ -1,5 +1,5 @@
 /**
- * NODE: Radar Gatekeeper (v2.1.0 = pipeline v3.9 gop) - nguon chuan trong flowbridge-policy-guard (doi TTS_HOST / RENDER_HOST thanh dia chi that khi dan vao n8n) - kenh radar_tai_chinh (Radar Tai Chinh)
+ * NODE: Radar Gatekeeper (v2.3.0 = dung cho workflow v3.9.6) - nguon chuan trong flowbridge-policy-guard (doi TTS_HOST / RENDER_HOST thanh dia chi that khi dan vao n8n) - kenh radar_tai_chinh (Radar Tai Chinh)
  * Thay cho node "Parse + chuan bi script TTS". Kiem tra ban tin 4-8 scene do LLM viet (bat buoc hook, data, mechanism, takeaway), roi:
  *   PASS  -> xuat scenes + shotList + ttsScript (nhu node Parse cu, de cac node phia sau chay y nhu cu)
  *   FAIL  -> needs_repair=true + repair_prompt (n8n: IF -> LLM Sua ban tin -> quay lai node nay). Ban sua chi chua PHAN DOI, code tu ghep vao ban truoc (base_json).
@@ -59,7 +59,7 @@ const ROLES = Object.keys(PLAN);
 const REQUIRED = ['hook', 'data', 'mechanism', 'takeaway'];
 
 // Ten rieng / viet tat duoc phep giu nguyen chu trong voiceover (bang PRON ben duoi doi sang cach doc cho TTS)
-const ALLOWED_TOKENS = ['VN-Index', 'VNINDEX', 'VN30', 'HOSE', 'HNX', 'UPCoM', 'GDP', 'CPI', 'PMI', 'ETF', 'USD', 'VND', 'BTC', 'FED', 'OPEC', 'IMF', 'SJC', 'NHNN'];
+const ALLOWED_TOKENS = ['VN-Index', 'VNINDEX', 'VN30', 'HOSE', 'HNX', 'UPCoM', 'GDP', 'CPI', 'PMI', 'ETF', 'USD', 'VND', 'BTC', 'FED', 'OPEC', 'IMF', 'SJC', 'NHNN', 'S&P 500', 'S&P'];
 const PRON = [
   [/%/g, ' phần trăm'], [/\bNHNN\b/g, 'Ngân hàng Nhà nước'], [/\bUSD\b/g, 'đô la Mỹ'], [/\bVND\b/g, 'đồng'], [/\bGDP\b/g, 'gi đi pi'],
   [/\bCPI\b/g, 'xi pi ai'], [/\bETF\b/g, 'i ti ép'], [/\bBTC\b/g, 'Bitcoin'],
@@ -323,7 +323,9 @@ if (parsed) {
     if (src.role && src.role !== role) perr.push(`role phải là "${role}" (đang là "${src.role}")`);
 
     // --- voiceover ---
-    const voiceover = String(src.voiceover || '').replace(/["“”\n\r]/g, ' ').replace(/\s+/g, ' ').trim();
+    // Tu them dau phay sau cum thoi gian dau cau ("Thang 1/2027 Fed..." -> "Thang 1/2027, Fed...") de giong ngat nghi dung. Viec co hoc, khong goi AI.
+    const timeComma = (t) => t.replace(/(^|[.?!…]\s+)((?:Tháng|Quý|Ngày|Cuối năm|Đầu năm|Giữa năm|Năm|Trong năm)(?:\s[^\s,.?!\d]+){0,3}\s\d[\d\/.]*)(?=\s+(?!(?:là|đã|sẽ|có|không|được|và|với|so|trở)(?=\s|$))\S)/g, '$1$2,');
+    const voiceover = timeComma(String(src.voiceover || '').replace(/["“”\n\r]/g, ' ').replace(/\s+/g, ' ').trim());
     let wc = 0;
     if (!voiceover) perr.push('Thiếu voiceover');
     else {
@@ -347,23 +349,28 @@ if (parsed) {
       if (!READS_DIGITS) {
         if (/[0-9%$€£&@#*+\/\\=<>]/.test(probe)) perr.push('Voiceover có chữ số hoặc ký hiệu, phải viết thành chữ (ví dụ "ba phẩy hai phần trăm")');
       } else {
-        // Chi cho phep dang da kiem tra: so khong am, 1.280 va 1,25, % lien sau so. Dang khac viet bang chu.
-        const rest = probe.replace(NUMRE, ' ');
-        if (/[$€£&@#*+\/\\=<>]/.test(rest) || /%/.test(rest)) perr.push('Có ký hiệu không được phép ($ € & @ # * + / = <>; % chỉ được đứng liền sau số)');
-        const unusual = /(^|[\s(])[-–−]\s?\d/.test(probe) || /\d\s?[-–−]\s?\d/.test(probe) || /\d/.test(rest)
-          || [...probe.matchAll(NUMRE)].some((m) => !m[1].includes('.') && m[1].length >= 4);
-        if (unusual) {
-          perr.push('Số viết dạng chưa kiểm tra giọng đọc (số âm, khoảng, năm, ngày, thập phân bằng dấu chấm, số từ nghìn trở lên thiếu dấu chấm nghìn): viết dạng đó bằng chữ, hoặc dùng đúng 1.280 và 1,25%');
+        // Giong nam da kiem tra 20/12/2026: doc dung moi dang chu so (thap phan, nghin, am, khoang 5-7%, +, nam 2027, ngay 18/12, thang 1/2027, S&P 500).
+        // Chi chan ky hieu la va so 4 chu so tro len viet thieu dau cham nghin (tru nam 1900-2100).
+        const rest = probe.replace(/\d{1,2}\/\d{1,4}/g, ' ').replace(NUMRE, ' ');
+        if (/[$€£&@#*\\=<>]/.test(rest) || /%/.test(rest) || /\//.test(rest)) perr.push('Có ký hiệu không được phép ($ € & @ # * / = <>; % chỉ được đứng liền sau số; ngày tháng viết 18/12 hoặc 1/2027)');
+        if (/\d/.test(rest)) perr.push('Số viết sai dạng (dùng 1.280 cho nghìn, 1,25 cho thập phân)');
+        if ([...probe.matchAll(NUMRE)].some((m) => !m[1].includes('.') && m[1].length >= 4 && !(/^(19|20)\d\d$/.test(m[1]) && !m[2]))) {
+          perr.push('Số từ nghìn trở lên thiếu dấu chấm ngăn nghìn: viết 1.280, không viết 1280 (năm 2027 thì để nguyên)');
         }
         // Giong doc duoc chu so (da kiem tra 20/12/2026): so thap phan va phan tram phai viet bang chu so, khong viet "phay"/"phan tram" bang chu.
         // Tru so am, khoang so (tu...den, khoang...) vi luat quy dinh cac dang do viet bang chu.
         const spelled = [];
         voiceover.split(/\s+/).forEach((w, i, a) => {
           if (!/^(phẩy|phần)$/i.test(w) || (w.toLowerCase() === 'phần' && !/^trăm/i.test(a[i + 1] || ''))) return;
-          if (/(^|\s)(âm|từ|đến|tới|khoảng|giữa)(\s|$)/i.test(a.slice(Math.max(0, i - 8), i).join(' '))) return;
           spelled.push(a.slice(Math.max(0, i - 4), i + 3).join(' '));
         });
-        if (spelled.length) perr.push(`Số thập phân hoặc phần trăm đang viết bằng chữ ("${spelled[0]}"): giọng này đọc đúng chữ số, hãy viết bằng chữ số kiểu Việt (ví dụ 14,245 tấn, 1,25%, 1.280 điểm), không viết "phẩy" hay "phần trăm" bằng chữ`);
+        // So lon (nghin, trieu) viet bang chu cung phai la chu so (1.039 tan), tru nam (co chu "nam" ngay truoc), so am, khoang so.
+        voiceover.split(/\s+/).forEach((w, i, a) => {
+          if (!/^(nghìn|triệu)$/i.test(w) || i === 0) return;
+          if (!/(^|\s)(một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười)\s*$/i.test(a.slice(0, i).join(' '))) return;
+          spelled.push(a.slice(Math.max(0, i - 3), i + 5).join(' '));
+        });
+        if (spelled.length) perr.push(`Số thập phân, phần trăm hoặc số hàng nghìn đang viết bằng chữ ("${spelled[0]}"): giọng này đọc đúng chữ số, hãy viết bằng chữ số kiểu Việt (ví dụ 14,245 tấn, 1,25%, 1.280 điểm), không viết "phẩy", "phần trăm", "nghìn" bằng chữ (năm, số âm, khoảng số, ngày tháng cũng viết bằng chữ số: 2027, -3,2%, 5-7%, 18/12)`);
         // Toàn vẹn số liệu: mọi số trong lời đọc phải có trong bài gốc hoặc dữ liệu thị trường (trừ số đếm nhỏ 0-10)
         if (article) {
           const bad = [];

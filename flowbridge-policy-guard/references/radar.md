@@ -16,6 +16,19 @@ Code `gatekeeper_radar.js` và `radar_to_production_wide.js` trong repo là bả
 - **Workflow render** phải bỏ qua scene trống của bản tin dưới 8 scene (dòng sửa trong node `Chọn tập & cảnh`, đã có trong `assets/n8n-radar-render.json`).
 - Ba node LLM đang dùng model Gemini (`gemini-4-hydrogen`, `gemini-3.6-flash`) và `Chọn tin hot` dùng Qwen; ghi theo workflow, kiểm lại tên model khi Google đổi.
 
+## Lịch sử bản workflow Radar (đặt tên v3.9.N, N tăng dần, ghi trong tên workflow và ghi chú vàng trên canvas)
+| Workflow | Gatekeeper | Nội dung chính |
+|---|---|---|
+| v3.9.0 | 2.1.0 | Gộp 2 bản v3.9 (sửa theo phần đổi + vá cục bộ) |
+| v3.9.1 | 2.1.0 | Sửa bước duyệt: AI trả `[]` không còn bị coi là lỗi |
+| v3.9.2 | 2.1.0 | Chặn sớm: bài gốc quá ngắn hoặc BỎ TIN thì dừng trước khi tốn AI |
+| v3.9.3 | 2.1.0 | Chọn tin: tải thử, chỉ giữ tin đủ dài trước khi nhờ AI chọn |
+| v3.9.4 | 2.2.0 | Không vứt bản tin: tự bù prompt hình, hết lượt sửa vẫn giao bản nháp cần duyệt tay |
+| v3.9.5 | 2.2.1 | Giọng nam đọc chữ số: cấm viết "phẩy", "phần trăm" bằng chữ; lệnh sửa nhắm giữa khoảng |
+| v3.9.6 | 2.3.0 | Mọi số viết bằng chữ số (âm, khoảng, năm, ngày, S&P 500); tự thêm dấu phẩy sau cụm thời gian |
+
+Muốn biết đang chạy bản nào: xem tên workflow trong n8n và dòng đầu của code node Parse (`Radar Gatekeeper (v2.3.0 = dung cho workflow v3.9.6)`). Mỗi lần giao file workflow mới phải tăng N, ghi vào bảng này.
+
 ## Mục lục
 1. Đặc điểm kênh
 2. Cấu trúc 8 scene
@@ -140,7 +153,7 @@ KỸ THUẬT VIẾT BẢN TIN (người nghe chỉ nghe một lần, không th�
 PHONG CÁCH LỜI ĐỌC (giọng nam trầm, điềm đạm, từng trải như một nhà phân tích kỳ cựu):
 - Nói kết luận trước, lý do sau. Không mỉa mai, không cảm thán, không "xin chào", không "các bạn", không dấu chấm than, không xưng "tôi".
 - Dùng từ chỉ mức độ chắc chắn đúng chỗ: "thường", "nhiều khả năng", "chưa rõ", "phụ thuộc vào". Dám nói điều chưa biết. Không khẳng định tuyệt đối, không dự đoán chắc chắn.
-- Số liệu trong voiceover viết bằng CHỮ SỐ kiểu Việt (TUYỆT ĐỐI không viết "phẩy" hay "phần trăm" bằng chữ, không viết "mười bốn phẩy hai bốn năm", phải viết 14,245): dấu chấm ngăn nghìn, dấu phẩy thập phân, dấu % viết liền sau số (ví dụ: 1,25%, 1.280 điểm, 18.500 tỷ đồng). Chỉ dùng số không âm. Số âm, năm, khoảng số, ngày tháng viết bằng CHỮ (ví dụ: giảm ba phẩy hai phần trăm, từ năm đến bảy phiên), hoặc tránh nêu. Số đếm nhỏ từ một đến mười viết bằng chữ. Không dùng ký hiệu khác ($, +, /, =). Giữ đúng con số như trong bài gốc, không tự tính, không đổi đơn vị. Mỗi câu chỉ một con số chính, đặt ở cuối cụm câu. Khi nêu số liệu thị trường, nói rõ mốc thời gian đúng như đầu vào cho biết (phiên gần nhất, trong bảy ngày). Tên riêng và viết tắt (VN-Index, Fed) giữ nguyên chữ.
+- Số liệu trong voiceover viết bằng CHỮ SỐ kiểu Việt (TUYỆT ĐỐI không viết số bằng chữ: không "phẩy", "phần trăm", "nghìn"; số âm viết -3,2%, khoảng viết 5-7%, năm viết 2027, ngày viết 18/12; đặt dấu phẩy sau cụm thời gian đầu câu, không viết "mười bốn phẩy hai bốn năm", phải viết 14,245): dấu chấm ngăn nghìn, dấu phẩy thập phân, dấu % viết liền sau số (ví dụ: 1,25%, 1.280 điểm, 18.500 tỷ đồng). Chỉ dùng số không âm. Số âm, năm, khoảng số, ngày tháng viết bằng CHỮ (ví dụ: giảm ba phẩy hai phần trăm, từ năm đến bảy phiên), hoặc tránh nêu. Số đếm nhỏ từ một đến mười viết bằng chữ. Không dùng ký hiệu khác ($, +, /, =). Giữ đúng con số như trong bài gốc, không tự tính, không đổi đơn vị. Mỗi câu chỉ một con số chính, đặt ở cuối cụm câu. Khi nêu số liệu thị trường, nói rõ mốc thời gian đúng như đầu vào cho biết (phiên gần nhất, trong bảy ngày). Tên riêng và viết tắt (VN-Index, Fed) giữ nguyên chữ.
 - CHỈ dùng số liệu và sự kiện có trong bài đầu vào. Không bịa.
 - stat: chọn tối đa 1 scene (thường data hoặc hook) có con số nổi bật nhất: {"value": viết chữ số đúng như trong bài, "label": tối đa 4 từ}. Các scene khác stat = null. Nếu bài không có số đáng chú ý, tất cả stat = null.
 
