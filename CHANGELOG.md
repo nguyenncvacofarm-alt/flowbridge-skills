@@ -6,6 +6,16 @@ Mỗi mục ghi: ngày, skill, phiên bản, nguồn (chat nào), và nội dung
 Mẫu:
 
 ```
+## 2026-12-20 · flowbridge-policy-guard 3.16.1 (gatekeeper_radar 2.2.1) · radar-voice-director
+Nguồn: Claude, chat ngày 20/12 (chủ kênh nghe và xác nhận giọng `custom_nam_taichinh`)
+### Thêm
+- `voice_registry.md`: kịch bản thử 14 câu và kết quả: giọng đọc đúng mọi dạng chữ số, phân biệt dấu phẩy (thập phân) và dấu chấm (ngăn nghìn), kể cả `14,245` và `14.245`.
+### Sửa
+- Gatekeeper: lời đọc có "phẩy" hoặc "phần trăm" viết bằng chữ (trừ số âm và khoảng số) bị báo lỗi, yêu cầu viết chữ số. Trước đây AI viết "mười bốn phẩy hai bốn năm" vẫn lọt, không đối chiếu được với bài gốc.
+- Prompt Content Factory (`radar.md`) và `CLAUDE.md` ghi rõ: không viết số thành chữ với giọng này.
+### Lưu ý
+- Dán lại code node "Parse + chuẩn bị script TTS" và thêm câu cấm viết số thành chữ vào prompt node "LLM Chain - Content Factory" (file workflow đi kèm đã làm sẵn).
+
 ## 2026-12-20 · flowbridge-policy-guard 3.16.0 (gatekeeper_radar 2.2.0)
 Nguồn: Claude, chat ngày 20/12 (yêu cầu của chủ kênh: đã tốn tiền gọi AI thì phải có bản tin, sửa phải sửa được)
 ### Sửa
