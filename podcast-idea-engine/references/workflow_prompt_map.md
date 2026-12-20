@@ -1,7 +1,7 @@
 # Đối chiếu node n8n ↔ skill (Podcast chữa lành)
 
 Mục đích: hai nơi (skill và workflow n8n) luôn đồng bộ để mỗi ngày nâng cấp được một chút mà không lệch.
-Phiên bản prompt hiện tại: **podcast-prompts 1.1 (2026-12-16)**. Giá trị này ghi ở ô `prompt_version` trong các node `Cấu hình [DE]`, `Cấu hình [SX]`, `Cấu hình [CANH]`.
+Phiên bản prompt hiện tại: **podcast-prompts 1.2 (2026-12-20)**. Giá trị này ghi ở ô `prompt_version` trong các node `Cấu hình [DE]`, `Cấu hình [SX]`, `Cấu hình [CANH]`.
 
 ## Bảng đối chiếu
 | Node trong n8n | Loại | Nguồn chuẩn trong skill |
@@ -35,3 +35,4 @@ Nằm riêng ở n8n, không cần có trong skill: cấu trúc các tab Google 
 | 2026-12-08 | Workflow và skill lệch nhau (workflow sửa trực tiếp, skill xây sau) | Mang 5 mục từ skill sang prompt: khuôn cấm, thử người lạ, trùng nghĩa, hook hợp kênh, lời đọc không có | Viết ý, Phản biện, Viết kịch bản, Chuẩn bị bộ nhớ |
 | 2026-12-08 | Skill ghi "không ép host" nhưng workflow ép nhân vật mọi cảnh | Bỏ ép: kịch bản quyết cảnh nào có người; bỏ luật cách hiện diện theo số cảnh và luật không nhìn camera | Cấu hình [SX], Cấu hình [CANH], Viết kịch bản, Viết hình cảnh, Dựng prompt Flow |
 | 2026-12-16 | Kế hoạch tuần chưa nối vào WF sinh prompt; tín hiệu có thể bị chọn lệch ngày; ghi chú IDEAS bị cắt mất dòng Phản biện | Nối `KE_HOACH_TUAN` (chủ đề, chuyên mục, ghim tín hiệu, ngày bền); ghi chú nâng lên 5000 ký tự; `Input [SX]` ưu tiên ý sinh hôm nay; prompt thêm dòng Chuyên mục và dòng chủ đề lệch tín hiệu (podcast-prompts 1.1) | `KE_HOACH [DE]`, `Chọn ô [DE]`, `Viết ý [DE]`, `Kiểm tra và duyệt tự động [DE]`, `Input [SX]`, ba node `Cấu hình` |
+| 2026-12-20 | Tập VID_I054 dùng lại vật neo "chiếc muỗng inox" của một tập gần đây: hệ thống phát hiện nhưng chỉ ghi cảnh báo, biên tập AI vẫn chấm 90/100 | Trùng vật neo thành lỗi bắt buộc làm lại (tối đa 2 lần), lời nhắn làm lại bắt đổi vật và viết lại mọi cảnh; sau 2 lần vẫn trùng thì còn cảnh báo (podcast-prompts 1.2) | `Kiểm tra hình [CANH]`, `Gắn lỗi để viết lại [CANH]`, ba node `Cấu hình` |

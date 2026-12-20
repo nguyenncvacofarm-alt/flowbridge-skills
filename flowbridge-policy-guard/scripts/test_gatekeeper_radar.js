@@ -105,10 +105,43 @@ const check = (name, cond, detail = '') => results.push({ name, ok: !!cond, deta
   check('7. Prompt sửa chứa trọn bản trước (không cắt ở 7000 ký tự)', r.out && r.out.needs_repair && p.includes('DAU_CUOI_BAN_TRUOC'), `độ dài prompt ${p.length}`);
   check('7b. Prompt sửa yêu cầu chỉ trả PHẦN SỬA', /CHỈ trả về PHẦN SỬA/.test(p), '');
 }
+{ // 9. giong doc duoc chu so: viet "phay"/"phan tram" bang chu bi bat; so am va khoang van duoc viet bang chu
+  const c = baseContent(); c.scenes[1].voiceover = c.scenes[1].voiceover.replace(/\.$/, '') + ' mười bốn phẩy hai bốn năm tấn.';
+  const r = run(c);
+  check('9. "phẩy" viết bằng chữ ở giọng đọc được chữ số → báo lỗi, yêu cầu chữ số', r.out && r.out.needs_repair && /viết bằng chữ số/.test(r.out.repair_prompt || ''), JSON.stringify(r).slice(0, 200));
+  const c2 = baseContent(); c2.scenes[1].voiceover = c2.scenes[1].voiceover.replace(/\.$/, '') + ' âm hai phẩy năm phần trăm.';
+  const r2 = run(c2);
+  check('9b. số âm viết bằng chữ cũng bị bắt (phải viết -2,5%)', r2.out && r2.out.needs_repair && /viết bằng chữ số/.test(r2.out.repair_prompt || ''), JSON.stringify(r2).slice(0, 200));
+}
+{ // 9c. so hang nghin viet bang chu bi bat; nam 2027 bang chu thi duoc
+  const c = baseContent(); c.scenes[1].voiceover = c.scenes[1].voiceover.replace(/\.$/, '') + ' lên hơn một nghìn không trăm ba mươi chín tấn.';
+  const r = run(c);
+  check('9c. "một nghìn không trăm ba mươi chín tấn" bằng chữ → báo lỗi', r.out && r.out.needs_repair && /nghìn/.test(r.out.repair_prompt || ''), JSON.stringify(r).slice(0, 200));
+  const c2 = baseContent(); c2.scenes[1].voiceover = c2.scenes[1].voiceover.replace(/\.$/, '') + ' phục hồi từ quý hai năm hai nghìn không trăm hai mươi bảy.';
+  const r2 = run(c2);
+  check('9d. năm viết bằng chữ cũng bị bắt (phải viết 2027)', r2.out && r2.out.needs_repair && /số hàng nghìn/.test(r2.out.repair_prompt || ''), JSON.stringify(r2).slice(0, 200));
+}
+{ // 9e. moi dang chu so da kiem tra duoc chap nhan; dau phay tu them sau cum thoi gian
+  const forms = ['Giá giảm -3,2% so với tuần trước', 'Lãi suất ở mức 5-7%', 'Họp vào ngày 18/12', 'Phục hồi từ quý hai năm 2027', 'Chỉ số S&P 500 tăng 1,2%', 'Vàng tăng +2,5% so với tuần trước'];
+  forms.forEach((f, k) => {
+    const c = baseContent(); const v = c.scenes[1].voiceover; c.scenes[1].voiceover = v.replace(/\.$/, '') + '. ' + f + '.';
+    const r = run(c, { article: '3,2% 5-7% 18/12 2027 500 1,2% 2,5% 1.280 18.500' });
+    const errs = ((r.out && r.out.parse_errors) || []).filter((e) => /Số viết sai dạng|Có ký hiệu|chữ số|bằng chữ/.test(e));
+    check('9e' + k + '. dạng số hợp lệ không bị chặn: ' + f, r.out && errs.length === 0, JSON.stringify(errs).slice(0, 200));
+  });
+  const c = baseContent(); c.scenes[1].voiceover = 'Tháng 1 Fed có thể tăng lãi suất mạnh hơn dự kiến của thị trường. Nhà đầu tư theo dõi sát diễn biến này để đánh giá danh mục.';
+  const r = run(c);
+  const sc = r.out && (r.out.scenes ? r.out.scenes : (r.out.base_json ? JSON.parse(r.out.base_json).scenes : []));
+  const txt = JSON.stringify(r.out || {});
+  check('9f. tự thêm dấu phẩy sau cụm thời gian (Tháng 1, Fed)', /Tháng 1, Fed/.test(txt), txt.slice(0, 200));
+}
 { // 8. het luot sua van sai that -> van throw (hanh vi cu giu nguyen)
   const c = baseContent(); c.scenes[1].voiceover = 'Câu ngắn. Câu hai ngắn.';
   const r = run(c, { retry: 2 });
-  check('8. Hết 2 lượt sửa mà lỗi thật còn → vẫn throw', r.error && /không đạt sau 2 lần sửa/.test(r.error), JSON.stringify(r).slice(0, 200));
+  check('8. Hết 2 lượt sửa mà lỗi còn → vẫn giao bản nháp, reviewNeeded, ghi CHƯA SỬA ĐƯỢC', r.out && r.out.parse_status === 'PASS' && r.out.reviewNeeded === true && /CHƯA SỬA ĐƯỢC/.test(r.out.scriptWarnings), JSON.stringify(r).slice(0, 200));
+  const c2 = baseContent(); c2.scenes[1].visual = ['only one English prompt about a bank'];
+  const r2 = run(c2);
+  check('8b. Scene ảnh chỉ có 1 prompt → tự bù thành 2, không báo lỗi', r2.out && r2.out.parse_status === 'PASS' && JSON.parse(r2.out.scenesJson)[1].shots.length === 2, JSON.stringify(r2).slice(0, 200));
   const r1 = run(baseContent(), { retry: 1 });
   check('8b. Bản đã sửa đúng ở lần 1 → PASS', r1.out && r1.out.parse_status === 'PASS', JSON.stringify(r1).slice(0, 200));
 }

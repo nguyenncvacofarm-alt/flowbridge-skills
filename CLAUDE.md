@@ -15,6 +15,10 @@ Xem `README.md` (danh sách, phiên bản) và `CHANGELOG.md` (lịch sử) khi 
 - Đếm từ theo tiếng đọc trên bản TTS; phiên âm viết cách bằng khoảng trắng (`coóc đi xép`), không dùng gạch ngang.
 - Sửa `gatekeeper.js` thì chạy thử bằng node với dữ liệu giả (giả lập `$input`, `$`, `$getWorkflowStaticData`) trước khi đẩy, và nhắc người dùng dán lại code vào node n8n sau khi Merge.
 
+- **Nguyên tắc tiền API:** đã gọi AI tốn tiền thì thiết kế phải bảo đảm có sản phẩm. Lỗi cơ học (số prompt hình, định dạng) thì code tự sửa; lỗi còn lại sau lượt sửa thì giao bản nháp tốt nhất kèm cờ "cần duyệt tay", không throw vứt cả bản tin. Chỉ throw khi không có gì để giao. Lệnh sửa gửi cho AI phải chính xác (nêu số liệu cụ thể) để sửa một lần là đạt.
+- **Giọng `custom_nam_taichinh` đọc đúng chữ số kiểu Việt** (đã kiểm tra 20/12/2026, xem `radar-voice-director/references/voice_registry.md`): dấu phẩy là thập phân, dấu chấm ngăn nghìn. Mọi dạng số (thập phân, nghìn, âm, khoảng, năm, ngày, S&P 500) đều viết bằng chữ số, không ngoại lệ. Không bắt viết số thành chữ, không đề xuất viết khác đi.
+- **Đánh phiên bản workflow:** mỗi file workflow n8n gửi cho người dùng phải có số riêng `v3.9.N` (N tăng dần) trong tên file, trong trường `name` của workflow và trong ghi chú vàng trên canvas; ghi vào bảng "Lịch sử bản workflow Radar" ở `flowbridge-policy-guard/references/radar.md`. Không gửi hai file khác nhau mà cùng tên.
+
 ## Quy trình mỗi lần update (luôn làm, không cần người dùng nhắc)
 1. Lấy `main` mới nhất. Tạo nhánh riêng: `claude-NGÀYTHÁNG-nội-dung` (ví dụ `claude-0612-hook-cau-hoi`).
 2. Sửa. Tăng `version` trong frontmatter `SKILL.md` của skill bị sửa (sửa nhỏ +0.0.1, thêm tính năng +0.1, đổi định dạng đầu ra +1.0) và cập nhật bảng phiên bản trong `README.md`.

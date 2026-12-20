@@ -31,7 +31,8 @@ T('S2a Chốt duyệt: fixScript, đếm vòng, base_json',ch.fixScript===true&&
 const o2=runParse(JSON.stringify({scenes:[{role:'data',voiceover:vo(32,9)}]}),1,{'Chốt duyệt [RADAR]':{json:ch},'Cần sửa lời? [RADAR]':{json:ch},'Cần sửa bản tin? [RADAR]':{json:o0}});
 T('S2b Parse sau bước duyệt: retry=0, ghép đúng vào bản đã duyệt → PASS',o2.parse_status==='PASS'&&o2.retry_count===0&&o2.scenes[2].voiceover===vo(32,9)&&o2.scenes[1].voiceover===vo(32,5),JSON.stringify(o2).slice(0,300));
 // S3: hết lượt vẫn sai -> throw
-try{runParse(JSON.stringify({scenes:[{role:'context',voiceover:'Câu ngắn. Câu hai ngắn.'}]}),2,{'Cần sửa bản tin? [RADAR]':{json:o0}});T('S3 hết 2 lượt vẫn sai → throw',false)}catch(e){T('S3 hết 2 lượt vẫn sai → throw',/không đạt sau 2 lần sửa/.test(e.message),e.message)}
+{const o=runParse(JSON.stringify(c),2,{'Cần sửa bản tin? [RADAR]':{json:o0}});T('S3 hết 2 lượt vẫn sai → vẫn giao bản nháp, cần duyệt tay',o.parse_status==='PASS'&&o.reviewNeeded===true&&/CHƯA SỬA ĐƯỢC/.test(o.scriptWarnings),JSON.stringify(o).slice(0,200))}
+try{runParse('không phải json',2,{});T('S3b không có gì để giao → throw',false)}catch(e){T('S3b không có gì để giao → throw',/không đạt sau 2 lần sửa/.test(e.message),e.message)}
 // S4: bản tin 4 scene
 let c4=content();c4.scenes=c4.scenes.filter(s=>['hook','data','mechanism','takeaway'].includes(s.role));
 const o4=runParse(JSON.stringify(c4),0,{});T('S4 bản 4 scene → PASS',o4.parse_status==='PASS',JSON.stringify(o4).slice(0,200));

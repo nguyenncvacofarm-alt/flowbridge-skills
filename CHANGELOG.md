@@ -6,6 +6,59 @@ Mỗi mục ghi: ngày, skill, phiên bản, nguồn (chat nào), và nội dung
 Mẫu:
 
 ```
+## 2026-12-20 · flowbridge-policy-guard 3.16.3 (radar_chot_duyet)
+Nguồn: Claude, chat ngày 19/12 (claude.ai, chưa rõ tài khoản). Dòng bản tin thật ghi "Bước duyệt không trả kết quả hợp lệ": ảnh chụp node `LLM Chain - Duyệt bản tin` cho thấy model trả đúng chuỗi `[]`.
+### Sửa
+- `scripts/radar_chot_duyet.js`: kết quả `[]` được hiểu là "không có lỗi" (trước đây bị coi là không hợp lệ nên bản tin không bao giờ được tự duyệt khi bước duyệt không thấy lỗi). Kết quả rỗng hoặc lỗi API vẫn bị coi là không hợp lệ.
+- `test_radar_vong_sua.js`: thêm 2 phép thử (8 phép).
+### Lưu ý
+- Prompt node `LLM Chain - Duyệt bản tin` cũng phải đổi trong n8n: câu "Không có lỗi thì để mảng rỗng." thành câu dặn trả đúng `{"loi_kich_ban": [], "loi_hinh": []}`. Prompt nằm trong file workflow, chưa có trong repo.
+
+---
+
+## 2026-12-20 · flowbridge-policy-guard 3.16.2 (gatekeeper_radar 2.3.0) · radar-voice-director
+Nguồn: Claude, chat ngày 20/12 (chủ kênh nghe thử và xác nhận chuẩn)
+### Sửa
+- Giọng `custom_nam_taichinh` đọc đúng mọi dạng số: số âm, khoảng 5-7%, năm 2027, ngày 18/12, tháng 1/2027, `S&P 500`, `+`. Gatekeeper bỏ hết ngoại lệ: mọi số viết bằng chữ số; viết "phẩy", "phần trăm", "nghìn", "triệu" bằng chữ (kể cả năm, số âm) bị báo lỗi.
+- Gatekeeper tự thêm dấu phẩy sau cụm thời gian đầu câu ("Tháng 1/2027, Fed...") để giọng ngắt nghỉ đúng, không gọi AI.
+### Lưu ý
+- Dán lại code node "Parse + chuẩn bị script TTS" và thêm câu ngắn vào prompt "LLM Chain - Content Factory" (file workflow đi kèm đã làm sẵn). PR #41 (số hàng nghìn) được gộp trong PR này, nên Merge PR này là đủ.
+
+## 2026-12-20 · podcast-idea-engine 1.5.2
+Nguồn: Claude, chat ngày 20/12 (claude.ai, chưa rõ tài khoản; phiên https://claude.ai/code/session_014FxmutPBHb76HmKLuNcgc1). Chủ kênh gửi dòng kết quả tập VID_I054 (bữa tối lặng lẽ): vật neo "chiếc muỗng inox" trùng một tập gần đây.
+### Sửa
+- `assets/n8n-wf-sinh-prompt-podcast.json` v6.4 → v6.5 (`podcast-prompts 1.2`):
+  - Node `Kiểm tra hình [CANH]`: vật neo trùng tập gần đây là lỗi bắt buộc làm lại (tối đa 2 lần). Trước đây chỉ là cảnh báo nên tập vẫn đi tiếp, biên tập AI vẫn chấm 90/100. Sau 2 lần vẫn trùng thì để cảnh báo cho người duyệt.
+  - Node `Gắn lỗi để viết lại [CANH]`: khi lỗi là trùng vật neo, lời nhắn làm lại bắt đổi sang vật khác hẳn và viết lại mọi cảnh cho khớp (lời nhắn cũ bảo giữ nguyên thế giới nên không đổi được vật).
+  - Ô `prompt_version` ở ba node `Cấu hình` lên `podcast-prompts 1.2 (2026-12-20)`.
+- `references/n8n_tin_hieu.md`, `references/workflow_prompt_map.md`: thêm dòng v6.5 và dòng sổ nâng cấp.
+### Lưu ý
+- Đã thử bằng dữ liệu giả (4 trường hợp: trùng lần 0, trùng lần 1, trùng lần 2 chỉ còn cảnh báo, vật mới đạt; và hai kiểu lời nhắn làm lại). Chưa chạy thật trên n8n.
+- Sau khi Merge: dán lại code hai node trên vào workflow (hoặc import lại file) và cập nhật ba ô `prompt_version`.
+- Chưa sửa (đã thấy ở VID_I054, cần xem thêm): nỗi đau "Cô đơn nơi phố thị" lệch ý lõi "so sánh"; câu cảnh 2 hơi đổ lỗi người xem; hook ở Ghi chú khác hook trong cảnh 1; biên tập AI chưa nhìn thấy cờ trùng vật neo khi chấm.
+
+---
+
+## 2026-12-20 · flowbridge-policy-guard 3.16.1 (gatekeeper_radar 2.2.1) · radar-voice-director
+Nguồn: Claude, chat ngày 20/12 (chủ kênh nghe và xác nhận giọng `custom_nam_taichinh`)
+### Thêm
+- `voice_registry.md`: kịch bản thử 14 câu và kết quả: giọng đọc đúng mọi dạng chữ số, phân biệt dấu phẩy (thập phân) và dấu chấm (ngăn nghìn), kể cả `14,245` và `14.245`.
+### Sửa
+- Gatekeeper: lời đọc có "phẩy" hoặc "phần trăm" viết bằng chữ (trừ số âm và khoảng số) bị báo lỗi, yêu cầu viết chữ số. Trước đây AI viết "mười bốn phẩy hai bốn năm" vẫn lọt, không đối chiếu được với bài gốc.
+- Gatekeeper cũng bắt số hàng nghìn/triệu viết bằng chữ ("một nghìn không trăm ba mươi chín tấn" → viết 1.039 tấn); năm, số âm, khoảng số vẫn được viết bằng chữ.
+- Prompt Content Factory (`radar.md`) và `CLAUDE.md` ghi rõ: không viết số thành chữ với giọng này.
+### Lưu ý
+- Dán lại code node "Parse + chuẩn bị script TTS" và thêm câu cấm viết số thành chữ vào prompt node "LLM Chain - Content Factory" (file workflow đi kèm đã làm sẵn).
+
+## 2026-12-20 · flowbridge-policy-guard 3.16.0 (gatekeeper_radar 2.2.0)
+Nguồn: Claude, chat ngày 20/12 (yêu cầu của chủ kênh: đã tốn tiền gọi AI thì phải có bản tin, sửa phải sửa được)
+### Sửa
+- Scene ảnh thiếu/thừa prompt hình: code tự bù (nhân bản từ prompt đầu) hoặc cắt, không bắt AI sửa nữa (node "Viết prompt hình" sẽ viết lại).
+- Báo lỗi số từ kèm số tiếng từng câu; lệnh sửa bảo AI nhắm vào GIỮA khoảng (đúng nguyên tắc "AI nhắm số hẹp, code giữ khoảng rộng"), không đẩy về sát mép.
+- Hết 2 lượt sửa mà còn lỗi: KHÔNG throw nữa. Giao bản nháp tốt nhất, `reviewNeeded=true`, `scriptWarnings` ghi "CHƯA SỬA ĐƯỢC: ..." nên không tự duyệt/không render. Chỉ throw khi không có gì để giao (không đọc được JSON hoặc scene trống lời đọc).
+### Lưu ý
+- Dán lại code node "Parse + chuẩn bị script TTS" vào n8n sau khi Merge (giữ nguyên địa chỉ TTS/render thật).
+
 ## 2026-12-10 · viral-hook-architect 2.2
 Nguồn: Claude, chat ngày 10/12
 ### Thêm
@@ -13,16 +66,6 @@ Nguồn: Claude, chat ngày 10/12
 ### Sửa
 - ...
 ```
-
----
-
-## 2026-12-19 · flowbridge-policy-guard 3.15.1
-Nguồn: Claude, chat ngày 19/12 (claude.ai, chưa rõ tài khoản). Dòng bản tin thật ghi "Bước duyệt không trả kết quả hợp lệ": ảnh chụp node `LLM Chain - Duyệt bản tin` cho thấy model trả đúng chuỗi `[]`.
-### Sửa
-- `scripts/radar_chot_duyet.js`: kết quả `[]` được hiểu là "không có lỗi" (trước đây bị coi là không hợp lệ nên bản tin không bao giờ được tự duyệt khi bước duyệt không thấy lỗi). Kết quả rỗng hoặc lỗi API vẫn bị coi là không hợp lệ.
-- `test_radar_vong_sua.js`: thêm 2 phép thử (8 phép).
-### Lưu ý
-- Prompt node `LLM Chain - Duyệt bản tin` cũng phải đổi trong n8n: câu "Không có lỗi thì để mảng rỗng." thành câu dặn trả đúng `{"loi_kich_ban": [], "loi_hinh": []}`. Prompt nằm trong file workflow, chưa có trong repo.
 
 ---
 
