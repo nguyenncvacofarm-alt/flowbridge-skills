@@ -117,7 +117,7 @@ if (canFixScript) {
     '## BẢN TRƯỚC (JSON)', prevRaw,
     '## DANH SÁCH LỖI BẮT BUỘC SỬA', ...script.map((e) => '- ' + fmt(e)),
     '## RÀNG BUỘC BẮT BUỘC CHO LỜI ĐỌC MỚI (vi phạm thì bản sửa bị bỏ)',
-    ...[...new Set(script.map((e) => Number(e.sceneId)))].map((id) => { const sc = sceneOf(id); const n = Number(sc && sc.syllables) || 0; return `- Scene ${id}${sc ? ' (' + sc.role + ')' : ''}: lời đọc mới phải có ÍT NHẤT 2 câu đầy đủ chủ vị${n ? ', dài ' + Math.max(n - 3, 1) + '-' + (n + 3) + ' tiếng (hiện ' + n + ' tiếng)' : ''}; không lặp ý đã có ở scene khác, phải thêm thông tin mới từ tin gốc; số liệu viết bằng chữ số.`; }),
+    ...[...new Set(script.map((e) => Number(e.sceneId)))].map((id) => { const sc = sceneOf(id); const n = Number(sc && sc.syllables) || 0; return `- Scene ${id}${sc ? ' (' + sc.role + ')' : ''}: lời đọc mới phải có ÍT NHẤT 2 câu đầy đủ chủ vị${n ? ', dài ' + Math.max(n - 3, 1) + '-' + (n + 3) + ' tiếng (hiện ' + n + ' tiếng)' : ''}; không lặp ý đã có ở scene khác, phải thêm thông tin mới từ tin gốc; số liệu viết bằng chữ số (không viết số bằng chữ); kèm trường "word_draft" đánh số từng tiếng ("1:Từ 2:từ ...") để đếm trước khi viết.`; }),
     'CHỈ trả về PHẦN SỬA, không lặp lại scene hay trường đã đạt, theo dạng {"scenes": [{"role": "<role>", "<trường cần đổi>": "..."}], "<trường cấp trên cần đổi, nếu có>": "..."}. Mỗi scene chỉ ghi "role" và đúng các trường cần đổi (voiceover, stat, visual, overlay); hệ thống tự ghép vào bản trước. Sửa tối thiểu: thừa hoặc thiếu bao nhiêu tiếng thì chỉ bỏ hoặc thêm đúng chừng đó tiếng, giữ nguyên các câu khác. Bắt đầu bằng { và kết thúc bằng }.',
   ].join('\n');
   // bỏ bản cũ khỏi bộ nhớ chống lặp, nếu không bản sửa bị coi là trùng

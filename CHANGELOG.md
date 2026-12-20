@@ -6,6 +6,24 @@ Mỗi mục ghi: ngày, skill, phiên bản, nguồn (chat nào), và nội dung
 Mẫu:
 
 ```
+## 2026-12-20 · flowbridge-policy-guard 3.17.0 (gatekeeper_radar 2.4.0, workflow v3.9.10)
+Nguồn: Claude, chat ngày 20/12. Làm theo thứ tự chủ kênh yêu cầu: đọc repo, phân tích, rồi mới sửa. Đối chiếu với `SKILL.md` mục Surgical Repair và `references/n8n-templates.md` (Surgical Repair v3.1).
+### Phát hiện (nguyên nhân gốc)
+- Prompt `Content Factory` trong workflow tự mâu thuẫn: vừa bảo mọi số viết bằng chữ số, vừa còn câu cũ "số âm, năm, khoảng, ngày viết bằng CHỮ", "số đếm nhỏ từ một đến mười viết bằng chữ", "không dùng ký hiệu + / =". Câu mới trước đây chỉ dán chồng lên câu cũ, không dọn. Đây là lý do AI viết "mười tỷ".
+- Prompt node `Sửa bản tin` còn câu "thừa/thiếu bao nhiêu thì chỉ thêm/bớt đúng chừng đó tiếng" (đẩy kết quả về sát mép, trái nguyên tắc nhắm giữa khoảng) và câu "số âm, năm, khoảng, ngày viết bằng chữ". Lệnh sửa trong `gatekeeper_radar.js` cũng còn câu cũ đó.
+- Radar chưa dùng kỹ thuật `word_draft` mà skill quy định cho việc viết và sửa số từ (các kênh reviewhub, conam_review... đã dùng).
+- Mô tả "sau 2 lần sửa node ném lỗi có chủ ý" trong SKILL.md đã lỗi thời.
+### Sửa
+- Prompt `Content Factory`: một quy tắc số duy nhất (mọi số bằng chữ số, ví dụ 10 tỷ, -3,2%, 5-7%, 2027, 18/12), thêm trường `word_draft` trước `voiceover` trong mỗi scene.
+- Prompt `Sửa bản tin` (workflow và `radar.md` mục 6, nay khớp bản chạy thật là trả phần sửa): bỏ câu cũ, bắt kèm `word_draft`, nhắm giữa khoảng.
+- `gatekeeper_radar.js`: lệnh sửa ghi số tiếng của từng con số ("14,245" = 5 tiếng), yêu cầu `word_draft`, bỏ câu số cũ; `word_draft` không ghi vào bản tin.
+- Năm (2027) và ngày (18/12) không tính là "số lần đầu xuất hiện ở scene 7-8"; số làm tròn (14 và 14,245) khớp nhau. Sửa lỗi đếm năm đứng cuối câu ("2027.") chưa được bỏ ra.
+- `radar_chot_duyet.js`: ràng buộc lệnh sửa lời đọc thêm `word_draft`.
+- `SKILL.md`: mô tả đúng hành vi giao bản nháp thay vì ném lỗi.
+### Lưu ý
+- Kiểm tra trên 6 hàng thật chủ kênh đã gửi (bản nháp trong sheet): không còn cảnh báo oan về năm 2027 và số 14; các lỗi còn lại đều là lỗi thật. Phần prompt chỉ kiểm chứng được khi chạy thật.
+- Dán lại code node Parse và Chốt duyệt, và prompt node Content Factory và Sửa bản tin (file workflow v3.9.10 đã làm sẵn). Merge PR #44 rồi #45 trước.
+
 ## 2026-12-20 · flowbridge-policy-guard 3.16.6 (gatekeeper_radar 2.3.3, workflow v3.9.9)
 Nguồn: Claude, chat ngày 20/12. Dòng bản tin thật `radar_20261220_142908_0A14XJ` (xuất khẩu thủy tinh): scene 7 bị chê lặp scene 5, bản sửa của bước duyệt chỉ có 1 câu nên Gatekeeper không nhận, bản tin giao ở dạng nháp.
 ### Sửa
