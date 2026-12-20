@@ -6,6 +6,16 @@ Mỗi mục ghi: ngày, skill, phiên bản, nguồn (chat nào), và nội dung
 Mẫu:
 
 ```
+## 2026-12-20 · flowbridge-policy-guard 3.16.3 (radar_chot_duyet)
+Nguồn: Claude, chat ngày 19/12 (claude.ai, chưa rõ tài khoản). Dòng bản tin thật ghi "Bước duyệt không trả kết quả hợp lệ": ảnh chụp node `LLM Chain - Duyệt bản tin` cho thấy model trả đúng chuỗi `[]`.
+### Sửa
+- `scripts/radar_chot_duyet.js`: kết quả `[]` được hiểu là "không có lỗi" (trước đây bị coi là không hợp lệ nên bản tin không bao giờ được tự duyệt khi bước duyệt không thấy lỗi). Kết quả rỗng hoặc lỗi API vẫn bị coi là không hợp lệ.
+- `test_radar_vong_sua.js`: thêm 2 phép thử (8 phép).
+### Lưu ý
+- Prompt node `LLM Chain - Duyệt bản tin` cũng phải đổi trong n8n: câu "Không có lỗi thì để mảng rỗng." thành câu dặn trả đúng `{"loi_kich_ban": [], "loi_hinh": []}`. Prompt nằm trong file workflow, chưa có trong repo.
+
+---
+
 ## 2026-12-20 · flowbridge-policy-guard 3.16.2 (gatekeeper_radar 2.3.0) · radar-voice-director
 Nguồn: Claude, chat ngày 20/12 (chủ kênh nghe thử và xác nhận chuẩn)
 ### Sửa
