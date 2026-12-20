@@ -363,7 +363,15 @@ if (parsed) {
           if (/(^|\s)(âm|từ|đến|tới|khoảng|giữa)(\s|$)/i.test(a.slice(Math.max(0, i - 8), i).join(' '))) return;
           spelled.push(a.slice(Math.max(0, i - 4), i + 3).join(' '));
         });
-        if (spelled.length) perr.push(`Số thập phân hoặc phần trăm đang viết bằng chữ ("${spelled[0]}"): giọng này đọc đúng chữ số, hãy viết bằng chữ số kiểu Việt (ví dụ 14,245 tấn, 1,25%, 1.280 điểm), không viết "phẩy" hay "phần trăm" bằng chữ`);
+        // So lon (nghin, trieu) viet bang chu cung phai la chu so (1.039 tan), tru nam (co chu "nam" ngay truoc), so am, khoang so.
+        voiceover.split(/\s+/).forEach((w, i, a) => {
+          if (!/^(nghìn|triệu)$/i.test(w) || i === 0) return;
+          const before = a.slice(Math.max(0, i - 6), i).join(' ');
+          if (/(^|\s)(năm|âm|từ|đến|tới|khoảng|giữa)(\s|$)/i.test(before)) return;
+          if (!/(^|\s)(một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười)\s*$/i.test(a.slice(0, i).join(' '))) return;
+          spelled.push(a.slice(Math.max(0, i - 3), i + 5).join(' '));
+        });
+        if (spelled.length) perr.push(`Số thập phân, phần trăm hoặc số hàng nghìn đang viết bằng chữ ("${spelled[0]}"): giọng này đọc đúng chữ số, hãy viết bằng chữ số kiểu Việt (ví dụ 14,245 tấn, 1,25%, 1.280 điểm), không viết "phẩy", "phần trăm", "nghìn" bằng chữ (chỉ năm, số âm, khoảng số mới viết bằng chữ)`);
         // Toàn vẹn số liệu: mọi số trong lời đọc phải có trong bài gốc hoặc dữ liệu thị trường (trừ số đếm nhỏ 0-10)
         if (article) {
           const bad = [];
