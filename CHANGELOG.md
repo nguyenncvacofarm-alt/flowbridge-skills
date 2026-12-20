@@ -12,6 +12,7 @@ Nguồn: Claude, chat ngày 20/12 (chủ kênh nghe và xác nhận giọng `cus
 - `voice_registry.md`: kịch bản thử 14 câu và kết quả: giọng đọc đúng mọi dạng chữ số, phân biệt dấu phẩy (thập phân) và dấu chấm (ngăn nghìn), kể cả `14,245` và `14.245`.
 ### Sửa
 - Gatekeeper: lời đọc có "phẩy" hoặc "phần trăm" viết bằng chữ (trừ số âm và khoảng số) bị báo lỗi, yêu cầu viết chữ số. Trước đây AI viết "mười bốn phẩy hai bốn năm" vẫn lọt, không đối chiếu được với bài gốc.
+- Gatekeeper cũng bắt số hàng nghìn/triệu viết bằng chữ ("một nghìn không trăm ba mươi chín tấn" → viết 1.039 tấn); năm, số âm, khoảng số vẫn được viết bằng chữ.
 - Prompt Content Factory (`radar.md`) và `CLAUDE.md` ghi rõ: không viết số thành chữ với giọng này.
 ### Lưu ý
 - Dán lại code node "Parse + chuẩn bị script TTS" và thêm câu cấm viết số thành chữ vào prompt node "LLM Chain - Content Factory" (file workflow đi kèm đã làm sẵn).

@@ -113,6 +113,14 @@ const check = (name, cond, detail = '') => results.push({ name, ok: !!cond, deta
   const r2 = run(c2);
   check('9b. số âm viết bằng chữ không bị bắt nhầm', !(r2.out && /viết bằng chữ số/.test(r2.out.repair_prompt || '')), JSON.stringify(r2).slice(0, 200));
 }
+{ // 9c. so hang nghin viet bang chu bi bat; nam 2027 bang chu thi duoc
+  const c = baseContent(); c.scenes[1].voiceover = c.scenes[1].voiceover.replace(/\.$/, '') + ' lên hơn một nghìn không trăm ba mươi chín tấn.';
+  const r = run(c);
+  check('9c. "một nghìn không trăm ba mươi chín tấn" bằng chữ → báo lỗi', r.out && r.out.needs_repair && /nghìn/.test(r.out.repair_prompt || ''), JSON.stringify(r).slice(0, 200));
+  const c2 = baseContent(); c2.scenes[1].voiceover = c2.scenes[1].voiceover.replace(/\.$/, '') + ' phục hồi từ quý hai năm hai nghìn không trăm hai mươi bảy.';
+  const r2 = run(c2);
+  check('9d. năm hai nghìn không trăm hai mươi bảy bằng chữ không bị bắt nhầm', !(r2.out && /số hàng nghìn/.test(r2.out.repair_prompt || '')), JSON.stringify(r2).slice(0, 200));
+}
 { // 8. het luot sua van sai that -> van throw (hanh vi cu giu nguyen)
   const c = baseContent(); c.scenes[1].voiceover = 'Câu ngắn. Câu hai ngắn.';
   const r = run(c, { retry: 2 });
