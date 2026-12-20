@@ -6,6 +6,14 @@ Mỗi mục ghi: ngày, skill, phiên bản, nguồn (chat nào), và nội dung
 Mẫu:
 
 ```
+## 2026-12-20 · flowbridge-policy-guard 3.16.4 (gatekeeper_radar 2.3.1, workflow v3.9.7)
+Nguồn: Claude, chat ngày 20/12. Dòng bản tin thật `radar_20261220_142034_86ER3M`: Approved trống, Notes ghi "chỉ 3/8 shot có người".
+### Sửa
+- Gatekeeper: ngày (`18/12`, `1/2027`) và năm (`2027`) không còn bị đếm vào giới hạn "tối đa 3 con số mỗi cảnh". Trước đây `18/12` tính thành 2 số nên cảnh có ngày + 2 số liệu bị báo "4 con số", gây một vòng sửa thừa và chặn tự duyệt.
+- `radar_chot_duyet.js`: Notes ghi đủ lý do chưa duyệt (cả `scriptWarnings` của lời đọc lẫn `promptWarnings` của hình). Trước đây chỉ ghi cảnh báo hình nên lý do thật bị che.
+### Lưu ý
+- Dán lại code node "Parse + chuẩn bị script TTS" và node "Chốt duyệt" (file workflow v3.9.7 đi kèm đã làm sẵn).
+
 ## 2026-12-20 · flowbridge-policy-guard 3.16.3 (radar_chot_duyet)
 Nguồn: Claude, chat ngày 19/12 (claude.ai, chưa rõ tài khoản). Dòng bản tin thật ghi "Bước duyệt không trả kết quả hợp lệ": ảnh chụp node `LLM Chain - Duyệt bản tin` cho thấy model trả đúng chuỗi `[]`.
 ### Sửa

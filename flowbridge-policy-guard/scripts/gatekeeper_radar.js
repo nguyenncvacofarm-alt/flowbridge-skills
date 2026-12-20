@@ -1,5 +1,5 @@
 /**
- * NODE: Radar Gatekeeper (v2.3.0 = dung cho workflow v3.9.6) - nguon chuan trong flowbridge-policy-guard (doi TTS_HOST / RENDER_HOST thanh dia chi that khi dan vao n8n) - kenh radar_tai_chinh (Radar Tai Chinh)
+ * NODE: Radar Gatekeeper (v2.3.1 = dung cho workflow v3.9.7) - nguon chuan trong flowbridge-policy-guard (doi TTS_HOST / RENDER_HOST thanh dia chi that khi dan vao n8n) - kenh radar_tai_chinh (Radar Tai Chinh)
  * Thay cho node "Parse + chuan bi script TTS". Kiem tra ban tin 4-8 scene do LLM viet (bat buoc hook, data, mechanism, takeaway), roi:
  *   PASS  -> xuat scenes + shotList + ttsScript (nhu node Parse cu, de cac node phia sau chay y nhu cu)
  *   FAIL  -> needs_repair=true + repair_prompt (n8n: IF -> LLM Sua ban tin -> quay lai node nay). Ban sua chi chua PHAN DOI, code tu ghep vao ban truoc (base_json).
@@ -497,7 +497,8 @@ function qualityIssues(list, titles = '') {
   if (unread.length) out.push(`Số [${[...new Set(unread)].join(', ')}] có trong tieuDeSEO hoặc tieuDeThumbnail nhưng không được đọc: sửa tiêu đề, chỉ dùng số có trong lời đọc`);
   const seen = new Set();
   list.forEach((s) => {
-    const n = [...s.voiceover.matchAll(NUMRE)].length;
+    // Ngay thang (18/12, 1/2027) va nam (2027) la moc thoi gian, khong tinh la con so can nho: bo ra truoc khi dem
+    const n = [...s.voiceover.replace(/\d{1,2}\/\d{1,4}/g, ' ').replace(/(^|[^\d.,])(19|20)\d\d(?![\d.,])/g, '$1 ').matchAll(NUMRE)].length;
     if (n > 3) out.push(`Scene ${s.id}: ${n} con số, tối đa 3`);
     const sentences = s.voiceover.split(/[.?]+(?:\s|$)/).filter((x) => x.trim());
     sentences.forEach((x) => {

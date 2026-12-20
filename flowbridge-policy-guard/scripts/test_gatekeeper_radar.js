@@ -135,6 +135,12 @@ const check = (name, cond, detail = '') => results.push({ name, ok: !!cond, deta
   const txt = JSON.stringify(r.out || {});
   check('9f. tự thêm dấu phẩy sau cụm thời gian (Tháng 1, Fed)', /Tháng 1, Fed/.test(txt), txt.slice(0, 200));
 }
+{ // 9g. ngay va nam khong tinh la con so: "18/12", "14,245", "1.039" chi la 2 con so
+  const c = baseContent(); c.scenes[1].voiceover = 'Trong phiên ngày 18/12, quỹ mua thêm 14,245 tấn vàng. Tổng lượng nắm giữ tăng lên 1.039 tấn.';
+  const r = run(c);
+  const all = JSON.stringify(r.out || {});
+  check('9g. ngày 18/12 không bị đếm thành 2 con số (không báo "4 con số")', !/4 con số/.test(all), all.slice(0, 200));
+}
 { // 8. het luot sua van sai that -> van throw (hanh vi cu giu nguyen)
   const c = baseContent(); c.scenes[1].voiceover = 'Câu ngắn. Câu hai ngắn.';
   const r = run(c, { retry: 2 });

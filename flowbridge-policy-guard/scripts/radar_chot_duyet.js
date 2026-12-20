@@ -91,7 +91,7 @@ const patch = !canFixScript && visual.length > 0 && fixVisualN < 2;
 const fmt = (e) => `Scene ${e.sceneId}${e.shot ? ' shot ' + e.shot : ''}${e.truong ? ' (' + e.truong + ')' : ''}: ${e.loi}${e.doan_sai ? ' ["' + e.doan_sai + '"]' : ''}${e.goi_y ? ' (gợi ý: ' + e.goi_y + ')' : ''}`;
 const notes = [...script.map(fmt), ...visual.map(fmt)];
 if (!valid) notes.push('Bước duyệt không trả kết quả hợp lệ');
-if (g.reviewNeeded && !visual.length) notes.push(g.promptWarnings || 'Cần xem lại (nguồn tin hoặc clip)');
+if (g.reviewNeeded && !visual.length) notes.push([g.scriptWarnings, g.promptWarnings].filter(Boolean).join(' | ') || 'Cần xem lại (nguồn tin hoặc clip)');   // ghi đủ lý do lời đọc lẫn hình
 const ok = valid && !notes.length;
 
 // 5. Đề bài vá hình: chỉ các shot lỗi, kèm prompt hiện tại + lỗi + gợi ý
