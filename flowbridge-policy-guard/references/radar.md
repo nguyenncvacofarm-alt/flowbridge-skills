@@ -27,8 +27,9 @@ Code `gatekeeper_radar.js` và `radar_to_production_wide.js` trong repo là bả
 | v3.9.5 | 2.2.1 | Giọng nam đọc chữ số: cấm viết "phẩy", "phần trăm" bằng chữ; lệnh sửa nhắm giữa khoảng |
 | v3.9.6 | 2.3.0 | Mọi số viết bằng chữ số (âm, khoảng, năm, ngày, S&P 500); tự thêm dấu phẩy sau cụm thời gian |
 | v3.9.7 | 2.3.1 | Ngày (18/12) và năm (2027) không tính vào giới hạn 3 con số mỗi cảnh; Notes ghi đủ lý do chưa duyệt (lời đọc lẫn hình) |
+| v3.9.8 | 2.3.2 | "mười tỷ" viết bằng chữ bị bắt (phải 10 tỷ); nguồn nêu ở cảnh 1-3 là đủ; lượt sửa cuối lệch 1-3 tiếng thì chấp nhận kèm cảnh báo, không chặn duyệt |
 
-Muốn biết đang chạy bản nào: xem tên workflow trong n8n và dòng đầu của code node Parse (`Radar Gatekeeper (v2.3.1 = dung cho workflow v3.9.7)`). Mỗi lần giao file workflow mới phải tăng N, ghi vào bảng này.
+Muốn biết đang chạy bản nào: xem tên workflow trong n8n và dòng đầu của code node Parse (`Radar Gatekeeper (v2.3.2 = dung cho workflow v3.9.8)`). Mỗi lần giao file workflow mới phải tăng N, ghi vào bảng này.
 
 ## Mục lục
 1. Đặc điểm kênh

@@ -1,5 +1,5 @@
 /**
- * NODE: Radar Gatekeeper (v2.3.1 = dung cho workflow v3.9.7) - nguon chuan trong flowbridge-policy-guard (doi TTS_HOST / RENDER_HOST thanh dia chi that khi dan vao n8n) - kenh radar_tai_chinh (Radar Tai Chinh)
+ * NODE: Radar Gatekeeper (v2.3.2 = dung cho workflow v3.9.8) - nguon chuan trong flowbridge-policy-guard (doi TTS_HOST / RENDER_HOST thanh dia chi that khi dan vao n8n) - kenh radar_tai_chinh (Radar Tai Chinh)
  * Thay cho node "Parse + chuan bi script TTS". Kiem tra ban tin 4-8 scene do LLM viet (bat buoc hook, data, mechanism, takeaway), roi:
  *   PASS  -> xuat scenes + shotList + ttsScript (nhu node Parse cu, de cac node phia sau chay y nhu cu)
  *   FAIL  -> needs_repair=true + repair_prompt (n8n: IF -> LLM Sua ban tin -> quay lai node nay). Ban sua chi chua PHAN DOI, code tu ghep vao ban truoc (base_json).
@@ -366,11 +366,11 @@ if (parsed) {
         });
         // So lon (nghin, trieu) viet bang chu cung phai la chu so (1.039 tan), tru nam (co chu "nam" ngay truoc), so am, khoang so.
         voiceover.split(/\s+/).forEach((w, i, a) => {
-          if (!/^(nghìn|triệu)$/i.test(w) || i === 0) return;
-          if (!/(^|\s)(một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười)\s*$/i.test(a.slice(0, i).join(' '))) return;
+          if (!/^(nghìn|triệu|tỷ)$/i.test(w) || i === 0) return;
+          if (!/(^|\s)(một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười|mươi|lăm|tư|trăm|rưỡi)\s*$/i.test(a.slice(0, i).join(' '))) return;
           spelled.push(a.slice(Math.max(0, i - 3), i + 5).join(' '));
         });
-        if (spelled.length) perr.push(`Số thập phân, phần trăm hoặc số hàng nghìn đang viết bằng chữ ("${spelled[0]}"): giọng này đọc đúng chữ số, hãy viết bằng chữ số kiểu Việt (ví dụ 14,245 tấn, 1,25%, 1.280 điểm), không viết "phẩy", "phần trăm", "nghìn" bằng chữ (năm, số âm, khoảng số, ngày tháng cũng viết bằng chữ số: 2027, -3,2%, 5-7%, 18/12)`);
+        if (spelled.length) perr.push(`Số thập phân, phần trăm hoặc số hàng nghìn đang viết bằng chữ ("${spelled[0]}"): giọng này đọc đúng chữ số, hãy viết bằng chữ số kiểu Việt (ví dụ 14,245 tấn, 1,25%, 1.280 điểm), không viết "phẩy", "phần trăm", "nghìn", "tỷ" bằng chữ (năm, số âm, khoảng số, ngày tháng cũng viết bằng chữ số: 2027, -3,2%, 5-7%, 18/12)`);
         // Toàn vẹn số liệu: mọi số trong lời đọc phải có trong bài gốc hoặc dữ liệu thị trường (trừ số đếm nhỏ 0-10)
         if (article) {
           const bad = [];
@@ -471,7 +471,10 @@ function qualityIssues(list, titles = '') {
   if (lost.length) out.push(`Số [${lost.join(', ')}] nêu ở scene 1 nhưng không được giải thích lại ở scene 2-8`);
   const all = list.map((s) => s.voiceover).join(' ').toLowerCase();
   const head = (list[0].voiceover + ' ' + list[1].voiceover).toLowerCase();
-  if (/dự báo|báo cáo/.test(all) && !/theo |công ty|chuyên gia|tổ chức|quỹ |cục |bộ |ngân hàng |fed/.test(head)) {
+  // Nguon co the nam o scene 1-3 (hook thuong chi neu con so; scene 3 moi goi ten nguon): "theo/tu/boi + Ten Rieng" cung tinh la da noi cua ai
+  const head3 = list.slice(0, 3).map((s) => s.voiceover).join(' ');
+  const named = /(theo|từ|bởi)\s+\p{Lu}/u.test(head3);
+  if (/dự báo|báo cáo/.test(all) && !named && !/theo |công ty|chuyên gia|tổ chức|quỹ |cục |bộ |ngân hàng |fed/.test(head)) {
     out.push('Có dự báo hoặc báo cáo nhưng scene 1-2 chưa nói của ai (chỉ dùng nguồn có trong tin gốc)');
   }
   // So moi toanh o 2 scene cuoi thi nguoi nghe khong kip hieu
@@ -515,6 +518,10 @@ function qualityIssues(list, titles = '') {
 const soft = qualityIssues(scenes, `${content.tieuDeSEO || ''} ${content.tieuDeThumbnail || ''}`);
 
 // ============ 5. KET QUA ============
+// Lech 1-3 tieng so voi khoang (it hon 1 giay doc) o luot cuoi: khong dang de chan ban tin, chuyen thanh canh bao (khong goi them AI).
+const TOL = /^Scene \d+ \(\w+\): (Thiếu|Thừa) [1-3] từ /;
+const tolerated = retry >= CONFIG.maxRepairs ? errors.filter((e) => TOL.test(e)) : [];
+if (tolerated.length) { for (let i = errors.length - 1; i >= 0; i--) if (TOL.test(errors[i])) errors.splice(i, 1); }
 const ok = errors.length === 0;
 const needsRepair = (!ok && retry < CONFIG.maxRepairs) || (soft.length > 0 && retry < 1);
 // Nguyen tac: da goi AI ton tien thi phai co san pham. Het luot sua ma van con loi co hoc thi van giao ban nhap tot nhat,
@@ -552,7 +559,7 @@ const shotList = scenes.flatMap((s) => s.shots);
 const videoClips = shotList.filter((x) => x.kind === 'video').length;
 const images = shotList.filter((x) => x.kind === 'image').length;
 const creditsNeeded = videoClips * CONFIG.creditPerVideoClip;
-const warnings = soft.concat(statDropped, overlayDropped, metaNotes, visualPadded, forced ? errors.map((e) => 'CHƯA SỬA ĐƯỢC: ' + e) : []);
+const warnings = soft.concat(tolerated.map((e) => 'lệch nhẹ, chấp nhận: ' + e.split(':')[0] + ' ' + (e.match(/(Thiếu|Thừa) \d+ từ/) || [''])[0]), statDropped, overlayDropped, metaNotes, visualPadded, forced ? errors.map((e) => 'CHƯA SỬA ĐƯỢC: ' + e) : []);
 if (!articleOk) warnings.push('chỉ có tóm tắt RSS, không tải được bài gốc: cần duyệt tay');
 if (creditsNeeded > CONFIG.dailyCredits) warnings.push(`cần ${creditsNeeded} credit > ${CONFIG.dailyCredits} credit/ngày`);
 else if (creditsNeeded + CONFIG.creditPerVideoClip > CONFIG.dailyCredits) warnings.push(`chỉ còn ${CONFIG.dailyCredits - creditsNeeded} credit dự phòng`);

@@ -6,6 +6,15 @@ Mỗi mục ghi: ngày, skill, phiên bản, nguồn (chat nào), và nội dung
 Mẫu:
 
 ```
+## 2026-12-20 · flowbridge-policy-guard 3.16.5 (gatekeeper_radar 2.3.2, workflow v3.9.8)
+Nguồn: Claude, chat ngày 20/12. Dòng bản tin thật `radar_20261220_142525_II9HSP` (tin tiền số bị hack): Approved trống.
+### Sửa
+- "mười tỷ đô la" viết bằng chữ lọt qua kiểm tra số (chỉ bắt phẩy, phần trăm, nghìn, triệu): nay bắt cả "tỷ" (phải viết 10 tỷ). "hàng tỷ" không bị bắt nhầm.
+- Kiểm tra nguồn dự báo/báo cáo: nêu nguồn ở cảnh 1-3 dạng "từ/theo/bởi + Tên riêng" (ví dụ "từ Chainalysis" ở cảnh 3) là đủ, không bắt buộc ở cảnh 1-2 nữa (hook thường chỉ nêu con số).
+- Lượt sửa cuối: lệch 1-3 tiếng so với khoảng (dưới một giây đọc) chuyển thành cảnh báo "lệch nhẹ", không chặn duyệt, không gọi thêm AI. Lệch lớn hơn vẫn giao bản nháp cần duyệt tay như cũ.
+### Lưu ý
+- Dán lại code node "Parse + chuẩn bị script TTS" (file workflow v3.9.8 đi kèm đã làm sẵn). Merge PR #44 trước PR này.
+
 ## 2026-12-20 · flowbridge-policy-guard 3.16.4 (gatekeeper_radar 2.3.1, workflow v3.9.7)
 Nguồn: Claude, chat ngày 20/12. Dòng bản tin thật `radar_20261220_142034_86ER3M`: Approved trống, Notes ghi "chỉ 3/8 shot có người".
 ### Sửa
