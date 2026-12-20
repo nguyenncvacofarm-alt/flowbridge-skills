@@ -5,7 +5,7 @@ Có 2 workflow trong `assets/`. Skill không chạy trong n8n; luật dưới đ
 | File | Việc làm | Bản hiện tại |
 |---|---|---|
 | `n8n-ke-hoach-va-tin-hieu.json` | Thứ Bảy 7:00 tìm tín hiệu mới → `TIN_HIEU`; Chủ Nhật 8:00 xếp 7 ngày → `KE_HOACH_TUAN` | v3.7 |
-| `n8n-wf-sinh-prompt-podcast.json` | Mỗi ngày: chọn ô, viết ý, kịch bản, hình cảnh; đọc `TIN_HIEU` và `KE_HOACH_TUAN` | v6.4 (`podcast-prompts 1.1`) |
+| `n8n-wf-sinh-prompt-podcast.json` | Mỗi ngày: chọn ô, viết ý, kịch bản, hình cảnh; đọc `TIN_HIEU` và `KE_HOACH_TUAN` | v6.5 (`podcast-prompts 1.2`) |
 
 Hai file cũ `n8n-radar-tin-hieu.json` và `n8n-ke-hoach-7-ngay.json` (skill 1.4.0) đã được `n8n-ke-hoach-va-tin-hieu.json` thay thế; giữ lại để đối chiếu, không import nữa.
 
@@ -16,6 +16,7 @@ Hai file cũ `n8n-radar-tin-hieu.json` và `n8n-ke-hoach-7-ngay.json` (skill 1.4
 | Sinh prompt | v6.2 | Thêm node `KE_HOACH [DE]` (tên cột đoán); ghi chú IDEAS nâng từ 1800 lên 5000 ký tự; `Input [SX]` ưu tiên ý sinh hôm nay |
 | Sinh prompt | v6.3 | Khớp đúng tab `KE_HOACH_TUAN` và tên cột thật; ghim tín hiệu theo `Nguon_ID`; ngày `bền` không dùng tín hiệu; thêm dòng Chuyên mục vào câu lệnh |
 | Sinh prompt | v6.4 | Dòng kế hoạch `chờ dùng` là chỗ duyệt: dùng được tín hiệu còn `chờ duyệt` bên `TIN_HIEU`; `prompt_version` lên 1.1 |
+| Sinh prompt | v6.5 | Vật neo trùng tập gần đây là lỗi bắt buộc làm lại (tối đa 2 lần, trước chỉ là cảnh báo); lần làm lại bắt buộc đổi vật và viết lại mọi cảnh; sau 2 lần vẫn trùng thì để cảnh báo cho người duyệt; `podcast-prompts 1.2` |
 | Kế hoạch + tín hiệu | v1 | Bản gửi ngày 16/12: radar và kế hoạch gộp một file |
 | Kế hoạch + tín hiệu | v2 | `DUNG_SEEDS = false`; so ngày bằng `parseDate`; ghi ngày dạng chữ (RAW); tín hiệu `chờ duyệt` vẫn vào lịch |
 | Kế hoạch + tín hiệu | v3 | Radar tự duyệt bằng code (đạt thì `mới`, sai thì bỏ); `Cờ rủi ro` không còn bắt duyệt tay |
@@ -28,7 +29,7 @@ Hai file cũ `n8n-radar-tin-hieu.json` và `n8n-ke-hoach-7-ngay.json` (skill 1.4
 | Kế hoạch + tín hiệu | v3.6 | Bài về nước ngoài (Pháp, Mỹ, Trung Quốc...) không tính là bằng chứng |
 | Kế hoạch + tín hiệu | v3.7 | Chặn ngày trong tương lai (tin, bằng chứng, tín hiệu); lịch Chủ Nhật ghi rõ; nhóm nhạy cảm đồng bộ hai node (hôn nhân, gia đình, mất việc, tiền); **bỏ ngày `bền`**: ngày không có tín hiệu ghi `thiếu tín hiệu` / `cần nghiên cứu thêm` |
 
-## WF sinh prompt (v6.4)
+## WF sinh prompt (v6.5)
 | Node | Việc làm |
 |---|---|
 | `TIN_HIEU [DE]` | Đọc tab `TIN_HIEU`, tiêu đề hàng 4, dữ liệu từ hàng 5 |

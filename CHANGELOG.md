@@ -6,6 +6,21 @@ Mỗi mục ghi: ngày, skill, phiên bản, nguồn (chat nào), và nội dung
 Mẫu:
 
 ```
+## 2026-12-20 · podcast-idea-engine 1.5.2
+Nguồn: Claude, chat ngày 20/12 (claude.ai, chưa rõ tài khoản; phiên https://claude.ai/code/session_014FxmutPBHb76HmKLuNcgc1). Chủ kênh gửi dòng kết quả tập VID_I054 (bữa tối lặng lẽ): vật neo "chiếc muỗng inox" trùng một tập gần đây.
+### Sửa
+- `assets/n8n-wf-sinh-prompt-podcast.json` v6.4 → v6.5 (`podcast-prompts 1.2`):
+  - Node `Kiểm tra hình [CANH]`: vật neo trùng tập gần đây là lỗi bắt buộc làm lại (tối đa 2 lần). Trước đây chỉ là cảnh báo nên tập vẫn đi tiếp, biên tập AI vẫn chấm 90/100. Sau 2 lần vẫn trùng thì để cảnh báo cho người duyệt.
+  - Node `Gắn lỗi để viết lại [CANH]`: khi lỗi là trùng vật neo, lời nhắn làm lại bắt đổi sang vật khác hẳn và viết lại mọi cảnh cho khớp (lời nhắn cũ bảo giữ nguyên thế giới nên không đổi được vật).
+  - Ô `prompt_version` ở ba node `Cấu hình` lên `podcast-prompts 1.2 (2026-12-20)`.
+- `references/n8n_tin_hieu.md`, `references/workflow_prompt_map.md`: thêm dòng v6.5 và dòng sổ nâng cấp.
+### Lưu ý
+- Đã thử bằng dữ liệu giả (4 trường hợp: trùng lần 0, trùng lần 1, trùng lần 2 chỉ còn cảnh báo, vật mới đạt; và hai kiểu lời nhắn làm lại). Chưa chạy thật trên n8n.
+- Sau khi Merge: dán lại code hai node trên vào workflow (hoặc import lại file) và cập nhật ba ô `prompt_version`.
+- Chưa sửa (đã thấy ở VID_I054, cần xem thêm): nỗi đau "Cô đơn nơi phố thị" lệch ý lõi "so sánh"; câu cảnh 2 hơi đổ lỗi người xem; hook ở Ghi chú khác hook trong cảnh 1; biên tập AI chưa nhìn thấy cờ trùng vật neo khi chấm.
+
+---
+
 ## 2026-12-20 · flowbridge-policy-guard 3.16.1 (gatekeeper_radar 2.2.1) · radar-voice-director
 Nguồn: Claude, chat ngày 20/12 (chủ kênh nghe và xác nhận giọng `custom_nam_taichinh`)
 ### Thêm
