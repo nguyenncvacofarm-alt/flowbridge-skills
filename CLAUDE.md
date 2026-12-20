@@ -16,7 +16,7 @@ Xem `README.md` (danh sách, phiên bản) và `CHANGELOG.md` (lịch sử) khi 
 - Sửa `gatekeeper.js` thì chạy thử bằng node với dữ liệu giả (giả lập `$input`, `$`, `$getWorkflowStaticData`) trước khi đẩy, và nhắc người dùng dán lại code vào node n8n sau khi Merge.
 
 - **Nguyên tắc tiền API:** đã gọi AI tốn tiền thì thiết kế phải bảo đảm có sản phẩm. Lỗi cơ học (số prompt hình, định dạng) thì code tự sửa; lỗi còn lại sau lượt sửa thì giao bản nháp tốt nhất kèm cờ "cần duyệt tay", không throw vứt cả bản tin. Chỉ throw khi không có gì để giao. Lệnh sửa gửi cho AI phải chính xác (nêu số liệu cụ thể) để sửa một lần là đạt.
-- **Giọng `custom_nam_taichinh` đọc đúng chữ số kiểu Việt** (đã kiểm tra 20/12/2026, xem `radar-voice-director/references/voice_registry.md`): dấu phẩy là thập phân, dấu chấm ngăn nghìn. Không bắt viết số thành chữ, không đề xuất viết khác đi.
+- **Giọng `custom_nam_taichinh` đọc đúng chữ số kiểu Việt** (đã kiểm tra 20/12/2026, xem `radar-voice-director/references/voice_registry.md`): dấu phẩy là thập phân, dấu chấm ngăn nghìn. Mọi dạng số (thập phân, nghìn, âm, khoảng, năm, ngày, S&P 500) đều viết bằng chữ số, không ngoại lệ. Không bắt viết số thành chữ, không đề xuất viết khác đi.
 
 ## Quy trình mỗi lần update (luôn làm, không cần người dùng nhắc)
 1. Lấy `main` mới nhất. Tạo nhánh riêng: `claude-NGÀYTHÁNG-nội-dung` (ví dụ `claude-0612-hook-cau-hoi`).

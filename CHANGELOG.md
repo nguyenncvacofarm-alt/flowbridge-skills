@@ -6,6 +6,14 @@ Mỗi mục ghi: ngày, skill, phiên bản, nguồn (chat nào), và nội dung
 Mẫu:
 
 ```
+## 2026-12-20 · flowbridge-policy-guard 3.16.2 (gatekeeper_radar 2.3.0) · radar-voice-director
+Nguồn: Claude, chat ngày 20/12 (chủ kênh nghe thử và xác nhận chuẩn)
+### Sửa
+- Giọng `custom_nam_taichinh` đọc đúng mọi dạng số: số âm, khoảng 5-7%, năm 2027, ngày 18/12, tháng 1/2027, `S&P 500`, `+`. Gatekeeper bỏ hết ngoại lệ: mọi số viết bằng chữ số; viết "phẩy", "phần trăm", "nghìn", "triệu" bằng chữ (kể cả năm, số âm) bị báo lỗi.
+- Gatekeeper tự thêm dấu phẩy sau cụm thời gian đầu câu ("Tháng 1/2027, Fed...") để giọng ngắt nghỉ đúng, không gọi AI.
+### Lưu ý
+- Dán lại code node "Parse + chuẩn bị script TTS" và thêm câu ngắn vào prompt "LLM Chain - Content Factory" (file workflow đi kèm đã làm sẵn). PR #41 (số hàng nghìn) được gộp trong PR này, nên Merge PR này là đủ.
+
 ## 2026-12-20 · podcast-idea-engine 1.5.2
 Nguồn: Claude, chat ngày 20/12 (claude.ai, chưa rõ tài khoản; phiên https://claude.ai/code/session_014FxmutPBHb76HmKLuNcgc1). Chủ kênh gửi dòng kết quả tập VID_I054 (bữa tối lặng lẽ): vật neo "chiếc muỗng inox" trùng một tập gần đây.
 ### Sửa
