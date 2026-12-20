@@ -1,5 +1,5 @@
 /**
- * NODE: Radar Gatekeeper (v2.3.2 = dung cho workflow v3.9.8) - nguon chuan trong flowbridge-policy-guard (doi TTS_HOST / RENDER_HOST thanh dia chi that khi dan vao n8n) - kenh radar_tai_chinh (Radar Tai Chinh)
+ * NODE: Radar Gatekeeper (v2.3.3 = dung cho workflow v3.9.9) - nguon chuan trong flowbridge-policy-guard (doi TTS_HOST / RENDER_HOST thanh dia chi that khi dan vao n8n) - kenh radar_tai_chinh (Radar Tai Chinh)
  * Thay cho node "Parse + chuan bi script TTS". Kiem tra ban tin 4-8 scene do LLM viet (bat buoc hook, data, mechanism, takeaway), roi:
  *   PASS  -> xuat scenes + shotList + ttsScript (nhu node Parse cu, de cac node phia sau chay y nhu cu)
  *   FAIL  -> needs_repair=true + repair_prompt (n8n: IF -> LLM Sua ban tin -> quay lai node nay). Ban sua chi chua PHAN DOI, code tu ghep vao ban truoc (base_json).
@@ -227,7 +227,24 @@ function mergePatch(base, patch) {
 }
 const baseObj = runIdx > 0 ? pickBase() : null;
 let parsed = rawText ? extractJson(rawText) : null;
+const patchRaw = parsed;
 if (parsed && baseObj) parsed = mergePatch(baseObj, parsed);
+// Ban sua do buoc duyet yeu cau (ban truoc da dat luat cung): neu loi doc moi khong dat (it hon 2 cau hoac lech khoang so tieng)
+// thi GIU loi doc cu cua scene do, ghi canh bao. Khong de ban sua hong lam hong ca ban tin da dat.
+const keptOld = [];
+if (parsed && baseObj && fixedByReview > 0 && patchRaw && Array.isArray(patchRaw.scenes)) {
+  patchRaw.scenes.forEach((p) => {
+    if (!p || !p.role || typeof p.voiceover !== 'string' || !PLAN[p.role]) return;
+    const vo = p.voiceover.replace(/["“”\n\r]/g, ' ').replace(/\s+/g, ' ').trim();
+    const sents = vo.split(/(?<=[.?!…])\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x));
+    const wc = READS_DIGITS ? countRead(vo) : countWords(vo);
+    const [lo, hi] = PLAN[p.role].words;
+    if (sents.length >= 2 && wc >= lo - 3 && wc <= hi + 3) return;
+    const old = (baseObj.scenes || []).find((x) => x && x.role === p.role);
+    const cur = parsed.scenes.find((x) => x && x.role === p.role);
+    if (old && cur) { cur.voiceover = old.voiceover; keptOld.push(`Scene ${ROLES.indexOf(p.role) + 1} (${p.role}): bản sửa của bước duyệt không đạt (${sents.length} câu, ${wc} tiếng), giữ lời đọc cũ`); }
+  });
+}
 if (!rawText) errors.push('LLM không trả về nội dung (có thể lỗi API).');
 else if (!parsed) errors.push('Đầu ra không phải JSON hợp lệ (phải bắt đầu bằng { và kết thúc bằng }).');
 
@@ -467,7 +484,9 @@ function qualityIssues(list, titles = '') {
   const nums = (t) => [...String(t).matchAll(NUMRE)].map((m) => canon(m[1], m[2])).filter((c) => !/^(10|\d)$/.test(c));
   const body = list.slice(1).map((s) => s.voiceover).join(' ');
   const bodyNums = new Set(nums(body));
-  const lost = nums(list[0].voiceover).filter((c) => !bodyNums.has(c));
+  // So o scene 1 duoc coi la da nhac lai neu scene 2-8 co so xap xi (lech duoi 5%): "gan 1,5 ty" va "1,49 ty" la mot con so
+  const close = (c) => { const a = parseFloat(c); return [...bodyNums].some((b) => { const v = parseFloat(b); return a > 0 && v > 0 && Math.abs(a - v) / a <= 0.05; }); };
+  const lost = nums(list[0].voiceover).filter((c) => !bodyNums.has(c) && !close(c));
   if (lost.length) out.push(`Số [${lost.join(', ')}] nêu ở scene 1 nhưng không được giải thích lại ở scene 2-8`);
   const all = list.map((s) => s.voiceover).join(' ').toLowerCase();
   const head = (list[0].voiceover + ' ' + list[1].voiceover).toLowerCase();
@@ -559,7 +578,7 @@ const shotList = scenes.flatMap((s) => s.shots);
 const videoClips = shotList.filter((x) => x.kind === 'video').length;
 const images = shotList.filter((x) => x.kind === 'image').length;
 const creditsNeeded = videoClips * CONFIG.creditPerVideoClip;
-const warnings = soft.concat(tolerated.map((e) => 'lệch nhẹ, chấp nhận: ' + e.split(':')[0] + ' ' + (e.match(/(Thiếu|Thừa) \d+ từ/) || [''])[0]), statDropped, overlayDropped, metaNotes, visualPadded, forced ? errors.map((e) => 'CHƯA SỬA ĐƯỢC: ' + e) : []);
+const warnings = soft.concat(keptOld, tolerated.map((e) => 'lệch nhẹ, chấp nhận: ' + e.split(':')[0] + ' ' + (e.match(/(Thiếu|Thừa) \d+ từ/) || [''])[0]), statDropped, overlayDropped, metaNotes, visualPadded, forced ? errors.map((e) => 'CHƯA SỬA ĐƯỢC: ' + e) : []);
 if (!articleOk) warnings.push('chỉ có tóm tắt RSS, không tải được bài gốc: cần duyệt tay');
 if (creditsNeeded > CONFIG.dailyCredits) warnings.push(`cần ${creditsNeeded} credit > ${CONFIG.dailyCredits} credit/ngày`);
 else if (creditsNeeded + CONFIG.creditPerVideoClip > CONFIG.dailyCredits) warnings.push(`chỉ còn ${CONFIG.dailyCredits - creditsNeeded} credit dự phòng`);

@@ -6,6 +6,15 @@ Mỗi mục ghi: ngày, skill, phiên bản, nguồn (chat nào), và nội dung
 Mẫu:
 
 ```
+## 2026-12-20 · flowbridge-policy-guard 3.16.6 (gatekeeper_radar 2.3.3, workflow v3.9.9)
+Nguồn: Claude, chat ngày 20/12. Dòng bản tin thật `radar_20261220_142908_0A14XJ` (xuất khẩu thủy tinh): scene 7 bị chê lặp scene 5, bản sửa của bước duyệt chỉ có 1 câu nên Gatekeeper không nhận, bản tin giao ở dạng nháp.
+### Sửa
+- Gatekeeper: khi bản sửa do bước duyệt yêu cầu không đạt luật cứng (dưới 2 câu hoặc lệch quá 3 tiếng so với khoảng), giữ lời đọc cũ của scene đó (đã đạt luật cứng) và ghi cảnh báo; không để bản sửa hỏng làm hỏng cả bản tin.
+- `radar_chot_duyet.js`: lệnh sửa lời đọc có thêm "RÀNG BUỘC BẮT BUỘC": tối thiểu 2 câu đầy đủ, số tiếng bằng số tiếng hiện tại ±3, không lặp ý scene khác, số viết bằng chữ số.
+- Số làm tròn ở scene 1 ("gần 1,5 tỷ") khớp với số ở scene sau ("1,49 tỷ") khi lệch dưới 5%: không báo "nêu ở scene 1 nhưng không được giải thích lại".
+### Lưu ý
+- Dán lại code node "Parse + chuẩn bị script TTS" và node "Chốt duyệt" (file workflow v3.9.9 đi kèm đã làm sẵn). Merge PR #44 và #45 trước.
+
 ## 2026-12-20 · flowbridge-policy-guard 3.16.5 (gatekeeper_radar 2.3.2, workflow v3.9.8)
 Nguồn: Claude, chat ngày 20/12. Dòng bản tin thật `radar_20261220_142525_II9HSP` (tin tiền số bị hack): Approved trống.
 ### Sửa
