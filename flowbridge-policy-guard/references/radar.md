@@ -30,8 +30,9 @@ Code `gatekeeper_radar.js` và `radar_to_production_wide.js` trong repo là bả
 | v3.9.8 | 2.3.2 | "mười tỷ" viết bằng chữ bị bắt (phải 10 tỷ); nguồn nêu ở cảnh 1-3 là đủ; lượt sửa cuối lệch 1-3 tiếng thì chấp nhận kèm cảnh báo, không chặn duyệt |
 | v3.9.9 | 2.3.3 | Bản sửa của bước duyệt không đạt luật cứng (1 câu, lệch số tiếng) thì giữ lời đọc cũ; lệnh sửa của bước duyệt có ràng buộc ≥2 câu và số tiếng; số làm tròn (gần 1,5 tỷ và 1,49 tỷ) không bị báo "không giải thích lại" |
 | v3.9.10 | 2.4.0 | Dọn prompt tự mâu thuẫn (Content Factory và Sửa bản tin còn câu cũ "số âm, năm, ngày viết bằng chữ" và "thêm đúng chừng đó tiếng"); thêm `word_draft` theo skill; lệnh sửa ghi số tiếng của từng con số; năm và ngày không tính là số mới |
+| v3.9.11 | 2.5.0 | Cảnh tùy chọn (context/explain/impact/angle) bị bước duyệt chê mà sửa không đạt luật cứng thì code bỏ hẳn cảnh đó; Notes tách `LÝ DO CHƯA DUYỆT` (chặn) và `LƯU Ý NHẸ (không chặn)` |
 
-Muốn biết đang chạy bản nào: xem tên workflow trong n8n và dòng đầu của code node Parse (`Radar Gatekeeper (v2.4.0 = dung cho workflow v3.9.10)`). Mỗi lần giao file workflow mới phải tăng N, ghi vào bảng này.
+Muốn biết đang chạy bản nào: xem tên workflow trong n8n và dòng đầu của code node Parse (`Radar Gatekeeper (v2.5.0 = dung cho workflow v3.9.11)`). Mỗi lần giao file workflow mới phải tăng N, ghi vào bảng này.
 
 ## Mục lục
 1. Đặc điểm kênh

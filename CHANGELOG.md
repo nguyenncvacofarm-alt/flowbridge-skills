@@ -6,6 +6,17 @@ Mỗi mục ghi: ngày, skill, phiên bản, nguồn (chat nào), và nội dung
 Mẫu:
 
 ```
+## 2026-12-21 · flowbridge-policy-guard 3.18.0 (gatekeeper_radar 2.5.0, workflow v3.9.11)
+Nguồn: Claude, chat ngày 21/12. Chủ kênh đã đồng ý cả hai thay đổi sau khi xem phân tích trên hàng thật `radar_20261221_102920_HW562V`.
+### Sửa
+- `gatekeeper_radar.js` 2.5.0: khi bước duyệt chê một cảnh tùy chọn (context, explain, impact, angle) mà bản sửa vẫn hỏng luật cứng (dưới 2 câu hoặc lệch số từ), code bỏ hẳn cảnh đó thay vì giữ câu bị chê. Cảnh bắt buộc vẫn giữ lời đọc cũ và đánh cờ cần xem tay.
+- Cảnh báo tách hai nhóm: `blockWarnings` (chặn duyệt) và `infoWarnings` (nhẹ, không chặn: lệch nhẹ, bỏ chữ trên hình, cảnh bị bỏ...).
+- `radar_chot_duyet.js` và `radar_to_production_wide.js`: cột Notes ghi `LÝ DO CHƯA DUYỆT: ... ## LƯU Ý NHẸ (không chặn): ...`.
+- Thêm test S2e (bỏ cảnh tùy chọn) và S2f (tách Notes).
+### Lưu ý
+- Đã chạy thử trên dữ liệu giả và 7 hàng sheet thật, chưa chạy trên n8n thật.
+- Dán lại code node Parse, Chốt duyệt và node ghi sheet (file workflow v3.9.11 đã làm sẵn).
+
 ## 2026-12-20 · flowbridge-policy-guard 3.17.0 (gatekeeper_radar 2.4.0, workflow v3.9.10)
 Nguồn: Claude, chat ngày 20/12. Làm theo thứ tự chủ kênh yêu cầu: đọc repo, phân tích, rồi mới sửa. Đối chiếu với `SKILL.md` mục Surgical Repair và `references/n8n-templates.md` (Surgical Repair v3.1).
 ### Phát hiện (nguyên nhân gốc)
