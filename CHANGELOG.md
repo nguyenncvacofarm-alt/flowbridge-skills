@@ -6,6 +6,22 @@ Mỗi mục ghi: ngày, skill, phiên bản, nguồn (chat nào), và nội dung
 Mẫu:
 
 ```
+## 2026-12-21 · flowbridge-policy-guard 3.19.0 (gatekeeper_radar 2.6.0, workflow v3.9.12)
+Nguồn: Claude, chat ngày 21/12. Chủ kênh đồng ý đồng bộ cách đếm số và để Claude chọn mức hạ luật sao cho vẫn giữ chất lượng đầu ra.
+### Phát hiện
+- Prompt Content Factory chỉ dạy AI đếm 3 con số (1.280, 1,25%, 320); các dạng khác (năm, ngày, số âm, 2.045...) AI tự đoán nên hay lệch 2-3 tiếng. Code đếm đúng theo quy ước cố định.
+- `S&P 500` và chữ dính số (`VN30`) bị đếm thiếu. Cách đọc từng dạng đã được chủ kênh nghe xác nhận đúng, nhưng repo chưa ghi số tiếng của từng dạng; đây là quy ước của code, chưa đo bằng giọng thật.
+- 5 trong 7 hàng thật bị chặn vì lỗi chỉ làm video kém đẹp (mô tả hình 36-42 từ, cảnh 1 câu, số ở cảnh 1 không nhắc lại).
+### Sửa
+- Bảng đếm tiếng của số in từ `countRead` (`COUNT_TABLE`), dán vào prompt Content Factory, prompt Sửa bản tin và lệnh sửa của code; test 11a giữ bảng và code khớp nhau.
+- `countRead`: `S&P` = 3 tiếng, chữ viết tắt dính số (`VN30`) đếm chữ cái cộng số.
+- Luật mềm tách hai nhóm: chặn duyệt (nguồn dự báo, điều kiện đi kèm số, "nhất/kỷ lục" không có trong bài gốc, số trên tiêu đề không được đọc) và chỉ lưu ý nhẹ (quá 3 số mỗi cảnh, thuật ngữ chưa giải thích, số cảnh 1 không nhắc lại, số mới ở cảnh 7-8). Nhóm lưu ý nhẹ không gọi AI sửa.
+- Lượt sửa cuối: lệch 1-5 tiếng (trước là 1-3), cảnh 1 câu, câu cụt, câu quá dài chuyển thành lưu ý nhẹ. Lệch từ 6 tiếng trở lên vẫn chặn duyệt.
+- Prompt hình quá 35 từ: code tự rút (cắt ở dấu phẩy gần nhất), không còn là lỗi chặn.
+- Nhật ký sửa số tiếng ghi vào lưu ý nhẹ: mỗi lượt cảnh nào lệch bao nhiêu, để lần sau biết AI đếm sai hay code ghép sai.
+### Lưu ý
+- Đã chạy 43/43 và 13/13 bài test, và chạy lại 7 hàng thật: 3 hàng không còn bị chặn, 4 hàng vẫn bị chặn vì lỗi thật (số viết bằng chữ, "lớn nhất" không có trong bài gốc, số tiêu đề không được đọc). Chưa chạy trên n8n thật.
+- Dán lại code node Parse và 2 prompt (Content Factory, Sửa bản tin); file workflow v3.9.12 đã làm sẵn.
 ## 2026-12-21 · viral-lesson-learner 1.2.0 · flowbridge-policy-guard 3.18.1 (gatekeeper.js v3.7.1) · tiktok-shop-win-products 1.3.0
 Nguồn: Claude, chat ngày 21/12 (claude.ai, chưa rõ tài khoản). Chủ kênh yêu cầu: video ra phải ghi lại đã dùng bài học nào, để Video Doctor đo quy tắc nào hiệu quả. Đã đọc repo thật, chỉ sửa phần còn thiếu.
 ### Thêm

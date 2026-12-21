@@ -31,8 +31,9 @@ Code `gatekeeper_radar.js` và `radar_to_production_wide.js` trong repo là bả
 | v3.9.9 | 2.3.3 | Bản sửa của bước duyệt không đạt luật cứng (1 câu, lệch số tiếng) thì giữ lời đọc cũ; lệnh sửa của bước duyệt có ràng buộc ≥2 câu và số tiếng; số làm tròn (gần 1,5 tỷ và 1,49 tỷ) không bị báo "không giải thích lại" |
 | v3.9.10 | 2.4.0 | Dọn prompt tự mâu thuẫn (Content Factory và Sửa bản tin còn câu cũ "số âm, năm, ngày viết bằng chữ" và "thêm đúng chừng đó tiếng"); thêm `word_draft` theo skill; lệnh sửa ghi số tiếng của từng con số; năm và ngày không tính là số mới |
 | v3.9.11 | 2.5.0 | Cảnh tùy chọn (context/explain/impact/angle) bị bước duyệt chê mà sửa không đạt luật cứng thì code bỏ hẳn cảnh đó; Notes tách `LÝ DO CHƯA DUYỆT` (chặn) và `LƯU Ý NHẸ (không chặn)` |
+| v3.9.12 | 2.6.0 | Bảng đếm tiếng của số in từ code vào prompt (AI và code đếm giống nhau; `S&P 500`, `VN30` đếm đủ); luật làm video kém đẹp hạ thành lưu ý nhẹ (nhiều số, thuật ngữ, số nêu ở cảnh 1 hoặc 7-8, cảnh 1 câu, lệch dưới 6 tiếng ở lượt cuối); prompt hình quá 35 từ code tự rút; nhật ký sửa số tiếng |
 
-Muốn biết đang chạy bản nào: xem tên workflow trong n8n và dòng đầu của code node Parse (`Radar Gatekeeper (v2.5.0 = dung cho workflow v3.9.11)`). Mỗi lần giao file workflow mới phải tăng N, ghi vào bảng này.
+Muốn biết đang chạy bản nào: xem tên workflow trong n8n và dòng đầu của code node Parse (`Radar Gatekeeper (v2.6.0 = dung cho workflow v3.9.12)`). Mỗi lần giao file workflow mới phải tăng N, ghi vào bảng này.
 
 ## Mục lục
 1. Đặc điểm kênh
@@ -140,7 +141,7 @@ Schema JSON bắt buộc: {
 }
 Hai trường cuối là NHÃN, mỗi trường đúng MỘT từ viết thường (giá trị trong ví dụ chỉ là minh họa): thayDoiNhanDinh là bullish, bearish hoặc neutral; narrativeAngle là question, shocking_number, paradox hoặc warning. Không ghép nhiều giá trị, không thêm giải thích.
 
-8 SCENE, ĐÚNG THỨ TỰ (role / loại hình / số tiếng đọc của voiceover; mỗi từ là một tiếng, mỗi con số bằng chữ số tính theo số tiếng khi đọc ra, ví dụ 1.280 là sáu tiếng, 1,25% là sáu tiếng, 320 là bốn tiếng; hệ thống đếm lại và báo nếu lệch). Mỗi scene là một đoạn mạch lạc gồm 2-4 câu đầy đủ:
+8 SCENE, ĐÚNG THỨ TỰ (role / loại hình / số tiếng đọc của voiceover; mỗi từ là một tiếng, mỗi con số bằng chữ số tính theo số tiếng khi đọc ra, đếm đúng như bảng này (số khác thì đếm theo cách tương tự): 1.280 = 6 tiếng; 1,25% = 6 tiếng; 320 = 4 tiếng; 2.045 = 7 tiếng; 1,011 = 5 tiếng; 1.011 = 6 tiếng; 14,245 = 6 tiếng; 14.245 = 8 tiếng; 40.000 tỷ = 4 tiếng; 10 tỷ = 2 tiếng; -3,2% = 6 tiếng; +2,5% = 6 tiếng; 5-7% = 5 tiếng; 2027 = 7 tiếng; 18/12 = 5 tiếng; 1/2027 = 9 tiếng; S&P 500 = 5 tiếng; VN30 = 4 tiếng; hệ thống đếm lại và báo nếu lệch). Mỗi scene là một đoạn mạch lạc gồm 2-4 câu đầy đủ:
 1. hook / VIDEO / 22-30 tiếng: ĐOẠN DẪN. Nói đủ ai làm gì, con số chính, và vì sao người nghe cần quan tâm, theo narrativeAngle. Người chưa đọc tin nghe xong câu đầu phải hiểu chuyện gì đang xảy ra. Không mở bằng câu lửng kiểu "con số này đáng chú ý".
 2. context / ẢNH / 28-36 tiếng: BỐI CẢNH. Điều gì đã xảy ra trước đó; giải thích thuật ngữ chính bằng một câu đời thường.
 3. data / ẢNH / 28-36 tiếng: SỐ LIỆU. Các con số chính kèm mốc so sánh và nguồn công bố; nói rõ lớn hay nhỏ so với cái gì.
@@ -199,7 +200,7 @@ Bạn là biên tập viên sửa lỗi cục bộ cho bản tin JSON của kên
 - Giữ phong cách: câu đầy đủ chủ ngữ và vị ngữ (khoảng 10-16 tiếng, tối đa 1 câu ngắn dưới 6 tiếng mỗi scene, không câu quá 30 tiếng), có đầu có cuối, nối mạch bằng từ nối, giọng điềm đạm, từng trải như nhà phân tích kỳ cựu, không mỉa mai; số liệu trong voiceover đúng dạng danh sách lỗi yêu cầu (mọi số viết bằng chữ số kiểu Việt: 1.280, 1,25%, -3,2%, 5-7%, 2027, 18/12; không viết số bằng chữ); không lời khuyên mua/bán; chỉ dùng số liệu có trong bài gốc.
 - Prompt hình bằng tiếng Anh: scene video (hook, mechanism, angle) đúng 1 prompt, scene ảnh đúng 2 prompt, không có người nói, không chữ, không logo.
 - Giữ nguyên trường overlay; nếu sửa voiceover của scene có overlay thì sửa overlay cho khớp chữ.
-- Mỗi voiceover sửa PHẢI kèm trường "word_draft": đánh số từng tiếng ("1:Từ 2:từ 3:..."), con số bằng chữ số tính theo số tiếng đọc ra như lệnh sửa đã ghi; số tiếng đếm được phải nằm trong khoảng mục tiêu mà lệnh sửa nêu rồi mới viết voiceover.
+- Mỗi voiceover sửa PHẢI kèm trường "word_draft": đánh số từng tiếng ("1:Từ 2:từ 3:..."), con số bằng chữ số tính theo số tiếng đọc ra đúng như bảng đếm trong lệnh sửa; số tiếng đếm được phải nằm trong khoảng mục tiêu mà lệnh sửa nêu rồi mới viết voiceover.
 - CHỈ trả về PHẦN SỬA, không lặp lại scene hay trường đã đạt, theo dạng {"scenes": [{"role": "<role>", "<trường cần đổi>": "..."}], "<trường cấp trên cần đổi, nếu có>": "..."}. Mỗi scene chỉ ghi "role" và đúng các trường cần đổi (word_draft, voiceover, stat, visual, overlay); hệ thống tự ghép vào bản trước. Sửa tối thiểu: chỉ đổi câu cần đổi, giữ nguyên các câu khác; số tiếng sau khi sửa phải nhắm vào GIỮA khoảng mục tiêu như lệnh sửa nêu, không sát mép. Bắt đầu bằng { và kết thúc bằng }. Không markdown, không lời dẫn.
 ```
 

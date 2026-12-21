@@ -1,6 +1,6 @@
 ---
 name: flowbridge-policy-guard
-version: 3.18.1
+version: 3.19.0
 description: Master policy guardrail, dynamic word-count controller, and surgical self-healing editor for AI video scripts and FlowBridge prompts across all channels (Vua Nam, Co Nam Review, Healing Podcast, TikTok Shop, Radar Tai Chinh). Use when generating, auditing, or repairing multi-scene video scripts (4s/6s/8s/10s), enforcing Google Flow and TikTok Shop compliance, preventing word-count overflow, locking per-video outfit/identity, or building n8n Gatekeeper, Hook Matrix, and Repair nodes.
 ---
 
@@ -112,7 +112,7 @@ Run the deterministic multi-channel validation logic in `scripts/gatekeeper.js`:
 1. `LLM Chain - Content Factory` writes the 8-scene JSON (prompt in `references/radar.md`).
 2. The node `Parse + chuẩn bị script TTS` runs `scripts/gatekeeper_radar.js`. On PASS it outputs scenes, `shotListJson`, `ttsScript`, `creditsNeeded` and `articleOk`; on FAIL it outputs `needs_repair` and a ready `repair_prompt`.
 3. An IF node sends FAIL to `LLM Chain - Sửa bản tin` (temperature `0.15`), whose output goes back into the same Parse node. The retry count is the node's `$runIndex`.
-4. After 2 failed repairs the node does NOT throw (money was already spent on the AI calls): it delivers the best draft with `reviewNeeded: true` and `CHƯA SỬA ĐƯỢC: ...` in `scriptWarnings`, so `Approved` stays empty and nothing is rendered or published. It throws only when there is nothing deliverable (no parseable JSON, or a scene with empty voiceover). Mechanical faults (wrong number of image prompts, comma after a leading time phrase) are fixed by code, not by the AI. Repairs use the same `word_draft` technique as the other channels: the repair prompt lists per-sentence word counts and the syllables of each number, and the model must number every syllable of a rewritten voiceover in `word_draft` before writing it.
+4. After 2 failed repairs the node does NOT throw (money was already spent on the AI calls): it delivers the best draft with `reviewNeeded: true` and `CHƯA SỬA ĐƯỢC: ...` in `scriptWarnings`, so `Approved` stays empty and nothing is rendered or published. It throws only when there is nothing deliverable (no parseable JSON, or a scene with empty voiceover). Mechanical faults (wrong number of image prompts, comma after a leading time phrase) are fixed by code, not by the AI. Over-long image prompts (over 35 words) are also trimmed by code. Rules that only make a video less polished (4+ numbers in a scene, unexplained jargon, a number named in scene 1 and not repeated, a number first seen in scenes 7-8, a one-sentence scene or a 1-5 word miss on the last round) become non-blocking notes (`infoWarnings`); rules about truth or compliance (required scenes, empty voiceover, banned words, numbers or claims not in the source, spelled-out numbers) stay blocking. The number-syllable table in the Content Factory and repair prompts is printed from `countRead` so the AI and the code count the same. Repairs use the same `word_draft` technique as the other channels: the repair prompt lists per-sentence word counts and the syllables of each number, and the model must number every syllable of a rewritten voiceover in `word_draft` before writing it.
 
 ### Step 3: Surgical Repair (Max 2 Retries)
 
