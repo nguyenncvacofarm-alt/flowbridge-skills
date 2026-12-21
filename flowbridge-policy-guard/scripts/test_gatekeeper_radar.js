@@ -188,6 +188,33 @@ const check = (name, cond, detail = '') => results.push({ name, ok: !!cond, deta
   check('10d. Thiếu mechanism → báo lỗi scene bắt buộc', bad.out && bad.out.needs_repair && /Thiếu scene bắt buộc: mechanism/.test(bad.out.parse_errors.join(' ')), JSON.stringify(bad).slice(0, 300));
 }
 
+{ // 11. v2.6.0: bang dem tieng, luat nhe khong chan, tu rut prompt hinh, dung sai luot cuoi
+  const c0 = baseContent(); c0.scenes[1].voiceover = 'Câu quá ngắn. Thêm câu hai ngắn.';
+  const rp = (run(c0).out || {}).repair_prompt || '';
+  check('11a. Lệnh sửa có bảng đếm tiếng của số (2027 = 7, S&P 500 = 5, VN30 = 4)', /2027 = 7 tiếng/.test(rp) && /S&P 500 = 5 tiếng/.test(rp) && /VN30 = 4 tiếng/.test(rp) && /1,011 = 5 tiếng/.test(rp) && /1\.011 = 6 tiếng/.test(rp), rp.slice(0, 400));
+
+  const cv = baseContent(); cv.scenes[0].visual = ['Wide aerial view of a quiet city skyline at sunrise with soft clouds moving slowly across the sky, tall glass towers reflecting warm light, empty streets below, a calm river bending through the center, distant hills fading into haze'];
+  const rv = run(cv);
+  const shot0 = rv.out && rv.out.scenes[0].shots[0].prompt.split('. ' + rv.out.styleBible)[0].split(/\s+/).length;
+  check('11b. Prompt hình quá 35 từ → code tự rút, PASS, ghi lưu ý nhẹ', rv.out && rv.out.parse_status === 'PASS' && shot0 <= 35 && /đã tự rút/.test(rv.out.infoWarnings || '') && !/đã tự rút/.test(rv.out.blockWarnings || ''), JSON.stringify(rv).slice(0, 300) + ' shot0=' + shot0);
+
+  const cn = baseContent(); cn.scenes[5].voiceover = 'Chỉ số ở 1.280 rồi lại 1.280. Và 1.280 hay 1.280 đó.';
+  const rn = run(cn);
+  check('11c. 4 con số trong một cảnh → PASS, chỉ là lưu ý nhẹ, không chặn duyệt', rn.out && rn.out.parse_status === 'PASS' && rn.out.reviewNeeded === false && /nên tối đa 3/.test(rn.out.infoWarnings || ''), JSON.stringify(rn).slice(0, 300));
+
+  const c5 = baseContent(); c5.scenes[1].voiceover = voiceover('context', 21);   // thiếu 5 từ (khoảng 26-38)
+  const r5a = run(c5), r5b = run(c5, { retry: 2 });
+  check('11d. Lệch 5 từ: lượt đầu còn gọi sửa, lượt cuối chấp nhận kèm lưu ý nhẹ', r5a.out && r5a.out.needs_repair === true && r5b.out && r5b.out.parse_status === 'PASS' && r5b.out.reviewNeeded === false && /lệch nhẹ/.test(r5b.out.infoWarnings || ''), JSON.stringify(r5b).slice(0, 300));
+  const c6 = baseContent(); c6.scenes[1].voiceover = voiceover('context', 19);           // thiếu 7 từ: vẫn chặn
+  const r6 = run(c6, { retry: 2 });
+  check('11e. Lệch 7 từ ở lượt cuối vẫn chặn duyệt (cờ cần duyệt tay), không throw', r6.out && r6.out.reviewNeeded === true && /CHƯA SỬA ĐƯỢC/.test(r6.out.blockWarnings || ''), JSON.stringify(r6).slice(0, 300));
+  const c7 = baseContent(); c7.scenes[4].voiceover = cap(fill(36).join(' ')) + '.';          // 1 câu, đủ số tiếng
+  const r7a = run(c7), r7b = run(c7, { retry: 2 });
+  check('11f. Cảnh 1 câu đủ số tiếng: lượt đầu gọi sửa, lượt cuối chấp nhận, không chặn', r7a.out && r7a.out.needs_repair === true && r7b.out && r7b.out.parse_status === 'PASS' && r7b.out.reviewNeeded === false, JSON.stringify(r7b).slice(0, 300));
+  const r8 = run(baseContent(), { retry: 1 });
+  check('11g. Lượt sửa đủ số tiếng (retry 1) ghi nhật ký sửa trong lưu ý nhẹ', r8.out && /nhật ký sửa số tiếng: lượt 1: đủ số tiếng/.test(r8.out.infoWarnings || ''), JSON.stringify(r8).slice(0, 300));
+}
+
 const fails = results.filter((x) => !x.ok);
 console.log(`Gatekeeper ${version} (${path.basename(file)})`);
 results.forEach((x) => console.log(`${x.ok ? 'ĐẠT ' : 'LỖI '} ${x.name}${x.ok ? '' : '  → ' + x.detail}`));
