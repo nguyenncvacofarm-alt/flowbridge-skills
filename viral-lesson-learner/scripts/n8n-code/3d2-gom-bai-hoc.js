@@ -3,6 +3,7 @@
 // Doc sheet Video Analysis (ca 2 nhanh: nguon 'tay' va 'tuan'), gom theo cum (hook_type + nganh).
 // Cum >= 3 video cua >= 3 tac gia khac nhau = CONG THUC. It hon = GIA THUYET (chi dung khi khong co cong thuc).
 // Them: doc tab Formula (node 3d-3) lay cac khuon hook chung da dat nguong 3 video / 3 tac gia. Khong co node 3d-3 hoac tab trong thi bo qua.
+// v2: xuat them rule_ids (danh sach key video nguon + ma tuan cua Formula) de Parse/PRODUCTION_WIDE ghi lai bai hoc da dung.
 const MAX_AGE_DAYS = 60, MIN_CONF = 0.5, MIN_OUTLIER = 3, MIN_VIDEOS = 3, MIN_AUTHORS = 3;
 const ctx = $('3b. Code: Ma tran Hook & CTA - reviewhub').first().json;
 const rows = $('3d-1. Sheets: Doc Video Analysis - reviewhub').all().map((i) => i.json).filter((r) => r && (r.key || r.videoId));
@@ -82,6 +83,13 @@ try {
   }
 } catch (e) { /* khong co node 3d-3 hoac loi doc tab: bo qua, workflow viet van chay nhu cu */ }
 
-if (!lessonsBlock && !formulaBlock) return [{ json: { ...ctx, viral_lessons_used: '', formula_used: '' } }];
+if (!lessonsBlock && !formulaBlock) return [{ json: { ...ctx, viral_lessons_used: '', formula_used: '', rule_ids: '' } }];
+
+// rule_ids: key video nguon cua cac quy tac da dua vao prompt + ma tuan cua Formula (neu co). Dung cho Video Doctor.
+const ruleIds = [
+  ...picks.map((c) => c.best.r.key || ('video_' + c.best.r.videoId)),
+  ...(formulaUsed ? ['F' + formulaUsed.slice(0, 10)] : []),
+].join(',');
+
 return [{ json: { ...ctx, llm_user_prompt: String(ctx.llm_user_prompt || '') + lessonsBlock + formulaBlock,
-  viral_lessons_used: picks.map((c) => c.best.r.key || c.best.r.videoId).join(','), formula_used: formulaUsed } }];
+  viral_lessons_used: picks.map((c) => c.best.r.key || c.best.r.videoId).join(','), formula_used: formulaUsed, rule_ids: ruleIds } }];

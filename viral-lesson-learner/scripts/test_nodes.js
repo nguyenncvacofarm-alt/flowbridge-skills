@@ -152,6 +152,39 @@ const L6N = 'L6. Code: Tinh chi so + lay transcript', L3N = 'L3. Code: Giai ma l
   r = await run('3d2-gom-bai-hoc.js', { input: [{}], nodes: n3f([mk('a'), mk('b'), mk('c')], [fr()]) });
   ok(r[0].json.llm_user_prompt.includes('BÀI HỌC TỪ VIDEO VIRAL') && r[0].json.llm_user_prompt.includes('KHUÔN HOOK CHUNG'), '3d co ca bai hoc tu Video Analysis lan khuon tu Formula');
 
+  // ---- rule_ids: bai hoc da dung -> 3d-2 -> Parse (gatekeeper.js) -> 5b (cot Notes) ----
+  r = await run('3d2-gom-bai-hoc.js', { input: [{}], nodes: n3f([mk('a'), mk('b'), mk('c')], [fr()]) });
+  ok(r[0].json.rule_ids.split(',').includes('video_a') && r[0].json.rule_ids.includes('F' + day), '3d rule_ids = key video nguon + ma tuan Formula');
+  r = await run('3d2-gom-bai-hoc.js', { input: [{}], nodes: n3([{}]) });
+  ok(r[0].json.rule_ids === '', '3d khong co bai hoc nao -> rule_ids rong');
+  r = await run('3d2-gom-bai-hoc.js', { input: [{}], nodes: n3f([{}], [fr()]) });
+  ok(r[0].json.rule_ids === 'F' + day, '3d chi co Formula -> rule_ids chi co ma tuan');
+
+  const codeOf = (nodeName) => JSON.parse(fs.readFileSync(__dirname + '/../assets/n8n-wf-viet-reviewhub-day-du.json', 'utf8')).nodes.find((n) => n.name.includes(nodeName)).parameters.jsCode;
+  const runCode = async (code, input, nodes = {}) => {
+    const sdStore = {};
+    const fn = new AsyncFunction('$input', '$', '$json', '$getWorkflowStaticData', code);
+    const $ = (name) => { if (!(name in nodes)) throw new Error('node chua chay: ' + name); const v = nodes[name]; return { first: () => ({ json: v[0] }), all: () => v.map((x) => ({ json: x })) }; };
+    return fn.call({}, { first: () => ({ json: input[0] }), all: () => input.map((x) => ({ json: x })) }, $, input[0], () => sdStore);
+  };
+  const GK = fs.readFileSync(__dirname + '/../../flowbridge-policy-guard/scripts/gatekeeper.js', 'utf8');
+  ok(GK === codeOf('Parse va kiem tra'), 'gatekeeper.js giong het code node Parse trong file workflow day du');
+  const N3B = '3b. Code: Ma tran Hook & CTA - reviewhub', N3D2 = '3d-2. Code: Gom bai hoc video - reviewhub';
+  const ctxG = { prompt_id: 'P1', product_id: '77', product_name: 'Kệ bếp', category_group: 'HOUSEHOLD_CLEANING', hook_angle_name: 'X' };
+  r = await runCode(GK, [{ text: '{}' }], { [N3B]: [ctxG], [N3D2]: [{ ...ctxG, rule_ids: 'video_a,F2026-12-14', formula_used: '2026-12-14' }] });
+  ok(r[0].json.rule_ids === 'video_a,F2026-12-14' && r[0].json.formula_used === '2026-12-14', 'Parse chuyen rule_ids va formula_used khi dung san pham');
+  r = await runCode(GK, [{ text: '{}' }], { [N3B]: [ctxG], [N3D2]: [{ ...ctxG, prompt_id: 'P0', rule_ids: 'video_cu' }] });
+  ok(r[0].json.rule_ids === '', 'Parse khong nhan rule_ids cua san pham khac (ket qua cu trong vong lap)');
+  r = await runCode(GK, [{ text: '{}' }], { [N3B]: [ctxG] });
+  ok(r[0].json.rule_ids === '' && r[0].json.formula_used === '', 'Parse nhanh sua tu Sheet (khong qua 3d-2) -> rule_ids rong, khong loi');
+
+  const mkScene = (i, d) => ({ durationSeconds: d, visualPrompt: 'v' + i + ' loi' + i, dialogue: 'loi' + i });
+  const sj = JSON.stringify({ config: { productName: 'Kệ bếp', productRefs: ['https://drive.google.com/file/d/ABCDEFGHIJKL/view'] }, thumbnail: { prompt: 't' }, scenes: [4, 6, 6, 4, 4].map((d, i) => mkScene(i + 1, d)) });
+  r = await runCode(codeOf('5b. Code: Dung hang'), [{ prompt_id: 'P1', product_id: '77', scenes_parse_ok: true, scenes_json: sj, hook_angle_name: 'X', rule_ids: 'video_a,F2026-12-14' }]);
+  ok(r[0].json.pw_ok && r[0].json.pw_row.Notes.includes('rule_ids=video_a,F2026-12-14'), '5b ghi rule_ids vao cot Notes cua PRODUCTION_WIDE');
+  r = await runCode(codeOf('5b. Code: Dung hang'), [{ prompt_id: 'P1', product_id: '77', scenes_parse_ok: true, scenes_json: sj, hook_angle_name: 'X' }]);
+  ok(r[0].json.pw_ok && r[0].json.pw_row.Notes.endsWith('rule_ids='), '5b khong co rule_ids -> Notes van hop le, rule_ids rong');
+
   console.log(`\n${total - fails}/${total} dat`);
   if (fails) process.exitCode = 1;
 })().catch((e) => { console.error('LOI', e); process.exitCode = 1; });

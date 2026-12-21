@@ -22,6 +22,22 @@ Nguồn: Claude, chat ngày 21/12. Chủ kênh đồng ý đồng bộ cách đ�
 ### Lưu ý
 - Đã chạy 43/43 và 13/13 bài test, và chạy lại 7 hàng thật: 3 hàng không còn bị chặn, 4 hàng vẫn bị chặn vì lỗi thật (số viết bằng chữ, "lớn nhất" không có trong bài gốc, số tiêu đề không được đọc). Chưa chạy trên n8n thật.
 - Dán lại code node Parse và 2 prompt (Content Factory, Sửa bản tin); file workflow v3.9.12 đã làm sẵn.
+## 2026-12-21 · viral-lesson-learner 1.2.0 · flowbridge-policy-guard 3.18.1 (gatekeeper.js v3.7.1) · tiktok-shop-win-products 1.3.0
+Nguồn: Claude, chat ngày 21/12 (claude.ai, chưa rõ tài khoản). Chủ kênh yêu cầu: video ra phải ghi lại đã dùng bài học nào, để Video Doctor đo quy tắc nào hiệu quả. Đã đọc repo thật, chỉ sửa phần còn thiếu.
+### Thêm
+- `viral-lesson-learner/scripts/n8n-code/3d2-gom-bai-hoc.js`: xuất `rule_ids` (key video nguồn của các mục bài học đã dùng + `F<ngày>` của khuôn Formula; rỗng nếu không dùng bài học nào).
+- `flowbridge-policy-guard/scripts/gatekeeper.js` (node Parse, nhãn v3.7.1): chuyển `rule_ids` và `formula_used` đi tiếp, chỉ nhận khi `prompt_id` của kết quả `3d-2` khớp sản phẩm đang xử lý. Không đổi luật nào.
+- Node `5b`: cột `Notes` của PRODUCTION_WIDE có đuôi `| rule_ids=...`. Node 4 (10 cột cố định) không đổi.
+- `viral-lesson-learner/scripts/test_nodes.js`: thêm 9 phép thử (56/56 đạt), gồm kiểm tra `gatekeeper.js` giống hệt code node Parse trong file workflow đầy đủ.
+- `analyze_videos.py` chuyển từ `tiktok-shop-win-products/scripts/` sang `viral-lesson-learner/scripts/` (`git mv`, giữ lịch sử). Chủ kênh: săn sản phẩm dùng AccessTrade/Apify, không liên quan video; video là để rút công thức hook viết prompt. Hàm đọc file/số chép sang `scripts/_common.py` để script chạy một mình. Đã chạy trước và sau trên cùng dữ liệu mẫu: bảng kết quả giống hệt.
+### Sửa
+- `tiktok-shop-win-products` 1.3.0: bỏ dòng lệnh `analyze_videos.py` ở `SKILL.md` và mục "Video viral" ở `references/research-modules.md` (thay bằng con trỏ sang `viral-lesson-learner`). Lệnh cũ `python scripts/analyze_videos.py` trong skill sản phẩm không còn.
+- Chú thích đầu node `L6` đổi đường dẫn script (chỉ là chú thích, không cần dán lại code vào n8n).
+- Hai file `assets/n8n-wf-viet-reviewhub-day-du.json` và `assets/n8n-bai-hoc-cho-viet-noi-dung.json` được vá trực tiếp đúng ba node trên (không chạy lại `build_workflows.py`, vì lệnh đó sinh lại toàn bộ id node và làm diff nhiễu).
+### Lưu ý
+- Đã chạy thử trên dữ liệu giả, chưa chạy trên n8n thật. Cần dán lại code ba node: `3d-2`, `Code: Parse va kiem tra`, `5b`.
+- Dòng "Cần soát lại" sửa từ Sheet không đi qua `3d-2` nên `rule_ids` để trống.
+- Chưa nối `rule_ids` sang tab `video_log` của Video Doctor (chưa biết workflow nào tạo dòng `video_log`).
 
 ## 2026-12-21 · flowbridge-policy-guard 3.18.0 (gatekeeper_radar 2.5.0, workflow v3.9.11)
 Nguồn: Claude, chat ngày 21/12. Chủ kênh đã đồng ý cả hai thay đổi sau khi xem phân tích trên hàng thật `radar_20261221_102920_HW562V`.
