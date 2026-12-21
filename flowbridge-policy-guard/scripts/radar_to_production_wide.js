@@ -84,7 +84,7 @@ return items.map((item) => {
     Drive_Link: '',                   // WF render ghi
     Error_Log: '',                    // WF render ghi
     Clips_JSON: '',                   // WF render ghi (nhật ký clip)
-    Notes: g.reviewNotes || `Người nghe: ${g.nguoiCanNghe || ''} | Thông điệp: ${g.thongDiep || ''}`        // lý do chưa tự duyệt
+    Notes: g.reviewNotes || (`Người nghe: ${g.nguoiCanNghe || ''} | Thông điệp: ${g.thongDiep || ''}` + (g.infoNotes ? ' ## LƯU Ý NHẸ (không chặn): ' + g.infoNotes : ''))        // lý do chưa tự duyệt
   };
 
   for (let i = 1; i <= 8; i++) {

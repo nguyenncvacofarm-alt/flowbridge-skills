@@ -33,6 +33,15 @@ T('S2b Parse sau bước duyệt: retry=0, ghép đúng vào bản đã duyệt 
 // S2c: ban sua cua buoc duyet hong luat cung (1 cau) -> giu loi doc cu, van PASS
 {const o=runParse(JSON.stringify({scenes:[{role:'data',voiceover:'Chỉ một câu thôi.'}]}),1,{'Chốt duyệt [RADAR]':{json:ch},'Cần sửa lời? [RADAR]':{json:ch},'Cần sửa bản tin? [RADAR]':{json:o0}});
  T('S2c bản sửa của bước duyệt chỉ 1 câu → giữ lời đọc cũ, vẫn PASS, có cảnh báo',o.parse_status==='PASS'&&o.scenes[2].voiceover===o1.scenes[2].voiceover&&/giữ lời đọc cũ/.test(o.scriptWarnings),JSON.stringify({s:o.parse_status,w:o.scriptWarnings}).slice(0,240))}
+// S2e: canh TUY CHON (angle) bi che, ban sua cua buoc duyet khong dat -> BO HAN canh do, van PASS, khong chan duyet vi canh nay
+{const o=runParse(JSON.stringify({scenes:[{role:'angle',voiceover:'Chỉ một câu thôi.'}]}),1,{'Chốt duyệt [RADAR]':{json:ch},'Cần sửa lời? [RADAR]':{json:ch},'Cần sửa bản tin? [RADAR]':{json:o0}});
+ T('S2e cảnh tùy chọn (angle) sửa không đạt → bỏ hẳn cảnh, PASS',o.parse_status==='PASS'&&!o.scenes.some(x=>x.role==='angle')&&o.scenes.length===o1.scenes.length-1&&/BỎ HẲN/.test(o.infoWarnings)&&!/BỎ HẲN/.test(o.blockWarnings),JSON.stringify({s:o.parse_status,n:o.scenes&&o.scenes.length,i:o.infoWarnings,b:o.blockWarnings}).slice(0,260))}
+// S2f: Notes tach 2 phan: ly do chan / luu y nhe
+{const g2={...o1,scenes:o1.scenes.map(x=>({...x,shots:[]})),shotListJson:'[]',reviewNeeded:true,blockWarnings:'Scene 3: kết luận vượt bài gốc',infoWarnings:'Scene 4: bỏ đồ họa',promptWarnings:'chỉ 3/8 shot có người',fix_script_n:0,fix_visual_n:0};
+ const n2={'Kiểm tra prompt hình [RADAR]':{json:g2},'LLM Chain - Content Factory [RADAR]':{json:{text:'x'}},'Chuẩn bị dữ liệu thị trường thật [RADAR]':{json:{data:'tin'}}};
+ const $2=(n)=>{if(n2[n])return{first:()=>n2[n],last:()=>n2[n]};throw new Error(n)};
+ const c2=new Function('$input','$','$runIndex','$getWorkflowStaticData',chot)({first:()=>({json:{text:JSON.stringify({loi_kich_ban:[],loi_hinh:[]})}})},$2,0,()=>({}))[0].json;
+ T('S2f Notes tách "LÝ DO CHƯA DUYỆT" và "LƯU Ý NHẸ (không chặn)"',/^LÝ DO CHƯA DUYỆT: Scene 3: kết luận vượt bài gốc ## LƯU Ý NHẸ \(không chặn\): Scene 4: bỏ đồ họa \| chỉ 3\/8 shot có người$/.test(c2.reviewNotes),c2.reviewNotes)}
 // S2d: lenh sua cua buoc duyet co rang buoc >=2 cau va so tieng
 T('S2d lệnh sửa của bước duyệt có ràng buộc ≥2 câu và số tiếng',/ÍT NHẤT 2 câu/.test(ch.repair_prompt)&&/RÀNG BUỘC/.test(ch.repair_prompt),ch.repair_prompt.slice(-400));
 // S3: hết lượt vẫn sai -> throw

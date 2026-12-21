@@ -91,7 +91,8 @@ const patch = !canFixScript && visual.length > 0 && fixVisualN < 2;
 const fmt = (e) => `Scene ${e.sceneId}${e.shot ? ' shot ' + e.shot : ''}${e.truong ? ' (' + e.truong + ')' : ''}: ${e.loi}${e.doan_sai ? ' ["' + e.doan_sai + '"]' : ''}${e.goi_y ? ' (gợi ý: ' + e.goi_y + ')' : ''}`;
 const notes = [...script.map(fmt), ...visual.map(fmt)];
 if (!valid) notes.push('Bước duyệt không trả kết quả hợp lệ');
-if (g.reviewNeeded && !visual.length) notes.push([g.scriptWarnings, g.promptWarnings].filter(Boolean).join(' | ') || 'Cần xem lại (nguồn tin hoặc clip)');   // ghi đủ lý do lời đọc lẫn hình
+if (g.reviewNeeded && !visual.length) notes.push(g.blockWarnings || g.scriptWarnings || 'Cần xem lại (nguồn tin hoặc clip)');   // lý do CHẶN của lời đọc
+const infoNotes = [g.infoWarnings, g.promptWarnings].filter(Boolean).join(' | ');   // lưu ý nhẹ (không chặn): đồ họa bị bỏ, cảnh bị bỏ, lệch nhẹ, hình ít người...
 const ok = valid && !notes.length;
 
 // 5. Đề bài vá hình: chỉ các shot lỗi, kèm prompt hiện tại + lỗi + gợi ý
@@ -132,6 +133,7 @@ return [{ json: {
   visual_patch: patch ? visual.map((e) => ({ sceneId: e.sceneId, shot: e.shot })) : [],
   fix_script_n: fixScriptN + (canFixScript ? 1 : 0),
   fix_visual_n: fixVisualN + (patch ? 1 : 0),
-  reviewNeeded: !ok, reviewNotes: ok ? '' : notes.join(' | '),
+  reviewNeeded: !ok, reviewNotes: ok ? '' : 'LÝ DO CHƯA DUYỆT: ' + notes.join(' | ') + (infoNotes ? ' ## LƯU Ý NHẸ (không chặn): ' + infoNotes : ''),
+  infoNotes,
   reviewDropped: dropped.join(' | '),
 } }];
