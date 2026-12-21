@@ -67,11 +67,13 @@ Các hằng số đầu node:
 | `CREDIT` | 4s=12, 6s=18, 8s=24, 10s=30 | 3 tín dụng mỗi giây (mốc 10s là suy ra, chưa kiểm chứng) |
 | `ADD_FORMAT_TAIL` | `true` | Thêm đuôi `Vertical 9:16, N seconds.` vào mỗi prompt cảnh |
 
-Hàng ghi ra: `Video_ID` = `prompt_id`, `Idea_ID` = `product_id`, `Video_Title`, `Core_Angle` = `key_benefit`, `S1..S5` (thời lượng, prompt, lời thoại, tên nhân vật), `Credits_Est`, `Thumbnail_Prompt`, `Thumbnail_Refs` (nhân vật + ảnh sản phẩm), `Thumb_Status` = `PENDING`, `Notes`.
+Hàng ghi ra: `Video_ID` = `prompt_id`, `Idea_ID` = `product_id`, `Video_Title`, `Core_Angle` = `key_benefit`, `S1..S5` (thời lượng, prompt, lời thoại, tên nhân vật), `Credits_Est`, `Thumbnail_Prompt`, `Thumbnail_Refs` (nhân vật + ảnh sản phẩm), `Thumb_Status` = `PENDING`, `Notes`. Cột `Notes` có đuôi `| rule_ids=<danh sách>` (bài học video đã dùng, lấy từ `rule_ids` của node Parse; xem `viral-lesson-learner`).
 
 ### 4. Ghi kết quả và 7. Ghi PRODUCTION_WIDE (Google Sheets)
 - Node 4: cập nhật tab `TT Sản phẩm Review`, khớp theo `prompt_id`, **chỉ ghi 10 cột cố định**: `prompt_id`, `product_id`, `status`, `scenes_json`, `scenes_parse_ok`, `master_prompt`, `parse_errors`, `hook_angle_name`, `category_group`, `retry_count`. Vì vậy thêm trường mới vào đầu ra của node Parse không làm hỏng Sheet.
 - Node 7: thêm một hàng vào tab `PRODUCTION_WIDE` (57 cột, từ `Video_ID` đến `Script_MD`).
 
 ## Khi sửa gatekeeper.js
+Từ v3.7.1 node Parse còn xuất thêm `rule_ids` và `formula_used` (chỉ chuyển tiếp từ node `3d-2`, không ảnh hưởng luật nào). Giữ nguyên hai tên này vì node `5b` đọc `rule_ids`.
+
 Mọi trường mà node 5b và node 4 đọc (`scenes_json`, `scenes_parse_ok`, `status`, `retry_count`, `parse_errors`, `scenes[].durationSeconds`, `scenes[].visualPrompt`, `scenes[].dialogue`, `config.productRefs`, `thumbnail.prompt`) phải giữ nguyên tên và kiểu dữ liệu.
