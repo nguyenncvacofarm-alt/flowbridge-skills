@@ -36,6 +36,11 @@ T('S2b Parse sau bước duyệt: retry=0, ghép đúng vào bản đã duyệt 
 // S2e: canh TUY CHON (angle) bi che, ban sua cua buoc duyet khong dat -> BO HAN canh do, van PASS, khong chan duyet vi canh nay
 {const o=runParse(JSON.stringify({scenes:[{role:'angle',voiceover:'Chỉ một câu thôi.'}]}),1,{'Chốt duyệt [RADAR]':{json:ch},'Cần sửa lời? [RADAR]':{json:ch},'Cần sửa bản tin? [RADAR]':{json:o0}});
  T('S2e cảnh tùy chọn (angle) sửa không đạt → bỏ hẳn cảnh, PASS',o.parse_status==='PASS'&&!o.scenes.some(x=>x.role==='angle')&&o.scenes.length===o1.scenes.length-1&&/BỎ HẲN/.test(o.infoWarnings)&&!/BỎ HẲN/.test(o.blockWarnings),JSON.stringify({s:o.parse_status,n:o.scenes&&o.scenes.length,i:o.infoWarnings,b:o.blockWarnings}).slice(0,260))}
+// S2g: ban sua cua buoc duyet cho canh BAT BUOC (data) chi 1 cau nhung dung khoang tieng va khong cau qua 30 tieng -> NHAN (dung su that uu tien hon kieu dang)
+{const fixed='Nhà đầu tư theo dõi sát diễn biến của thị trường trong phiên này khi nhiều nhóm cổ phiếu lớn điều chỉnh cùng lúc và dòng tiền luân chuyển.';
+ const o=runParse(JSON.stringify({scenes:[{role:'data',voiceover:fixed}]}),1,{'Chốt duyệt [RADAR]':{json:ch},'Cần sửa lời? [RADAR]':{json:ch},'Cần sửa bản tin? [RADAR]':{json:o0}});
+ const d=o.scenes&&o.scenes.find(x=>x.role==='data');
+ T('S2g cảnh bắt buộc: bản sửa 1 câu đúng khoảng tiếng được nhận, không bị giữ lời cũ',d&&d.voiceover===fixed&&!/giữ lời đọc cũ/.test(o.blockWarnings||''),JSON.stringify({st:o.parse_status,b:o.blockWarnings,i:o.infoWarnings,e:o.parse_errors}))}
 // S2f: Notes tach 2 phan: ly do chan / luu y nhe
 {const g2={...o1,scenes:o1.scenes.map(x=>({...x,shots:[]})),shotListJson:'[]',reviewNeeded:true,blockWarnings:'Scene 3: kết luận vượt bài gốc',infoWarnings:'Scene 4: bỏ đồ họa',promptWarnings:'chỉ 3/8 shot có người',fix_script_n:0,fix_visual_n:0};
  const n2={'Kiểm tra prompt hình [RADAR]':{json:g2},'LLM Chain - Content Factory [RADAR]':{json:{text:'x'}},'Chuẩn bị dữ liệu thị trường thật [RADAR]':{json:{data:'tin'}}};

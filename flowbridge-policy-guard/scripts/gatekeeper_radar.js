@@ -1,5 +1,5 @@
 /**
- * NODE: Radar Gatekeeper (v2.6.0 = dung cho workflow v3.9.12) - nguon chuan trong flowbridge-policy-guard (doi TTS_HOST / RENDER_HOST thanh dia chi that khi dan vao n8n) - kenh radar_tai_chinh (Radar Tai Chinh)
+ * NODE: Radar Gatekeeper (v2.6.1 = dung cho workflow v3.9.13) - nguon chuan trong flowbridge-policy-guard (doi TTS_HOST / RENDER_HOST thanh dia chi that khi dan vao n8n) - kenh radar_tai_chinh (Radar Tai Chinh)
  * Thay cho node "Parse + chuan bi script TTS". Kiem tra ban tin 4-8 scene do LLM viet (bat buoc hook, data, mechanism, takeaway), roi:
  *   PASS  -> xuat scenes + shotList + ttsScript (nhu node Parse cu, de cac node phia sau chay y nhu cu)
  *   FAIL  -> needs_repair=true + repair_prompt (n8n: IF -> LLM Sua ban tin -> quay lai node nay). Ban sua chi chua PHAN DOI, code tu ghep vao ban truoc (base_json).
@@ -244,7 +244,8 @@ if (parsed && baseObj && fixedByReview > 0 && patchRaw && Array.isArray(patchRaw
     const sents = vo.split(/(?<=[.?!…])\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x));
     const wc = READS_DIGITS ? countRead(vo) : countWords(vo);
     const [lo, hi] = PLAN[p.role].words;
-    if (sents.length >= 2 && wc >= lo - 3 && wc <= hi + 3) return;
+    // Bản sửa đúng sự thật ưu tiên hơn kiểu dáng: chỉ đòi đủ khoảng số tiếng và không câu quá 30 tiếng; cảnh 1 câu là lưu ý nhẹ (cùng mức với lượt sửa cuối)
+    if (wc >= lo - 3 && wc <= hi + 3 && !sents.some((x) => (READS_DIGITS ? countRead(x) : countWords(x)) > 30)) return;
     const old = (baseObj.scenes || []).find((x) => x && x.role === p.role);
     const cur = parsed.scenes.find((x) => x && x.role === p.role);
     const why = `bản sửa của bước duyệt không đạt (${sents.length} câu, ${wc} tiếng)`;
@@ -565,7 +566,7 @@ const soft = _q.block, softLite = _q.lite;
 // Lech 1-3 tieng so voi khoang (it hon 1 giay doc) o luot cuoi: khong dang de chan ban tin, chuyen thanh canh bao (khong goi them AI).
 // Lượt cuối còn lệch nhẹ (dưới 1,2 giây đọc mỗi cảnh) hoặc cảnh chỉ 1 câu / có câu cụt, câu dài: video vẫn đọc được, chuyển thành lưu ý nhẹ, không chặn duyệt.
 const TOL = /^Scene \d+ \(\w+\): ((Thiếu|Thừa) [1-5] từ |Mỗi scene cần ít nhất 2 câu|Có \d+ câu cụt|Có câu dài quá 30)/;
-const tolerated = retry >= CONFIG.maxRepairs ? errors.filter((e) => TOL.test(e)) : [];
+const tolerated = (retry >= CONFIG.maxRepairs || fixedByReview > 0) ? errors.filter((e) => TOL.test(e)) : [];
 if (tolerated.length) { for (let i = errors.length - 1; i >= 0; i--) if (TOL.test(errors[i])) errors.splice(i, 1); }
 const ok = errors.length === 0;
 let prevTrace = '';

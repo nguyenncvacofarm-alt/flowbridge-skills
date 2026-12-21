@@ -6,6 +6,18 @@ Mỗi mục ghi: ngày, skill, phiên bản, nguồn (chat nào), và nội dung
 Mẫu:
 
 ```
+## 2026-12-21 · flowbridge-policy-guard 3.19.1 (gatekeeper_radar 2.6.1, workflow v3.9.13)
+Nguồn: Claude, chat ngày 21/12. Phát hiện từ hàng thật `radar_20261221_201253_GICRWI`.
+### Phát hiện (nguyên nhân gốc)
+- Bước duyệt bắt đúng lỗi sự thật ở cảnh 3 (gắn mốc "năm 2027" vào số P/E hiện tại) và gợi ý bỏ cụm đó. Bản sửa chỉ còn 1 câu nên bị loại bởi điều kiện "≥ 2 câu" (luật kiểu dáng), cảnh `data` là cảnh bắt buộc nên code giữ lại câu cũ sai. Lỗi do bản 2.6.0 hạ luật "1 câu" xuống lưu ý nhẹ nhưng bỏ sót chỗ ghép bản sửa của bước duyệt.
+### Sửa
+- Ghép bản sửa của bước duyệt: chỉ đòi đúng khoảng số tiếng (±3) và không câu nào quá 30 tiếng; 1 câu vẫn được nhận.
+- Sau bước duyệt, lỗi kiểu dáng (1 câu, câu cụt, câu dài, lệch 1-5 tiếng) được coi như lượt cuối: chuyển thành lưu ý nhẹ, không quay lại vòng sửa gọi thêm AI.
+- Test S2g.
+### Lưu ý
+- Chưa sửa prompt (chữ "năm 2027" lặp ở 7/8 cảnh): chờ chủ kênh đồng ý.
+- Dán lại code node Parse (file workflow v3.9.13 đã làm sẵn).
+
 ## 2026-12-21 · flowbridge-policy-guard 3.19.0 (gatekeeper_radar 2.6.0, workflow v3.9.12)
 Nguồn: Claude, chat ngày 21/12. Chủ kênh đồng ý đồng bộ cách đếm số và để Claude chọn mức hạ luật sao cho vẫn giữ chất lượng đầu ra.
 ### Phát hiện
