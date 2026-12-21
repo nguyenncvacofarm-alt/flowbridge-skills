@@ -1,6 +1,7 @@
 /**
- * NODE: Universal Multi-Channel Parse + Validate (v3.7 - Multi-Channel Profiles + Visual Identity Lock)
+ * NODE: Universal Multi-Channel Parse + Validate (v3.7.1 - Multi-Channel Profiles + Visual Identity Lock + rule_ids)
  * Ho tro da kenh: reviewhub (5 canh 24s), conam_review (4 canh 28s), vua_nam (4 canh 28s), healing_podcast (4 canh 30s)
+ * v3.7.1: chi them dau ra rule_ids / formula_used (doc tu node 3d-2, chi nhan khi dung san pham dang xu ly) de ghi vao PRODUCTION_WIDE. KHONG doi luat nao.
  * v3.7: BANNED_STRICT (tuyet doi, diet khuan, thuoc...) chan voi MOI san pham, vi luat TikTok nghiem.
  * v3.6: reviewhub bat buoc co thumbnail.smart_text_display (giong ban dang chay v3.1.1);
  *       loi thoai khong duoc chua ky hieu (& / + * @ # - dau ngoac) hoac emoji, vi giong doc TTS se doc sai.
@@ -20,6 +21,19 @@ try {
 } catch (e) {
   ctx = input;
 }
+
+// v3.7.1: bai hoc video da dua vao prompt cua san pham nay (tu node 3d-2).
+// Nhanh sua tu Sheet khong di qua 3d-2, va .first() co the tra ket qua cua san pham truoc trong vong lap,
+// nen chi nhan khi prompt_id/product_id khop san pham dang xu ly.
+let ruleIds = '', formulaUsed = '';
+try {
+  const l = $('3d-2. Code: Gom bai hoc video - reviewhub').first().json;
+  const nowId = String(ctx.prompt_id || ctx.product_id || '');
+  if (nowId && nowId === String(l.prompt_id || l.product_id || '')) {
+    ruleIds = String(l.rule_ids || '');
+    formulaUsed = String(l.formula_used || '');
+  }
+} catch (e) { /* nhanh sua tu Sheet: khong qua 3d-2 */ }
 
 const sd = $getWorkflowStaticData('global');
 const recent = Array.isArray(sd.recent) ? sd.recent : [];
@@ -398,6 +412,8 @@ return [{
     needs_repair: needsRepair,
     repair_prompt: repairPrompt,
     hook_angle_name: ctx.hook_angle_name,
-    category_group: ctx.category_group
+    category_group: ctx.category_group,
+    rule_ids: ruleIds,
+    formula_used: formulaUsed
   }
 }];

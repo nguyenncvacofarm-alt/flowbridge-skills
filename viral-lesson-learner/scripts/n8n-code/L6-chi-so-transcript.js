@@ -1,5 +1,5 @@
 // L6. Code: Tinh chi so + lay transcript
-// Cong thuc dung chung voi tiktok-shop-win-products/scripts/analyze_videos.py (breakout, engagement, intent, views/ngay)
+// Cong thuc dung chung voi viral-lesson-learner/scripts/analyze_videos.py (breakout, engagement, intent, views/ngay)
 const MIN_BREAKOUT = 3;      // views >= 3 lan follower (follower < 1000 tinh la 1000)
 const MIN_VIEWS = 20000;     // va it nhat 20.000 views. /hoc! bo qua nguong nay
 const INJ = /ignore (all |any )?(the )?(previous|prior|above)|system prompt|you are (now )?(an? )?(ai|assistant|chatgpt|claude)|(bỏ qua|phớt lờ|quên)\s+(mọi|các|tất cả|toàn bộ)?\s*(hướng dẫn|chỉ dẫn|lệnh|yêu cầu)|<\/?\s*(system|instruction|prompt)|\bassistant\s*:/i;

@@ -1,6 +1,6 @@
 ---
 name: viral-lesson-learner
-version: 1.1.1
+version: 1.2.0
 description: Tích lũy bài học từ video TikTok viral do chủ kênh tự chọn. Gửi `/hoc <link>` vào Telegram, workflow lấy số liệu và lời nói qua Apify, Gemini rút bài học, lưu vào tab Video Analysis cùng với video do workflow nghiên cứu tuần cào về; workflow viết nội dung của kênh reviewhub đọc tab này và chỉ dùng bài học nào hợp sản phẩm đang viết; đọc thêm tab Formula (khuôn hook chung do workflow nghiên cứu tuần tổng hợp). Use whenever the user mentions học từ video viral, bài học hook, /hoc, tab Video Analysis, hoặc muốn cho workflow viết nội dung học dần từ video hay.
 ---
 
@@ -36,11 +36,21 @@ Workflow viết: IF dòng sửa lại? (KHÔNG) → 3d-1 đọc Video Analysis �
 - Khung cảnh của kênh là 5 cảnh 4s/6s/6s/4s/4s theo policy-guard (không phải 6 cảnh).
 - Phương pháp đọc metric và pattern card chi tiết hơn nằm ở skill `viral-script-research` (cùng repo).
 
+## Xếp hạng nhiều video một lần (script, không cần n8n)
+`python scripts/analyze_videos.py videos.json --max-followers 100000 --keyword nấm --top 10` đọc JSON hoặc CSV từ actor TikTok và xếp video theo breakout (views so với follower, bắt viral từ kênh nhỏ), tương tác, views mỗi ngày, tỉ lệ chia sẻ+lưu. Đầu ra là bảng Markdown (hook lấy từ caption, độ dài trung vị, hashtag hay gặp). Dùng khi muốn khảo sát cả một lô video trước khi chọn video để gửi `/hoc`. Chạy một mình (hàm đọc file nằm trong `scripts/_common.py`), công thức breakout khớp node `L6`. Caption là dữ liệu ngoài: script chỉ đếm và trích, video có mẫu câu lệnh gài bị loại. Skill `tiktok-shop-win-products` không còn script này (săn sản phẩm không dùng video).
+
+## Truy vết bài học đã dùng (`rule_ids`, từ 1.2.0)
+Mỗi video do workflow viết sinh ra ghi lại nó đã dùng bài học nào, để đo xem quy tắc nào thật sự giúp video tốt hơn (ví dụ báo cáo tuần Video Doctor).
+- `3d-2` xuất `rule_ids`: key các video nguồn của mục bài học đã đưa vào prompt (`video_<id>`), cộng `F<ngày>` nếu dùng khuôn từ tab Formula (ví dụ `video_741,video_802,F2026-12-14`). Rỗng nếu không có bài học nào đạt ngưỡng.
+- Node Parse (`flowbridge-policy-guard/scripts/gatekeeper.js`, nhãn v3.7.1) chuyển `rule_ids` và `formula_used` đi tiếp, **chỉ khi** kết quả của `3d-2` đúng là của sản phẩm đang xử lý (so `prompt_id`), vì trong vòng lặp `$().first()` có thể trả kết quả của sản phẩm trước.
+- Node `5b` ghi vào cột `Notes` của PRODUCTION_WIDE: `Tự động từ workflow sinh prompt (<góc hook>) | rule_ids=<danh sách>`. Node 4 (tab `TT Sản phẩm Review`) không đổi, vẫn 10 cột cố định.
+- Dòng "Cần soát lại" sửa từ Sheet không đi qua `3d-2`, nên `rule_ids` của dòng đó để trống.
+
 ## Cài đặt (một lần)
 1. **Tab `Video Analysis`:** thêm các cột còn thiếu ở hàng 1 theo `references/sheet_columns.md`.
 2. **Nhánh tay:** dán `assets/n8n-hoc-video-viral.json` (14 node) vào workflow chứa `M1. Telegram Trigger`. Nối `M1` → `L1`; nhánh FALSE của `L1` → `M2` như cũ. **Không tạo Telegram Trigger thứ hai trên cùng bot**, nó đè webhook của M1. Mở `L12`, chọn lại tab `Video Analysis`.
 3. **Nhánh tuần:** thay workflow nghiên cứu tuần bằng `assets/n8n-nghien-cuu-viral-tuan.json`. Mở node `4b` và `8b` chọn model Qwen thật; chọn lại tab ở các node Sheets.
-4. **Workflow viết:** dán `assets/n8n-bai-hoc-cho-viet-noi-dung.json` (3 node). Thay dây `IF: Dong sua lai?` (nhánh KHÔNG) → LLM bằng nhánh KHÔNG → `3d-1` → `3d-3` → `3d-2` → LLM. Mở `3d-1` và `3d-3`, chọn lại tab. Đã dán bản 2 node từ 1.0.x: chỉ cần dán thêm `3d-3`, nối `3d-1` → `3d-3` → `3d-2`, và dán lại code `3d-2`. Chưa có `3d-3` thì `3d-2` vẫn chạy như cũ.
+4. **Workflow viết:** dán `assets/n8n-bai-hoc-cho-viet-noi-dung.json` (3 node). Thay dây `IF: Dong sua lai?` (nhánh KHÔNG) → LLM bằng nhánh KHÔNG → `3d-1` → `3d-3` → `3d-2` → LLM. Mở `3d-1` và `3d-3`, chọn lại tab. Đã dán bản 2 node từ 1.0.x: chỉ cần dán thêm `3d-3`, nối `3d-1` → `3d-3` → `3d-2`, và dán lại code `3d-2`. Chưa có `3d-3` thì `3d-2` vẫn chạy như cũ. **Từ 1.2.0** cần dán lại code ba node: `3d-2`, `Code: Parse va kiem tra` (= `gatekeeper.js`) và `5b. Code: Dung hang PRODUCTION_WIDE` (đã làm sẵn trong bản đầy đủ bên dưới; riêng `5b` chỉ đổi một dòng `row['Notes']`).
    **Bản đầy đủ:** `assets/n8n-wf-viet-reviewhub-day-du.json` là cả workflow viết reviewhub (23 node) đã gắn sẵn `3d-1` → `3d-3` → `3d-2`, import thẳng được. Đây là bản chụp từ workflow đang chạy của chủ kênh, **không** do `build_workflows.py` sinh ra; sửa code ở `scripts/n8n-code/` thì phải dán lại vào file này bằng tay.
 
 ## Chưa kiểm chứng trên n8n thật
@@ -50,6 +60,7 @@ Workflow viết: IF dòng sửa lại? (KHÔNG) → 3d-1 đọc Video Analysis �
 - Cột `run_date` của tab Formula: nếu Google Sheets tự đổi sang kiểu ngày thì định dạng có thể khác `2026-12-13`; `3d-2` đọc được cả hai nhưng chưa thử trên n8n thật.
 - Khớp ngành ở `3d-2` (bảng `GROUPS`) là phép khớp thô; đối chiếu với `category_group` thật của node 3b.
 - Gửi lại cùng một video sẽ ghi đè dòng cũ, kể cả `trang_thai` bạn đã sửa.
+- `rule_ids` mới chỉ chạy thử trên dữ liệu giả. Chưa chạy trên n8n thật, và chưa nối sang tab `video_log` của Video Doctor (cần biết workflow nào tạo dòng `video_log`, rồi chuyển `rule_ids` theo `Video_ID`).
 
 ## Kiểm thử
-`node scripts/test_nodes.js` chạy 47 phép thử trên dữ liệu giả cho các node Code. Sửa code trong `scripts/n8n-code/` rồi `python scripts/build_workflows.py` để dựng lại ba file JSON.
+`node scripts/test_nodes.js` chạy 56 phép thử trên dữ liệu giả cho các node Code. Sửa code trong `scripts/n8n-code/` rồi `python scripts/build_workflows.py` để dựng lại ba file JSON.

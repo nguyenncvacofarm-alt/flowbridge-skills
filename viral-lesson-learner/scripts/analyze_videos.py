@@ -16,7 +16,7 @@ import sys
 from collections import Counter
 from datetime import datetime, timezone
 
-from score_products import clean_text, flatten, load_rows, norm_key, parse_number, pct_rank, suspicious
+from _common import clean_text, flatten, load_rows, norm_key, parse_number, pct_rank, suspicious
 
 FIELDS = {
     "views": ["playcount", "views", "viewcount", "plays"],

@@ -16,15 +16,15 @@ tiktok-shop-win-products  →  content-planner-engine  →  evidence-content-eng
 
 | Skill | Phiên bản | Vai trò |
 |---|---|---|
-| [tiktok-shop-win-products](tiktok-shop-win-products/) | 1.2.1 | Chấm điểm sản phẩm TikTok Shop đang bán tăng nhanh từ snapshot AccessTrade (miễn phí) hoặc Apify, kèm workflow n8n chụp số liệu hằng ngày và báo Telegram khi sản phẩm tăng vọt |
+| [tiktok-shop-win-products](tiktok-shop-win-products/) | 1.3.0 | Chấm điểm sản phẩm TikTok Shop đang bán tăng nhanh từ snapshot AccessTrade (miễn phí) hoặc Apify, kèm workflow n8n chụp số liệu hằng ngày và báo Telegram khi sản phẩm tăng vọt |
 | [content-planner-engine](content-planner-engine/) | 1.1.1 | Lập kế hoạch nội dung, chia trụ cột, cân bằng phễu TOFU/MOFU/BOFU, xuất lịch đăng bài. Có nhánh podcast (lịch 7 ngày theo nhóm áp lực) |
 | [evidence-content-engine](evidence-content-engine/) | 1.2.1 | Nghiên cứu nguồn uy tín, chống bịa nguồn, tạo Fact-Box và nội dung. Có nhánh podcast (bằng chứng cho tín hiệu áp lực) |
 | [podcast-idea-engine](podcast-idea-engine/) | 1.5.2 | Tự nghiên cứu áp lực hiện tại của người trẻ (tab TIN_HIEU), rồi sinh và chấm đề tài cho Podcast chữa lành |
 | [viral-hook-architect](viral-hook-architect/) | 2.3.5 | Tạo 3 phương án Hook 4 tầng, chọn hook thắng cho Scene 1 |
 | [video-production-engine](video-production-engine/) | 1.5.2 | Chuyển thể thành kịch bản chia cảnh, Video Bible, prompt 16 trường Flow SDK |
-| [flowbridge-policy-guard](flowbridge-policy-guard/) | 3.18.0 | Kiểm duyệt tuân thủ Google Flow / TikTok Shop, giới hạn số từ, sửa lỗi cục bộ. **Nguồn chuẩn** cho tên kênh, số cảnh và số chữ |
+| [flowbridge-policy-guard](flowbridge-policy-guard/) | 3.18.1 | Kiểm duyệt tuân thủ Google Flow / TikTok Shop, giới hạn số từ, sửa lỗi cục bộ. **Nguồn chuẩn** cho tên kênh, số cảnh và số chữ |
 | [radar-voice-director](radar-voice-director/) | 1.1.2 | Chỉ đạo giọng đọc kênh Radar Tài Chính: brief giọng chuyên gia tài chính, luật viết lời đọc ra nhịp, sổ giọng clone, script đo file WAV |
-| [viral-lesson-learner](viral-lesson-learner/) | 1.1.1 | Hai nhánh (Telegram `/hoc` và cào hàng tuần) ghi chung tab Video Analysis; workflow viết reviewhub gom theo cụm và đọc thêm khuôn hook từ tab Formula, chỉ dùng công thức khi có từ 3 video của 3 tác giả |
+| [viral-lesson-learner](viral-lesson-learner/) | 1.2.0 | Hai nhánh (Telegram `/hoc` và cào hàng tuần) ghi chung tab Video Analysis; workflow viết reviewhub gom theo cụm và đọc thêm khuôn hook từ tab Formula, chỉ dùng công thức khi có từ 3 video của 3 tác giả; ghi `rule_ids` (bài học đã dùng) vào cột Notes của PRODUCTION_WIDE; có script `analyze_videos.py` xếp hạng cả lô video |
 | [viral-script-research](viral-script-research/) | 1.0.0 | Phân tích video viral thành pattern card, rút công thức/giả thuyết, chuyển thể thành hook và kịch bản gốc cho radar, podcast, Vua Nấm |
 | [reviewhub-review-script](reviewhub-review-script/) | 1.0.1 | Viết kịch bản review reviewhub đúng 5 cảnh của policy-guard: chọn 1 trong 12 format, hook A/B, quy tắc trung thực, chống lặp |
 
