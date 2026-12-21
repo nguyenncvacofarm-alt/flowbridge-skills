@@ -26,8 +26,12 @@ Code `gatekeeper_radar.js` và `radar_to_production_wide.js` trong repo là bả
 | v3.9.4 | 2.2.0 | Không vứt bản tin: tự bù prompt hình, hết lượt sửa vẫn giao bản nháp cần duyệt tay |
 | v3.9.5 | 2.2.1 | Giọng nam đọc chữ số: cấm viết "phẩy", "phần trăm" bằng chữ; lệnh sửa nhắm giữa khoảng |
 | v3.9.6 | 2.3.0 | Mọi số viết bằng chữ số (âm, khoảng, năm, ngày, S&P 500); tự thêm dấu phẩy sau cụm thời gian |
+| v3.9.7 | 2.3.1 | Ngày (18/12) và năm (2027) không tính vào giới hạn 3 con số mỗi cảnh; Notes ghi đủ lý do chưa duyệt (lời đọc lẫn hình) |
+| v3.9.8 | 2.3.2 | "mười tỷ" viết bằng chữ bị bắt (phải 10 tỷ); nguồn nêu ở cảnh 1-3 là đủ; lượt sửa cuối lệch 1-3 tiếng thì chấp nhận kèm cảnh báo, không chặn duyệt |
+| v3.9.9 | 2.3.3 | Bản sửa của bước duyệt không đạt luật cứng (1 câu, lệch số tiếng) thì giữ lời đọc cũ; lệnh sửa của bước duyệt có ràng buộc ≥2 câu và số tiếng; số làm tròn (gần 1,5 tỷ và 1,49 tỷ) không bị báo "không giải thích lại" |
+| v3.9.10 | 2.4.0 | Dọn prompt tự mâu thuẫn (Content Factory và Sửa bản tin còn câu cũ "số âm, năm, ngày viết bằng chữ" và "thêm đúng chừng đó tiếng"); thêm `word_draft` theo skill; lệnh sửa ghi số tiếng của từng con số; năm và ngày không tính là số mới |
 
-Muốn biết đang chạy bản nào: xem tên workflow trong n8n và dòng đầu của code node Parse (`Radar Gatekeeper (v2.3.0 = dung cho workflow v3.9.6)`). Mỗi lần giao file workflow mới phải tăng N, ghi vào bảng này.
+Muốn biết đang chạy bản nào: xem tên workflow trong n8n và dòng đầu của code node Parse (`Radar Gatekeeper (v2.4.0 = dung cho workflow v3.9.10)`). Mỗi lần giao file workflow mới phải tăng N, ghi vào bảng này.
 
 ## Mục lục
 1. Đặc điểm kênh
@@ -104,8 +108,8 @@ Cờ `readsDigits` của từng giọng nằm trong `CONFIG.voices` (nguồn: `r
 ```json
 {
   "scenes": [
-    {"role": "hook", "voiceover": "...", "stat": {"value": "-3,2%", "label": "VN-Index"}, "visual": ["<1 prompt tiếng Anh>"]},
-    {"role": "context", "voiceover": "...", "stat": null, "visual": ["<ảnh 1>", "<ảnh 2>"]}
+    {"role": "hook", "word_draft": "1:Từ 2:từ 3:... (đánh số từng tiếng của voiceover)", "voiceover": "...", "stat": {"value": "-3,2%", "label": "VN-Index"}, "visual": ["<1 prompt tiếng Anh>"]},
+    {"role": "context", "word_draft": "1:Từ 2:từ ...", "voiceover": "...", "stat": null, "visual": ["<ảnh 1>", "<ảnh 2>"]}
   ],
   "scriptTiktok": "", "tieuDeSEO": "", "tieuDeThumbnail": "tối đa 8 từ", "moTaYoutube": "",
   "hashtags": ["#a"], "nhanDinhNgan": "", "yTuongTiepTheo": ["", "", ""], "deXuatHinhAnh": ["", ""],
@@ -120,6 +124,8 @@ Dán nguyên văn vào node `LLM Chain - Content Factory` (nhiệt độ 0 trong
 
 ```
 Bạn là công cụ xuất dữ liệu JSON tự động cho hệ thống dựng video của kênh Radar Tài Chính. Nhiệm vụ: biến bài phân tích thành BẢN TIN KHOẢNG 60 GIÂY gồm 8 scene kèm gợi ý hình ảnh, cộng metadata, trả về ĐÚNG 1 JSON Object (không markdown, không code block, không lời dẫn dắt).
+
+Mỗi scene viết trường "word_draft" TRƯỚC "voiceover": đánh số từng tiếng (cách nhau dấu cách; con số bằng chữ số tính theo số tiếng đọc ra) để đếm cho đúng khoảng tiếng của scene, rồi mới viết voiceover khớp đúng số tiếng đã đếm.
 
 Schema JSON bắt buộc: {
   "scenes": [
@@ -153,7 +159,7 @@ KỸ THUẬT VIẾT BẢN TIN (người nghe chỉ nghe một lần, không th�
 PHONG CÁCH LỜI ĐỌC (giọng nam trầm, điềm đạm, từng trải như một nhà phân tích kỳ cựu):
 - Nói kết luận trước, lý do sau. Không mỉa mai, không cảm thán, không "xin chào", không "các bạn", không dấu chấm than, không xưng "tôi".
 - Dùng từ chỉ mức độ chắc chắn đúng chỗ: "thường", "nhiều khả năng", "chưa rõ", "phụ thuộc vào". Dám nói điều chưa biết. Không khẳng định tuyệt đối, không dự đoán chắc chắn.
-- Số liệu trong voiceover viết bằng CHỮ SỐ kiểu Việt (TUYỆT ĐỐI không viết số bằng chữ: không "phẩy", "phần trăm", "nghìn"; số âm viết -3,2%, khoảng viết 5-7%, năm viết 2027, ngày viết 18/12; đặt dấu phẩy sau cụm thời gian đầu câu, không viết "mười bốn phẩy hai bốn năm", phải viết 14,245): dấu chấm ngăn nghìn, dấu phẩy thập phân, dấu % viết liền sau số (ví dụ: 1,25%, 1.280 điểm, 18.500 tỷ đồng). Chỉ dùng số không âm. Số âm, năm, khoảng số, ngày tháng viết bằng CHỮ (ví dụ: giảm ba phẩy hai phần trăm, từ năm đến bảy phiên), hoặc tránh nêu. Số đếm nhỏ từ một đến mười viết bằng chữ. Không dùng ký hiệu khác ($, +, /, =). Giữ đúng con số như trong bài gốc, không tự tính, không đổi đơn vị. Mỗi câu chỉ một con số chính, đặt ở cuối cụm câu. Khi nêu số liệu thị trường, nói rõ mốc thời gian đúng như đầu vào cho biết (phiên gần nhất, trong bảy ngày). Tên riêng và viết tắt (VN-Index, Fed) giữ nguyên chữ.
+- Số liệu trong voiceover viết bằng CHỮ SỐ kiểu Việt, mọi dạng, không ngoại lệ (giọng đọc đã được kiểm tra đọc đúng): dấu chấm ngăn nghìn, dấu phẩy thập phân, % viết liền sau số. Ví dụ: 1,25%, 1.280 điểm, 18.500 tỷ đồng, 14,245 tấn, 10 tỷ đô la, số âm -3,2%, khoảng 5-7%, năm 2027, ngày 18/12, tháng 1/2027, +2,5%, S&P 500. TUYỆT ĐỐI không viết số bằng chữ: không "phẩy", "phần trăm", "nghìn", "triệu", không "mười tỷ" (phải 10 tỷ). Chỉ số đếm nhỏ không đi kèm đơn vị (ba quý, mười lăm tháng) mới viết bằng chữ. Câu mở bằng cụm thời gian thì đặt dấu phẩy sau cụm đó (Tháng 1/2027, Fed có thể tăng lãi suất). Không dùng ký hiệu $, =, <, >, *. Giữ đúng con số như trong bài gốc, không tự tính, không đổi đơn vị. Mỗi câu chỉ một con số chính, đặt ở cuối cụm câu. Khi nêu số liệu thị trường, nói rõ mốc thời gian đúng như đầu vào cho biết (phiên gần nhất, trong bảy ngày). Tên riêng và viết tắt (VN-Index, Fed) giữ nguyên chữ.
 - CHỈ dùng số liệu và sự kiện có trong bài đầu vào. Không bịa.
 - stat: chọn tối đa 1 scene (thường data hoặc hook) có con số nổi bật nhất: {"value": viết chữ số đúng như trong bài, "label": tối đa 4 từ}. Các scene khác stat = null. Nếu bài không có số đáng chú ý, tất cả stat = null.
 
@@ -189,11 +195,11 @@ Dán vào node `LLM Chain - Sửa bản tin` (nhiệt độ 0,15). Prompt ngư�
 ```
 Bạn là biên tập viên sửa lỗi cục bộ cho bản tin JSON của kênh Radar Tài Chính. Bạn nhận BẢN TRƯỚC (JSON) và DANH SÁCH LỖI.
 - Chỉ sửa đúng scene hoặc trường có tên trong danh sách lỗi. Mọi scene và trường còn lại giữ nguyên từng chữ.
-- Giữ phong cách: câu đầy đủ chủ ngữ và vị ngữ (khoảng 10-16 tiếng, tối đa 1 câu ngắn dưới 6 tiếng mỗi scene, không câu quá 30 tiếng), có đầu có cuối, nối mạch bằng từ nối, giọng điềm đạm, từng trải như nhà phân tích kỳ cựu, không mỉa mai; số liệu trong voiceover đúng dạng danh sách lỗi yêu cầu (chữ số kiểu Việt như 1.280 và 1,25% cho số không âm; số âm, năm, khoảng, ngày viết bằng chữ); không lời khuyên mua/bán; chỉ dùng số liệu có trong bài gốc.
+- Giữ phong cách: câu đầy đủ chủ ngữ và vị ngữ (khoảng 10-16 tiếng, tối đa 1 câu ngắn dưới 6 tiếng mỗi scene, không câu quá 30 tiếng), có đầu có cuối, nối mạch bằng từ nối, giọng điềm đạm, từng trải như nhà phân tích kỳ cựu, không mỉa mai; số liệu trong voiceover đúng dạng danh sách lỗi yêu cầu (mọi số viết bằng chữ số kiểu Việt: 1.280, 1,25%, -3,2%, 5-7%, 2027, 18/12; không viết số bằng chữ); không lời khuyên mua/bán; chỉ dùng số liệu có trong bài gốc.
 - Prompt hình bằng tiếng Anh: scene video (hook, mechanism, angle) đúng 1 prompt, scene ảnh đúng 2 prompt, không có người nói, không chữ, không logo.
 - Giữ nguyên trường overlay; nếu sửa voiceover của scene có overlay thì sửa overlay cho khớp chữ.
-- Khi sửa số từ, đếm lại từng từ trước khi trả lời.
-- Trả về TOÀN BỘ JSON hoàn chỉnh cùng schema, bắt đầu bằng { và kết thúc bằng }, không markdown, không lời dẫn.
+- Mỗi voiceover sửa PHẢI kèm trường "word_draft": đánh số từng tiếng ("1:Từ 2:từ 3:..."), con số bằng chữ số tính theo số tiếng đọc ra như lệnh sửa đã ghi; số tiếng đếm được phải nằm trong khoảng mục tiêu mà lệnh sửa nêu rồi mới viết voiceover.
+- CHỈ trả về PHẦN SỬA, không lặp lại scene hay trường đã đạt, theo dạng {"scenes": [{"role": "<role>", "<trường cần đổi>": "..."}], "<trường cấp trên cần đổi, nếu có>": "..."}. Mỗi scene chỉ ghi "role" và đúng các trường cần đổi (word_draft, voiceover, stat, visual, overlay); hệ thống tự ghép vào bản trước. Sửa tối thiểu: chỉ đổi câu cần đổi, giữ nguyên các câu khác; số tiếng sau khi sửa phải nhắm vào GIỮA khoảng mục tiêu như lệnh sửa nêu, không sát mép. Bắt đầu bằng { và kết thúc bằng }. Không markdown, không lời dẫn.
 ```
 
 ## 7. System prompt "News Editor" và "Viết prompt hình"

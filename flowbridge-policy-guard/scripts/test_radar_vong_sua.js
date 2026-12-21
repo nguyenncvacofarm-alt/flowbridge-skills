@@ -30,6 +30,11 @@ const ch=new Function('$input','$','$runIndex','$getWorkflowStaticData',chot)({f
 T('S2a Chốt duyệt: fixScript, đếm vòng, base_json',ch.fixScript===true&&ch.fix_script_n===1&&ch.base_json&&/CHỈ trả về PHẦN SỬA/.test(ch.repair_prompt),JSON.stringify({f:ch.fixScript,n:ch.fix_script_n,b:!!ch.base_json}));
 const o2=runParse(JSON.stringify({scenes:[{role:'data',voiceover:vo(32,9)}]}),1,{'Chốt duyệt [RADAR]':{json:ch},'Cần sửa lời? [RADAR]':{json:ch},'Cần sửa bản tin? [RADAR]':{json:o0}});
 T('S2b Parse sau bước duyệt: retry=0, ghép đúng vào bản đã duyệt → PASS',o2.parse_status==='PASS'&&o2.retry_count===0&&o2.scenes[2].voiceover===vo(32,9)&&o2.scenes[1].voiceover===vo(32,5),JSON.stringify(o2).slice(0,300));
+// S2c: ban sua cua buoc duyet hong luat cung (1 cau) -> giu loi doc cu, van PASS
+{const o=runParse(JSON.stringify({scenes:[{role:'data',voiceover:'Chỉ một câu thôi.'}]}),1,{'Chốt duyệt [RADAR]':{json:ch},'Cần sửa lời? [RADAR]':{json:ch},'Cần sửa bản tin? [RADAR]':{json:o0}});
+ T('S2c bản sửa của bước duyệt chỉ 1 câu → giữ lời đọc cũ, vẫn PASS, có cảnh báo',o.parse_status==='PASS'&&o.scenes[2].voiceover===o1.scenes[2].voiceover&&/giữ lời đọc cũ/.test(o.scriptWarnings),JSON.stringify({s:o.parse_status,w:o.scriptWarnings}).slice(0,240))}
+// S2d: lenh sua cua buoc duyet co rang buoc >=2 cau va so tieng
+T('S2d lệnh sửa của bước duyệt có ràng buộc ≥2 câu và số tiếng',/ÍT NHẤT 2 câu/.test(ch.repair_prompt)&&/RÀNG BUỘC/.test(ch.repair_prompt),ch.repair_prompt.slice(-400));
 // S3: hết lượt vẫn sai -> throw
 {const o=runParse(JSON.stringify(c),2,{'Cần sửa bản tin? [RADAR]':{json:o0}});T('S3 hết 2 lượt vẫn sai → vẫn giao bản nháp, cần duyệt tay',o.parse_status==='PASS'&&o.reviewNeeded===true&&/CHƯA SỬA ĐƯỢC/.test(o.scriptWarnings),JSON.stringify(o).slice(0,200))}
 try{runParse('không phải json',2,{});T('S3b không có gì để giao → throw',false)}catch(e){T('S3b không có gì để giao → throw',/không đạt sau 2 lần sửa/.test(e.message),e.message)}

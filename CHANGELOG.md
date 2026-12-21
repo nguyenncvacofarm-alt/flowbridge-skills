@@ -6,6 +6,50 @@ Mỗi mục ghi: ngày, skill, phiên bản, nguồn (chat nào), và nội dung
 Mẫu:
 
 ```
+## 2026-12-20 · flowbridge-policy-guard 3.17.0 (gatekeeper_radar 2.4.0, workflow v3.9.10)
+Nguồn: Claude, chat ngày 20/12. Làm theo thứ tự chủ kênh yêu cầu: đọc repo, phân tích, rồi mới sửa. Đối chiếu với `SKILL.md` mục Surgical Repair và `references/n8n-templates.md` (Surgical Repair v3.1).
+### Phát hiện (nguyên nhân gốc)
+- Prompt `Content Factory` trong workflow tự mâu thuẫn: vừa bảo mọi số viết bằng chữ số, vừa còn câu cũ "số âm, năm, khoảng, ngày viết bằng CHỮ", "số đếm nhỏ từ một đến mười viết bằng chữ", "không dùng ký hiệu + / =". Câu mới trước đây chỉ dán chồng lên câu cũ, không dọn. Đây là lý do AI viết "mười tỷ".
+- Prompt node `Sửa bản tin` còn câu "thừa/thiếu bao nhiêu thì chỉ thêm/bớt đúng chừng đó tiếng" (đẩy kết quả về sát mép, trái nguyên tắc nhắm giữa khoảng) và câu "số âm, năm, khoảng, ngày viết bằng chữ". Lệnh sửa trong `gatekeeper_radar.js` cũng còn câu cũ đó.
+- Radar chưa dùng kỹ thuật `word_draft` mà skill quy định cho việc viết và sửa số từ (các kênh reviewhub, conam_review... đã dùng).
+- Mô tả "sau 2 lần sửa node ném lỗi có chủ ý" trong SKILL.md đã lỗi thời.
+### Sửa
+- Prompt `Content Factory`: một quy tắc số duy nhất (mọi số bằng chữ số, ví dụ 10 tỷ, -3,2%, 5-7%, 2027, 18/12), thêm trường `word_draft` trước `voiceover` trong mỗi scene.
+- Prompt `Sửa bản tin` (workflow và `radar.md` mục 6, nay khớp bản chạy thật là trả phần sửa): bỏ câu cũ, bắt kèm `word_draft`, nhắm giữa khoảng.
+- `gatekeeper_radar.js`: lệnh sửa ghi số tiếng của từng con số ("14,245" = 5 tiếng), yêu cầu `word_draft`, bỏ câu số cũ; `word_draft` không ghi vào bản tin.
+- Năm (2027) và ngày (18/12) không tính là "số lần đầu xuất hiện ở scene 7-8"; số làm tròn (14 và 14,245) khớp nhau. Sửa lỗi đếm năm đứng cuối câu ("2027.") chưa được bỏ ra.
+- `radar_chot_duyet.js`: ràng buộc lệnh sửa lời đọc thêm `word_draft`.
+- `SKILL.md`: mô tả đúng hành vi giao bản nháp thay vì ném lỗi.
+### Lưu ý
+- Kiểm tra trên 6 hàng thật chủ kênh đã gửi (bản nháp trong sheet): không còn cảnh báo oan về năm 2027 và số 14; các lỗi còn lại đều là lỗi thật. Phần prompt chỉ kiểm chứng được khi chạy thật.
+- Dán lại code node Parse và Chốt duyệt, và prompt node Content Factory và Sửa bản tin (file workflow v3.9.10 đã làm sẵn). Merge PR #44 rồi #45 trước.
+
+## 2026-12-20 · flowbridge-policy-guard 3.16.6 (gatekeeper_radar 2.3.3, workflow v3.9.9)
+Nguồn: Claude, chat ngày 20/12. Dòng bản tin thật `radar_20261220_142908_0A14XJ` (xuất khẩu thủy tinh): scene 7 bị chê lặp scene 5, bản sửa của bước duyệt chỉ có 1 câu nên Gatekeeper không nhận, bản tin giao ở dạng nháp.
+### Sửa
+- Gatekeeper: khi bản sửa do bước duyệt yêu cầu không đạt luật cứng (dưới 2 câu hoặc lệch quá 3 tiếng so với khoảng), giữ lời đọc cũ của scene đó (đã đạt luật cứng) và ghi cảnh báo; không để bản sửa hỏng làm hỏng cả bản tin.
+- `radar_chot_duyet.js`: lệnh sửa lời đọc có thêm "RÀNG BUỘC BẮT BUỘC": tối thiểu 2 câu đầy đủ, số tiếng bằng số tiếng hiện tại ±3, không lặp ý scene khác, số viết bằng chữ số.
+- Số làm tròn ở scene 1 ("gần 1,5 tỷ") khớp với số ở scene sau ("1,49 tỷ") khi lệch dưới 5%: không báo "nêu ở scene 1 nhưng không được giải thích lại".
+### Lưu ý
+- Dán lại code node "Parse + chuẩn bị script TTS" và node "Chốt duyệt" (file workflow v3.9.9 đi kèm đã làm sẵn). Merge PR #44 và #45 trước.
+
+## 2026-12-20 · flowbridge-policy-guard 3.16.5 (gatekeeper_radar 2.3.2, workflow v3.9.8)
+Nguồn: Claude, chat ngày 20/12. Dòng bản tin thật `radar_20261220_142525_II9HSP` (tin tiền số bị hack): Approved trống.
+### Sửa
+- "mười tỷ đô la" viết bằng chữ lọt qua kiểm tra số (chỉ bắt phẩy, phần trăm, nghìn, triệu): nay bắt cả "tỷ" (phải viết 10 tỷ). "hàng tỷ" không bị bắt nhầm.
+- Kiểm tra nguồn dự báo/báo cáo: nêu nguồn ở cảnh 1-3 dạng "từ/theo/bởi + Tên riêng" (ví dụ "từ Chainalysis" ở cảnh 3) là đủ, không bắt buộc ở cảnh 1-2 nữa (hook thường chỉ nêu con số).
+- Lượt sửa cuối: lệch 1-3 tiếng so với khoảng (dưới một giây đọc) chuyển thành cảnh báo "lệch nhẹ", không chặn duyệt, không gọi thêm AI. Lệch lớn hơn vẫn giao bản nháp cần duyệt tay như cũ.
+### Lưu ý
+- Dán lại code node "Parse + chuẩn bị script TTS" (file workflow v3.9.8 đi kèm đã làm sẵn). Merge PR #44 trước PR này.
+
+## 2026-12-20 · flowbridge-policy-guard 3.16.4 (gatekeeper_radar 2.3.1, workflow v3.9.7)
+Nguồn: Claude, chat ngày 20/12. Dòng bản tin thật `radar_20261220_142034_86ER3M`: Approved trống, Notes ghi "chỉ 3/8 shot có người".
+### Sửa
+- Gatekeeper: ngày (`18/12`, `1/2027`) và năm (`2027`) không còn bị đếm vào giới hạn "tối đa 3 con số mỗi cảnh". Trước đây `18/12` tính thành 2 số nên cảnh có ngày + 2 số liệu bị báo "4 con số", gây một vòng sửa thừa và chặn tự duyệt.
+- `radar_chot_duyet.js`: Notes ghi đủ lý do chưa duyệt (cả `scriptWarnings` của lời đọc lẫn `promptWarnings` của hình). Trước đây chỉ ghi cảnh báo hình nên lý do thật bị che.
+### Lưu ý
+- Dán lại code node "Parse + chuẩn bị script TTS" và node "Chốt duyệt" (file workflow v3.9.7 đi kèm đã làm sẵn).
+
 ## 2026-12-20 · flowbridge-policy-guard 3.16.3 (radar_chot_duyet)
 Nguồn: Claude, chat ngày 19/12 (claude.ai, chưa rõ tài khoản). Dòng bản tin thật ghi "Bước duyệt không trả kết quả hợp lệ": ảnh chụp node `LLM Chain - Duyệt bản tin` cho thấy model trả đúng chuỗi `[]`.
 ### Sửa

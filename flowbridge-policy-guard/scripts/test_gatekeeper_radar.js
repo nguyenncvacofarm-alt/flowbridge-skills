@@ -135,6 +135,33 @@ const check = (name, cond, detail = '') => results.push({ name, ok: !!cond, deta
   const txt = JSON.stringify(r.out || {});
   check('9f. tự thêm dấu phẩy sau cụm thời gian (Tháng 1, Fed)', /Tháng 1, Fed/.test(txt), txt.slice(0, 200));
 }
+{ // 9g. ngay va nam khong tinh la con so: "18/12", "14,245", "1.039" chi la 2 con so
+  const c = baseContent(); c.scenes[1].voiceover = 'Trong phiên ngày 18/12, quỹ mua thêm 14,245 tấn vàng. Tổng lượng nắm giữ tăng lên 1.039 tấn.';
+  const r = run(c);
+  const all = JSON.stringify(r.out || {});
+  check('9g. ngày 18/12 không bị đếm thành 2 con số (không báo "4 con số")', !/4 con số/.test(all), all.slice(0, 200));
+}
+{ // 9h. 'muoi ty' viet bang chu bi bat, 'hang ty' thi khong
+  const c = baseContent(); c.scenes[1].voiceover = c.scenes[1].voiceover.replace(/\.$/, '') + ' mất hơn mười tỷ đô la.';
+  const r = run(c);
+  check('9h. "mười tỷ" bằng chữ → báo lỗi, phải viết 10 tỷ', r.out && r.out.needs_repair && /tỷ/.test(r.out.repair_prompt || ''), JSON.stringify(r).slice(0, 200));
+  const c2 = baseContent(); c2.scenes[1].voiceover = c2.scenes[1].voiceover.replace(/\.$/, '') + ' mất hàng tỷ đô la.';
+  const r2 = run(c2);
+  check('9i. "hàng tỷ" không bị bắt nhầm', !(r2.out && /số hàng nghìn/.test(r2.out.repair_prompt || '')), JSON.stringify(r2).slice(0, 200));
+}
+{ // 9j. nguon neu o scene 3 (tu Chainalysis) la du, khong bat scene 1-2
+  const c = baseContent();
+  c.scenes[0].voiceover = c.scenes[0].voiceover.replace(/\.$/, '') + '. Con số này là kỷ lục.';
+  c.scenes[2].voiceover = c.scenes[2].voiceover.replace(/^/, 'Các báo cáo từ Chainalysis ghi nhận thiệt hại. ');
+  const r = run(c);
+  const all = JSON.stringify(r.out || {});
+  check('9j. nguồn nêu ở scene 3 (từ Chainalysis) không bị báo "chưa nói của ai"', !/chưa nói của ai/.test(all), all.slice(0, 200));
+}
+{ // 9k. luot cuoi: lech 1-3 tieng khong chan, chuyen thanh canh bao
+  const c = baseContent(); c.scenes[3].voiceover = voiceover('mechanism', 22);   // mechanism cần 24-36: thiếu 2 tiếng
+  const r = run(c, { retry: 2 });
+  check('9k. lượt cuối, lệch 1-3 tiếng → PASS, có cảnh báo "lệch nhẹ"', r.out && r.out.parse_status === 'PASS' && /lệch nhẹ/.test(r.out.scriptWarnings), JSON.stringify({ s: r.out && r.out.parse_status, e: r.out && r.out.parse_errors, w: r.out && r.out.scriptWarnings, err: r.error }));
+}
 { // 8. het luot sua van sai that -> van throw (hanh vi cu giu nguyen)
   const c = baseContent(); c.scenes[1].voiceover = 'Câu ngắn. Câu hai ngắn.';
   const r = run(c, { retry: 2 });

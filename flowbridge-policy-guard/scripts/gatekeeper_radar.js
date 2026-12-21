@@ -1,5 +1,5 @@
 /**
- * NODE: Radar Gatekeeper (v2.3.0 = dung cho workflow v3.9.6) - nguon chuan trong flowbridge-policy-guard (doi TTS_HOST / RENDER_HOST thanh dia chi that khi dan vao n8n) - kenh radar_tai_chinh (Radar Tai Chinh)
+ * NODE: Radar Gatekeeper (v2.4.0 = dung cho workflow v3.9.10) - nguon chuan trong flowbridge-policy-guard (doi TTS_HOST / RENDER_HOST thanh dia chi that khi dan vao n8n) - kenh radar_tai_chinh (Radar Tai Chinh)
  * Thay cho node "Parse + chuan bi script TTS". Kiem tra ban tin 4-8 scene do LLM viet (bat buoc hook, data, mechanism, takeaway), roi:
  *   PASS  -> xuat scenes + shotList + ttsScript (nhu node Parse cu, de cac node phia sau chay y nhu cu)
  *   FAIL  -> needs_repair=true + repair_prompt (n8n: IF -> LLM Sua ban tin -> quay lai node nay). Ban sua chi chua PHAN DOI, code tu ghep vao ban truoc (base_json).
@@ -219,15 +219,32 @@ function mergePatch(base, patch) {
   (Array.isArray(patch.scenes) ? patch.scenes : []).forEach((p) => {
     if (!p || !p.role) return;
     const i = out.scenes.findIndex((x) => x && x.role === p.role);
-    if (i < 0) { out.scenes.push(p); return; }
-    Object.keys(p).forEach((k) => { if (k !== 'role' && p[k] !== undefined) out.scenes[i][k] = p[k]; });
+    if (i < 0) { const q = { ...p }; delete q.word_draft; out.scenes.push(q); return; }
+    Object.keys(p).forEach((k) => { if (k !== 'role' && k !== 'word_draft' && p[k] !== undefined) out.scenes[i][k] = p[k]; });
   });
   out.scenes.sort((a, b) => ROLES.indexOf(a.role) - ROLES.indexOf(b.role));
   return out;
 }
 const baseObj = runIdx > 0 ? pickBase() : null;
 let parsed = rawText ? extractJson(rawText) : null;
+const patchRaw = parsed;
 if (parsed && baseObj) parsed = mergePatch(baseObj, parsed);
+// Ban sua do buoc duyet yeu cau (ban truoc da dat luat cung): neu loi doc moi khong dat (it hon 2 cau hoac lech khoang so tieng)
+// thi GIU loi doc cu cua scene do, ghi canh bao. Khong de ban sua hong lam hong ca ban tin da dat.
+const keptOld = [];
+if (parsed && baseObj && fixedByReview > 0 && patchRaw && Array.isArray(patchRaw.scenes)) {
+  patchRaw.scenes.forEach((p) => {
+    if (!p || !p.role || typeof p.voiceover !== 'string' || !PLAN[p.role]) return;
+    const vo = p.voiceover.replace(/["“”\n\r]/g, ' ').replace(/\s+/g, ' ').trim();
+    const sents = vo.split(/(?<=[.?!…])\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x));
+    const wc = READS_DIGITS ? countRead(vo) : countWords(vo);
+    const [lo, hi] = PLAN[p.role].words;
+    if (sents.length >= 2 && wc >= lo - 3 && wc <= hi + 3) return;
+    const old = (baseObj.scenes || []).find((x) => x && x.role === p.role);
+    const cur = parsed.scenes.find((x) => x && x.role === p.role);
+    if (old && cur) { cur.voiceover = old.voiceover; keptOld.push(`Scene ${ROLES.indexOf(p.role) + 1} (${p.role}): bản sửa của bước duyệt không đạt (${sents.length} câu, ${wc} tiếng), giữ lời đọc cũ`); }
+  });
+}
 if (!rawText) errors.push('LLM không trả về nội dung (có thể lỗi API).');
 else if (!parsed) errors.push('Đầu ra không phải JSON hợp lệ (phải bắt đầu bằng { và kết thúc bằng }).');
 
@@ -332,7 +349,8 @@ if (parsed) {
       wc = READS_DIGITS ? countRead(voiceover) : countWords(voiceover);
       const [lo, hi] = plan.words;
       const perSent = voiceover.split(/(?<=[.?!…])\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x)).map((x) => (READS_DIGITS ? countRead(x) : countWords(x)));
-      const detail = ` Số tiếng từng câu: ${perSent.join(' + ')} = ${wc}.`;
+      const numNote = [...voiceover.matchAll(NUMRE)].map((m) => `"${m[0]}" = ${countRead(m[0])} tiếng`);
+      const detail = ` Số tiếng từng câu: ${perSent.join(' + ')} = ${wc}.${numNote.length && READS_DIGITS ? ' Con số tính theo tiếng đọc: ' + numNote.join(', ') + '.' : ''} Đánh số từng tiếng vào "word_draft" rồi mới viết lại voiceover.`;
       // Nguyen tac: AI nham vao GIUA khoang (de dem lech 1-2 tieng van dat), code moi la ben giu mep khoang.
       const mid = Math.round((lo + hi) / 2), aim = `nhắm ${mid - 1}-${mid + 1} tiếng (giữa khoảng, để đếm lệch vài tiếng vẫn đạt)`;
       if (wc < lo) perr.push(`Thiếu ${lo - wc} từ (hiện ${wc}, cần ${lo}-${hi}): thêm cho đủ, ${aim}.${detail}`);
@@ -366,11 +384,11 @@ if (parsed) {
         });
         // So lon (nghin, trieu) viet bang chu cung phai la chu so (1.039 tan), tru nam (co chu "nam" ngay truoc), so am, khoang so.
         voiceover.split(/\s+/).forEach((w, i, a) => {
-          if (!/^(nghìn|triệu)$/i.test(w) || i === 0) return;
-          if (!/(^|\s)(một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười)\s*$/i.test(a.slice(0, i).join(' '))) return;
+          if (!/^(nghìn|triệu|tỷ)$/i.test(w) || i === 0) return;
+          if (!/(^|\s)(một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười|mươi|lăm|tư|trăm|rưỡi)\s*$/i.test(a.slice(0, i).join(' '))) return;
           spelled.push(a.slice(Math.max(0, i - 3), i + 5).join(' '));
         });
-        if (spelled.length) perr.push(`Số thập phân, phần trăm hoặc số hàng nghìn đang viết bằng chữ ("${spelled[0]}"): giọng này đọc đúng chữ số, hãy viết bằng chữ số kiểu Việt (ví dụ 14,245 tấn, 1,25%, 1.280 điểm), không viết "phẩy", "phần trăm", "nghìn" bằng chữ (năm, số âm, khoảng số, ngày tháng cũng viết bằng chữ số: 2027, -3,2%, 5-7%, 18/12)`);
+        if (spelled.length) perr.push(`Số thập phân, phần trăm hoặc số hàng nghìn đang viết bằng chữ ("${spelled[0]}"): giọng này đọc đúng chữ số, hãy viết bằng chữ số kiểu Việt (ví dụ 14,245 tấn, 1,25%, 1.280 điểm), không viết "phẩy", "phần trăm", "nghìn", "tỷ" bằng chữ (năm, số âm, khoảng số, ngày tháng cũng viết bằng chữ số: 2027, -3,2%, 5-7%, 18/12)`);
         // Toàn vẹn số liệu: mọi số trong lời đọc phải có trong bài gốc hoặc dữ liệu thị trường (trừ số đếm nhỏ 0-10)
         if (article) {
           const bad = [];
@@ -464,19 +482,27 @@ const JARGON = ['biên lãi', 'thanh khoản', 'chi phí vốn', 'tiền gửi k
 function qualityIssues(list, titles = '') {
   const out = [];
   if (list.length < 2) return out;
-  const nums = (t) => [...String(t).matchAll(NUMRE)].map((m) => canon(m[1], m[2])).filter((c) => !/^(10|\d)$/.test(c));
+  // Ngay thang (18/12) va nam (2027) la moc thoi gian, khong phai "con so moi": bo ra truoc khi so
+  const nums = (t) => [...String(t).replace(/\d{1,2}\/\d{1,4}/g, ' ').replace(/(^|[^\d.,])(19|20)\d\d(?!\d|[.,]\d)/g, '$1 ').matchAll(NUMRE)].map((m) => canon(m[1], m[2])).filter((c) => !/^(10|\d)$/.test(c));
+  // Hai so cung la mot con so neu lech duoi 5% (14 va 14,245; 1,5 va 1,49): noi lam tron o hook hay o scene cuoi deu khong phai so moi
+  const near = (a, set) => { const x = parseFloat(a); return x > 0 && [...set].some((b) => { const y = parseFloat(b); return y > 0 && Math.abs(x - y) / Math.max(x, y) <= 0.05; }); };
   const body = list.slice(1).map((s) => s.voiceover).join(' ');
   const bodyNums = new Set(nums(body));
-  const lost = nums(list[0].voiceover).filter((c) => !bodyNums.has(c));
+  // So o scene 1 duoc coi la da nhac lai neu scene 2-8 co so xap xi (lech duoi 5%): "gan 1,5 ty" va "1,49 ty" la mot con so
+  const close = (c) => { const a = parseFloat(c); return [...bodyNums].some((b) => { const v = parseFloat(b); return a > 0 && v > 0 && Math.abs(a - v) / a <= 0.05; }); };
+  const lost = nums(list[0].voiceover).filter((c) => !bodyNums.has(c) && !close(c));
   if (lost.length) out.push(`Số [${lost.join(', ')}] nêu ở scene 1 nhưng không được giải thích lại ở scene 2-8`);
   const all = list.map((s) => s.voiceover).join(' ').toLowerCase();
   const head = (list[0].voiceover + ' ' + list[1].voiceover).toLowerCase();
-  if (/dự báo|báo cáo/.test(all) && !/theo |công ty|chuyên gia|tổ chức|quỹ |cục |bộ |ngân hàng |fed/.test(head)) {
+  // Nguon co the nam o scene 1-3 (hook thuong chi neu con so; scene 3 moi goi ten nguon): "theo/tu/boi + Ten Rieng" cung tinh la da noi cua ai
+  const head3 = list.slice(0, 3).map((s) => s.voiceover).join(' ');
+  const named = /(theo|từ|bởi)\s+\p{Lu}/u.test(head3);
+  if (/dự báo|báo cáo/.test(all) && !named && !/theo |công ty|chuyên gia|tổ chức|quỹ |cục |bộ |ngân hàng |fed/.test(head)) {
     out.push('Có dự báo hoặc báo cáo nhưng scene 1-2 chưa nói của ai (chỉ dùng nguồn có trong tin gốc)');
   }
   // So moi toanh o 2 scene cuoi thi nguoi nghe khong kip hieu
   const early = new Set(nums(list.slice(0, -2).map((s) => s.voiceover).join(' ')));
-  const late = nums(list.slice(-2).map((s) => s.voiceover).join(' ')).filter((c) => !early.has(c));
+  const late = nums(list.slice(-2).map((s) => s.voiceover).join(' ')).filter((c) => !early.has(c) && !near(c, early));
   if (late.length) out.push(`Số [${late.join(', ')}] lần đầu xuất hiện ở scene 7-8: bỏ, hoặc giới thiệu ở scene trước`);
   // Dieu kien di kem con so (khong tinh nhom nao) phai co ca o scene 1
   const COND = /loại (trừ |bỏ )?nhóm|không tính|nếu bỏ|bỏ nhóm|ngoại trừ|trừ nhóm/i;
@@ -497,7 +523,8 @@ function qualityIssues(list, titles = '') {
   if (unread.length) out.push(`Số [${[...new Set(unread)].join(', ')}] có trong tieuDeSEO hoặc tieuDeThumbnail nhưng không được đọc: sửa tiêu đề, chỉ dùng số có trong lời đọc`);
   const seen = new Set();
   list.forEach((s) => {
-    const n = [...s.voiceover.matchAll(NUMRE)].length;
+    // Ngay thang (18/12, 1/2027) va nam (2027) la moc thoi gian, khong tinh la con so can nho: bo ra truoc khi dem
+    const n = [...s.voiceover.replace(/\d{1,2}\/\d{1,4}/g, ' ').replace(/(^|[^\d.,])(19|20)\d\d(?!\d|[.,]\d)/g, '$1 ').matchAll(NUMRE)].length;
     if (n > 3) out.push(`Scene ${s.id}: ${n} con số, tối đa 3`);
     const sentences = s.voiceover.split(/[.?]+(?:\s|$)/).filter((x) => x.trim());
     sentences.forEach((x) => {
@@ -514,6 +541,10 @@ function qualityIssues(list, titles = '') {
 const soft = qualityIssues(scenes, `${content.tieuDeSEO || ''} ${content.tieuDeThumbnail || ''}`);
 
 // ============ 5. KET QUA ============
+// Lech 1-3 tieng so voi khoang (it hon 1 giay doc) o luot cuoi: khong dang de chan ban tin, chuyen thanh canh bao (khong goi them AI).
+const TOL = /^Scene \d+ \(\w+\): (Thiếu|Thừa) [1-3] từ /;
+const tolerated = retry >= CONFIG.maxRepairs ? errors.filter((e) => TOL.test(e)) : [];
+if (tolerated.length) { for (let i = errors.length - 1; i >= 0; i--) if (TOL.test(errors[i])) errors.splice(i, 1); }
 const ok = errors.length === 0;
 const needsRepair = (!ok && retry < CONFIG.maxRepairs) || (soft.length > 0 && retry < 1);
 // Nguyen tac: da goi AI ton tien thi phai co san pham. Het luot sua ma van con loi co hoc thi van giao ban nhap tot nhat,
@@ -532,14 +563,14 @@ if (needsRepair) {
     `Số tiếng voiceover mục tiêu (tính theo số tiếng đọc; nhắm vào số này, không sát mép): ${ROLES.map((r) => `${r} ${Math.round((PLAN[r].words[0] + PLAN[r].words[1]) / 2)}`).join(', ')}. Hệ thống chỉ chấp nhận khoảng: ${ROLES.map((r) => `${r} ${PLAN[r].words[0]}-${PLAN[r].words[1]}`).join(', ')}.`,
     'Scene video (hook, mechanism, angle) có đúng 1 prompt hình; scene ảnh có đúng 2 prompt hình. Prompt hình bằng tiếng Anh, không có người nói, không chữ, không logo.',
     READS_DIGITS
-      ? 'Số liệu trong voiceover: chữ số kiểu Việt (1.280, 1,25%) cho số không âm; số âm, năm, khoảng, ngày viết bằng chữ. Chỉ dùng số liệu có trong bài gốc, giữ nguyên số.'
+      ? 'Số liệu trong voiceover: mọi số viết bằng chữ số kiểu Việt, không viết số bằng chữ (1.280, 1,25%, 14,245 tấn, 10 tỷ, -3,2%, 5-7%, 2027, 18/12). Chỉ dùng số liệu có trong bài gốc, giữ nguyên số.'
       : 'Số liệu trong voiceover viết bằng chữ; chỉ dùng số liệu có trong bài gốc.',
     ...(soft.length && article ? ['## TIN GỐC (chỉ lấy nguồn và số liệu ở đây, không bịa)', article.slice(0, 4000)] : []),
     '## BẢN TRƯỚC (JSON)',
     parsed ? JSON.stringify(parsed) : (baseObj ? JSON.stringify(baseObj) : (rawText.slice(0, 12000) || '(trống)')),
     '## DANH SÁCH LỖI BẮT BUỘC SỬA',
     ...errors.concat(soft).map((e) => `- ${e}`),
-    (parsed || baseObj) ? 'CHỈ trả về PHẦN SỬA, không lặp lại scene hay trường đã đạt, theo dạng {"scenes": [{"role": "<role>", "<trường cần đổi>": "..."}], "<trường cấp trên cần đổi, nếu có>": "..."}. Mỗi scene chỉ ghi "role" và đúng các trường cần đổi (voiceover, stat, visual, overlay); hệ thống tự ghép vào bản trước. Sửa tối thiểu: thừa hoặc thiếu bao nhiêu tiếng thì chỉ bỏ hoặc thêm đúng chừng đó tiếng, giữ nguyên các câu khác. Bắt đầu bằng { và kết thúc bằng }.' : 'Trả về TOÀN BỘ JSON hoàn chỉnh cùng schema, bắt đầu bằng { và kết thúc bằng }.',
+    (parsed || baseObj) ? 'CHỈ trả về PHẦN SỬA, không lặp lại scene hay trường đã đạt, theo dạng {"scenes": [{"role": "<role>", "<trường cần đổi>": "..."}], "<trường cấp trên cần đổi, nếu có>": "..."}. Mỗi scene chỉ ghi "role" và đúng các trường cần đổi (word_draft, voiceover, stat, visual, overlay); khi đổi voiceover phải kèm "word_draft" đánh số từng tiếng ("1:Từ 2:từ ...") để đếm trước. Hệ thống tự ghép vào bản trước. Sửa tối thiểu: chỉ đổi câu cần đổi, giữ nguyên các câu khác; số tiếng nhắm vào giữa khoảng đã nêu ở danh sách lỗi. Bắt đầu bằng { và kết thúc bằng }.' : 'Trả về TOÀN BỘ JSON hoàn chỉnh cùng schema, bắt đầu bằng { và kết thúc bằng }.',
   ].join('\n');
   return [{ json: { needs_repair: true, parse_status: 'FAIL', parse_errors: errors.concat(soft), retry_count: retry, repair_prompt: repairPrompt, base_json: (parsed || baseObj) ? JSON.stringify(parsed || baseObj) : '', base_ts: Date.now() } }];
 }
@@ -551,7 +582,7 @@ const shotList = scenes.flatMap((s) => s.shots);
 const videoClips = shotList.filter((x) => x.kind === 'video').length;
 const images = shotList.filter((x) => x.kind === 'image').length;
 const creditsNeeded = videoClips * CONFIG.creditPerVideoClip;
-const warnings = soft.concat(statDropped, overlayDropped, metaNotes, visualPadded, forced ? errors.map((e) => 'CHƯA SỬA ĐƯỢC: ' + e) : []);
+const warnings = soft.concat(keptOld, tolerated.map((e) => 'lệch nhẹ, chấp nhận: ' + e.split(':')[0] + ' ' + (e.match(/(Thiếu|Thừa) \d+ từ/) || [''])[0]), statDropped, overlayDropped, metaNotes, visualPadded, forced ? errors.map((e) => 'CHƯA SỬA ĐƯỢC: ' + e) : []);
 if (!articleOk) warnings.push('chỉ có tóm tắt RSS, không tải được bài gốc: cần duyệt tay');
 if (creditsNeeded > CONFIG.dailyCredits) warnings.push(`cần ${creditsNeeded} credit > ${CONFIG.dailyCredits} credit/ngày`);
 else if (creditsNeeded + CONFIG.creditPerVideoClip > CONFIG.dailyCredits) warnings.push(`chỉ còn ${CONFIG.dailyCredits - creditsNeeded} credit dự phòng`);
