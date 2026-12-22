@@ -36,8 +36,9 @@ Code `gatekeeper_radar.js` và `radar_to_production_wide.js` trong repo là bả
 | v3.9.14 | 2.6.1 | Prompt Content Factory: mốc thời gian chỉ nêu một lần ở hook, không lặp cuối câu ở các cảnh sau (không đổi code) |
 | v3.9.15 | 2.7.0 | Lượt sửa chỉ ghép đúng các cảnh có trong danh sách lỗi (AI trả thêm cảnh khác thì code bỏ); lệnh sửa cảnh thừa tiếng có nhiều số thì dặn bỏ bớt con số |
 | v3.9.16 | 2.7.0 | Code tính sẵn số tiếng đọc của mọi con số trong bài gốc và số liệu thị trường (`numTable`), đưa vào prompt Content Factory; AI chỉ đếm từ thường rồi cộng số tiếng đã cho (giống cách reviewhub không phải đổi số) |
+| v3.9.17 | 2.8.0 | Ngày đầy đủ 19/12/2026 code tự đổi thành 19/12 (bỏ năm); lỗi dạng "Scene N:" không có tên vai trò cũng được tính vào danh sách cảnh được phép sửa |
 
-Muốn biết đang chạy bản nào: xem tên workflow trong n8n và dòng đầu của code node Parse (`Radar Gatekeeper (v2.7.0 = dung cho workflow v3.9.15)`). Mỗi lần giao file workflow mới phải tăng N, ghi vào bảng này.
+Muốn biết đang chạy bản nào: xem tên workflow trong n8n và dòng đầu của code node Parse (`Radar Gatekeeper (v2.8.0 = dung cho workflow v3.9.17)`). Mỗi lần giao file workflow mới phải tăng N, ghi vào bảng này.
 
 ## Mục lục
 1. Đặc điểm kênh

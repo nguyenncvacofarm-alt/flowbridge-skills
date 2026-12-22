@@ -45,10 +45,10 @@ function baseContent(over = {}) {
 }
 
 // ---------- chay node Code gia lap ----------
-function run(content, { retry = 0, raw } = {}) {
+function run(content, { retry = 0, raw, article } = {}) {
   const text = raw !== undefined ? raw : JSON.stringify(content);
   const stat = {};
-  const nodeData = { json: { data: ARTICLE, chosen: { title: 'Tin thử', link: 'http://x' }, pickReason: '', articleOk: true } };
+  const nodeData = { json: { data: article !== undefined ? article : ARTICLE, chosen: { title: 'Tin thử', link: 'http://x' }, pickReason: '', articleOk: true } };
   const $ = () => ({ first: () => nodeData, last: () => nodeData });
   const fn = new Function('$input', '$runIndex', '$', '$getWorkflowStaticData', code);
   try {
@@ -224,6 +224,13 @@ const check = (name, cond, detail = '') => results.push({ name, ok: !!cond, deta
   const bang = new Function(sn + ';return _bangSo;')();
   const t = bang('VN-Index giảm 24,67 điểm, tương đương 1,5% xuống 1.618,66 điểm. Thanh khoản chưa đạt 16.100 tỷ đồng, phiên 21/12.');
   check('12b. Bảng số tiếng của bài gốc đúng (24,67 = 6; 1,5% = 5; 1.618,66 = 9; 16.100 = 5)', /24,67 = 6 tiếng; 1,5% = 5 tiếng; 1\.618,66 = 9 tiếng; 16\.100 = 5 tiếng/.test(t), t);
+}
+
+{ // 13. v2.8.0: ngay day du d/m/yyyy -> d/m (code tu sua, khong goi AI)
+  const cd = baseContent(); cd.scenes[1].voiceover = voiceover('context', 32).replace(/^\S+ \S+ \S+/, 'Phiên ngày 19/12/2026');
+  const rd = run(cd, { article: 'Phiên ngày 19/12/2026 thị trường biến động, VN-Index ở 1.280 điểm.' });
+  const ctx = rd.out && rd.out.scenes && rd.out.scenes.find((x) => x.role === 'context');
+  check('13a. Ngày đầy đủ 19/12/2026 → 19/12, không còn lỗi ký hiệu, ghi lưu ý nhẹ', ctx && /^Phiên ngày 19\/12 /.test(ctx.voiceover) && !/2026/.test(ctx.voiceover) && !/ký hiệu không được phép/.test(JSON.stringify(rd.out.parse_errors || [])) && /bỏ năm/.test(rd.out.infoWarnings || ''), JSON.stringify(rd).slice(0, 400));
 }
 
 const fails = results.filter((x) => !x.ok);

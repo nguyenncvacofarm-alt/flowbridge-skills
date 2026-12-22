@@ -6,6 +6,19 @@ Mỗi mục ghi: ngày, skill, phiên bản, nguồn (chat nào), và nội dung
 Mẫu:
 
 ```
+## 2026-12-22 · flowbridge-policy-guard 3.20.1 (gatekeeper_radar 2.8.0, workflow v3.9.17)
+Nguồn: Claude, chat ngày 22/12. Phát hiện từ hàng thật `radar_20261222_124745_VUSUAT`.
+### Phát hiện
+- Cảnh `data` viết "Tại ngày 19/12/2026, ..." (ngày đầy đủ có năm): giọng chỉ được kiểm tra với 18/12 và 1/2027 nên luật ký hiệu chặn, và năm 2026 chiếm 7 tiếng (45 tiếng, cần 26-38). Bỏ năm là vừa hết lỗi ký hiệu vừa còn 38 tiếng.
+- Lượt sửa 2 làm hỏng cảnh `explain` (18 tiếng, cần 30-42) dù không nằm trong danh sách lỗi: bộ lọc cảnh được phép sửa (2.7.0) không áp dụng khi có lỗi dạng "Scene N: ..." không ghi tên vai trò.
+- Bản nháp đầu của AI lệch rất xa (cảnh data 75 tiếng, impact 53 tiếng) chứng tỏ có lúc AI không theo khoảng số tiếng chứ không chỉ đếm sai; bảng số tiếng (v3.9.16) chưa được dùng ở lần chạy này.
+### Sửa
+- Ngày đầy đủ `d/m/yyyy` trong lời đọc: code tự đổi thành `d/m`, ghi lưu ý nhẹ.
+- Lỗi "Scene N: ..." không có tên vai trò được quy về vai trò theo số cảnh để bộ lọc cảnh được phép sửa vẫn hoạt động.
+- Test 13a; test chạy thử nhận được bài gốc tùy chọn.
+### Lưu ý
+- Dán lại code node Parse (file workflow v3.9.17 đã làm sẵn, gồm cả bản v3.9.16).
+
 ## 2026-12-22 · flowbridge-policy-guard 3.20.0 (gatekeeper_radar 2.7.0, workflow v3.9.16)
 Nguồn: Claude, chat ngày 22/12. Phát hiện từ hàng thật `radar_20261222_105419_K6NTAJ` nhờ nhật ký sửa số tiếng (v3.9.12).
 ### Phát hiện (nguyên nhân gốc, có bằng chứng trong nhật ký)

@@ -1,5 +1,5 @@
 /**
- * NODE: Radar Gatekeeper (v2.7.0 = dung cho workflow v3.9.15) - nguon chuan trong flowbridge-policy-guard (doi TTS_HOST / RENDER_HOST thanh dia chi that khi dan vao n8n) - kenh radar_tai_chinh (Radar Tai Chinh)
+ * NODE: Radar Gatekeeper (v2.8.0 = dung cho workflow v3.9.17) - nguon chuan trong flowbridge-policy-guard (doi TTS_HOST / RENDER_HOST thanh dia chi that khi dan vao n8n) - kenh radar_tai_chinh (Radar Tai Chinh)
  * Thay cho node "Parse + chuan bi script TTS". Kiem tra ban tin 4-8 scene do LLM viet (bat buoc hook, data, mechanism, takeaway), roi:
  *   PASS  -> xuat scenes + shotList + ttsScript (nhu node Parse cu, de cac node phia sau chay y nhu cu)
  *   FAIL  -> needs_repair=true + repair_prompt (n8n: IF -> LLM Sua ban tin -> quay lai node nay). Ban sua chi chua PHAN DOI, code tu ghep vao ban truoc (base_json).
@@ -303,6 +303,7 @@ let content = {};
 const statDropped = [];
 const overlayDropped = [];
 const visualPadded = [];
+const dateFixed = [];
 
 // --- Truong phan loai (enum): tu chuan hoa, khong de 1 truong phu lam huy ca ban tin ---
 const metaNotes = [];
@@ -357,7 +358,10 @@ if (parsed) {
     // --- voiceover ---
     // Tu them dau phay sau cum thoi gian dau cau ("Thang 1/2027 Fed..." -> "Thang 1/2027, Fed...") de giong ngat nghi dung. Viec co hoc, khong goi AI.
     const timeComma = (t) => t.replace(/(^|[.?!…]\s+)((?:Tháng|Quý|Ngày|Cuối năm|Đầu năm|Giữa năm|Năm|Trong năm)(?:\s[^\s,.?!\d]+){0,3}\s\d[\d\/.]*)(?=\s+(?!(?:là|đã|sẽ|có|không|được|và|với|so|trở)(?=\s|$))\S)/g, '$1$2,');
-    const voiceover = timeComma(String(src.voiceover || '').replace(/["“”\n\r]/g, ' ').replace(/\s+/g, ' ').trim());
+    // Ngày đầy đủ 19/12/2026 → 19/12 (giọng đã kiểm tra chỉ với 18/12 và 1/2027; năm của ngày gần hiện tại thì người nghe tự hiểu). Việc cơ học, không gọi AI.
+    let voiceover = String(src.voiceover || '').replace(/["“”\n\r]/g, ' ').replace(/\s+/g, ' ').trim();
+    voiceover = voiceover.replace(/\b(\d{1,2}\/\d{1,2})\/(?:19|20)\d\d\b/g, (m, dm) => { dateFixed.push(`Scene ${n}: ngày đầy đủ "${m}" đã đổi thành "${dm}" (bỏ năm)`); return dm; });
+    voiceover = timeComma(voiceover);
     let wc = 0;
     if (!voiceover) perr.push('Thiếu voiceover');
     else {
@@ -576,7 +580,8 @@ const tolerated = (retry >= CONFIG.maxRepairs || fixedByReview > 0) ? errors.fil
 if (tolerated.length) { for (let i = errors.length - 1; i >= 0; i--) if (TOL.test(errors[i])) errors.splice(i, 1); }
 const ok = errors.length === 0;
 const _errAll = errors.concat(soft);
-const repairRoles = _errAll.some((e) => /^Scene \d+(?! \()/.test(e)) ? null : [...new Set(_errAll.map((e) => (e.match(/^Scene \d+ \((\w+)\)/) || [])[1]).filter(Boolean))];
+const _roleOf = (e) => (e.match(/^Scene \d+ \((\w+)\)/) || [])[1] || ROLES[((e.match(/^Scene (\d+)/) || [])[1] | 0) - 1];   // 'Scene 3: ...' → vai trò theo số cảnh
+const repairRoles = _errAll.some((e) => /^Scene \d+/.test(e) && !_roleOf(e)) ? null : [...new Set(_errAll.map(_roleOf).filter(Boolean))];
 let prevTrace = '';
 try { prevTrace = String($('Cần sửa bản tin? [RADAR]').last()?.json?.repair_trace || ''); } catch (e) { /* chưa có lượt sửa nào */ }
 const roundFail = scenes.filter((x) => PLAN[x.role] && (x.syllables < PLAN[x.role].words[0] || x.syllables > PLAN[x.role].words[1])).map((x) => `${x.role} ${x.syllables} tiếng (cần ${PLAN[x.role].words[0]}-${PLAN[x.role].words[1]})`);
@@ -619,7 +624,7 @@ const videoClips = shotList.filter((x) => x.kind === 'video').length;
 const images = shotList.filter((x) => x.kind === 'image').length;
 const creditsNeeded = videoClips * CONFIG.creditPerVideoClip;
 const blockW = soft.concat(keptOld, forced ? errors.map((e) => 'CHƯA SỬA ĐƯỢC: ' + e) : []);        // lý do CHẶN duyệt
-const infoW = droppedOptional.concat(tolerated.map((e) => 'lệch nhẹ, chấp nhận: ' + e.replace(/\s*\((hiện|mỗi scene|viết).*$/, '').split(': nhắm')[0].slice(0, 110)), statDropped, overlayDropped, metaNotes, visualPadded, ignoredOutside.map((r) => `bản sửa lỡ đổi cảnh ${r} không nằm trong danh sách lỗi: code giữ nguyên cảnh cũ`), softLite, retry > 0 ? ['nhật ký sửa số tiếng: ' + repairTrace] : []);   // lưu ý nhẹ, không chặn
+const infoW = droppedOptional.concat(tolerated.map((e) => 'lệch nhẹ, chấp nhận: ' + e.replace(/\s*\((hiện|mỗi scene|viết).*$/, '').split(': nhắm')[0].slice(0, 110)), statDropped, overlayDropped, metaNotes, visualPadded, dateFixed, ignoredOutside.map((r) => `bản sửa lỡ đổi cảnh ${r} không nằm trong danh sách lỗi: code giữ nguyên cảnh cũ`), softLite, retry > 0 ? ['nhật ký sửa số tiếng: ' + repairTrace] : []);   // lưu ý nhẹ, không chặn
 const warnings = blockW.concat(infoW);
 if (!articleOk) { const m = 'chỉ có tóm tắt RSS, không tải được bài gốc: cần duyệt tay'; warnings.push(m); blockW.push(m); }
 if (creditsNeeded > CONFIG.dailyCredits) { const m = `cần ${creditsNeeded} credit > ${CONFIG.dailyCredits} credit/ngày`; warnings.push(m); infoW.push(m); }
