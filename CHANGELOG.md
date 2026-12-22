@@ -6,6 +6,17 @@ Mỗi mục ghi: ngày, skill, phiên bản, nguồn (chat nào), và nội dung
 Mẫu:
 
 ```
+## 2026-12-22 · viral-lesson-learner 1.2.1
+Nguồn: Claude, chat ngày 22/12 (claude.ai, chưa rõ tài khoản). Tiếp theo PR #48.
+### Thêm
+- `assets/n8n-video-doctor-bao-cao-tuan.json`: workflow Video Doctor đang chạy của chủ kênh (cào kênh hằng ngày, điền `video_id` vào `video_log`, báo cáo tuần có mục "Theo luật" đọc `rule_ids`). Bản chụp, không do `build_workflows.py` sinh ra.
+- SKILL.md: mục "Đo bài học bằng Video Doctor" ghi đường đi `rule_ids` → `video_log` → báo cáo và hai giới hạn thấy khi đọc code.
+### Sửa
+- Bỏ ghi chú "chưa nối sang `video_log`": workflow đăng bài đã nối (node `Code - Tao dong video_log`); `rule_ids` đã chạy thật sáng 22/12.
+### Lưu ý
+- Không đổi code nào, không cần dán lại gì vào n8n.
+- Mục "Theo luật" cần mỗi nhóm ≥ 8 video và tính cả video cũ vào nhóm "không có luật"; chưa sửa, chờ báo cáo thật đầu tiên.
+
 ## 2026-12-22 · flowbridge-policy-guard 3.20.1 (gatekeeper_radar 2.8.0, workflow v3.9.17)
 Nguồn: Claude, chat ngày 22/12. Phát hiện từ hàng thật `radar_20261222_124745_VUSUAT`.
 ### Phát hiện

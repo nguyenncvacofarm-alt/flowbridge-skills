@@ -1,6 +1,6 @@
 ---
 name: viral-lesson-learner
-version: 1.2.0
+version: 1.2.1
 description: Tích lũy bài học từ video TikTok viral do chủ kênh tự chọn. Gửi `/hoc <link>` vào Telegram, workflow lấy số liệu và lời nói qua Apify, Gemini rút bài học, lưu vào tab Video Analysis cùng với video do workflow nghiên cứu tuần cào về; workflow viết nội dung của kênh reviewhub đọc tab này và chỉ dùng bài học nào hợp sản phẩm đang viết; đọc thêm tab Formula (khuôn hook chung do workflow nghiên cứu tuần tổng hợp). Use whenever the user mentions học từ video viral, bài học hook, /hoc, tab Video Analysis, hoặc muốn cho workflow viết nội dung học dần từ video hay.
 ---
 
@@ -46,6 +46,13 @@ Mỗi video do workflow viết sinh ra ghi lại nó đã dùng bài học nào,
 - Node `5b` ghi vào cột `Notes` của PRODUCTION_WIDE: `Tự động từ workflow sinh prompt (<góc hook>) | rule_ids=<danh sách>`. Node 4 (tab `TT Sản phẩm Review`) không đổi, vẫn 10 cột cố định.
 - Dòng "Cần soát lại" sửa từ Sheet không đi qua `3d-2`, nên `rule_ids` của dòng đó để trống.
 
+## Đo bài học bằng Video Doctor (từ 1.2.1)
+Đường đi: `rule_ids` ở cột Notes của PRODUCTION_WIDE → workflow đăng bài (node `Code - Tao dong video_log`, tìm dòng theo `Idea_ID` = `product_id`) ghi vào tab `video_log` → workflow Video Doctor (`assets/n8n-video-doctor-bao-cao-tuan.json`) điền `video_id`, chụp số liệu kênh mỗi ngày 23:30 và gửi báo cáo Telegram sáng thứ Hai, có mục "Theo luật" so view@72h của video có và không có từng `rule_ids`. Workflow đăng bài không nằm trong repo.
+Giới hạn của mục "Theo luật" (chưa sửa, chờ xem báo cáo thật):
+- Chỉ in một luật khi có ít nhất 8 video có luật đó và 8 video không có; mỗi ngày đăng một video, mỗi video dùng hai bài học, nên từng bài học riêng lẻ rất lâu mới đủ mẫu. Hướng đỡ hơn: gom theo nhóm (nhóm hàng, kiểu hook).
+- Video đăng trước khi có `rule_ids` vẫn bị tính vào nhóm "không có", nên so sánh lẫn yếu tố thời điểm. Hướng sửa: chỉ so video đăng từ ngày bắt đầu có `rule_ids`.
+- Video cũ trong kho `Ready` được bốc ngẫu nhiên, nên `video_log` để trống `rule_ids` cho tới khi bốc trúng video làm từ 22/12.
+
 ## Cài đặt (một lần)
 1. **Tab `Video Analysis`:** thêm các cột còn thiếu ở hàng 1 theo `references/sheet_columns.md`.
 2. **Nhánh tay:** dán `assets/n8n-hoc-video-viral.json` (14 node) vào workflow chứa `M1. Telegram Trigger`. Nối `M1` → `L1`; nhánh FALSE của `L1` → `M2` như cũ. **Không tạo Telegram Trigger thứ hai trên cùng bot**, nó đè webhook của M1. Mở `L12`, chọn lại tab `Video Analysis`.
@@ -60,7 +67,7 @@ Mỗi video do workflow viết sinh ra ghi lại nó đã dùng bài học nào,
 - Cột `run_date` của tab Formula: nếu Google Sheets tự đổi sang kiểu ngày thì định dạng có thể khác `2026-12-13`; `3d-2` đọc được cả hai nhưng chưa thử trên n8n thật.
 - Khớp ngành ở `3d-2` (bảng `GROUPS`) là phép khớp thô; đối chiếu với `category_group` thật của node 3b.
 - Gửi lại cùng một video sẽ ghi đè dòng cũ, kể cả `trang_thai` bạn đã sửa.
-- `rule_ids` mới chỉ chạy thử trên dữ liệu giả. Chưa chạy trên n8n thật, và chưa nối sang tab `video_log` của Video Doctor (cần biết workflow nào tạo dòng `video_log`, rồi chuyển `rule_ids` theo `Video_ID`).
+- `rule_ids` đã chạy trên n8n thật sáng 22/12 (hàng PRODUCTION_WIDE có `rule_ids=video_...`). Đường tới `video_log` và báo cáo Video Doctor đã nối (xem mục dưới), nhưng chưa có số liệu đo: phải chờ video có `rule_ids` được đăng và đủ mốc 72 giờ.
 
 ## Kiểm thử
 `node scripts/test_nodes.js` chạy 56 phép thử trên dữ liệu giả cho các node Code. Sửa code trong `scripts/n8n-code/` rồi `python scripts/build_workflows.py` để dựng lại ba file JSON.

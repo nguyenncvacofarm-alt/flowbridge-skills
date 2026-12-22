@@ -1,0 +1,609 @@
+{
+  "name": "Video Doctor - Weekly Report",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 23,
+              "triggerAtMinute": 30
+            }
+          ]
+        }
+      },
+      "name": "Moi ngay 23:30",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "322ca07f-f855-4f13-a389-a8e904716d08"
+    },
+    {
+      "parameters": {
+        "operation": "Run actor and get dataset",
+        "actorId": {
+          "__rl": true,
+          "value": "=clockworks~tiktok-scraper",
+          "mode": "id"
+        },
+        "customBody": "={{ JSON.stringify({ profiles: ['review_hubvn'], resultsPerPage: 30, profileScrapeSections: ['videos'], profileSorting: 'latest', excludePinnedPosts: false, shouldDownloadVideos: false, shouldDownloadCovers: false, shouldDownloadSubtitles: false, shouldDownloadSlideshowImages: false }) }}"
+      },
+      "name": "Apify: Quet kenh review_hubvn",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        240,
+        0
+      ],
+      "id": "004ee9e5-99f0-41fa-a8cc-66b14790de18",
+      "credentials": {
+        "apifyApi": {
+          "id": "Ag6d6wm5uzmPdSGg",
+          "name": "Apify API 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const norm = (s) => String(s || '').normalize('NFC').toLowerCase()\n  .replace(/#[\\p{L}\\d_]+/gu, ' ').replace(/[^\\p{L}\\d]+/gu, ' ').trim().slice(0, 40);\nconst today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });\nconst rows = [];\nconst seen = new Set();\nfor (const it of $input.all()) {\n  const v = it.json || {};\n  if (v.isAd) continue;\n  const id = String(v.id || ((v.webVideoUrl || '').match(/(\\d+)$/) || [])[1] || '');\n  if (!id || seen.has(id)) continue;\n  seen.add(id);\n  const t = v.createTimeISO || (v.createTime ? new Date(v.createTime * 1000).toISOString() : '');\n  rows.push({ json: {\n    snapshot_key: today + '_' + id,\n    snapshot_date: today,\n    video_id: id,\n    posted_at: t ? new Date(t).toLocaleString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }) : '',\n    caption_key: norm(v.text),\n    caption: (v.text || '').substring(0, 300),\n    url: v.webVideoUrl || '',\n    views: v.playCount || 0,\n    likes: v.diggCount || 0,\n    comments: v.commentCount || 0,\n    shares: v.shareCount || 0,\n    saves: v.collectCount || 0,\n  } });\n}\nreturn rows;"
+      },
+      "name": "Code: Map snapshots",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "id": "4e3dac2d-eee6-4237-a9cc-94838f6bc641"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1dwzPzluXBMqBTWDIRFicP5WDPfESFmeVZPOgv_zmo-4",
+          "mode": "list",
+          "cachedResultName": "Thông tin sản phẩm Review",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dwzPzluXBMqBTWDIRFicP5WDPfESFmeVZPOgv_zmo-4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "snapshots",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "snapshot_key"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "name": "Sheets: Ghi snapshots",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        720,
+        0
+      ],
+      "id": "b68ed405-0797-4726-aa3d-b4259018b65f",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "jCtmBBmEC0JVTKkF",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1dwzPzluXBMqBTWDIRFicP5WDPfESFmeVZPOgv_zmo-4",
+          "mode": "list",
+          "cachedResultName": "Thông tin sản phẩm Review",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dwzPzluXBMqBTWDIRFicP5WDPfESFmeVZPOgv_zmo-4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "video_log",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "name": "Sheets: Doc video_log",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        960,
+        0
+      ],
+      "id": "efdaaf41-a59b-4047-af46-e159200b8c2b",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "jCtmBBmEC0JVTKkF",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Khop video_log <-> snapshots: caption truoc, du phong theo thoi gian\nconst TZ = '+07:00';\nconst ts = (s) => Date.parse(String(s || '').replace(' ', 'T') + TZ);\nconst snaps = $('Code: Map snapshots').all().map((i) => i.json);\nconst rows = $input.all().map((i) => i.json || {});\nconst byKey = {};\nfor (const s of snaps) if (s.caption_key && !byKey[s.caption_key]) byKey[s.caption_key] = s;\nconst taken = new Set(rows.map((r) => String(r.video_id || '').trim()).filter(Boolean));\nconst matched = []; // {row, snap}\n// 1) khop theo caption\nfor (const r of rows) {\n  if (!r.caption_key || String(r.video_id || '').trim()) continue;\n  const s = byKey[r.caption_key];\n  if (s && !taken.has(s.video_id)) { matched.push({ row: r, snap: s }); taken.add(s.video_id); }\n}\n// 2) du phong theo thoi gian: chi noi khi 1 dong video_log <-> 1 video la cap DUY NHAT (trong 48h sau khi vao inbox); nhap nhang thi bo qua\nconst done = new Set(matched.map((m) => m.row.caption_key));\nconst left = rows.filter((r) => r.caption_key && !String(r.video_id || '').trim() && !done.has(r.caption_key));\nconst free = snaps.filter((s) => !taken.has(s.video_id));\nconst inWin = (r, s) => ts(s.posted_at) >= ts(r.posted_at) - 3600000 && ts(s.posted_at) <= ts(r.posted_at) + 48 * 3600000;\nfor (const r of left) {\n  const sc = free.filter((s) => inWin(r, s));\n  if (sc.length !== 1) continue;\n  const rc = left.filter((x) => inWin(x, sc[0]));\n  if (rc.length === 1) { matched.push({ row: r, snap: sc[0] }); taken.add(sc[0].video_id); }\n}\nconst matchedKeys = new Set(matched.map((m) => m.row.caption_key));\nreturn matched.map((m) => ({ json: { caption_key: m.row.caption_key, video_id: m.snap.video_id } }));"
+      },
+      "name": "Code: Khop caption -> video_id",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1184,
+        -96
+      ],
+      "id": "cb40efae-e7d2-47fc-ab7e-35b950750d6f"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1dwzPzluXBMqBTWDIRFicP5WDPfESFmeVZPOgv_zmo-4",
+          "mode": "list",
+          "cachedResultName": "Thông tin sản phẩm Review",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dwzPzluXBMqBTWDIRFicP5WDPfESFmeVZPOgv_zmo-4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "video_log",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "caption_key"
+          ],
+          "schema": [
+            {
+              "id": "caption_key",
+              "displayName": "caption_key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "posted_at",
+              "displayName": "posted_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "video_id",
+              "displayName": "video_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "publish_id",
+              "displayName": "publish_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "version",
+              "displayName": "version",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "hook_type",
+              "displayName": "hook_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "hook_text",
+              "displayName": "hook_text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "topic",
+              "displayName": "topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "duration_s",
+              "displayName": "duration_s",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "rule_ids",
+              "displayName": "rule_ids",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ab_group",
+              "displayName": "ab_group",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "name": "Sheets: Dien video_id",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1424,
+        -96
+      ],
+      "id": "bf090475-142c-4dea-95a4-a29b82a9b479",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "jCtmBBmEC0JVTKkF",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Nhac cac ban nhap con nam trong inbox TikTok (>24h chua thay tren kenh)\nconst TZ = '+07:00';\nconst ts = (s) => Date.parse(String(s || '').replace(' ', 'T') + TZ);\nconst snaps = $('Code: Map snapshots').all().map((i) => i.json);\nconst rows = $input.all().map((i) => i.json || {});\nconst byKey = {};\nfor (const s of snaps) if (s.caption_key && !byKey[s.caption_key]) byKey[s.caption_key] = s;\nconst taken = new Set(rows.map((r) => String(r.video_id || '').trim()).filter(Boolean));\nconst matched = []; // {row, snap}\n// 1) khop theo caption\nfor (const r of rows) {\n  if (!r.caption_key || String(r.video_id || '').trim()) continue;\n  const s = byKey[r.caption_key];\n  if (s && !taken.has(s.video_id)) { matched.push({ row: r, snap: s }); taken.add(s.video_id); }\n}\n// 2) du phong theo thoi gian: chi noi khi 1 dong video_log <-> 1 video la cap DUY NHAT (trong 48h sau khi vao inbox); nhap nhang thi bo qua\nconst done = new Set(matched.map((m) => m.row.caption_key));\nconst left = rows.filter((r) => r.caption_key && !String(r.video_id || '').trim() && !done.has(r.caption_key));\nconst free = snaps.filter((s) => !taken.has(s.video_id));\nconst inWin = (r, s) => ts(s.posted_at) >= ts(r.posted_at) - 3600000 && ts(s.posted_at) <= ts(r.posted_at) + 48 * 3600000;\nfor (const r of left) {\n  const sc = free.filter((s) => inWin(r, s));\n  if (sc.length !== 1) continue;\n  const rc = left.filter((x) => inWin(x, sc[0]));\n  if (rc.length === 1) { matched.push({ row: r, snap: sc[0] }); taken.add(sc[0].video_id); }\n}\nconst matchedKeys = new Set(matched.map((m) => m.row.caption_key));\nconst now = Date.now();\nconst stale = rows.filter((r) => r.caption_key && !String(r.video_id || '').trim() && !matchedKeys.has(r.caption_key) && now - ts(r.posted_at) > 24 * 3600000)\n  .sort((a, b) => ts(a.posted_at) - ts(b.posted_at));\nif (!stale.length) return [];\nreturn [{ json: { text: '⚠️ Còn ' + stale.length + ' video trong inbox TikTok chưa đăng. Cũ nhất vào inbox lúc ' + stale[0].posted_at + '.' } }];"
+      },
+      "name": "Code: Nhac ban nhap",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1184,
+        112
+      ],
+      "id": "c9dc9e58-7bc9-4448-8be1-fc005fe0c723"
+    },
+    {
+      "parameters": {
+        "chatId": "8582023316",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true
+        }
+      },
+      "name": "Telegram: Nhac ban nhap",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1424,
+        112
+      ],
+      "id": "346a3914-080d-4730-87de-ad24f5cb79e1",
+      "webhookId": "c1fead24-79f9-4855-a8be-39e3f7c7f57d",
+      "credentials": {
+        "telegramApi": {
+          "id": "wU7nH4fpyyrISXQk",
+          "name": "Telegram Vido_analysisbot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "name": "Thu 2 08:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        336
+      ],
+      "id": "5ad96b7d-c8c7-44dd-a527-fe119ed950bb"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1dwzPzluXBMqBTWDIRFicP5WDPfESFmeVZPOgv_zmo-4",
+          "mode": "list",
+          "cachedResultName": "Thông tin sản phẩm Review",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dwzPzluXBMqBTWDIRFicP5WDPfESFmeVZPOgv_zmo-4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "snapshots",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "name": "Sheets: Doc snapshots",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        240,
+        336
+      ],
+      "id": "d023ea7e-ae78-4308-aa43-a9994f00c493",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "jCtmBBmEC0JVTKkF",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Video Doctor - bao cao tuan. Chinh nguong o day:\nconst MIN_N = 8;      // duoi so video nay thi khong ket luan\nconst JUMP = 0.2;     // chenh lech median view@72h de goi la dung/sai huong\nconst num = (x) => Number(String(x == null ? '' : x).replace(/[^\\d.-]/g, '')) || 0;\nconst day = (s) => Date.parse(String(s).slice(0, 10) + 'T00:00:00Z') / 86400000;\nconst median = (a) => { const b = a.filter((x) => isFinite(x)).sort((x, y) => x - y); if (!b.length) return null; const m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };\nconst pct = (x) => (x == null ? 'n/a' : (x * 100).toFixed(1) + '%');\nconst fmt = (x) => (x == null ? 'n/a' : Math.round(x).toLocaleString('en-US'));\n\nconst snaps = $('Sheets: Doc snapshots').all().map((i) => i.json).filter((r) => r.video_id);\nconst log = $input.all().map((i) => i.json).filter((r) => String(r.video_id || '').trim());\nconst tagById = {};\nfor (const r of log) tagById[String(r.video_id).trim()] = r;\n\n// 1) moi video: snapshot gan moc 72h (ngay dang + 3..5) va snapshot moi nhat\nconst by = {};\nfor (const s of snaps) (by[String(s.video_id)] = by[String(s.video_id)] || []).push(s);\nconst vids = [];\nfor (const [id, arr] of Object.entries(by)) {\n  arr.sort((a, b) => String(a.snapshot_date).localeCompare(String(b.snapshot_date)));\n  const last = arr[arr.length - 1];\n  const p = day(last.posted_at);\n  const m = arr.find((s) => day(s.snapshot_date) >= p + 3 && day(s.snapshot_date) <= p + 5);\n  const mk = (s) => { const v = num(s.views); return { views: v, rate: v > 0 ? (num(s.shares) + num(s.saves)) / v : null }; };\n  const tag = tagById[id] || null;\n  vids.push({ id, posted_at: String(last.posted_at), day: p, caption: String(last.caption || '').slice(0, 40),\n    cur: num(last.views), m72: m ? mk(m) : null, tag,\n    version: tag && tag.version ? String(tag.version) : null,\n    hook: tag && tag.hook_type ? String(tag.hook_type) : null,\n    rules: tag && tag.rule_ids ? String(tag.rule_ids).split(',').map((x) => x.trim()).filter(Boolean) : [] });\n}\nconst stat = (list) => { const w = list.filter((v) => v.m72); return { n: w.length, views: median(w.map((v) => v.m72.views)), rate: median(w.map((v) => v.m72.rate)) }; };\nconst line = (name, st) => '• ' + name + ': n=' + st.n + (st.n < MIN_N ? ' (chưa đủ mẫu)' : '') + ', view@72h ' + fmt(st.views) + ', share+save/view ' + pct(st.rate);\n\nconst today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });\nconst t = day(today);\nconst out = ['📊 Video Doctor – ' + today];\n\n// 2) tan suat dang 7 ngay gan nhat\nconst last7 = vids.filter((v) => v.day >= t - 7 && v.day <= t - 1); // 7 ngay tron truoc hom nay\nconst days = new Set(last7.map((v) => v.day));\nconst missing = [];\nfor (let d = t - 7; d <= t - 1; d++) if (!days.has(d)) missing.push(new Date(d * 86400000).toISOString().slice(5, 10));\nout.push('Đăng được ' + last7.length + ' video trong 7 ngày, có video ' + days.size + '/7 ngày' + (missing.length ? ' (thiếu: ' + missing.join(', ') + ')' : '') + '.');\n\n// 3) baseline kenh\nconst base = stat(vids);\nif (!base.n) {\n  out.push('Chưa có video nào đủ mốc 72h kể từ khi Collector chạy. Chờ thêm vài ngày.');\n} else {\n  out.push(line('Cả kênh', base));\n  // 4) theo version\n  const tagged = vids.filter((v) => v.m72 && v.version);\n  const verFirst = {};\n  for (const v of vids.filter((x) => x.version)) verFirst[v.version] = Math.min(verFirst[v.version] || Infinity, v.day);\n  const vers = Object.keys(verFirst).sort((a, b) => verFirst[a] - verFirst[b]);\n  if (vers.length) {\n    out.push('', 'Theo version:');\n    for (const ver of vers) out.push(line(ver, stat(vids.filter((v) => v.version === ver))));\n    if (vers.length >= 2) {\n      const a = stat(vids.filter((v) => v.version === vers[vers.length - 2]));\n      const b = stat(vids.filter((v) => v.version === vers[vers.length - 1]));\n      let verdict;\n      if (a.n < MIN_N || b.n < MIN_N) verdict = 'chưa đủ mẫu (cần ≥' + MIN_N + ' video mỗi bản)';\n      else {\n        const ch = a.views ? (b.views - a.views) / a.views : null;\n        verdict = ch == null ? 'chưa so được' : ch >= JUMP ? 'đúng hướng (view +' + Math.round(ch * 100) + '%)' : ch <= -JUMP ? 'sai hướng (view ' + Math.round(ch * 100) + '%)' : 'chưa khác biệt rõ (view ' + (ch >= 0 ? '+' : '') + Math.round(ch * 100) + '%)';\n      }\n      out.push('→ ' + vers[vers.length - 1] + ' so với ' + vers[vers.length - 2] + ': ' + verdict + '. Chỉ là gợi ý, view còn nhiễu.');\n    }\n  } else out.push('', 'Chưa có video nào gắn version (kiểm tra node ghi video_log hoặc việc nối video_id).');\n  // 5) theo hook\n  const hooks = [...new Set(tagged.map((v) => v.hook))];\n  if (hooks.length) { out.push('', 'Theo hook:'); for (const h of hooks) out.push(line(h, stat(vids.filter((v) => v.hook === h)))); }\n  // 6) theo luat\n  const ruleIds = [...new Set(tagged.flatMap((v) => v.rules))];\n  const rl = [];\n  for (const r of ruleIds) {\n    const w = stat(tagged.filter((v) => v.rules.includes(r))), wo = stat(tagged.filter((v) => !v.rules.includes(r)));\n    if (w.n >= MIN_N && wo.n >= MIN_N && wo.views) rl.push('• ' + r + ': có ' + fmt(w.views) + ' vs không ' + fmt(wo.views) + ' view@72h (n=' + w.n + '/' + wo.n + ')');\n  }\n  if (rl.length) out.push('', 'Theo luật (đủ mẫu):', ...rl);\n}\n// 7) top 3 tuan\nconst top = last7.slice().sort((a, b) => b.cur - a.cur).slice(0, 3);\nif (top.length) out.push('', 'Top tuần (view hiện tại):', ...top.map((v) => '• ' + fmt(v.cur) + ' – ' + v.caption));\nconst untagged = last7.filter((v) => !v.version).length;\nif (untagged) out.push('', '⚠️ ' + untagged + '/' + last7.length + ' video tuần này chưa gắn nhãn version.');\nreturn [{ json: { text: out.join('\\n') } }];"
+      },
+      "name": "Code: Phan tich tuan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        336
+      ],
+      "id": "58d2d6b3-afed-414c-ae54-8992b53f4e17"
+    },
+    {
+      "parameters": {
+        "chatId": "8582023316",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true
+        }
+      },
+      "name": "Telegram: Bao cao tuan",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        960,
+        336
+      ],
+      "id": "ec36d9c9-19b5-40ff-abd4-e4aacb116369",
+      "webhookId": "bef69bbd-85fb-4b82-9cc4-2c30af0ea377",
+      "credentials": {
+        "telegramApi": {
+          "id": "wU7nH4fpyyrISXQk",
+          "name": "Telegram Vido_analysisbot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1dwzPzluXBMqBTWDIRFicP5WDPfESFmeVZPOgv_zmo-4",
+          "mode": "list",
+          "cachedResultName": "Thông tin sản phẩm Review",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dwzPzluXBMqBTWDIRFicP5WDPfESFmeVZPOgv_zmo-4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "video_log",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "name": "Sheets: Doc video_log1",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        480,
+        336
+      ],
+      "id": "6d167ca5-ffba-487a-b9de-a6c0e9540612",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "jCtmBBmEC0JVTKkF",
+          "name": "Google Sheets account 3"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Moi ngay 23:30": {
+      "main": [
+        [
+          {
+            "node": "Apify: Quet kenh review_hubvn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apify: Quet kenh review_hubvn": {
+      "main": [
+        [
+          {
+            "node": "Code: Map snapshots",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code: Map snapshots": {
+      "main": [
+        [
+          {
+            "node": "Sheets: Ghi snapshots",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets: Ghi snapshots": {
+      "main": [
+        [
+          {
+            "node": "Sheets: Doc video_log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets: Doc video_log": {
+      "main": [
+        [
+          {
+            "node": "Code: Khop caption -> video_id",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Code: Nhac ban nhap",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code: Khop caption -> video_id": {
+      "main": [
+        [
+          {
+            "node": "Sheets: Dien video_id",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code: Nhac ban nhap": {
+      "main": [
+        [
+          {
+            "node": "Telegram: Nhac ban nhap",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Thu 2 08:00": {
+      "main": [
+        [
+          {
+            "node": "Sheets: Doc snapshots",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets: Doc snapshots": {
+      "main": [
+        [
+          {
+            "node": "Sheets: Doc video_log1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code: Phan tich tuan": {
+      "main": [
+        [
+          {
+            "node": "Telegram: Bao cao tuan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets: Doc video_log1": {
+      "main": [
+        [
+          {
+            "node": "Code: Phan tich tuan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "saveDataSuccessExecution": "all",
+    "saveExecutionProgress": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "a5e86ba3-0858-4678-9a8f-2ac12ba31d53",
+  "meta": {
+    "instanceId": "bf02355aea778f481687d28f055ce49bef0e518a105342629e8a3b6085bc219e"
+  },
+  "id": "TZiYYBD0CPDNVxfs",
+  "tags": []
+}
