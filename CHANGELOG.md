@@ -14,9 +14,10 @@ Nguồn: Claude, chat ngày 21/12. Phát hiện từ hàng thật `radar_2026122
 - Ghép bản sửa của bước duyệt: chỉ đòi đúng khoảng số tiếng (±3) và không câu nào quá 30 tiếng; 1 câu vẫn được nhận.
 - Sau bước duyệt, lỗi kiểu dáng (1 câu, câu cụt, câu dài, lệch 1-5 tiếng) được coi như lượt cuối: chuyển thành lưu ý nhẹ, không quay lại vòng sửa gọi thêm AI.
 - Test S2g.
+### Thêm (workflow v3.9.14, chủ kênh đã đồng ý)
+- Prompt Content Factory: mốc thời gian (năm 2027...) chỉ nêu một lần ở hook, các cảnh sau không thêm "trong năm 2027" cho có (hàng GICRWI lặp ở 7/8 cảnh và gắn nhầm mốc vào số P/E).
 ### Lưu ý
-- Chưa sửa prompt (chữ "năm 2027" lặp ở 7/8 cảnh): chờ chủ kênh đồng ý.
-- Dán lại code node Parse (file workflow v3.9.13 đã làm sẵn).
+- Dán lại code node Parse và câu mới trong prompt Content Factory (file workflow v3.9.14 đã làm sẵn).
 
 ## 2026-12-21 · flowbridge-policy-guard 3.19.0 (gatekeeper_radar 2.6.0, workflow v3.9.12)
 Nguồn: Claude, chat ngày 21/12. Chủ kênh đồng ý đồng bộ cách đếm số và để Claude chọn mức hạ luật sao cho vẫn giữ chất lượng đầu ra.
