@@ -215,6 +215,17 @@ const check = (name, cond, detail = '') => results.push({ name, ok: !!cond, deta
   check('11g. Lượt sửa đủ số tiếng (retry 1) ghi nhật ký sửa trong lưu ý nhẹ', r8.out && /nhật ký sửa số tiếng: lượt 1: đủ số tiếng/.test(r8.out.infoWarnings || ''), JSON.stringify(r8).slice(0, 300));
 }
 
+{ // 12. Bang so tieng doc dung chung cho node viet va node kiem tra (khoi dem so phai Y HET gatekeeper)
+  const g = fs.readFileSync(__dirname + '/gatekeeper_radar.js', 'utf8');
+  const sn = fs.readFileSync(__dirname + '/radar_bang_so_tieng.js', 'utf8');
+  const blk = g.slice(g.indexOf('const NUMRE'), g.indexOf('// Bảng đếm tiếng của số: in ra TỪ CHÍNH')).trim().replace(/\s+/g, ' ');
+  const cw = g.slice(g.indexOf('const countWords'), g.indexOf('\n', g.indexOf('const countWords'))).trim();
+  check('12a. Khối đếm số trong radar_bang_so_tieng.js y hệt gatekeeper_radar.js (chạy lại bước sinh nếu lệch)', sn.replace(/\s+/g, ' ').includes(blk) && sn.includes(cw), 'lệch khối đếm số');
+  const bang = new Function(sn + ';return _bangSo;')();
+  const t = bang('VN-Index giảm 24,67 điểm, tương đương 1,5% xuống 1.618,66 điểm. Thanh khoản chưa đạt 16.100 tỷ đồng, phiên 21/12.');
+  check('12b. Bảng số tiếng của bài gốc đúng (24,67 = 6; 1,5% = 5; 1.618,66 = 9; 16.100 = 5)', /24,67 = 6 tiếng; 1,5% = 5 tiếng; 1\.618,66 = 9 tiếng; 16\.100 = 5 tiếng/.test(t), t);
+}
+
 const fails = results.filter((x) => !x.ok);
 console.log(`Gatekeeper ${version} (${path.basename(file)})`);
 results.forEach((x) => console.log(`${x.ok ? 'ĐẠT ' : 'LỖI '} ${x.name}${x.ok ? '' : '  → ' + x.detail}`));
