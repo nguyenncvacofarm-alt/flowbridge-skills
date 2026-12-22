@@ -6,6 +6,47 @@ Mỗi mục ghi: ngày, skill, phiên bản, nguồn (chat nào), và nội dung
 Mẫu:
 
 ```
+## 2026-12-22 · flowbridge-policy-guard 3.20.1 (gatekeeper_radar 2.8.0, workflow v3.9.17)
+Nguồn: Claude, chat ngày 22/12. Phát hiện từ hàng thật `radar_20261222_124745_VUSUAT`.
+### Phát hiện
+- Cảnh `data` viết "Tại ngày 19/12/2026, ..." (ngày đầy đủ có năm): giọng chỉ được kiểm tra với 18/12 và 1/2027 nên luật ký hiệu chặn, và năm 2026 chiếm 7 tiếng (45 tiếng, cần 26-38). Bỏ năm là vừa hết lỗi ký hiệu vừa còn 38 tiếng.
+- Lượt sửa 2 làm hỏng cảnh `explain` (18 tiếng, cần 30-42) dù không nằm trong danh sách lỗi: bộ lọc cảnh được phép sửa (2.7.0) không áp dụng khi có lỗi dạng "Scene N: ..." không ghi tên vai trò.
+- Bản nháp đầu của AI lệch rất xa (cảnh data 75 tiếng, impact 53 tiếng) chứng tỏ có lúc AI không theo khoảng số tiếng chứ không chỉ đếm sai; bảng số tiếng (v3.9.16) chưa được dùng ở lần chạy này.
+### Sửa
+- Ngày đầy đủ `d/m/yyyy` trong lời đọc: code tự đổi thành `d/m`, ghi lưu ý nhẹ.
+- Lỗi "Scene N: ..." không có tên vai trò được quy về vai trò theo số cảnh để bộ lọc cảnh được phép sửa vẫn hoạt động.
+- Test 13a; test chạy thử nhận được bài gốc tùy chọn.
+### Lưu ý
+- Dán lại code node Parse (file workflow v3.9.17 đã làm sẵn, gồm cả bản v3.9.16).
+
+## 2026-12-22 · flowbridge-policy-guard 3.20.0 (gatekeeper_radar 2.7.0, workflow v3.9.16)
+Nguồn: Claude, chat ngày 22/12. Phát hiện từ hàng thật `radar_20261222_105419_K6NTAJ` nhờ nhật ký sửa số tiếng (v3.9.12).
+### Phát hiện (nguyên nhân gốc, có bằng chứng trong nhật ký)
+- Lượt sửa 1 chỉ được yêu cầu sửa `hook` và `data` nhưng AI trả thêm `impact` và `takeaway`, làm hai cảnh đang đạt bị thiếu tiếng (23 và 22). Code ghép tất cả cảnh AI trả về. Lượt sửa 2 phải sửa lại hai cảnh này.
+- Cảnh `data` có 4 con số chiếm 25 trong 44 tiếng; AI chỉ rút chữ nên 41 → 45 → 44 tiếng (cần 26-38), chặn duyệt vì thừa 6 tiếng. Lệnh sửa không dặn bỏ bớt con số.
+### Sửa
+- Lỗi cơ học do code tự xử: mỗi lượt sửa chỉ ghép đúng các cảnh có tên trong danh sách lỗi (`repair_roles`); cảnh khác AI lỡ đổi bị bỏ, ghi lưu ý nhẹ.
+- Lệnh sửa cho cảnh thừa tiếng mà có từ 4 con số trở lên hoặc số chiếm từ 45% số tiếng: dặn rõ bỏ bớt 1-2 con số ít quan trọng hoặc chuyển sang cảnh khác.
+- Test S2h.
+### Thêm (workflow v3.9.16, chủ kênh yêu cầu)
+- Gốc khó đếm của Radar so với reviewhub: reviewhub viết số bằng chữ nên 1 từ = 1 tiếng, còn Radar viết số bằng chữ số nên AI phải đổi từng số ra số tiếng đọc. Cách xử lý: code tính sẵn bảng số tiếng của mọi con số trong bài gốc và số liệu thị trường (`radar_bang_so_tieng.js`, dán đầu node "Chuẩn bị dữ liệu thị trường thật", xuất ra trường `numTable`) và đưa vào prompt Content Factory. Khối đếm số trong file này sinh từ `gatekeeper_radar.js`, test 12a kiểm tra hai bên y hệt nhau.
+### Lưu ý
+- Hàng K6NTAJ đã lưu vẫn bị chặn khi chạy lại bằng code mới (vì bản AI viết đã cố định); hai sửa đổi này nhằm các lần chạy sau. Cần chạy thêm vài bản tin để xem hiệu quả.
+- Dán lại code node Parse (file workflow v3.9.15 đã làm sẵn).
+
+## 2026-12-21 · flowbridge-policy-guard 3.19.1 (gatekeeper_radar 2.6.1, workflow v3.9.13)
+Nguồn: Claude, chat ngày 21/12. Phát hiện từ hàng thật `radar_20261221_201253_GICRWI`.
+### Phát hiện (nguyên nhân gốc)
+- Bước duyệt bắt đúng lỗi sự thật ở cảnh 3 (gắn mốc "năm 2027" vào số P/E hiện tại) và gợi ý bỏ cụm đó. Bản sửa chỉ còn 1 câu nên bị loại bởi điều kiện "≥ 2 câu" (luật kiểu dáng), cảnh `data` là cảnh bắt buộc nên code giữ lại câu cũ sai. Lỗi do bản 2.6.0 hạ luật "1 câu" xuống lưu ý nhẹ nhưng bỏ sót chỗ ghép bản sửa của bước duyệt.
+### Sửa
+- Ghép bản sửa của bước duyệt: chỉ đòi đúng khoảng số tiếng (±3) và không câu nào quá 30 tiếng; 1 câu vẫn được nhận.
+- Sau bước duyệt, lỗi kiểu dáng (1 câu, câu cụt, câu dài, lệch 1-5 tiếng) được coi như lượt cuối: chuyển thành lưu ý nhẹ, không quay lại vòng sửa gọi thêm AI.
+- Test S2g.
+### Thêm (workflow v3.9.14, chủ kênh đã đồng ý)
+- Prompt Content Factory: mốc thời gian (năm 2027...) chỉ nêu một lần ở hook, các cảnh sau không thêm "trong năm 2027" cho có (hàng GICRWI lặp ở 7/8 cảnh và gắn nhầm mốc vào số P/E).
+### Lưu ý
+- Dán lại code node Parse và câu mới trong prompt Content Factory (file workflow v3.9.14 đã làm sẵn).
+
 ## 2026-12-21 · flowbridge-policy-guard 3.19.0 (gatekeeper_radar 2.6.0, workflow v3.9.12)
 Nguồn: Claude, chat ngày 21/12. Chủ kênh đồng ý đồng bộ cách đếm số và để Claude chọn mức hạ luật sao cho vẫn giữ chất lượng đầu ra.
 ### Phát hiện

@@ -1,5 +1,5 @@
 /**
- * NODE: Radar Gatekeeper (v2.6.0 = dung cho workflow v3.9.12) - nguon chuan trong flowbridge-policy-guard (doi TTS_HOST / RENDER_HOST thanh dia chi that khi dan vao n8n) - kenh radar_tai_chinh (Radar Tai Chinh)
+ * NODE: Radar Gatekeeper (v2.8.0 = dung cho workflow v3.9.17) - nguon chuan trong flowbridge-policy-guard (doi TTS_HOST / RENDER_HOST thanh dia chi that khi dan vao n8n) - kenh radar_tai_chinh (Radar Tai Chinh)
  * Thay cho node "Parse + chuan bi script TTS". Kiem tra ban tin 4-8 scene do LLM viet (bat buoc hook, data, mechanism, takeaway), roi:
  *   PASS  -> xuat scenes + shotList + ttsScript (nhu node Parse cu, de cac node phia sau chay y nhu cu)
  *   FAIL  -> needs_repair=true + repair_prompt (n8n: IF -> LLM Sua ban tin -> quay lai node nay). Ban sua chi chua PHAN DOI, code tu ghep vao ban truoc (base_json).
@@ -211,16 +211,20 @@ const errors = [];
 function pickBase() {
   let best = null;
   ['Cần sửa bản tin? [RADAR]', 'Cần sửa lời? [RADAR]'].forEach((nm) => {
-    try { const j = $(nm).last()?.json; if (j && j.base_json && (!best || (j.base_ts || 0) > best.ts)) best = { ts: j.base_ts || 0, json: j.base_json }; } catch (e) { /* node chưa chạy */ }
+    try { const j = $(nm).last()?.json; if (j && j.base_json && (!best || (j.base_ts || 0) > best.ts)) best = { ts: j.base_ts || 0, json: j.base_json, roles: Array.isArray(j.repair_roles) && j.repair_roles.length ? j.repair_roles : null }; } catch (e) { /* node chưa chạy */ }
   });
-  try { return best ? JSON.parse(best.json) : null; } catch (e) { return null; }
+  try { baseRoles = best ? best.roles : null; return best ? JSON.parse(best.json) : null; } catch (e) { return null; }
 }
+let baseRoles = null;       // các scene được phép sửa ở lượt này (null = không giới hạn)
+const ignoredOutside = [];
 function mergePatch(base, patch) {
   const out = JSON.parse(JSON.stringify(base));
   Object.keys(patch).forEach((k) => { if (k !== 'scenes' && patch[k] !== undefined && patch[k] !== null) out[k] = patch[k]; });
   out.scenes = Array.isArray(out.scenes) ? out.scenes : [];
   (Array.isArray(patch.scenes) ? patch.scenes : []).forEach((p) => {
     if (!p || !p.role) return;
+    // Lỗi cơ học: AI trả thêm cảnh không nằm trong danh sách lỗi (hay làm hỏng cảnh đã đạt) → code bỏ phần đó, giữ nguyên cảnh cũ
+    if (baseRoles && !baseRoles.includes(p.role)) { ignoredOutside.push(p.role); return; }
     const i = out.scenes.findIndex((x) => x && x.role === p.role);
     if (i < 0) { const q = { ...p }; delete q.word_draft; out.scenes.push(q); return; }
     Object.keys(p).forEach((k) => { if (k !== 'role' && k !== 'word_draft' && p[k] !== undefined) out.scenes[i][k] = p[k]; });
@@ -244,7 +248,8 @@ if (parsed && baseObj && fixedByReview > 0 && patchRaw && Array.isArray(patchRaw
     const sents = vo.split(/(?<=[.?!…])\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x));
     const wc = READS_DIGITS ? countRead(vo) : countWords(vo);
     const [lo, hi] = PLAN[p.role].words;
-    if (sents.length >= 2 && wc >= lo - 3 && wc <= hi + 3) return;
+    // Bản sửa đúng sự thật ưu tiên hơn kiểu dáng: chỉ đòi đủ khoảng số tiếng và không câu quá 30 tiếng; cảnh 1 câu là lưu ý nhẹ (cùng mức với lượt sửa cuối)
+    if (wc >= lo - 3 && wc <= hi + 3 && !sents.some((x) => (READS_DIGITS ? countRead(x) : countWords(x)) > 30)) return;
     const old = (baseObj.scenes || []).find((x) => x && x.role === p.role);
     const cur = parsed.scenes.find((x) => x && x.role === p.role);
     const why = `bản sửa của bước duyệt không đạt (${sents.length} câu, ${wc} tiếng)`;
@@ -298,6 +303,7 @@ let content = {};
 const statDropped = [];
 const overlayDropped = [];
 const visualPadded = [];
+const dateFixed = [];
 
 // --- Truong phan loai (enum): tu chuan hoa, khong de 1 truong phu lam huy ca ban tin ---
 const metaNotes = [];
@@ -352,7 +358,10 @@ if (parsed) {
     // --- voiceover ---
     // Tu them dau phay sau cum thoi gian dau cau ("Thang 1/2027 Fed..." -> "Thang 1/2027, Fed...") de giong ngat nghi dung. Viec co hoc, khong goi AI.
     const timeComma = (t) => t.replace(/(^|[.?!…]\s+)((?:Tháng|Quý|Ngày|Cuối năm|Đầu năm|Giữa năm|Năm|Trong năm)(?:\s[^\s,.?!\d]+){0,3}\s\d[\d\/.]*)(?=\s+(?!(?:là|đã|sẽ|có|không|được|và|với|so|trở)(?=\s|$))\S)/g, '$1$2,');
-    const voiceover = timeComma(String(src.voiceover || '').replace(/["“”\n\r]/g, ' ').replace(/\s+/g, ' ').trim());
+    // Ngày đầy đủ 19/12/2026 → 19/12 (giọng đã kiểm tra chỉ với 18/12 và 1/2027; năm của ngày gần hiện tại thì người nghe tự hiểu). Việc cơ học, không gọi AI.
+    let voiceover = String(src.voiceover || '').replace(/["“”\n\r]/g, ' ').replace(/\s+/g, ' ').trim();
+    voiceover = voiceover.replace(/\b(\d{1,2}\/\d{1,2})\/(?:19|20)\d\d\b/g, (m, dm) => { dateFixed.push(`Scene ${n}: ngày đầy đủ "${m}" đã đổi thành "${dm}" (bỏ năm)`); return dm; });
+    voiceover = timeComma(voiceover);
     let wc = 0;
     if (!voiceover) perr.push('Thiếu voiceover');
     else {
@@ -360,7 +369,9 @@ if (parsed) {
       const [lo, hi] = plan.words;
       const perSent = voiceover.split(/(?<=[.?!…])\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x)).map((x) => (READS_DIGITS ? countRead(x) : countWords(x)));
       const numNote = [...voiceover.matchAll(NUMRE)].map((m) => `"${m[0]}" = ${countRead(m[0])} tiếng`);
-      const detail = ` Số tiếng từng câu: ${perSent.join(' + ')} = ${wc}.${numNote.length && READS_DIGITS ? ' Con số tính theo tiếng đọc: ' + numNote.join(', ') + '.' : ''} Đánh số từng tiếng vào "word_draft" rồi mới viết lại voiceover.`;
+      const numSyl = [...voiceover.matchAll(NUMRE)].reduce((a, m) => a + countRead(m[0]), 0);
+      const numHint = READS_DIGITS && wc > hi && (numNote.length >= 4 || numSyl >= wc * 0.45) ? ` Cảnh này có ${numNote.length} con số chiếm ${numSyl}/${wc} tiếng: chỉ rút chữ thì không đủ, hãy bỏ bớt 1-2 con số ít quan trọng nhất (giữ số chính của bản tin) hoặc chuyển bớt sang cảnh khác.` : '';
+      const detail = ` Số tiếng từng câu: ${perSent.join(' + ')} = ${wc}.${numNote.length && READS_DIGITS ? ' Con số tính theo tiếng đọc: ' + numNote.join(', ') + '.' : ''}${numHint} Đánh số từng tiếng vào "word_draft" rồi mới viết lại voiceover.`;
       // Nguyen tac: AI nham vao GIUA khoang (de dem lech 1-2 tieng van dat), code moi la ben giu mep khoang.
       const mid = Math.round((lo + hi) / 2), aim = `nhắm ${mid - 1}-${mid + 1} tiếng (giữa khoảng, để đếm lệch vài tiếng vẫn đạt)`;
       if (wc < lo) perr.push(`Thiếu ${lo - wc} từ (hiện ${wc}, cần ${lo}-${hi}): thêm cho đủ, ${aim}.${detail}`);
@@ -565,9 +576,12 @@ const soft = _q.block, softLite = _q.lite;
 // Lech 1-3 tieng so voi khoang (it hon 1 giay doc) o luot cuoi: khong dang de chan ban tin, chuyen thanh canh bao (khong goi them AI).
 // Lượt cuối còn lệch nhẹ (dưới 1,2 giây đọc mỗi cảnh) hoặc cảnh chỉ 1 câu / có câu cụt, câu dài: video vẫn đọc được, chuyển thành lưu ý nhẹ, không chặn duyệt.
 const TOL = /^Scene \d+ \(\w+\): ((Thiếu|Thừa) [1-5] từ |Mỗi scene cần ít nhất 2 câu|Có \d+ câu cụt|Có câu dài quá 30)/;
-const tolerated = retry >= CONFIG.maxRepairs ? errors.filter((e) => TOL.test(e)) : [];
+const tolerated = (retry >= CONFIG.maxRepairs || fixedByReview > 0) ? errors.filter((e) => TOL.test(e)) : [];
 if (tolerated.length) { for (let i = errors.length - 1; i >= 0; i--) if (TOL.test(errors[i])) errors.splice(i, 1); }
 const ok = errors.length === 0;
+const _errAll = errors.concat(soft);
+const _roleOf = (e) => (e.match(/^Scene \d+ \((\w+)\)/) || [])[1] || ROLES[((e.match(/^Scene (\d+)/) || [])[1] | 0) - 1];   // 'Scene 3: ...' → vai trò theo số cảnh
+const repairRoles = _errAll.some((e) => /^Scene \d+/.test(e) && !_roleOf(e)) ? null : [...new Set(_errAll.map(_roleOf).filter(Boolean))];
 let prevTrace = '';
 try { prevTrace = String($('Cần sửa bản tin? [RADAR]').last()?.json?.repair_trace || ''); } catch (e) { /* chưa có lượt sửa nào */ }
 const roundFail = scenes.filter((x) => PLAN[x.role] && (x.syllables < PLAN[x.role].words[0] || x.syllables > PLAN[x.role].words[1])).map((x) => `${x.role} ${x.syllables} tiếng (cần ${PLAN[x.role].words[0]}-${PLAN[x.role].words[1]})`);
@@ -599,7 +613,7 @@ if (needsRepair) {
     ...errors.concat(soft).map((e) => `- ${e}`),
     (parsed || baseObj) ? 'CHỈ trả về PHẦN SỬA, không lặp lại scene hay trường đã đạt, theo dạng {"scenes": [{"role": "<role>", "<trường cần đổi>": "..."}], "<trường cấp trên cần đổi, nếu có>": "..."}. Mỗi scene chỉ ghi "role" và đúng các trường cần đổi (word_draft, voiceover, stat, visual, overlay); khi đổi voiceover phải kèm "word_draft" đánh số từng tiếng ("1:Từ 2:từ ...") để đếm trước. Hệ thống tự ghép vào bản trước. Sửa tối thiểu: chỉ đổi câu cần đổi, giữ nguyên các câu khác; số tiếng nhắm vào giữa khoảng đã nêu ở danh sách lỗi. Bắt đầu bằng { và kết thúc bằng }.' : 'Trả về TOÀN BỘ JSON hoàn chỉnh cùng schema, bắt đầu bằng { và kết thúc bằng }.',
   ].join('\n');
-  return [{ json: { needs_repair: true, parse_status: 'FAIL', parse_errors: errors.concat(soft), retry_count: retry, repair_prompt: repairPrompt, repair_trace: repairTrace, base_json: (parsed || baseObj) ? JSON.stringify(parsed || baseObj) : '', base_ts: Date.now() } }];
+  return [{ json: { needs_repair: true, parse_status: 'FAIL', parse_errors: errors.concat(soft), retry_count: retry, repair_prompt: repairPrompt, repair_trace: repairTrace, repair_roles: repairRoles, base_json: (parsed || baseObj) ? JSON.stringify(parsed || baseObj) : '', base_ts: Date.now() } }];
 }
 
 // PASS: dong goi dau ra giong node Parse cu
@@ -610,7 +624,7 @@ const videoClips = shotList.filter((x) => x.kind === 'video').length;
 const images = shotList.filter((x) => x.kind === 'image').length;
 const creditsNeeded = videoClips * CONFIG.creditPerVideoClip;
 const blockW = soft.concat(keptOld, forced ? errors.map((e) => 'CHƯA SỬA ĐƯỢC: ' + e) : []);        // lý do CHẶN duyệt
-const infoW = droppedOptional.concat(tolerated.map((e) => 'lệch nhẹ, chấp nhận: ' + e.replace(/\s*\((hiện|mỗi scene|viết).*$/, '').split(': nhắm')[0].slice(0, 110)), statDropped, overlayDropped, metaNotes, visualPadded, softLite, retry > 0 ? ['nhật ký sửa số tiếng: ' + repairTrace] : []);   // lưu ý nhẹ, không chặn
+const infoW = droppedOptional.concat(tolerated.map((e) => 'lệch nhẹ, chấp nhận: ' + e.replace(/\s*\((hiện|mỗi scene|viết).*$/, '').split(': nhắm')[0].slice(0, 110)), statDropped, overlayDropped, metaNotes, visualPadded, dateFixed, ignoredOutside.map((r) => `bản sửa lỡ đổi cảnh ${r} không nằm trong danh sách lỗi: code giữ nguyên cảnh cũ`), softLite, retry > 0 ? ['nhật ký sửa số tiếng: ' + repairTrace] : []);   // lưu ý nhẹ, không chặn
 const warnings = blockW.concat(infoW);
 if (!articleOk) { const m = 'chỉ có tóm tắt RSS, không tải được bài gốc: cần duyệt tay'; warnings.push(m); blockW.push(m); }
 if (creditsNeeded > CONFIG.dailyCredits) { const m = `cần ${creditsNeeded} credit > ${CONFIG.dailyCredits} credit/ngày`; warnings.push(m); infoW.push(m); }
