@@ -6,6 +6,19 @@ Mỗi mục ghi: ngày, skill, phiên bản, nguồn (chat nào), và nội dung
 Mẫu:
 
 ```
+## 2026-12-22 · flowbridge-policy-guard 3.20.0 (gatekeeper_radar 2.7.0, workflow v3.9.15)
+Nguồn: Claude, chat ngày 22/12. Phát hiện từ hàng thật `radar_20261222_105419_K6NTAJ` nhờ nhật ký sửa số tiếng (v3.9.12).
+### Phát hiện (nguyên nhân gốc, có bằng chứng trong nhật ký)
+- Lượt sửa 1 chỉ được yêu cầu sửa `hook` và `data` nhưng AI trả thêm `impact` và `takeaway`, làm hai cảnh đang đạt bị thiếu tiếng (23 và 22). Code ghép tất cả cảnh AI trả về. Lượt sửa 2 phải sửa lại hai cảnh này.
+- Cảnh `data` có 4 con số chiếm 25 trong 44 tiếng; AI chỉ rút chữ nên 41 → 45 → 44 tiếng (cần 26-38), chặn duyệt vì thừa 6 tiếng. Lệnh sửa không dặn bỏ bớt con số.
+### Sửa
+- Lỗi cơ học do code tự xử: mỗi lượt sửa chỉ ghép đúng các cảnh có tên trong danh sách lỗi (`repair_roles`); cảnh khác AI lỡ đổi bị bỏ, ghi lưu ý nhẹ.
+- Lệnh sửa cho cảnh thừa tiếng mà có từ 4 con số trở lên hoặc số chiếm từ 45% số tiếng: dặn rõ bỏ bớt 1-2 con số ít quan trọng hoặc chuyển sang cảnh khác.
+- Test S2h.
+### Lưu ý
+- Hàng K6NTAJ đã lưu vẫn bị chặn khi chạy lại bằng code mới (vì bản AI viết đã cố định); hai sửa đổi này nhằm các lần chạy sau. Cần chạy thêm vài bản tin để xem hiệu quả.
+- Dán lại code node Parse (file workflow v3.9.15 đã làm sẵn).
+
 ## 2026-12-21 · flowbridge-policy-guard 3.19.1 (gatekeeper_radar 2.6.1, workflow v3.9.13)
 Nguồn: Claude, chat ngày 21/12. Phát hiện từ hàng thật `radar_20261221_201253_GICRWI`.
 ### Phát hiện (nguyên nhân gốc)

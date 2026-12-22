@@ -41,6 +41,10 @@ T('S2b Parse sau bước duyệt: retry=0, ghép đúng vào bản đã duyệt 
  const o=runParse(JSON.stringify({scenes:[{role:'data',voiceover:fixed}]}),1,{'Chốt duyệt [RADAR]':{json:ch},'Cần sửa lời? [RADAR]':{json:ch},'Cần sửa bản tin? [RADAR]':{json:o0}});
  const d=o.scenes&&o.scenes.find(x=>x.role==='data');
  T('S2g cảnh bắt buộc: bản sửa 1 câu đúng khoảng tiếng được nhận, không bị giữ lời cũ',d&&d.voiceover===fixed&&!/giữ lời đọc cũ/.test(o.blockWarnings||''),JSON.stringify({st:o.parse_status,b:o.blockWarnings,i:o.infoWarnings,e:o.parse_errors}))}
+// S2h: AI tra them canh KHONG nam trong danh sach loi -> code bo phan do, giu nguyen canh cu
+{const o=runParse(JSON.stringify({scenes:[{role:'context',voiceover:vo(32,5)},{role:'data',voiceover:'Cảnh data bị đổi ngoài ý muốn. Cảnh này không nằm trong danh sách lỗi.'}]}),1,{'Cần sửa bản tin? [RADAR]':{json:o0}});
+ const d=o.scenes&&o.scenes.find(x=>x.role==='data');
+ T('S2h cảnh không nằm trong danh sách lỗi bị AI sửa lỡ → code giữ nguyên cảnh cũ',JSON.stringify(o0.repair_roles)==='["context"]'&&d&&d.voiceover===vo(32,2)&&/không nằm trong danh sách lỗi/.test(o.infoWarnings||''),JSON.stringify({r:o0.repair_roles,d:d&&d.voiceover,i:o.infoWarnings,st:o.parse_status}))}
 // S2f: Notes tach 2 phan: ly do chan / luu y nhe
 {const g2={...o1,scenes:o1.scenes.map(x=>({...x,shots:[]})),shotListJson:'[]',reviewNeeded:true,blockWarnings:'Scene 3: kết luận vượt bài gốc',infoWarnings:'Scene 4: bỏ đồ họa',promptWarnings:'chỉ 3/8 shot có người',fix_script_n:0,fix_visual_n:0};
  const n2={'Kiểm tra prompt hình [RADAR]':{json:g2},'LLM Chain - Content Factory [RADAR]':{json:{text:'x'}},'Chuẩn bị dữ liệu thị trường thật [RADAR]':{json:{data:'tin'}}};
