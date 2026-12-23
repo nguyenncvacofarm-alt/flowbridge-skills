@@ -6,6 +6,15 @@ Mỗi mục ghi: ngày, skill, phiên bản, nguồn (chat nào), và nội dung
 Mẫu:
 
 ```
+## 2026-12-23 · flowbridge-policy-guard 3.20.2
+Nguồn: Claude, chat ngày 23/12 (claude.ai, chưa rõ tài khoản). Chủ kênh gửi file xuất workflow có lane Dance.
+### Thêm
+- `references/dance-workflow.md`: sơ đồ lane Dance, cách tự gọi 2 lượt mỗi khung giờ, trạng thái job.
+- `assets/n8n-dance-lane.json`: bản chụp lane Dance, đã che ID chat, sheet, Drive, credential, workflow.
+### Lưu ý
+- Không cần dán lại gì vào n8n.
+- Còn mở: lỗi "refused the connection" đang làm job `FAILED` thay vì tự thử lại.
+
 ## 2026-12-23 · tiktok-shop-win-products 1.4.1
 Nguồn: Claude, chat ngày 23/12 (claude.ai, chưa rõ tài khoản). Phát hiện từ kết quả chạy thật 23/12 do chủ kênh dán.
 ### Phát hiện
