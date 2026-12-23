@@ -14,6 +14,8 @@ const isFashion = (t) => hasPhrase(t, FASHION_KEYWORDS);
 Trong `FASHION_KEYWORDS` bỏ `chống nắng`, `len`, `nỉ`, `body`, `short` (hoặc đổi thành cụm rõ nghĩa: `áo chống nắng`, `áo len`, `áo nỉ`, `bodysuit`).
 
 ## Node 5: ưu tiên sản phẩm tiềm năng
+Từ 1.4.0 tab `san_pham_tiem_nang` (và `Sản Phẩm Win`) chứa mọi ngành, kể cả thời trang và phụ kiện điện thoại. Nếu reviewhub không muốn các ngành đó thì node đọc tab phải tự lọc cột `category` (hoặc giữ bộ lọc `isFashion` của node 3 ở trên); workflow snapshot không còn loại giúp.
+
 Thêm trước node 5 một node Google Sheets đọc tab `san_pham_tiem_nang`, lọc dòng có `trang_thai` trống, sắp theo `diem` giảm dần. Node 5 lấy sản phẩm đầu tiên chưa dùng trong 30 ngày (đã có lịch sử ở node 4); không còn sản phẩm nào thì rơi về luồng cũ (feed AccessTrade + node 3). Sau khi quay xong, ghi `trang_thai` = `đã quay` vào tab để lần sau không chọn lại.
 
 ## Node 2: chống chỉ dẫn gài

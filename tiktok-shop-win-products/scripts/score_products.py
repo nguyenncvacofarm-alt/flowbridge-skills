@@ -53,7 +53,7 @@ ALIASES = {
 # Tổng 100. accel cần 3 snapshot, approval cần file đơn hàng AccessTrade (--orders); thiếu thì để trung tính 0.5
 WEIGHTS = {"momentum": 30, "accel": 10, "early": 10, "social": 15, "money": 20, "approval": 5, "shop": 10}
 
-# Bộ lọc rác / hàng ảo và thời trang. So khớp NGUYÊN TỪ (có khoảng trắng hai đầu), không so chuỗi con,
+# Bộ lọc rác / hàng ảo (luôn bật) và danh sách thời trang/phụ kiện điện thoại (chỉ dùng khi --exclude-fashion). So khớp NGUYÊN TỪ (có khoảng trắng hai đầu), không so chuỗi con,
 # để "táo", "cháo" không bị nhầm là "áo"; dùng cụm rõ nghĩa ("áo chống nắng" thay vì "chống nắng").
 JUNK = ["thư cảm ơn", "cảm ơn quý khách", "hướng dẫn đổi trả", "quà tặng kèm", "không bán",
         "voucher", "phiếu giảm giá", "card bo góc", "hộp mù"]
@@ -147,11 +147,11 @@ def _has_phrase(text, phrases):
     return any(f" {p} " in t for p in phrases)
 
 
-def is_excluded(title, keep_fashion=False):
-    """Trả về lý do loại ('rác' / 'thời trang') hoặc None."""
+def is_excluded(title, exclude_fashion=False):
+    """Trả về lý do loại ('rác' / 'thời trang') hoặc None. Mặc định giữ mọi ngành, chỉ loại hàng rác; thời trang/phụ kiện điện thoại chỉ bị loại khi bật --exclude-fashion."""
     if _has_phrase(title, JUNK):
         return "rác"
-    if not keep_fashion and _has_phrase(title, FASHION):
+    if exclude_fashion and _has_phrase(title, FASHION):
         return "thời trang"
     return None
 
@@ -340,7 +340,7 @@ def score(cur, prev, days, args, prev2=None, days2=None, orders=None, costmap=No
     excluded = {"rác": 0, "thời trang": 0}
     kept = []
     for r in rows:
-        why = is_excluded(r["title"], args.keep_fashion)
+        why = is_excluded(r["title"], args.exclude_fashion)
         if why:
             excluded[why] += 1
         else:
@@ -567,7 +567,8 @@ def main():
     ap.add_argument("--fee-rate", type=float, help="phí sàn + thanh toán (nhập 12 hoặc 0.12)")
     ap.add_argument("--ship-cost", type=float, default=0, help="phí ship shop chịu mỗi đơn (VND)")
     ap.add_argument("--min-margin", type=float, default=0.15, help="biên tối thiểu để không bị gắn cờ (mặc định 15%%)")
-    ap.add_argument("--keep-fashion", action="store_true", help="không loại hàng thời trang/phụ kiện điện thoại")
+    ap.add_argument("--exclude-fashion", action="store_true", help="loại hàng thời trang/phụ kiện điện thoại (mặc định giữ mọi ngành)")
+    ap.add_argument("--keep-fashion", action="store_true", help=argparse.SUPPRESS)  # cũ: nay là mặc định, giữ lại để lệnh cũ không lỗi
     ap.add_argument("--level", type=int, choices=[1, 2, 3], default=2, help="cấp độ chạy 1/2/3 (mặc định 2)")
     ap.add_argument("--top", type=int, help="số dòng hiển thị (mặc định theo cấp: 5/10/20)")
     ap.add_argument("--out", help="thư mục lưu ranked.csv và ranked.md")
