@@ -8,7 +8,7 @@ Hằng ngày 6h → Config (mọi node có hậu tố ` - reviewhub` để khỏ
 Lỗi API đi nhánh **Telegram - Báo lỗi - reviewhub**, không lặng lẽ thiếu dữ liệu.
 
 ## Ngành hàng (cột `category`)
-Feed trả `category_chains` tối đa 3 cấp (`id`, `parent_id`, `local_name`, `is_leaf`). Node **Chuẩn hóa + gắn ngày** ghép từ gốc đến lá thành một chuỗi, ví dụ `Làm đẹp > Chăm sóc da > Serum`. Feed không trả tên ngành thì node đoán nhóm từ tên sản phẩm và ghi `(suy từ tên) Thời trang`, nên cột này không bao giờ trống. Muốn lọc theo ngành cho từng dự án: lọc cột `category` chứa từ cần (ví dụ `Làm đẹp`).
+Feed trả `category_chains` tối đa 3 cấp (`id`, `parent_id`, `local_name`, `is_leaf`). Node **Chuẩn hóa + gắn ngày** ghép từ gốc đến lá thành một chuỗi, ví dụ `Làm đẹp > Chăm sóc da > Serum`. Feed không trả tên ngành thì node đoán nhóm từ tên sản phẩm và ghi `(suy từ tên) Thời trang`, nên cột này không bao giờ trống. Hai node chấm điểm cũng tự đoán lại nếu đọc phải dòng snapshot cũ có `category` trống, để cùng một ngành không bị tách thành hai nhóm. Muốn lọc theo ngành cho từng dự án: lọc cột `category` chứa từ cần (ví dụ `Làm đẹp`).
 Feed không có bộ lọc ngành (chỉ có `sort_field`, `limit`, `title_keywords`), và mỗi ngày chỉ lấy 250 sản phẩm bán chạy nhất, nên ngành bán yếu có thể không lọt top.
 
 ## Chọn sản phẩm lưu cho nhiều ngành

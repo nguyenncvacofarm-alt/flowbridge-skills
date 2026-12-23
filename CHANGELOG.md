@@ -6,6 +6,19 @@ Mỗi mục ghi: ngày, skill, phiên bản, nguồn (chat nào), và nội dung
 Mẫu:
 
 ```
+## 2026-12-23 · tiktok-shop-win-products 1.4.1
+Nguồn: Claude, chat ngày 23/12 (claude.ai, chưa rõ tài khoản). Phát hiện từ kết quả chạy thật 23/12 do chủ kênh dán.
+### Phát hiện
+- Feed AccessTrade không trả tên ngành cho các sản phẩm này, nên `category` ra `(suy từ tên) ...` (đúng thiết kế dự phòng của 1.4.0).
+- Một sản phẩm làm đẹp có `category` trống (dòng snapshot cũ hoặc dòng trùng) bị tách thành nhóm "Chưa phân loại", nên ngành làm đẹp được lưu hai dòng thay vì một.
+### Sửa
+- Hai node `Tìm sản phẩm tăng vọt` và `Chấm điểm top ngày` tự đoán ngành từ tên khi dòng snapshot đọc về có `category` trống, trước khi nhóm theo ngành.
+- Thêm từ khóa làm đẹp cho phần đoán (makeup, trang điểm, kem nền, khóa nền, cushion, kẻ mắt, kẻ mày, mi giả, tóc, tinh chất, sữa dưỡng).
+- Tên workflow trong `assets/n8n-accesstrade-daily-snapshot.json` thêm hậu tố `v1.4.0` để không lẫn bản cũ khi import.
+### Lưu ý
+- Dán lại code hai node `Tìm sản phẩm tăng vọt` và `Chấm điểm top ngày` (hoặc import lại cả file workflow, nhớ tắt bản cũ trước).
+- Tên ngành thật của AccessTrade vẫn chưa lấy được: cần xem một sản phẩm thô trong output node `AccessTrade - Lấy sản phẩm`.
+
 ## 2026-12-23 · tiktok-shop-win-products 1.4.0
 Nguồn: Claude, chat ngày 23/12 (claude.ai, chưa rõ tài khoản). Chủ kênh cần workflow snapshot phục vụ nhiều dự án, không riêng reviewhub.
 ### Sửa
