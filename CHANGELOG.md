@@ -14,7 +14,7 @@ Nguồn: Claude, chat ngày 23/12 (claude.ai, chưa rõ tài khoản). Phát hi�
 ### Sửa
 - Hai node `Tìm sản phẩm tăng vọt` và `Chấm điểm top ngày` tự đoán ngành từ tên khi dòng snapshot đọc về có `category` trống, trước khi nhóm theo ngành.
 - Thêm từ khóa làm đẹp cho phần đoán (makeup, trang điểm, kem nền, khóa nền, cushion, kẻ mắt, kẻ mày, mi giả, tóc, tinh chất, sữa dưỡng).
-- Tên workflow trong `assets/n8n-accesstrade-daily-snapshot.json` thêm hậu tố `v1.4.0` để không lẫn bản cũ khi import.
+- Tên workflow trong `assets/n8n-accesstrade-daily-snapshot.json` thêm hậu tố phiên bản (`v1.4.1`) để không lẫn bản cũ khi import.
 ### Lưu ý
 - Dán lại code hai node `Tìm sản phẩm tăng vọt` và `Chấm điểm top ngày` (hoặc import lại cả file workflow, nhớ tắt bản cũ trước).
 - Tên ngành thật của AccessTrade vẫn chưa lấy được: cần xem một sản phẩm thô trong output node `AccessTrade - Lấy sản phẩm`.
