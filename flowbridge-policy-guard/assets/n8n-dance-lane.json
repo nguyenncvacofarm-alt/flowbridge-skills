@@ -1,0 +1,2554 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "bfa47f6d-076b-405c-a5c2-fe9e4b9cbf59",
+      "name": "Gọi từ Scheduler [PODCAST]",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        784,
+        10736
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a1f0c2d4-0001-4a00-8a00-000000000001",
+                    "leftValue": "={{ $json.project }}",
+                    "rightValue": "podcast",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "podcast"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a1f0c2d4-0002-4a00-8a00-000000000002",
+                    "leftValue": "={{ $json.project }}",
+                    "rightValue": "flowbridge",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "flowbridge"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a1f0c2d4-0003-4a00-8a00-000000000003",
+                    "leftValue": "={{ $json.project }}",
+                    "rightValue": "radar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "radar"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a1f0c2d4-0004-4a00-8a00-000000000004",
+                    "leftValue": "={{ $json.project }}",
+                    "rightValue": "review",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "review"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "eaca90db-fd69-4c15-9b53-1753633f0dd5",
+                    "leftValue": "dance",
+                    "rightValue": "={{ $json.project }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d8778323-dbd0-4a46-9a85-1a853206bf85",
+      "name": "Chọn lane theo project",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1040,
+        10688
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "chat_id",
+              "name": "chat_id",
+              "value": "THAY_CHAT_ID",
+              "type": "string"
+            },
+            {
+              "id": "bridge_url",
+              "name": "bridge_url",
+              "value": "http://172.17.0.1:8104",
+              "type": "string"
+            },
+            {
+              "id": "ref_base",
+              "name": "ref_base",
+              "value": "http://127.0.0.1:8100",
+              "type": "string"
+            },
+            {
+              "id": "video_model",
+              "name": "video_model",
+              "value": "Omni 1.2 Flash",
+              "type": "string"
+            },
+            {
+              "id": "char1",
+              "name": "char1",
+              "value": "Dance girl chị",
+              "type": "string"
+            },
+            {
+              "id": "char2",
+              "name": "char2",
+              "value": "Dance girl em",
+              "type": "string"
+            },
+            {
+              "id": "outfit1",
+              "name": "outfit1",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "outfit2",
+              "name": "outfit2",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "scene",
+              "name": "scene",
+              "value": "lively sidewalk at night with warm shop lights",
+              "type": "string"
+            },
+            {
+              "id": "sheet_id",
+              "name": "sheet_id",
+              "value": "THAY_SHEET_ID",
+              "type": "string"
+            },
+            {
+              "id": "credit_reset_time",
+              "name": "credit_reset_time",
+              "value": "11:05",
+              "type": "string"
+            },
+            {
+              "id": "timezone",
+              "name": "timezone",
+              "value": "Asia/Ho_Chi_Minh",
+              "type": "string"
+            },
+            {
+              "id": "stale_minutes",
+              "name": "stale_minutes",
+              "value": "120",
+              "type": "string"
+            },
+            {
+              "id": "max_retries",
+              "name": "max_retries",
+              "value": "3",
+              "type": "string"
+            },
+            {
+              "id": "retry_codes",
+              "name": "retry_codes",
+              "value": "OUT_OF_CREDITS,TIMEOUT,UPLOAD_MISSING,SELECTOR_NOT_FOUND,MODEL_SELECT_FAILED,EXT_ERROR,SUBWORKFLOW_ERROR",
+              "type": "string"
+            },
+            {
+              "id": "drive_folder_id",
+              "name": "drive_folder_id",
+              "value": "THAY_DRIVE_FOLDER_ID",
+              "type": "string"
+            },
+            {
+              "id": "vps_out_dir",
+              "name": "vps_out_dir",
+              "value": "/var/lib/docker/volumes/flowbridge-dance_flowdata/_data/outputs",
+              "type": "string"
+            },
+            {
+              "id": "jobs_dir",
+              "name": "jobs_dir",
+              "value": "/opt/dance/jobs",
+              "type": "string"
+            },
+            {
+              "id": "keep_days",
+              "name": "keep_days",
+              "value": "7",
+              "type": "string"
+            },
+            {
+              "id": "camera",
+              "name": "camera",
+              "value": "subtle handheld camera with a gentle beat-synced push-in and slight sway",
+              "type": "string"
+            },
+            {
+              "id": "framing",
+              "name": "framing",
+              "value": "framed from the head down to the knees, close enough that faces are large and clearly visible",
+              "type": "string"
+            },
+            {
+              "id": "use_ref",
+              "name": "use_ref",
+              "value": "1",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b5bad0f3-a176-49f0-a006-5977b6585fc1",
+      "name": "Cấu hình",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1792,
+        10816
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Cấu hình').first().json.sheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "DANCE_QUEUE"
+        },
+        "options": {}
+      },
+      "id": "24b0305f-8f6d-429e-b9ad-36ea84c56472",
+      "name": "Đọc DANCE_QUEUE",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2016,
+        10816
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "THAY_CREDENTIAL",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const s=v=>String(v==null?'':v).trim();\nconst cfg=$('Cấu hình').first().json;\nconst rows=$('Đọc DANCE_QUEUE').all().map(i=>i.json).filter(r=>s(r.Job_ID));\nconst st=r=>s(r.Status).toUpperCase();\nconst tz=s(cfg.timezone)||'Asia/Ho_Chi_Minh';\nconst m=(s(cfg.credit_reset_time)||'07:00').match(/^(\\d{1,2})(?::(\\d{2}))?$/);\nconst resetMin=m?Math.min(23,+m[1])*60+Math.min(59,+(m[2]||0)):420;\nconst dayOf=ms=>new Intl.DateTimeFormat('en-CA',{timeZone:tz}).format(new Date(ms));\nconst creditDay=dayOf(Date.now()-resetMin*60000);\nconst staleMs=(Number(s(cfg.stale_minutes))||120)*60000;\nconst started=r=>Number(s(r.Render_Start))||0;\n// đang có job chạy (chưa quá hạn) -> không chạy chồng\nif(rows.some(r=>st(r)==='PROCESSING'&&Date.now()-started(r)<staleMs)) return [];\n// RETRY vì hết credit thì chờ sang ngày credit mới\nconst gated=r=>st(r)==='RETRY'&&/OUT_OF_CREDITS/.test(s(r.Error_Log))&&started(r)&&dayOf(started(r)-resetMin*60000)>=creditDay;\nconst order=['CLIP_READY','RETRY','PENDING'];\nconst r=rows.filter(x=>order.includes(st(x))&&!gated(x)).sort((a,b)=>order.indexOf(st(a))-order.indexOf(st(b)))[0];\nif(!r) return [];\nreturn [{json:{...cfg,\n  job_id:s(r.Job_ID), chat_id:s(r.Chat_ID), url:s(r.Source_Link), dur:Number(s(r.Dur))||8, mode:s(r.Mode)||'duo', start:Number(s(r.Start))||0,\n  fit1:s(r.Fit1_Link), fit2:s(r.Fit2_Link), fit1_ok:s(r.Fit1_OK)==='1', fit2_ok:s(r.Fit2_OK)==='1', fit1_desc:s(r.Fit1_Desc), fit2_desc:s(r.Fit2_Desc),\n  retry_count:Number(s(r.Retry_Count))||0, motion_desc:s(r.Motion_Desc), outfit1_desc:s(r.Outfit1_Desc), outfit2_desc:s(r.Outfit2_Desc), task_id:s(r.Task_ID), clip_url:s(r.Clip_URL), offset:0\n}}];"
+      },
+      "id": "7ab45a1b-7890-4f52-af9e-36ea95f43842",
+      "name": "Chọn job",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2240,
+        10816
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Cấu hình').first().json.sheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "DANCE_QUEUE"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Job_ID": "={{ $('Chọn job').first().json.job_id }}",
+            "Status": "PROCESSING",
+            "Render_Start": "={{ Date.now() }}"
+          },
+          "matchingColumns": [
+            "Job_ID"
+          ],
+          "schema": [
+            {
+              "id": "Job_ID",
+              "displayName": "Job_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Chat_ID",
+              "displayName": "Chat_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Source_Link",
+              "displayName": "Source_Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Dur",
+              "displayName": "Dur",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Mode",
+              "displayName": "Mode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Start",
+              "displayName": "Start",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Fit1_Link",
+              "displayName": "Fit1_Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Fit2_Link",
+              "displayName": "Fit2_Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Fit1_OK",
+              "displayName": "Fit1_OK",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Fit2_OK",
+              "displayName": "Fit2_OK",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Fit1_Desc",
+              "displayName": "Fit1_Desc",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Fit2_Desc",
+              "displayName": "Fit2_Desc",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Retry_Count",
+              "displayName": "Retry_Count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Task_ID",
+              "displayName": "Task_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Clip_URL",
+              "displayName": "Clip_URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Render_Start",
+              "displayName": "Render_Start",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Error_Log",
+              "displayName": "Error_Log",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Created_At",
+              "displayName": "Created_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Done_At",
+              "displayName": "Done_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Motion_Desc",
+              "displayName": "Motion_Desc",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Drive_File_ID",
+              "displayName": "Drive_File_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Drive_Link",
+              "displayName": "Drive_Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Outfit1_Desc",
+              "displayName": "Outfit1_Desc",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Outfit2_Desc",
+              "displayName": "Outfit2_Desc",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "TikTok_Status",
+              "displayName": "TikTok_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Video_Brief",
+              "displayName": "Video_Brief",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "f593edac-6e28-4409-bd9e-c993221c110b",
+      "name": "Đánh dấu PROCESSING",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2464,
+        10816
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "THAY_CREDENTIAL",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "45be8a94-6d07-44b2-828e-501b7e63bc7d",
+              "leftValue": "={{ !!$('Chọn job').first().json.clip_url }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "bb1365f6-d7a0-45ab-a684-95480e3e53df",
+      "name": "Có clip sẵn?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2688,
+        10816
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const c=$('Chọn job').first().json;\nconst f1=c.fit1_ok?{desc:c.fit1_desc}:null, f2=c.fit2_ok?{desc:c.fit2_desc}:null;\nconst duo=c.mode==='duo';\nconst names=duo?[c.char1,c.char2]:[c.char1];\n// Luật prompt (đã gặp lỗi chính sách Flow): chỉ tiếng Anh/ASCII, không từ gợi ý thay/hoán đổi người, không thoại/hát/lip-sync/chữ/watermark.\n// Mô tả điệu nhảy + outfit (do Gemini viết hoặc bạn sửa tay trong sheet) đều đi qua bộ lọc này trước khi vào prompt.\nconst clean=t=>String(t||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^\\x20-\\x7E]/g,' ').replace(/[<>&\"`$\\\\]/g,' ')\n  .replace(/\\b(replac\\w*|swap\\w*|face[- ]?swap\\w*|lip[- ]?sync\\w*|speak\\w*|speech|talk\\w*|say\\w*|sing\\w*|sang|lyrics?|dialogue|voice\\w*|subtitle\\w*|caption\\w*|watermark\\w*|logo\\w*|text)\\b/gi,' ')\n  .replace(/\\.{2,}/g,'.').replace(/\\s+/g,' ').trim().slice(0,1100);\n// Outfit mỗi lần một khác: ảnh đồ (nếu có) > outfit Gemini ghi trong sheet. KHÔNG dùng outfit mặc định: thiếu thì báo lỗi.\nconst o1=clean(c.outfit1_desc), o2=clean(c.outfit2_desc);\nif(!f1&&!o1) throw new Error('Job '+c.job_id+' thiếu outfit nhân vật 1 (Outfit1_Desc trống, không có ảnh đồ). Điền tay ô Outfit1_Desc trong sheet hoặc gửi lại lệnh.');\nif(duo&&!f2&&!o2) throw new Error('Job '+c.job_id+' thiếu outfit nhân vật 2 (Outfit2_Desc trống, không có ảnh đồ). Điền tay ô Outfit2_Desc trong sheet hoặc gửi lại lệnh.');\nconst wear=(txt,f,nth)=>f?` wearing the outfit shown in the ${nth} clothing reference image${clean(f.desc)?` (${clean(f.desc)})`:''}`:(txt?` wearing ${txt}`:'');\nconst n1=f1?'first':'', n2=f2?(f1?'second':'first'):'';\nconst md=clean(c.motion_desc);\nconst useRef=String(c.use_ref==null?'1':c.use_ref).trim()!=='0';\nconst motion='energetic, expressive full-body choreography with clear arm and hip accents landing exactly on the beat';\nconst lead=useRef?'Use the uploaded video only as a choreography reference: learn the dance moves, rhythm and timing of the dancers in it, and reproduce the same moves in the same order and at the same moments.':'Original characters perform an energetic, well-rehearsed dance, following the moves described below in order.';\nconst detail=md?` Choreography details: ${md}`:'';\nconst perf=duo\n ?` ${useRef?'Then ':''}\"${c.char1}\" (left)${wear(o1,f1,n1)} and \"${c.char2}\" (right)${wear(o2,f2,n2)} perform ${useRef?'the same':'the'} choreography as original characters, dancing like professional dancers${md?'':': '+motion}. Both dancers stay perfectly in sync with each other.`\n :` ${useRef?'Then ':''}\"${c.char1}\"${wear(o1,f1,n1)} performs ${useRef?'the same':'the'} choreography as an original character, dancing like a professional dancer${md?'':': '+motion}.`;\nconst garment=(f1||f2)?'Reproduce each garment exactly as in its reference image: same cut, color, pattern and details. Keep any outfit without a reference image exactly as described.':((o1||o2)?'Keep each outfit exactly as described, unchanged for the whole clip.':'');\nconst prompt=`${lead}${detail}${perf}${garment?' '+garment:''} Dance with a full-body groove: knees bounce on the beat, weight shifts from side to side, hips and shoulders move together with the arms, and hair and clothing move naturally with the momentum. Setting: ${c.scene}. Vertical 9:16 shot, ${c.camera||'steady camera'}, ${duo?'both dancers':'the dancer'} ${c.framing||'fully in frame from head to toe'}, ${c.dur} seconds. ${useRef?'Do not copy the faces, outfits or background of the video. ':''}No dialogue, no speech, mouths closed, music only. No text, no subtitles, no watermarks.`;\nconst base=c.ref_base.replace(/\\/+$/,'')+'/files/'+c.job_id;\nconst refs=[...names.map(n=>'nv:'+n),...(useRef?[base+'_ref.mp4']:[]),...(f1?[base+'_fit1.jpg']:[]),...(f2?[base+'_fit2.jpg']:[])];\nreturn [{json:{prompt,settings:['Video','9:16','720p',c.dur+' giây','x1'],refs,model:c.video_model,meta:{job_id:c.job_id,key:c.job_id,kind:'video',duration:c.dur}}}];"
+      },
+      "id": "081a6a4f-db77-4c65-bb46-421ba0c95eca",
+      "name": "Dựng payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2912,
+        11008
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Chọn job').first().json.chat_id }}",
+        "text": "=🎬 Đang render {{ $json.meta.job_id }} ({{ $json.meta.duration }}s)\n\n{{ String($json.prompt).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "9b079ec5-5d63-4880-9295-d10dabe85c06",
+      "name": "Báo prompt",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3136,
+        11008
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "THAY_CREDENTIAL",
+          "name": "Telegram Dance Bot"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{json:$('Dựng payload').first().json}];"
+      },
+      "id": "8a2bc10f-ec45-4d7c-9eb6-929587ed31c9",
+      "name": "Lấy payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3776,
+        11008
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "THAY_ID_WF_A",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "1bb46fd6-17d6-47c1-b2e8-b483ce8d5613",
+      "name": "Gọi WF A - Tạo clip",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        4000,
+        11008
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const c=$('Chọn job').first().json, r=$input.first().json;\nif(r.status!=='SUCCESS'||!r.task_id) throw new Error(`Flow ${r.status||'?'} [${r.error_code||''}] ${r.error||''} task=${r.task_id||'N/A'}. Kiểm tra /api/status trước khi chạy lại (có thể đã trừ credit).`.replace(/:/g,' -'));\nconst url=/^https?:\\/\\//.test(r.video_url||'')?r.video_url:c.bridge_url.replace(/\\/+$/,'')+'/files/'+r.task_id+'.mp4';\nif(/['\\s]/.test(url)) throw new Error('URL clip không hợp lệ');\nreturn [{json:{job_id:c.job_id,offset:c.offset,url,task_id:r.task_id}}];"
+      },
+      "id": "c6a4d453-97ed-4109-86f7-1fec0de31a2d",
+      "name": "Kiểm tra clip",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4224,
+        11008
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Cấu hình').first().json.sheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "DANCE_QUEUE"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Job_ID": "={{ $json.job_id }}",
+            "Status": "CLIP_READY",
+            "Clip_URL": "={{ $json.url }}",
+            "Task_ID": "={{ $json.task_id }}",
+            "Error_Log": ""
+          },
+          "matchingColumns": [
+            "Job_ID"
+          ],
+          "schema": [
+            {
+              "id": "Job_ID",
+              "displayName": "Job_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Chat_ID",
+              "displayName": "Chat_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Source_Link",
+              "displayName": "Source_Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Dur",
+              "displayName": "Dur",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Mode",
+              "displayName": "Mode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Start",
+              "displayName": "Start",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Fit1_Link",
+              "displayName": "Fit1_Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Fit2_Link",
+              "displayName": "Fit2_Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Fit1_OK",
+              "displayName": "Fit1_OK",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Fit2_OK",
+              "displayName": "Fit2_OK",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Fit1_Desc",
+              "displayName": "Fit1_Desc",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Fit2_Desc",
+              "displayName": "Fit2_Desc",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Retry_Count",
+              "displayName": "Retry_Count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Task_ID",
+              "displayName": "Task_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Clip_URL",
+              "displayName": "Clip_URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Render_Start",
+              "displayName": "Render_Start",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Error_Log",
+              "displayName": "Error_Log",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Created_At",
+              "displayName": "Created_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Done_At",
+              "displayName": "Done_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Motion_Desc",
+              "displayName": "Motion_Desc",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Drive_File_ID",
+              "displayName": "Drive_File_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Drive_Link",
+              "displayName": "Drive_Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Outfit1_Desc",
+              "displayName": "Outfit1_Desc",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Outfit2_Desc",
+              "displayName": "Outfit2_Desc",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "TikTok_Status",
+              "displayName": "TikTok_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Video_Brief",
+              "displayName": "Video_Brief",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "0d97473c-55db-4ac5-bb92-a6fbc8ae47f0",
+      "name": "Ghi clip",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        4448,
+        11008
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "THAY_CREDENTIAL",
+          "name": "Google Sheets account 3"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const j=$('Chọn job').first().json;\nlet url=String(j.clip_url||'');\ntry{ url=String($('Kiểm tra clip').first().json.url||url); }catch(e){}\nif(!url) throw new Error('Không có Clip_URL để ghép');\nif(/['\\s]/.test(url)) throw new Error('URL clip không hợp lệ');\nreturn [{json:{job_id:j.job_id,offset:0,url}}];"
+      },
+      "id": "b99faf2a-087e-4263-a20d-9958a94e60b9",
+      "name": "Chuẩn bị mux",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4672,
+        10800
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "command": "=bash /opt/dance/dance.sh mux {{ $json.job_id }} {{ $json.offset }} '{{ $json.url || '' }}'"
+      },
+      "id": "95fa6d26-972c-4611-ac41-d2847522ef10",
+      "name": "SSH: Ghép nhạc",
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        4896,
+        10800
+      ],
+      "credentials": {
+        "sshPassword": {
+          "id": "THAY_CREDENTIAL",
+          "name": "SSH Password  3"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const r=$input.first().json;\nif(r.code!==0) throw new Error('mux exit='+r.code+' | '+[r.stderr,r.stdout].filter(Boolean).join(' || ').slice(-700));\nconst p=r.stdout.trim().split('\\n').pop();\nif(!p.startsWith('/')) throw new Error('mux không trả đường dẫn file: '+p.slice(-300));\nreturn [{json:{path:p}}];"
+      },
+      "id": "b46b5f71-3c1f-48a0-a4e8-3adfbd4b5f53",
+      "name": "Kiểm tra mux",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5120,
+        10800
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "operation": "download",
+        "path": "={{ $json.path }}",
+        "options": {}
+      },
+      "id": "ab2211ee-9092-449b-9629-f26675bb624c",
+      "name": "Tải bản final",
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        5344,
+        10800
+      ],
+      "credentials": {
+        "sshPassword": {
+          "id": "THAY_CREDENTIAL",
+          "name": "SSH Password  3"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "sendVideo",
+        "chatId": "={{ $('Chọn job').first().json.chat_id }}",
+        "binaryData": true,
+        "additionalFields": {
+          "caption": "={{ $('Chọn job').first().json.job_id }}{{ $('Chọn job').first().json.fit1 ? '\\nĐồ 1: ' + String($('Chọn job').first().json.fit1).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') : '' }}{{ $('Chọn job').first().json.fit2 ? '\\nĐồ 2: ' + String($('Chọn job').first().json.fit2).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') : '' }}",
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "f4aa3d0b-5617-4697-8dba-38cd4a2932e6",
+      "name": "Gửi video",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        5568,
+        10800
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "THAY_CREDENTIAL",
+          "name": "Telegram Dance Bot"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Cấu hình').first().json.sheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "DANCE_QUEUE"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Job_ID": "={{ $('Chọn job').first().json.job_id }}",
+            "Status": "SUCCESS",
+            "Error_Log": "",
+            "Retry_Count": "0",
+            "Done_At": "={{ new Date().toISOString() }}",
+            "Drive_File_ID": "={{ $json.id }}",
+            "Drive_Link": "={{ $json.webViewLink || ($json.id ? 'https://drive.google.com/file/d/' + $json.id + '/view' : '') }}",
+            "TikTok_Status": "WAIT_WM"
+          },
+          "matchingColumns": [
+            "Job_ID"
+          ],
+          "schema": [
+            {
+              "id": "Job_ID",
+              "displayName": "Job_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Chat_ID",
+              "displayName": "Chat_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Source_Link",
+              "displayName": "Source_Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Dur",
+              "displayName": "Dur",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Mode",
+              "displayName": "Mode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Start",
+              "displayName": "Start",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Fit1_Link",
+              "displayName": "Fit1_Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Fit2_Link",
+              "displayName": "Fit2_Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Fit1_OK",
+              "displayName": "Fit1_OK",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Fit2_OK",
+              "displayName": "Fit2_OK",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Fit1_Desc",
+              "displayName": "Fit1_Desc",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Fit2_Desc",
+              "displayName": "Fit2_Desc",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Retry_Count",
+              "displayName": "Retry_Count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Task_ID",
+              "displayName": "Task_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Clip_URL",
+              "displayName": "Clip_URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Render_Start",
+              "displayName": "Render_Start",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Error_Log",
+              "displayName": "Error_Log",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Created_At",
+              "displayName": "Created_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Done_At",
+              "displayName": "Done_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Motion_Desc",
+              "displayName": "Motion_Desc",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Drive_File_ID",
+              "displayName": "Drive_File_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Drive_Link",
+              "displayName": "Drive_Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Outfit1_Desc",
+              "displayName": "Outfit1_Desc",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Outfit2_Desc",
+              "displayName": "Outfit2_Desc",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "TikTok_Status",
+              "displayName": "TikTok_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Video_Brief",
+              "displayName": "Video_Brief",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "6e5b1341-2373-46e8-855f-e4ceefac1989",
+      "name": "Ghi SUCCESS",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        6272,
+        10784
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "THAY_CREDENTIAL",
+          "name": "Google Sheets account 3"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const s=v=>String(v==null?'':v).trim();\nconst esc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');\nconst cfg=$('Cấu hình').first().json;\nconst j=$('Chọn job').first().json;\nconst m=s($json.error&&$json.error.message||$json.error||'Lỗi không rõ');\nconst code=(m.match(/\\[([A-Z_]+)\\]/)||[])[1]||'';\nconst task=(m.match(/task=([0-9a-f]{8,})/i)||[])[1]||'';\nconst unknown=!!task&&(/^Flow UNKNOWN/.test(m)||['TIMEOUT','POLL_TIMEOUT'].includes(code));\nlet clipUrl=s(j.clip_url); try{ clipUrl=s($('Kiểm tra clip').first().json.url)||clipUrl; }catch(e){}\nconst retryCodes=s(cfg.retry_codes).split(',').map(x=>x.trim()).filter(Boolean);\nconst max=Number(s(cfg.max_retries))||3;\nconst prev=j.retry_count||0;\nconst deferred=/ECONNREFUSED|ECONNRESET|ENOTFOUND|EAI_AGAIN|EHOSTUNREACH|socket hang up|bad gateway|\\b50[234]\\b/i.test(m);\nlet status, retry=prev;\nif(unknown) status='UNKNOWN';\nelse if(deferred||code==='OUT_OF_CREDITS') status=clipUrl?'CLIP_READY':'RETRY';\nelse if(clipUrl){ retry=prev+1; status=retry<=max?'CLIP_READY':'FAILED'; }\nelse if(retryCodes.includes(code)){ retry=prev+1; status=retry<=max?'RETRY':'FAILED'; }\nelse status='FAILED';\nconst head={UNKNOWN:'⚠️ Flow chưa rõ kết quả',RETRY:'🔁 Lỗi, sẽ tự thử lại ('+retry+'/'+max+')',CLIP_READY:'🔁 Lỗi khi ghép, sẽ ghép lại (không tốn credit)',FAILED:'❌ Lỗi'}[status];\nlet hint='';\nif(status==='UNKNOWN') hint='\\nKiểm tra /api/status/'+task+' trước khi chạy lại (có thể đã trừ credit). Clip đã xong thì dán Clip_URL ('+cfg.bridge_url+'/files/'+task+'.mp4) và đặt Status = CLIP_READY; chưa có thì đặt Status = PENDING.';\nelse if(status==='FAILED') hint='\\nSửa xong đổi Status về PENDING trong sheet để chạy lại.'+(clipUrl?' (Clip_URL được giữ, chỉ ghép lại, không tốn credit)':'');\nelse if(code==='OUT_OF_CREDITS') hint='\\nHết credit, chờ sang ngày credit mới ('+(s(cfg.credit_reset_time)||'07:00')+').';\nconst text=head+' '+j.job_id+'\\n'+esc(m).slice(0,700)+hint;\nreturn [{json:{chat_id:j.chat_id,job_id:j.job_id,status,retry_count:retry,error_log:(status+' | '+m).slice(0,900),task_id:unknown?task:j.task_id,clip_url:clipUrl,text}}];"
+      },
+      "id": "7338994a-40af-4095-adca-7eeb0bf8390a",
+      "name": "Soạn trạng thái lỗi",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2208,
+        11024
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Cấu hình').first().json.sheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "DANCE_QUEUE"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Job_ID": "={{ $json.job_id }}",
+            "Status": "={{ $json.status }}",
+            "Retry_Count": "={{ $json.retry_count }}",
+            "Error_Log": "={{ $json.error_log }}",
+            "Task_ID": "={{ $json.task_id }}",
+            "Clip_URL": "={{ $json.clip_url }}"
+          },
+          "matchingColumns": [
+            "Job_ID"
+          ],
+          "schema": [
+            {
+              "id": "Job_ID",
+              "displayName": "Job_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Chat_ID",
+              "displayName": "Chat_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Source_Link",
+              "displayName": "Source_Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Dur",
+              "displayName": "Dur",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Mode",
+              "displayName": "Mode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Start",
+              "displayName": "Start",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Fit1_Link",
+              "displayName": "Fit1_Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Fit2_Link",
+              "displayName": "Fit2_Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Fit1_OK",
+              "displayName": "Fit1_OK",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Fit2_OK",
+              "displayName": "Fit2_OK",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Fit1_Desc",
+              "displayName": "Fit1_Desc",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Fit2_Desc",
+              "displayName": "Fit2_Desc",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Retry_Count",
+              "displayName": "Retry_Count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Task_ID",
+              "displayName": "Task_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Clip_URL",
+              "displayName": "Clip_URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Render_Start",
+              "displayName": "Render_Start",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Error_Log",
+              "displayName": "Error_Log",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Created_At",
+              "displayName": "Created_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Done_At",
+              "displayName": "Done_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Motion_Desc",
+              "displayName": "Motion_Desc",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Drive_File_ID",
+              "displayName": "Drive_File_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Drive_Link",
+              "displayName": "Drive_Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Outfit1_Desc",
+              "displayName": "Outfit1_Desc",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Outfit2_Desc",
+              "displayName": "Outfit2_Desc",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "TikTok_Status",
+              "displayName": "TikTok_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Video_Brief",
+              "displayName": "Video_Brief",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "77f838c7-91d7-4c3e-bc1b-07e7efcf5430",
+      "name": "Ghi lỗi",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2432,
+        11024
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "THAY_CREDENTIAL",
+          "name": "Google Sheets account 3"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Soạn trạng thái lỗi').first().json.chat_id }}",
+        "text": "={{ $('Soạn trạng thái lỗi').first().json.text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "1dd416c1-dc6d-4e57-b162-028090830775",
+      "name": "Báo lỗi",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2656,
+        11024
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "THAY_CREDENTIAL",
+          "name": "Telegram Dance Bot"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "operation": "download",
+        "path": "={{ $('Kiểm tra mux').first().json.path }}",
+        "options": {}
+      },
+      "id": "0d0f303e-9e82-4800-be2b-35627a56f31c",
+      "name": "Tải lại bản final",
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        5792,
+        10800
+      ],
+      "credentials": {
+        "sshPassword": {
+          "id": "THAY_CREDENTIAL",
+          "name": "SSH Password  3"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "name": "={{ $('Chọn job').first().json.job_id }}.mp4",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "={{ $('Cấu hình').first().json.drive_folder_id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "id": "54aa0c60-3458-4120-ba50-29471441a450",
+      "name": "Upload Final MP4 to Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        6016,
+        10800
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "THAY_CREDENTIAL",
+          "name": "Google Drive account 3"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const s=v=>String(v==null?'':v).trim();\nconst cfg=$('Cấu hình').first().json;\nconst j=$('Chọn job').first().json;\nconst okp=p=>/^\\/[A-Za-z0-9_\\/.-]+$/.test(p);\nconst jobs=s(cfg.jobs_dir).replace(/\\/+$/,''), out=s(cfg.vps_out_dir).replace(/\\/+$/,''), keep=Number(s(cfg.keep_days));\nif(!okp(jobs)||!okp(out)||!isFinite(keep)||keep<1) throw new Error('Cấu hình dọn VPS không hợp lệ (jobs_dir/vps_out_dir/keep_days)');\nif(!/^d_[a-z0-9]+$/.test(j.job_id)) throw new Error('job_id sai');\n// Chỉ dọn khi bản final đã nằm trên Drive (có Drive file id), tránh mất clip\nlet driveId=''; try{ driveId=s($('Upload Final MP4 to Drive').first().json.id); }catch(e){}\nif(!driveId) throw new Error('Chưa có Drive_File_ID nên không dọn VPS (giữ clip để chạy lại)');\nlet url=''; try{ url=s($('Chuẩn bị mux').first().json.url); }catch(e){}\nconst tid=(url.match(/\\/files\\/([0-9a-f]{8,})\\.mp4/i)||[])[1]||s(j.task_id);\nconst J=jobs+'/'+j.job_id;\n// Xoá sạch job vừa xong: thư mục job (flow/audio/final/ref/fit...), file ref+ảnh đồ và clip gốc trong outputs của Flow Bridge\n// Cuối cùng quét job/clip mồ côi quá keep_days ngày (job lỗi bị bỏ dở)\nconst cmd=[\n \"rm -rf '\"+J+\"'\",\n \"rm -f '\"+out+\"/\"+j.job_id+\"_ref.mp4' '\"+out+\"'/\"+j.job_id+\"_fit*.jpg\",\n /^[0-9a-f]{8,}$/i.test(tid)?\"find '\"+out+\"' -maxdepth 1 -type f -name '\"+tid+\"*' -delete\":\"true\",\n \"find '\"+jobs+\"' -mindepth 1 -maxdepth 1 -type d -mtime +\"+keep+\" -exec rm -rf {} +\",\n \"find '\"+out+\"' -type f -name '*.mp4' -mtime +\"+keep+\" -delete\",\n \"echo cleaned\"].join('\\n');\nreturn [{json:{cmd}}];\n"
+      },
+      "id": "4c71be4c-960f-4b81-bcf3-d35feae8c31e",
+      "name": "Soạn lệnh dọn",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6496,
+        10784
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "command": "={{ $json.cmd }}"
+      },
+      "id": "725b5865-2697-4a2b-8704-4a530f37d843",
+      "name": "SSH: Dọn VPS",
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        6720,
+        10784
+      ],
+      "credentials": {
+        "sshPassword": {
+          "id": "THAY_CREDENTIAL",
+          "name": "SSH Password  3"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.dance_run === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4b663ba7-8223-4cb8-afdc-39924c4dc3c8",
+      "name": "Lượt con? [DANCE]",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1568,
+        10640
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { ...$('Lượt con? [DANCE]').first().json, dance_run: true } }];"
+      },
+      "id": "9cd4ab37-0d06-408b-9aeb-d1943b92a27c",
+      "name": "Dữ liệu lần 1 [DANCE]",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1792,
+        10656
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "={{ $workflow.id }}",
+          "mode": "id"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "bce4a5d5-729d-4f29-9ed8-012d7b61a2d6",
+      "name": "Render lần 1 [DANCE]",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.1,
+      "position": [
+        2016,
+        10656
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { ...$('Lượt con? [DANCE]').first().json, dance_run: true } }];"
+      },
+      "id": "088ef0f9-0989-45ba-825a-55e15d4245a4",
+      "name": "Dữ liệu lần 2 [DANCE]",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2240,
+        10656
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "={{ $workflow.id }}",
+          "mode": "id"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "fa44df59-c85d-4dc7-a8f1-6f9826a5e53b",
+      "name": "Render lần 2 [DANCE]",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.1,
+      "position": [
+        2464,
+        10656
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Cấu hình').first().json.bridge_url }}/api/refresh",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "name": "Refresh tab Flow [DANCE v3]",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3376,
+        11008
+      ],
+      "id": "d0ad81d5-943a-4239-a647-8d4a512f4f13",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "THAY_CREDENTIAL",
+          "name": "Flowbridge Dance API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "amount": 60
+      },
+      "name": "Chờ Flow tải 60s [DANCE]",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        3568,
+        11008
+      ],
+      "id": "75a9a30f-9b93-47cc-9c43-cc5fe566883f"
+    }
+  ],
+  "connections": {
+    "Gọi từ Scheduler [PODCAST]": {
+      "main": [
+        [
+          {
+            "node": "Chọn lane theo project",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chọn lane theo project": {
+      "main": [
+        [],
+        [],
+        [],
+        [],
+        [
+          {
+            "node": "Lượt con? [DANCE]",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cấu hình": {
+      "main": [
+        [
+          {
+            "node": "Đọc DANCE_QUEUE",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Đọc DANCE_QUEUE": {
+      "main": [
+        [
+          {
+            "node": "Chọn job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chọn job": {
+      "main": [
+        [
+          {
+            "node": "Đánh dấu PROCESSING",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Đánh dấu PROCESSING": {
+      "main": [
+        [
+          {
+            "node": "Có clip sẵn?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Có clip sẵn?": {
+      "main": [
+        [
+          {
+            "node": "Chuẩn bị mux",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Dựng payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dựng payload": {
+      "main": [
+        [
+          {
+            "node": "Báo prompt",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Soạn trạng thái lỗi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Báo prompt": {
+      "main": [
+        [
+          {
+            "node": "Refresh tab Flow [DANCE v3]",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Soạn trạng thái lỗi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lấy payload": {
+      "main": [
+        [
+          {
+            "node": "Gọi WF A - Tạo clip",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Soạn trạng thái lỗi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gọi WF A - Tạo clip": {
+      "main": [
+        [
+          {
+            "node": "Kiểm tra clip",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Soạn trạng thái lỗi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kiểm tra clip": {
+      "main": [
+        [
+          {
+            "node": "Ghi clip",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Soạn trạng thái lỗi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ghi clip": {
+      "main": [
+        [
+          {
+            "node": "Chuẩn bị mux",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chuẩn bị mux": {
+      "main": [
+        [
+          {
+            "node": "SSH: Ghép nhạc",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Soạn trạng thái lỗi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SSH: Ghép nhạc": {
+      "main": [
+        [
+          {
+            "node": "Kiểm tra mux",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Soạn trạng thái lỗi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kiểm tra mux": {
+      "main": [
+        [
+          {
+            "node": "Tải bản final",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Soạn trạng thái lỗi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tải bản final": {
+      "main": [
+        [
+          {
+            "node": "Gửi video",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Soạn trạng thái lỗi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gửi video": {
+      "main": [
+        [
+          {
+            "node": "Tải lại bản final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ghi SUCCESS": {
+      "main": [
+        [
+          {
+            "node": "Soạn lệnh dọn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Soạn trạng thái lỗi": {
+      "main": [
+        [
+          {
+            "node": "Ghi lỗi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ghi lỗi": {
+      "main": [
+        [
+          {
+            "node": "Báo lỗi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tải lại bản final": {
+      "main": [
+        [
+          {
+            "node": "Upload Final MP4 to Drive",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Soạn trạng thái lỗi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Final MP4 to Drive": {
+      "main": [
+        [
+          {
+            "node": "Ghi SUCCESS",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Soạn trạng thái lỗi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Soạn lệnh dọn": {
+      "main": [
+        [
+          {
+            "node": "SSH: Dọn VPS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lượt con? [DANCE]": {
+      "main": [
+        [
+          {
+            "node": "Cấu hình",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Dữ liệu lần 1 [DANCE]",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dữ liệu lần 1 [DANCE]": {
+      "main": [
+        [
+          {
+            "node": "Render lần 1 [DANCE]",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Render lần 1 [DANCE]": {
+      "main": [
+        [
+          {
+            "node": "Dữ liệu lần 2 [DANCE]",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dữ liệu lần 2 [DANCE]": {
+      "main": [
+        [
+          {
+            "node": "Render lần 2 [DANCE]",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Refresh tab Flow [DANCE v3]": {
+      "main": [
+        [
+          {
+            "node": "Chờ Flow tải 60s [DANCE]",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chờ Flow tải 60s [DANCE]": {
+      "main": [
+        [
+          {
+            "node": "Lấy payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {}
+}
