@@ -1,6 +1,6 @@
 ---
 name: tiktok-shop-win-products
-version: 1.3.0
+version: 1.4.0
 description: Tìm và chấm điểm sản phẩm "win" (đang bán tăng nhanh, hoa hồng mỗi đơn tốt, chưa bão hòa) trên TikTok Shop Việt Nam từ snapshot AccessTrade hoặc Apify, rồi gợi ý góc content. Use whenever the user mentions sản phẩm win, tìm sản phẩm bán chạy TikTok Shop, product research, winning product, săn sản phẩm affiliate, chọn sản phẩm để làm video review, snapshot sản phẩm, AccessTrade TikTok Shop feed, Apify TikTok Shop actor, hoặc đưa file dữ liệu sản phẩm (JSON/CSV/export Google Sheet) và muốn xếp hạng, ngay cả khi họ không nói chữ "skill".
 ---
 
@@ -46,7 +46,7 @@ python scripts/score_products.py --sheet snapshots.csv --price-min 25000 --price
 # Hai file riêng, tên có ngày YYYY-MM-DD
 python scripts/score_products.py --current snap_2026-12-05.json --previous snap_2026-11-28.json
 ```
-Script tự chọn snapshot mới nhất, mốc cách ~7 ngày (tối thiểu 5, chỉnh `--min-gap`, `--target-gap`) và mốc cũ hơn nữa để đo tăng tốc. Tự loại hàng rác và thời trang/phụ kiện điện thoại theo **nguyên từ** ("táo", "cháo" không bị nhầm là "áo"); `--keep-fashion` để giữ. Tùy chọn khác: `--level`, `--min-sold`, `--keyword` (lặp lại được), `--days`, `--top`. Script nhận nhiều kiểu tên cột và số dạng `1.2K`, `3,5k`, `2tr`, `45.000`; không đọc được sản phẩm nào thì xem vài dòng đầu file rồi bổ sung `ALIASES`. Cách tính điểm: `references/scoring.md`.
+Script tự chọn snapshot mới nhất, mốc cách ~7 ngày (tối thiểu 5, chỉnh `--min-gap`, `--target-gap`) và mốc cũ hơn nữa để đo tăng tốc. Mặc định giữ **mọi ngành**, chỉ loại hàng rác theo **nguyên từ** ("táo", "cháo" không bị nhầm là "áo"). Dự án chỉ cần bỏ thời trang/phụ kiện điện thoại thì thêm `--exclude-fashion` (lệnh cũ `--keep-fashion` vẫn chạy, không còn tác dụng). Cột `category` có chuỗi ngành "gốc > ... > lá" để lọc theo từng dự án. Tùy chọn khác: `--level`, `--min-sold`, `--keyword` (lặp lại được), `--days`, `--top`. Script nhận nhiều kiểu tên cột và số dạng `1.2K`, `3,5k`, `2tr`, `45.000`; không đọc được sản phẩm nào thì xem vài dòng đầu file rồi bổ sung `ALIASES`. Cách tính điểm: `references/scoring.md`.
 
 **2b. Mô-đun bổ sung (Cấp 3, hoặc khi người dùng yêu cầu).** Chi tiết: `references/research-modules.md`.
 - Review: `python scripts/analyze_reviews.py reviews.json --ranked out/ranked.csv` (sao, chủ đề khen/chê, câu trích, cờ review ảo / mẫu nhỏ). Điểm khen thành lời hứa của hook, điểm chê thành cơ hội khác biệt hoặc lý do loại.

@@ -1,6 +1,6 @@
 # Cách chấm điểm (tổng 100)
 
-Trước khi chấm, script loại hàng rác/hàng ảo và hàng thời trang, phụ kiện điện thoại. So khớp **nguyên từ** (có khoảng trắng hai đầu), không so chuỗi con: "Snack táo", "Cháo yến mạch" được giữ, "Áo thun" bị loại. Dùng cụm rõ nghĩa ("áo chống nắng", không phải "chống nắng") để kem chống nắng không bị loại nhầm.
+Trước khi chấm, script loại hàng rác/hàng ảo. Mọi ngành đều được giữ (từ 1.4.0); thời trang và phụ kiện điện thoại chỉ bị loại khi chạy với `--exclude-fashion`. So khớp **nguyên từ** (có khoảng trắng hai đầu), không so chuỗi con: "Snack táo", "Cháo yến mạch" được giữ, "Áo thun" bị loại khi bật `--exclude-fashion`. Dùng cụm rõ nghĩa ("áo chống nắng", không phải "chống nắng") để kem chống nắng không bị loại nhầm.
 
 Mỗi thành phần quy về 0 đến 1 rồi nhân trọng số. Phần percentile tính **trong cùng một lô dữ liệu**, nên điểm chỉ so được trong cùng một lần chạy.
 

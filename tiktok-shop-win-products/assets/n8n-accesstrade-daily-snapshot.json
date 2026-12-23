@@ -3,38 +3,21 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Snapshot AccessTrade TikTok Shop mỗi ngày (miễn phí)\n\nLấy số đã bán, giá, hoa hồng của sản phẩm TikTok Shop qua API AccessTrade (cùng nguồn workflow Cô Nấm đang dùng), ghi vào Google Sheet để tính tốc độ bán và độ tăng tốc. Không tốn credit Apify.\n\n**Cài đặt:**\n1. Credential `Accesstrade Api` (Header Auth) và `Telegram vidobot` dùng lại của workflow chính.\n2. Tạo tab `snapshots` trong Google Sheet, dòng 1 là header:\n`key, snapshot_date, productId, title, shopName, category, priceMin, originalPriceMin, unitsSold, commissionRate, commissionAmount, url`\n3. Chọn file Sheet ở 2 node Google Sheets, chạy thử **Execute workflow**, xem tab đã có dữ liệu thì bật Active.\n4. Node **AccessTrade - Lấy sản phẩm - reviewhub**: mặc định 5 trang × 50 = 250 sản phẩm/ngày. Nếu chỉ thấy 1 trang, kiểm tra tên tham số phân trang (`page_token`) trên tài liệu AccessTrade.\n\n**Kiểm tra số liệu (làm trong 3 ngày đầu):** chọn 3-5 sản phẩm, so `unitsSold` trên Sheet với trang TikTok Shop thật. Nếu số đứng yên nhiều ngày dù sản phẩm đang bán, feed cập nhật chậm: chuyển sang workflow Apify.\n\n**Danh sách tiềm năng:** mỗi sản phẩm bị báo tăng vọt được ghi thêm vào tab `san_pham_tiem_nang` (một dòng mỗi sản phẩm, báo lại thì cập nhật dòng cũ, không trùng). Tạo tab với dòng 1:\n`key, productId, detected_date, title, category, price, commission_per_order, velocity_per_day, accel_pct, url, trang_thai, diem, nguon`\nCột `trang_thai` để bạn tự ghi (đã quay / bỏ qua...), workflow không đụng tới. Chọn file Sheet ở node **Lưu vào danh sách tiềm năng - reviewhub**.\n\n**Cảnh báo Telegram:** sau khoảng 14 ngày (đủ 3 mốc), mỗi sáng báo sản phẩm có tốc độ bán tăng từ 50% so với tuần trước và từ 20 đơn/ngày. Chỉnh ở node Config.\n\n**Dung lượng:** khoảng 250 dòng/ngày. Sau 3 tháng nên xóa bớt các ngày cũ hơn 60 ngày cho Sheet nhẹ.\n\n**Chấm điểm tự động:** node **Chấm điểm top ngày - reviewhub** chấm điểm mỗi sáng (loại hàng rác/thời trang theo nguyên từ, lọc giá và hoa hồng ở node Config), báo top sản phẩm lên Telegram và ghi vào tab `san_pham_tiem_nang` (cột `nguon` = cham_diem hoặc tang_vot). Có 1 mốc dữ liệu thì chỉ là điểm SƠ BỘ, cần 2 mốc cách từ 5 ngày để có điểm chuẩn. Đặt Sheet sang ngôn ngữ/khu vực Hoa Kỳ để số thập phân không bị đọc sai.",
-        "height": 680,
-        "width": 620
-      },
-      "id": "b2000000-0000-4000-8000-000000000001",
-      "name": "Ghi chú",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        -80,
-        -380
-      ]
-    },
-    {
-      "parameters": {
         "rule": {
           "interval": [
             {
-              "field": "days",
-              "daysInterval": 1,
               "triggerAtHour": 6
             }
           ]
         }
       },
-      "id": "b2000000-0000-4000-8000-000000000002",
-      "name": "Hằng ngày 6h - reviewhub",
+      "id": "4477fff1-2195-406e-8b9a-f039b38a5e9e",
+      "name": "Hằng ngày 6h - reviewhub v2",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        0,
-        300
+        32144,
+        32912
       ]
     },
     {
@@ -82,18 +65,24 @@
               "name": "topN",
               "value": 10,
               "type": "number"
+            },
+            {
+              "id": "c8",
+              "name": "perCategoryTop",
+              "value": 2,
+              "type": "number"
             }
           ]
         },
         "options": {}
       },
-      "id": "b2000000-0000-4000-8000-000000000003",
+      "id": "7e8b96bf-eab6-4ec0-8fa1-884bcbd3fc36",
       "name": "Config - reviewhub",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        220,
-        300
+        32368,
+        32912
       ]
     },
     {
@@ -115,13 +104,11 @@
           ]
         },
         "options": {
-          "timeout": 20000,
           "pagination": {
             "pagination": {
               "parameters": {
                 "parameters": [
                   {
-                    "type": "qs",
                     "name": "page_token",
                     "value": "={{ $response.body.data.next_page_token }}"
                   }
@@ -133,39 +120,40 @@
               "maxRequests": 5,
               "requestInterval": 1500
             }
-          }
+          },
+          "timeout": 20000
         }
       },
-      "id": "b2000000-0000-4000-8000-000000000004",
+      "id": "12abbe02-8b0a-44e3-be28-1d6f07098437",
       "name": "AccessTrade - Lấy sản phẩm - reviewhub",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        440,
-        300
+        32592,
+        32912
       ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
       "credentials": {
         "httpHeaderAuth": {
           "id": "vJu4gM64wHk4mm3I",
           "name": "Accesstrade Api"
         }
       },
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 5000,
       "onError": "continueErrorOutput"
     },
     {
       "parameters": {
-        "jsCode": "// Gom các trang AccessTrade (TikTok Shop feed) thành dòng snapshot, gắn ngày, bỏ trùng\nconst today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }); // YYYY-MM-DD\nconst rows = new Map();\nfor (const page of $input.all()) {\n  const products = (page.json.data && page.json.data.products) || [];\n  for (const p of products) {\n    if (!p || !p.id) continue;\n    // AccessTrade chỉ trả sales_price khi đang sale, không sale thì dùng original_price\n    const sale = p.sales_price ? p.sales_price.minimum_amount : null;\n    const orig = p.original_price ? p.original_price.minimum_amount : null;\n    const chain = p.category_chains || [];\n    const key = today + '_' + p.id;\n    if (rows.has(key)) continue;\n    rows.set(key, { json: {\n      key,\n      snapshot_date: today,\n      productId: String(p.id),\n      title: p.title || '',\n      shopName: (p.shop && p.shop.name) || '',\n      category: chain.length ? chain[chain.length - 1].local_name : '',\n      priceMin: sale || orig || '',\n      originalPriceMin: orig || '',\n      unitsSold: p.units_sold ?? '',\n      commissionRate: p.commission && p.commission.rate != null ? Math.round(Number(p.commission.rate) * 10000) / 10000 : '', // làm tròn 4 số lẻ: Sheet tiếng Việt đọc sai số thập phân dài\n      commissionAmount: p.commission && p.commission.amount != null ? Math.round(Number(p.commission.amount)) : '', // VND làm tròn số nguyên\n      url: p.detail_link || ''\n    }});\n  }\n}\nif (rows.size === 0) {\n  throw new Error('AccessTrade không trả về sản phẩm nào. Kiểm tra credential \"Accesstrade Api\" và endpoint.');\n}\nreturn [...rows.values()];"
+        "jsCode": "// Gom các trang AccessTrade (TikTok Shop feed) thành dòng snapshot, gắn ngày, bỏ trùng\nconst today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }); // YYYY-MM-DD\n// Ngành hàng: ghép chuỗi category_chains từ gốc đến lá (\"Làm đẹp > Chăm sóc da > Serum\"). Feed trả tối đa 3 cấp (id, parent_id, local_name, is_leaf).\n// Feed không trả tên ngành thì đoán nhóm từ tên sản phẩm và ghi rõ \"(suy từ tên)\", để cột category không bao giờ trống.\nconst nameOf = (c) => String((c && (c.local_name || c.name || c.category_name || c.display_name)) || '').trim();\nconst pathFromChain = (chain) => {\n  const list = (Array.isArray(chain) ? chain : []).filter((c) => c && typeof c === 'object');\n  if (!list.length) return '';\n  const ids = new Set(list.map((c) => String(c.id ?? '')));\n  const ordered = [];\n  let cur = list.find((c) => !c.parent_id || !ids.has(String(c.parent_id)));\n  while (cur && !ordered.includes(cur)) { ordered.push(cur); cur = list.find((c) => !ordered.includes(c) && String(c.parent_id ?? '') === String(cur.id ?? '')); }\n  for (const c of list) if (!ordered.includes(c)) ordered.push(c);\n  const names = ordered.map(nameOf).filter(Boolean);\n  return names.filter((n, i) => n !== names[i - 1]).join(' > ');\n};\nconst GUESS = [\n  ['Thời trang', ['áo', 'quần', 'váy', 'đầm', 'set bộ', 'đồ bộ', 'croptop', 'polo', 'áo khoác', 'chân váy', 'jeans', 'jean', 'kaki', 'giày', 'dép', 'túi xách', 'balo', 'sơ mi', 'hoodie', 'sweater', 'cardigan', 'blazer', 'đồ lót', 'bra', 'boxer', 'bodysuit', 'nón', 'mũ', 'thắt lưng']],\n  ['Phụ kiện điện thoại và công nghệ', ['ốp lưng', 'dây sạc', 'củ sạc', 'sạc dự phòng', 'tai nghe', 'kính cường lực', 'loa', 'chuột', 'bàn phím', 'camera', 'usb', 'cáp']],\n  ['Làm đẹp và chăm sóc cá nhân', ['kem', 'serum', 'sữa rửa mặt', 'son', 'mặt nạ', 'dầu gội', 'dầu xả', 'sữa tắm', 'toner', 'nước hoa', 'tẩy trang', 'chống nắng', 'mascara', 'phấn', 'dưỡng', 'xịt khoáng', 'nước tẩy trang']],\n  ['Thực phẩm và đồ ăn vặt', ['bánh', 'kẹo', 'snack', 'trà', 'cà phê', 'nấm', 'mì', 'cháo', 'hạt', 'khô', 'nước mắm', 'gia vị', 'sữa', 'mứt', 'socola', 'ngũ cốc']],\n  ['Sức khỏe', ['thực phẩm chức năng', 'vitamin', 'collagen', 'khẩu trang', 'băng', 'viên uống']],\n  ['Mẹ và bé', ['bỉm', 'tã', 'sữa bột', 'đồ chơi', 'bình sữa', 'em bé', 'trẻ em', 'cho bé']],\n  ['Nhà cửa và gia dụng', ['nồi', 'chảo', 'hộp', 'kệ', 'giá', 'dao', 'bình', 'cốc', 'ly', 'khăn', 'đèn', 'quạt', 'máy', 'thùng', 'rổ', 'chổi', 'móc', 'túi đựng', 'ga giường', 'gối', 'chăn']],\n];\nconst guessGroup = (title) => {\n  const t = ' ' + String(title || '').toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, ' ') + ' ';\n  const hit = GUESS.find(([, ks]) => ks.some((k) => t.includes(' ' + k + ' ')));\n  return hit ? hit[0] : 'Khác';\n};\nconst categoryOf = (p) => {\n  let cat = pathFromChain(p.category_chains);\n  if (!cat) cat = [p.category, p.category_name].find((v) => typeof v === 'string' && v.trim()) || '';\n  if (!cat && Array.isArray(p.categories)) cat = pathFromChain(p.categories);\n  return String(cat).trim() || '(suy từ tên) ' + guessGroup(p.title);\n};\nconst rows = new Map();\nfor (const page of $input.all()) {\n  const products = (page.json.data && page.json.data.products) || [];\n  for (const p of products) {\n    if (!p || !p.id) continue;\n    // AccessTrade chỉ trả sales_price khi đang sale, không sale thì dùng original_price\n    const sale = p.sales_price ? p.sales_price.minimum_amount : null;\n    const orig = p.original_price ? p.original_price.minimum_amount : null;\n    const key = today + '_' + p.id;\n    if (rows.has(key)) continue;\n    rows.set(key, { json: {\n      key,\n      snapshot_date: today,\n      productId: String(p.id),\n      title: p.title || '',\n      shopName: (p.shop && p.shop.name) || '',\n      category: categoryOf(p),\n      priceMin: sale || orig || '',\n      originalPriceMin: orig || '',\n      unitsSold: p.units_sold ?? '',\n      commissionRate: p.commission && p.commission.rate != null ? Math.round(Number(p.commission.rate) * 10000) / 10000 : '', // làm tròn 4 số lẻ: Sheet tiếng Việt đọc sai số thập phân dài\n      commissionAmount: p.commission && p.commission.amount != null ? Math.round(Number(p.commission.amount)) : '', // VND làm tròn số nguyên\n      url: p.detail_link || ''\n    }});\n  }\n}\nif (rows.size === 0) {\n  throw new Error('AccessTrade không trả về sản phẩm nào. Kiểm tra credential \"Accesstrade Api\" và endpoint.');\n}\nreturn [...rows.values()];\n"
       },
-      "id": "b2000000-0000-4000-8000-000000000005",
+      "id": "e297d57f-3413-4e67-8452-c4c14d82a9a6",
       "name": "Chuẩn hóa + gắn ngày - reviewhub",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        660,
-        300
+        32864,
+        32896
       ]
     },
     {
@@ -173,13 +161,17 @@
         "operation": "appendOrUpdate",
         "documentId": {
           "__rl": true,
-          "value": "",
-          "mode": "id"
+          "value": "1dwzPzluXBMqBTWDIRFicP5WDPfESFmeVZPOgv_zmo-4",
+          "mode": "list",
+          "cachedResultName": "Thông tin sản phẩm Review",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dwzPzluXBMqBTWDIRFicP5WDPfESFmeVZPOgv_zmo-4/edit?usp=drivesdk"
         },
         "sheetName": {
           "__rl": true,
-          "value": "snapshots",
-          "mode": "name"
+          "value": 1974169936,
+          "mode": "list",
+          "cachedResultName": "Snapshot-Accesstrade",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dwzPzluXBMqBTWDIRFicP5WDPfESFmeVZPOgv_zmo-4/edit#gid=1974169936"
         },
         "columns": {
           "mappingMode": "autoMapInputData",
@@ -187,22 +179,133 @@
           "matchingColumns": [
             "key"
           ],
-          "schema": []
+          "schema": [
+            {
+              "id": "key",
+              "displayName": "key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "snapshot_date",
+              "displayName": "snapshot_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "productId",
+              "displayName": "productId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "shopName",
+              "displayName": "shopName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "priceMin",
+              "displayName": "priceMin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "originalPriceMin",
+              "displayName": "originalPriceMin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "unitsSold",
+              "displayName": "unitsSold",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "commissionRate",
+              "displayName": "commissionRate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "commissionAmount",
+              "displayName": "commissionAmount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "url",
+              "displayName": "url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
         },
         "options": {}
       },
-      "id": "b2000000-0000-4000-8000-000000000006",
+      "id": "17c11b60-68c9-4f18-97fb-9398f3c3cb7e",
       "name": "Lưu snapshot vào Sheet - reviewhub",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        880,
-        300
+        33088,
+        32896
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "",
-          "name": "Google Sheets"
+          "id": "jCtmBBmEC0JVTKkF",
+          "name": "Google Sheets account 3"
         }
       }
     },
@@ -210,50 +313,82 @@
       "parameters": {
         "documentId": {
           "__rl": true,
-          "value": "",
-          "mode": "id"
+          "value": "1dwzPzluXBMqBTWDIRFicP5WDPfESFmeVZPOgv_zmo-4",
+          "mode": "list",
+          "cachedResultName": "Thông tin sản phẩm Review",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dwzPzluXBMqBTWDIRFicP5WDPfESFmeVZPOgv_zmo-4/edit?usp=drivesdk"
         },
         "sheetName": {
           "__rl": true,
-          "value": "snapshots",
-          "mode": "name"
+          "value": 1974169936,
+          "mode": "list",
+          "cachedResultName": "Snapshot-Accesstrade",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dwzPzluXBMqBTWDIRFicP5WDPfESFmeVZPOgv_zmo-4/edit#gid=1974169936"
         },
-        "options": {
-          "outputFormatting": {
-            "values": {
-              "general": "UNFORMATTED_VALUE",
-              "date": "FORMATTED_STRING"
-            }
-          }
-        }
+        "options": {}
       },
-      "id": "b2000000-0000-4000-8000-000000000007",
+      "id": "e5e9db33-9203-43f8-bca9-f94b63ed993d",
       "name": "Đọc toàn bộ snapshot - reviewhub",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        1100,
-        300
+        33312,
+        32896
       ],
+      "executeOnce": true,
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "",
-          "name": "Google Sheets"
+          "id": "jCtmBBmEC0JVTKkF",
+          "name": "Google Sheets account 3"
         }
-      },
-      "executeOnce": true
+      }
     },
     {
       "parameters": {
-        "jsCode": "// So snapshot hôm nay với ~7 ngày trước và ~14 ngày trước, tìm sản phẩm có tốc độ bán tăng vọt.\n// Cần ít nhất 3 mốc cách nhau >= 5 ngày, chưa đủ thì không báo gì.\nconst cfg = $('Config - reviewhub').first().json;\nconst MIN_GAP = 5, TARGET = 7;\nconst THRESHOLD = Number(cfg.spikeThreshold) || 0.5;   // +50% so với tuần trước\nconst MIN_VEL = Number(cfg.minVelocity) || 20;          // tối thiểu 20 đơn/ngày mới đáng báo\nconst num = (v) => {\n  let s = String(v ?? '').trim();\n  if (!s) return null;\n  if (/^\\d{1,3}([.,]\\d{3})+$/.test(s)) s = s.replace(/[.,]/g, ''); // 45.000 hoặc 45,000\n  const n = Number(s.replace(/[^\\d.]/g, ''));\n  return Number.isFinite(n) ? n : null;\n};\n\nconst byDate = {};\nfor (const it of $input.all()) {\n  const r = it.json;\n  const d = String(r.snapshot_date || '').slice(0, 10);\n  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(d) || !r.productId) continue;\n  (byDate[d] = byDate[d] || {})[String(r.productId)] = r;\n}\nconst dates = Object.keys(byDate).sort();\nconst days = (a, b) => Math.round((new Date(a) - new Date(b)) / 86400000);\nconst nearestBefore = (ref) => {\n  const ok = dates.filter((d) => d < ref && days(ref, d) >= MIN_GAP);\n  return ok.length ? ok.reduce((x, y) => Math.abs(days(ref, y) - TARGET) < Math.abs(days(ref, x) - TARGET) ? y : x) : null;\n};\nconst d0 = dates[dates.length - 1];\nconst d1 = d0 ? nearestBefore(d0) : null;\nconst d2 = d1 ? nearestBefore(d1) : null;\nif (!d0 || !d1 || !d2) return [];\n\nconst g1 = days(d0, d1), g2 = days(d1, d2);\nconst spikes = [];\nfor (const [id, r] of Object.entries(byDate[d0])) {\n  const a = byDate[d1][id], b = byDate[d2][id];\n  if (!a || !b) continue;\n  const s0 = num(r.unitsSold), s1 = num(a.unitsSold), s2 = num(b.unitsSold);\n  if (s0 === null || s1 === null || s2 === null) continue;\n  const vNow = (s0 - s1) / g1, vOld = (s1 - s2) / g2;\n  if (vOld < 1 || vNow < MIN_VEL) continue;\n  const accel = (vNow - vOld) / vOld;\n  if (accel < THRESHOLD) continue;\n  const price = num(r.priceMin), rate = num(r.commissionRate);\n  const pct = rate === null ? null : (rate <= 1 ? rate * 100 : rate);\n  const money = num(r.commissionAmount) ?? (price !== null && pct !== null ? price * pct / 100 : null);\n  spikes.push({ productId: String(r.productId), title: r.title, category: r.category || '', price, money, vNow, accel, url: r.url });\n}\nif (!spikes.length) return [];\nspikes.sort((x, y) => y.accel - x.accel);\nconst f = (n) => n === null ? '-' : Math.round(n).toLocaleString('vi-VN');\nconst lines = spikes.slice(0, 10).map((s, i) =>\n  `${i + 1}. ${String(s.title).slice(0, 70)}\\n   Giá ${f(s.price)}đ · HH/đơn ${f(s.money)}đ · ${f(s.vNow)} đơn/ngày (+${Math.round(s.accel * 100)}%)\\n   ${s.url}`);\nreturn [{ json: {\n  count: spikes.length,\n  detectedDate: d0,\n  products: spikes.slice(0, 10).map((s) => ({\n    key: s.productId,\n    productId: s.productId,\n    detected_date: d0,\n    title: s.title,\n    category: s.category,\n    price: s.price,\n    commission_per_order: s.money === null ? '' : Math.round(s.money),\n    velocity_per_day: Math.round(s.vNow),\n    accel_pct: Math.round(s.accel * 100),\n    url: s.url,\n    diem: '',\n    nguon: 'tang_vot'\n  })),\n  text: `🔥 Sản phẩm TikTok Shop đang tăng tốc (${d0} so với ${d1})\\n\\n${lines.join('\\n\\n')}\\n\\nTải tab snapshots về CSV và đưa cho skill tiktok-shop-win-products để chấm điểm đầy đủ.`\n}}];"
+        "documentId": {
+          "__rl": true,
+          "value": "1dwzPzluXBMqBTWDIRFicP5WDPfESFmeVZPOgv_zmo-4",
+          "mode": "list",
+          "cachedResultName": "Thông tin sản phẩm Review",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dwzPzluXBMqBTWDIRFicP5WDPfESFmeVZPOgv_zmo-4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1475106445,
+          "mode": "list",
+          "cachedResultName": "Sản Phẩm Win",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dwzPzluXBMqBTWDIRFicP5WDPfESFmeVZPOgv_zmo-4/edit#gid=1475106445"
+        },
+        "options": {}
       },
-      "id": "b2000000-0000-4000-8000-000000000008",
+      "id": "189d7dfb-659a-453e-9efc-0216d8b237d1",
+      "name": "Đọc Sản Phẩm Win cũ - reviewhub",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        33488,
+        32896
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "jCtmBBmEC0JVTKkF",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Tìm sản phẩm tăng vọt v3: dùng LỊCH SỬ RIÊNG của từng sản phẩm (không cần cả 3 mốc cách đều 7 ngày).\n// - Cần >= 3 mốc cách nhau >= minGap ngày (mặc định 3) thay vì 3 mốc cách >= 5 ngày (~10 ngày lịch sử).\n// - Thêm điều kiện \"tăng liên tục\" để loại các đợt nhảy 1 ngày; báo thêm số ngày theo dõi + first_seen.\nconst cfg = $('Config - reviewhub').first().json;\nconst MIN_GAP = Number(cfg.minGap) || 3, TARGET = 7;\nconst THRESHOLD = Number(cfg.spikeThreshold) || 0.5;   // +50% so với kỳ trước\nconst MIN_VEL = Number(cfg.minVelocity) || 20;          // tối thiểu 20 đơn/ngày\nconst MIN_STREAK = Number(cfg.minStreak) || 2;          // số kỳ liên tiếp không giảm tốc\nconst ALERT_N = Number(cfg.alertTopN) || 1;             // Telegram chỉ báo top 1 (mỗi ngày render 1 video)\nconst SAVE_N = Number(cfg.saveTopN) || 5;               // lưu dự phòng vào Sheet: nếu top 1 bị loại (thời trang/đã dùng) thì còn sản phẩm kế\nconst PER_CAT = (cfg.perCategoryTop === undefined || cfg.perCategoryTop === '') ? 2 : Math.max(0, Number(cfg.perCategoryTop) || 0); // mỗi ngành giữ tối thiểu ngần này sản phẩm tốt nhất (0 = tắt, chỉ lấy top chung)\nconst groupOf = (cat) => String(cat || '').split(' > ')[0].trim() || 'Chưa phân loại';\n// Lấy n sản phẩm điểm cao nhất, rồi thêm cho mỗi ngành đủ PER_CAT sản phẩm tốt nhất của ngành đó (không loại ngành nào), để nhiều dự án cùng chọn.\nconst pickDiverse = (sorted, n, per) => {\n  const out = sorted.slice(0, n), cnt = {};\n  for (const s of out) cnt[groupOf(s.category)] = (cnt[groupOf(s.category)] || 0) + 1;\n  if (per > 0) for (const s of sorted.slice(n)) { const g = groupOf(s.category); if ((cnt[g] || 0) < per) { out.push(s); cnt[g] = (cnt[g] || 0) + 1; } }\n  return out;\n};\nconst PRICE_MIN = Number(cfg.priceMin) || 25000, PRICE_MAX = Number(cfg.priceMax) || 199000;\nconst num = (v) => {\n  let s = String(v ?? '').trim();\n  if (!s) return null;\n  if (/^\\d{1,3}([.,]\\d{3})+$/.test(s)) s = s.replace(/[.,]/g, '');\n  const n = Number(s.replace(/[^\\d.]/g, ''));\n  return Number.isFinite(n) ? n : null;\n};\nconst days = (a, b) => Math.round((new Date(a) - new Date(b)) / 86400000);\n\n// first_seen đã lưu ở tab Sản Phẩm Win (nếu có)\nconst firstSeenOld = {}, used = new Set();\nconst isUsed = (v) => /đã\\s*làm|đã\\s*quay|đã\\s*dùng/i.test(String(v || ''));   // trang_thai = \"đã làm video\"\nfor (const it of $('Đọc Sản Phẩm Win cũ - reviewhub').all()) {\n  const r = it.json;\n  if (r && r.productId) {\n    firstSeenOld[String(r.productId)] = r.first_seen || r.detected_date || '';\n    if (isUsed(r.trang_thai)) used.add(String(r.productId));\n  }\n}\n\n// chuỗi mốc theo từng sản phẩm\nconst series = {}, latest = {};\nlet d0 = '';\nfor (const it of $('Đọc toàn bộ snapshot - reviewhub').all()) {\n  const r = it.json;\n  const d = String(r.snapshot_date || '').slice(0, 10);\n  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(d) || !r.productId) continue;\n  const s = num(r.unitsSold);\n  if (s === null) continue;\n  const id = String(r.productId);\n  (series[id] = series[id] || {})[d] = s;   // trùng ngày thì lấy dòng sau\n  if (!latest[id] || d >= latest[id].d) latest[id] = { d, r };\n  if (d > d0) d0 = d;\n}\nif (!d0) return [];\n\nconst nearest = (pts, ref, before) => {   // mốc cách ref >= MIN_GAP ngày, gần TARGET nhất\n  const ok = pts.filter((p) => p.d < ref && days(ref, p.d) >= MIN_GAP);\n  return ok.length ? ok.reduce((x, y) => Math.abs(days(ref, y.d) - TARGET) < Math.abs(days(ref, x.d) - TARGET) ? y : x) : null;\n};\n\nconst spikes = [];\nlet tooShort = 0;\nfor (const [id, map] of Object.entries(series)) {\n  if (!map[d0]) continue;                       // hôm nay không còn trong top feed\n  const pts = Object.keys(map).sort().map((d) => ({ d, s: map[d] }));\n  const p0 = pts[pts.length - 1];\n  const pa = nearest(pts, p0.d);\n  if (!pa) { tooShort++; continue; }\n  const vNow = (p0.s - pa.s) / days(p0.d, pa.d);\n  if (vNow < MIN_VEL) continue;\n\n  // kỳ trước: ưu tiên mốc cũ hơn pa; không có thì chia đôi chính khoảng pa→p0\n  let vOld = null, basis = 'tuần';\n  const pb = nearest(pts, pa.d);\n  if (pb) vOld = (pa.s - pb.s) / days(pa.d, pb.d);\n  else {\n    const mid = pts.filter((p) => p.d > pa.d && p.d < p0.d);\n    if (mid.length) {\n      const pm = mid.reduce((x, y) => Math.abs(days(y.d, pa.d) - days(p0.d, y.d)) < Math.abs(days(x.d, pa.d) - days(p0.d, x.d)) ? y : x);\n      vOld = (pm.s - pa.s) / days(pm.d, pa.d);\n      const vLate = (p0.s - pm.s) / days(p0.d, pm.d);\n      basis = 'ngắn hạn';\n      if (vOld < 1) continue;\n      var accelShort = (vLate - vOld) / vOld;\n    }\n  }\n  if (vOld === null || vOld < 1) { tooShort++; continue; }\n  const accel = basis === 'ngắn hạn' ? accelShort : (vNow - vOld) / vOld;\n\n  // tăng liên tục: đếm các kỳ cuối (tính theo đơn/ngày) không giảm tốc quá 2%\n  const vs = [];\n  for (let i = 1; i < pts.length; i++) vs.push((pts[i].s - pts[i - 1].s) / days(pts[i].d, pts[i - 1].d));\n  if (vs.some((v) => v < 0)) continue;           // unitsSold bị reset/lệch dữ liệu\n  let streak = 0;\n  for (let i = vs.length - 1; i > 0 && vs[i] >= vs[i - 1] * 0.98; i--) streak++;\n\n  const r = latest[id].r;\n  const price = num(r.priceMin), rate = num(r.commissionRate);\n  const pct = rate === null ? null : (rate <= 1 ? rate * 100 : rate);\n  const money = num(r.commissionAmount) ?? (price !== null && pct !== null ? price * pct / 100 : null);\n  spikes.push({\n    productId: id, title: r.title, category: r.category || '', price, money, vNow, accel, streak, basis,\n    tracked: days(p0.d, pts[0].d), points: pts.length,\n    firstSeen: firstSeenOld[id] || pts[0].d, url: r.url\n  });\n}\n// Phân tầng để mỗi ngày luôn có ứng viên: A = chuẩn, B = nới (tăng >= 20%, 1 kỳ)\nlet tier = 'A';\nspikes.splice(0, spikes.length, ...spikes.filter((s) => !used.has(s.productId)));   // bỏ sản phẩm đã làm video\nlet pool = spikes.filter((s) => s.accel >= THRESHOLD && s.streak >= MIN_STREAK);\nif (!pool.length) { tier = 'B'; pool = spikes.filter((s) => s.accel >= 0.2 && s.streak >= 1); }\nif (!pool.length) return [];\n// Xếp hạng theo điểm (không loại cứng): thị trường hoa hồng/ngày 40, tăng tốc 30, tăng liên tục 15, giá hợp 15; thời trang x0.5\nconst clamp = (x) => Math.max(0, Math.min(1, x));\nfor (const p of pool) {\n  const market = (p.money || 0) * p.vNow;                       // tổng hoa hồng/ngày của sản phẩm trên thị trường\n  const priceFit = p.price !== null && p.price >= PRICE_MIN && p.price <= PRICE_MAX ? 1 : 0.4;\n  p.score = 100 * (0.4 * clamp(Math.log10(Math.max(market, 1) / 1e5) / Math.log10(300)) + 0.3 * clamp(p.accel / 2) + 0.15 * clamp(p.streak / 5) + 0.15 * priceFit);\n}\npool.sort((x, y) => y.score - x.score);   // không loại và không phạt ngành nào\nconst spikesAll = spikes.length;\nspikes.length = 0; spikes.push(...pool);\nconst f = (n) => n === null ? '-' : Math.round(n).toLocaleString('vi-VN');\nconst top = pickDiverse(spikes, Math.max(SAVE_N, ALERT_N), PER_CAT);   // top chung đứng đầu, rồi bổ sung cho mỗi ngành\nconst lines = top.slice(0, ALERT_N).map((s, i) =>\n  `${i + 1}. ${String(s.title).slice(0, 70)}\\n   Điểm ${Math.round(s.score)}${tier === 'B' ? ' (tăng nhẹ, tầng B)' : ''} · ngành ${s.category || 'chưa rõ'} · giá ${f(s.price)}đ · HH/đơn ${f(s.money)}đ · ${f(s.vNow)} đơn/ngày (+${Math.round(s.accel * 100)}%)\\n   Tăng liên tục ${s.streak} kỳ · theo dõi ${s.tracked} ngày (${s.points} mốc, thấy lần đầu ${s.firstSeen})${s.basis === 'ngắn hạn' ? ' · ⚠️ ít lịch sử, tính ngắn hạn' : ''}\\n   ${s.url}`);\nreturn [{ json: {\n  count: spikes.length,\n  detectedDate: d0,\n  products: top.map((s) => ({\n    key: s.productId, productId: s.productId, detected_date: d0, title: s.title, category: s.category,\n    price: s.price, commission_per_order: s.money === null ? '' : Math.round(s.money),\n    velocity_per_day: Math.round(s.vNow), accel_pct: Math.round(s.accel * 100), url: s.url, nguon: tier === 'A' ? 'tang_vot' : 'tang_nhe'\n  })),\n  text: `🔥 Sản phẩm TikTok Shop đang tăng tốc (${d0}) — top ${Math.min(ALERT_N, spikes.length)}/${spikes.length} ứng viên (tầng ${tier})\\n\\n${lines.join('\\n\\n')}\\n\\nTải tab snapshots về CSV và đưa cho skill tiktok-shop-win-products để chấm điểm đầy đủ.`\n}}];"
+      },
+      "id": "1419743e-04d6-42fc-b5fa-600d095830a7",
       "name": "Tìm sản phẩm tăng vọt - reviewhub",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1320,
-        300
+        33728,
+        32992
       ]
     },
     {
@@ -264,14 +399,15 @@
           "disable_web_page_preview": true
         }
       },
-      "id": "b2000000-0000-4000-8000-000000000009",
+      "id": "ce8965e2-66b5-41f1-8f09-ea18666a34e5",
       "name": "Telegram - Báo tăng vọt - reviewhub",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1540,
-        300
+        34016,
+        32992
       ],
+      "webhookId": "e0980968-3f2f-4ea5-bb89-c79ef4202461",
       "credentials": {
         "telegramApi": {
           "id": "mURkF3ZXU1Hd82aZ",
@@ -285,14 +421,15 @@
         "text": "=🔴 Snapshot AccessTrade lỗi: {{ $json.error?.message || $json.error || 'không rõ' }}",
         "additionalFields": {}
       },
-      "id": "b2000000-0000-4000-8000-000000000010",
+      "id": "0cf75cc4-a8b7-43b2-8aa1-766918dd9db3",
       "name": "Telegram - Báo lỗi - reviewhub",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        660,
-        520
+        32864,
+        33120
       ],
+      "webhookId": "953995b8-040c-42c7-abdc-5d938342febc",
       "credentials": {
         "telegramApi": {
           "id": "mURkF3ZXU1Hd82aZ",
@@ -302,15 +439,15 @@
     },
     {
       "parameters": {
-        "jsCode": "// Tách danh sách sản phẩm tiềm năng thành từng dòng để ghi vào Sheet\nreturn ($input.first().json.products || []).map((p) => ({ json: p }));"
+        "jsCode": "// Gắn first_seen + trạng thái mặc định rồi tách từng sản phẩm để ghi Sheet\nconst old = {};\nfor (const it of $('Đọc Sản Phẩm Win cũ - reviewhub').all()) {\n  const r = it.json;\n  if (r && r.productId) old[String(r.productId)] = r;\n}\nreturn ($input.first().json.products || []).map((p) => {\n  const prev = old[String(p.productId)];\n  const out = { ...p, first_seen: (prev && (prev.first_seen || prev.detected_date)) || p.detected_date };\n  if (!prev) out.trang_thai = 'chưa xem'; // sản phẩm cũ: không đụng vào, giữ ô bạn đã nhập tay\n  return { json: out };\n});\n"
       },
-      "id": "b2000000-0000-4000-8000-000000000011",
+      "id": "f018730a-3036-479d-9284-dda7da937b75",
       "name": "Tách từng sản phẩm - reviewhub",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1540,
-        120
+        34016,
+        32800
       ]
     },
     {
@@ -318,13 +455,17 @@
         "operation": "appendOrUpdate",
         "documentId": {
           "__rl": true,
-          "value": "",
-          "mode": "id"
+          "value": "1dwzPzluXBMqBTWDIRFicP5WDPfESFmeVZPOgv_zmo-4",
+          "mode": "list",
+          "cachedResultName": "Thông tin sản phẩm Review",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dwzPzluXBMqBTWDIRFicP5WDPfESFmeVZPOgv_zmo-4/edit?usp=drivesdk"
         },
         "sheetName": {
           "__rl": true,
-          "value": "san_pham_tiem_nang",
-          "mode": "name"
+          "value": 1475106445,
+          "mode": "list",
+          "cachedResultName": "Sản Phẩm Win",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dwzPzluXBMqBTWDIRFicP5WDPfESFmeVZPOgv_zmo-4/edit#gid=1475106445"
         },
         "columns": {
           "mappingMode": "autoMapInputData",
@@ -332,64 +473,230 @@
           "matchingColumns": [
             "key"
           ],
-          "schema": []
+          "schema": [
+            {
+              "id": "key",
+              "displayName": "key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "productId",
+              "displayName": "productId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "detected_date",
+              "displayName": "detected_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "first_seen",
+              "displayName": "first_seen",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "price",
+              "displayName": "price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "commission_per_order",
+              "displayName": "commission_per_order",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "velocity_per_day",
+              "displayName": "velocity_per_day",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "accel_pct",
+              "displayName": "accel_pct",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "url",
+              "displayName": "url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "diem",
+              "displayName": "diem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "nguon",
+              "displayName": "nguon",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "trang_thai",
+              "displayName": "trang_thai",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "de_demo",
+              "displayName": "de_demo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "canh_tranh",
+              "displayName": "canh_tranh",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ngay_quay",
+              "displayName": "ngay_quay",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "video_url",
+              "displayName": "video_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "luot_xem",
+              "displayName": "luot_xem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "don_thuc_te",
+              "displayName": "don_thuc_te",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
         },
         "options": {}
       },
-      "id": "b2000000-0000-4000-8000-000000000012",
+      "id": "a72e0b7d-582a-460e-9b94-3830a5ccaaa4",
       "name": "Lưu vào danh sách tiềm năng - reviewhub",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        1760,
-        120
+        34240,
+        32800
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "",
-          "name": "Google Sheets"
+          "id": "jCtmBBmEC0JVTKkF",
+          "name": "Google Sheets account 3"
         }
       }
     },
     {
       "parameters": {
-        "jsCode": "// Chấm điểm sản phẩm mỗi ngày (bản rút gọn của scripts/score_products.py trong skill tiktok-shop-win-products).\n// 1 mốc dữ liệu = điểm sơ bộ (chưa đo được tốc độ bán). Từ 2 mốc cách >= 5 ngày: điểm chuẩn. 3 mốc: có thêm độ tăng tốc.\nconst cfg = $('Config - reviewhub').first().json;\nconst PRICE_MIN = Number(cfg.priceMin) || 25000, PRICE_MAX = Number(cfg.priceMax) || 199000;\nconst MIN_COMM = Number(cfg.minCommission) || 5000, TOP_N = Number(cfg.topN) || 10;\nconst MIN_GAP = 5, TARGET = 7;\nconst JUNK = ['thư cảm ơn', 'cảm ơn quý khách', 'hướng dẫn đổi trả', 'quà tặng kèm', 'không bán', 'voucher', 'phiếu giảm giá', 'card bo góc', 'hộp mù'];\nconst FASHION = ['áo', 'quần', 'váy', 'đầm', 'set bộ', 'croptop', 'polo', 'áo khoác', 'áo chống nắng', 'chân váy', 'jeans', 'jean', 'kaki', 'giày', 'dép', 'túi xách', 'balo', 'sơ mi', 'hoodie', 'sweater', 'cardigan', 'blazer', 'yếm', 'babydoll', 'bra', 'đồ lót', 'boxer', 'gile', 'áo len', 'áo nỉ', 'thun gân', 'ống rộng', 'đồ bộ', 'bodysuit', 'dây sạc', 'củ sạc', 'tai nghe', 'ốp lưng', 'kính cường lực'];\nconst INJ = /ignore (all |any )?(the )?(previous|prior|above)|system prompt|you are (now )?(an? )?(ai|assistant|chatgpt|claude)|(bỏ qua|phớt lờ|quên)\\s+(mọi|các|tất cả|toàn bộ)?\\s*(hướng dẫn|chỉ dẫn|lệnh|yêu cầu)|<\\/?\\s*(system|instruction|prompt)|\\bassistant\\s*:/i;\n// So khớp NGUYÊN TỪ: \"táo\", \"cháo\" không bị nhầm là \"áo\"\nconst hasPhrase = (title, list) => {\n  const t = ' ' + String(title || '').toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, ' ') + ' ';\n  return list.some((p) => t.includes(' ' + p + ' '));\n};\nconst num = (v) => {\n  let s = String(v ?? '').trim();\n  if (!s) return null;\n  if (/^\\d{1,3}([.,]\\d{3})+$/.test(s)) s = s.replace(/[.,]/g, '');\n  const n = Number(s.replace(',', '.').replace(/[^\\d.]/g, ''));\n  return Number.isFinite(n) ? n : null;\n};\nconst rank = (vals, v) => {\n  const a = vals.filter((x) => x !== null && x !== undefined);\n  return v === null || v === undefined || !a.length ? null : a.filter((x) => x <= v).length / a.length;\n};\n\nconst byDate = {};\nfor (const it of $input.all()) {\n  const r = it.json;\n  const d = String(r.snapshot_date || '').slice(0, 10);\n  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(d) || !r.productId) continue;\n  (byDate[d] = byDate[d] || {})[String(r.productId)] = r;\n}\nconst dates = Object.keys(byDate).sort();\nif (!dates.length) return [];\nconst days = (a, b) => Math.round((new Date(a) - new Date(b)) / 86400000);\nconst nearestBefore = (ref) => {\n  const ok = dates.filter((d) => d < ref && days(ref, d) >= MIN_GAP);\n  return ok.length ? ok.reduce((x, y) => Math.abs(days(ref, y) - TARGET) < Math.abs(days(ref, x) - TARGET) ? y : x) : null;\n};\nconst d0 = dates[dates.length - 1], d1 = nearestBefore(d0), d2 = d1 ? nearestBefore(d1) : null;\nconst g1 = d1 ? days(d0, d1) : null, g2 = d2 ? days(d1, d2) : null;\n\nlet rows = [], dropped = { rác: 0, 'thời trang': 0, 'ngoài khoảng giá': 0, 'hoa hồng thấp': 0 };\nfor (const [id, r] of Object.entries(byDate[d0])) {\n  if (hasPhrase(r.title, JUNK)) { dropped['rác']++; continue; }\n  if (hasPhrase(r.title, FASHION)) { dropped['thời trang']++; continue; }\n  const price = num(r.priceMin);\n  if (price === null || price < PRICE_MIN || price > PRICE_MAX) { dropped['ngoài khoảng giá']++; continue; }\n  const rate = num(r.commissionRate);\n  const pct = rate === null ? null : (rate <= 1 ? rate * 100 : rate);\n  const money = num(r.commissionAmount) ?? (pct !== null ? price * pct / 100 : null);\n  if (money === null || money < MIN_COMM) { dropped['hoa hồng thấp']++; continue; }\n  const sold = num(r.unitsSold);\n  if (sold === null) continue;\n  const a = d1 ? byDate[d1][id] : null, b = d2 ? byDate[d2][id] : null;\n  const s1 = a ? num(a.unitsSold) : null, s2 = b ? num(b.unitsSold) : null;\n  const vel = s1 !== null ? (sold - s1) / g1 : null;\n  const vOld = s1 !== null && s2 !== null ? (s1 - s2) / g2 : null;\n  rows.push({\n    id, r, price, money, sold, vel, isNew: !!d1 && !a,\n    growth: vel !== null ? vel * g1 / Math.max(sold, 1) : null,\n    accel: vel !== null && vOld !== null && vOld >= 1 ? (vel - vOld) / vOld : null,\n    suspicious: INJ.test(String(r.title || '')) || INJ.test(String(r.shopName || ''))\n  });\n}\nif (!rows.length) return [];\nconst hasHist = !!d1 && rows.some((x) => x.vel !== null);\nconst V = rows.map((x) => x.vel), Gr = rows.map((x) => x.growth), Ac = rows.map((x) => x.accel);\nconst So = rows.map((x) => x.sold), Mo = rows.map((x) => x.money);\nfor (const x of rows) {\n  const flags = [];\n  let mom, early;\n  if (hasHist && x.vel !== null) { mom = rank(V, x.vel); early = rank(Gr, x.growth); if (x.vel <= 0) flags.push('đang chững'); }\n  else if (hasHist && x.isNew) { mom = 0.5; early = 0.5; flags.push('mới xuất hiện'); }\n  else { mom = 0.7 * rank(So, x.sold); early = 0.5; }\n  const acc = x.accel !== null ? rank(Ac, x.accel) : 0.5;\n  if (x.accel !== null && x.accel >= 0.5) flags.push('đang tăng tốc +' + Math.round(x.accel * 100) + '%');\n  const dist = x.price < PRICE_MIN ? (PRICE_MIN - x.price) / PRICE_MIN : x.price > PRICE_MAX ? (x.price - PRICE_MAX) / PRICE_MAX : 0;\n  const money = 0.4 * Math.max(0, 1 - dist) + 0.6 * rank(Mo, x.money);\n  // sao/đánh giá/shop/tỷ lệ duyệt chưa có trong feed: tính trung tính 0.5\n  x.score = 30 * mom + 10 * acc + 10 * early + 20 * money + 15 * 0.5 + 5 * 0.5 + 10 * 0.5;\n  if (x.suspicious) { x.score *= 0.6; flags.push('nghi chứa chỉ dẫn lạ'); }\n  x.flags = flags;\n}\nrows.sort((p, q) => q.score - p.score);\nconst top = rows.filter((x) => !x.suspicious).slice(0, TOP_N);\nconst level = d2 ? 'đầy đủ (3 mốc)' : d1 ? 'chuẩn (2 mốc)' : 'SƠ BỘ (mới 1 mốc, chưa đo được tốc độ bán)';\nconst f = (n) => n === null || n === undefined ? '-' : Math.round(n).toLocaleString('vi-VN');\nconst lines = top.map((x, i) =>\n  `${i + 1}. ${String(x.r.title).slice(0, 70)}\\n   Điểm ${Math.round(x.score)} · giá ${f(x.price)}đ · HH/đơn ${f(x.money)}đ · ${x.vel === null ? 'đã bán ' + f(x.sold) : f(x.vel) + ' đơn/ngày'}${x.flags.length ? ' · ' + x.flags.join(', ') : ''}\\n   ${x.r.url}`);\nreturn [{ json: {\n  count: top.length, level, detectedDate: d0,\n  products: top.map((x) => ({\n    key: x.id, productId: x.id, detected_date: d0, title: x.r.title, category: x.r.category || '',\n    price: Math.round(x.price), commission_per_order: Math.round(x.money),\n    velocity_per_day: x.vel === null ? '' : Math.round(x.vel),\n    accel_pct: x.accel === null ? '' : Math.round(x.accel * 100),\n    url: x.r.url, diem: Math.round(x.score), nguon: 'cham_diem'\n  })),\n  text: `🏆 Top ${top.length} sản phẩm điểm cao nhất ${d0} — độ tin cậy: ${level}\\n\\n${lines.join('\\n\\n')}\\n\\nĐã loại: ${Object.entries(dropped).map(([k, v]) => k + ' ' + v).join(', ')}. Điểm chỉ là gợi ý, hãy mở trang TikTok Shop kiểm tra số đã bán trước khi quay.`\n}}];\n"
+        "jsCode": "// Chấm điểm sản phẩm mỗi ngày (bản rút gọn của scripts/score_products.py trong skill tiktok-shop-win-products).\n// 1 mốc dữ liệu = điểm sơ bộ (chưa đo được tốc độ bán). Từ 2 mốc cách >= 5 ngày: điểm chuẩn. 3 mốc: có thêm độ tăng tốc.\nconst cfg = $('Config - reviewhub').first().json;\nconst PRICE_MIN = Number(cfg.priceMin) || 25000, PRICE_MAX = Number(cfg.priceMax) || 199000;\nconst MIN_COMM = Number(cfg.minCommission) || 5000, TOP_N = Number(cfg.topN) || 10;\nconst MIN_GAP = 5, TARGET = 7;\nconst PER_CAT = (cfg.perCategoryTop === undefined || cfg.perCategoryTop === '') ? 2 : Math.max(0, Number(cfg.perCategoryTop) || 0); // mỗi ngành giữ tối thiểu ngần này sản phẩm tốt nhất (0 = tắt, chỉ lấy top chung)\nconst groupOf = (cat) => String(cat || '').split(' > ')[0].trim() || 'Chưa phân loại';\n// Lấy n sản phẩm điểm cao nhất, rồi thêm cho mỗi ngành đủ PER_CAT sản phẩm tốt nhất của ngành đó (không loại ngành nào), để nhiều dự án cùng chọn.\nconst pickDiverse = (sorted, n, per) => {\n  const out = sorted.slice(0, n), cnt = {};\n  for (const s of out) cnt[groupOf(s.category)] = (cnt[groupOf(s.category)] || 0) + 1;\n  if (per > 0) for (const s of sorted.slice(n)) { const g = groupOf(s.category); if ((cnt[g] || 0) < per) { out.push(s); cnt[g] = (cnt[g] || 0) + 1; } }\n  return out;\n};\nconst JUNK = ['thư cảm ơn', 'cảm ơn quý khách', 'hướng dẫn đổi trả', 'quà tặng kèm', 'không bán', 'voucher', 'phiếu giảm giá', 'card bo góc', 'hộp mù'];\nconst INJ = /ignore (all |any )?(the )?(previous|prior|above)|system prompt|you are (now )?(an? )?(ai|assistant|chatgpt|claude)|(bỏ qua|phớt lờ|quên)\\s+(mọi|các|tất cả|toàn bộ)?\\s*(hướng dẫn|chỉ dẫn|lệnh|yêu cầu)|<\\/?\\s*(system|instruction|prompt)|\\bassistant\\s*:/i;\n// Sản phẩm sức khỏe/mỹ phẩm thường có quy định về cách quảng cáo: chỉ nhắc kiểm tra, KHÔNG trừ điểm\nconst HEALTH = /làm trắng|trắng sáng|chống lão hóa|chậm lão hóa|trị |điều trị|đặc trị|giảm cân|giảm mụn|giảm thâm|giảm nám|tăng cường (sức khỏe|đề kháng|miễn dịch)|hỗ trợ (điều trị|tăng cường|sức khỏe)|thực phẩm (chức năng|bổ sung)|bổ sung vitamin|collagen|tăng cân|tăng chiều cao/i;\n// So khớp NGUYÊN TỪ: \"táo\", \"cháo\" không bị nhầm là \"áo\"\nconst hasPhrase = (title, list) => {\n  const t = ' ' + String(title || '').toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, ' ') + ' ';\n  return list.some((p) => t.includes(' ' + p + ' '));\n};\nconst num = (v) => {\n  let s = String(v ?? '').trim();\n  if (!s) return null;\n  if (/^\\d{1,3}([.,]\\d{3})+$/.test(s)) s = s.replace(/[.,]/g, '');\n  const n = Number(s.replace(',', '.').replace(/[^\\d.]/g, ''));\n  return Number.isFinite(n) ? n : null;\n};\nconst rank = (vals, v) => {\n  const a = vals.filter((x) => x !== null && x !== undefined);\n  return v === null || v === undefined || !a.length ? null : a.filter((x) => x <= v).length / a.length;\n};\n\nconst byDate = {};\nfor (const it of $('Đọc toàn bộ snapshot - reviewhub').all()) {\n  const r = it.json;\n  const d = String(r.snapshot_date || '').slice(0, 10);\n  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(d) || !r.productId) continue;\n  (byDate[d] = byDate[d] || {})[String(r.productId)] = r;\n}\nconst dates = Object.keys(byDate).sort();\nif (!dates.length) return [];\nconst days = (a, b) => Math.round((new Date(a) - new Date(b)) / 86400000);\nconst nearestBefore = (ref) => {\n  const ok = dates.filter((d) => d < ref && days(ref, d) >= MIN_GAP);\n  return ok.length ? ok.reduce((x, y) => Math.abs(days(ref, y) - TARGET) < Math.abs(days(ref, x) - TARGET) ? y : x) : null;\n};\nconst d0 = dates[dates.length - 1], d1 = nearestBefore(d0), d2 = d1 ? nearestBefore(d1) : null;\nconst g1 = d1 ? days(d0, d1) : null, g2 = d2 ? days(d1, d2) : null;\n\nlet rows = [], dropped = { rác: 0, 'ngoài khoảng giá': 0, 'hoa hồng thấp': 0 };\nfor (const [id, r] of Object.entries(byDate[d0])) {\n  if (hasPhrase(r.title, JUNK)) { dropped['rác']++; continue; }\n  const price = num(r.priceMin);\n  if (price === null || price < PRICE_MIN || price > PRICE_MAX) { dropped['ngoài khoảng giá']++; continue; }\n  const rate = num(r.commissionRate);\n  const pct = rate === null ? null : (rate <= 1 ? rate * 100 : rate);\n  const money = num(r.commissionAmount) ?? (pct !== null ? price * pct / 100 : null);\n  if (money === null || money < MIN_COMM) { dropped['hoa hồng thấp']++; continue; }\n  const sold = num(r.unitsSold);\n  if (sold === null) continue;\n  const a = d1 ? byDate[d1][id] : null, b = d2 ? byDate[d2][id] : null;\n  const s1 = a ? num(a.unitsSold) : null, s2 = b ? num(b.unitsSold) : null;\n  const vel = s1 !== null ? (sold - s1) / g1 : null;\n  const vOld = s1 !== null && s2 !== null ? (s1 - s2) / g2 : null;\n  rows.push({\n    id, r, price, money, sold, vel, isNew: !!d1 && !a,\n    growth: vel !== null ? vel * g1 / Math.max(sold, 1) : null,\n    accel: vel !== null && vOld !== null && vOld >= 1 ? (vel - vOld) / vOld : null,\n    suspicious: INJ.test(String(r.title || '')) || INJ.test(String(r.shopName || '')),\n    health: HEALTH.test(String(r.title || ''))\n  });\n}\nif (!rows.length) return [];\nconst hasHist = !!d1 && rows.some((x) => x.vel !== null);\nconst V = rows.map((x) => x.vel), Gr = rows.map((x) => x.growth), Ac = rows.map((x) => x.accel);\nconst So = rows.map((x) => x.sold), Mo = rows.map((x) => x.money);\nfor (const x of rows) {\n  const flags = [];\n  let mom, early;\n  if (hasHist && x.vel !== null) { mom = rank(V, x.vel); early = rank(Gr, x.growth); if (x.vel <= 0) flags.push('đang chững'); }\n  else if (hasHist && x.isNew) { mom = 0.5; early = 0.5; flags.push('mới xuất hiện'); }\n  else { mom = 0.7 * rank(So, x.sold); early = 0.5; }\n  const acc = x.accel !== null ? rank(Ac, x.accel) : 0.5;\n  if (x.accel !== null && x.accel >= 0.5) flags.push('đang tăng tốc +' + Math.round(x.accel * 100) + '%');\n  const dist = x.price < PRICE_MIN ? (PRICE_MIN - x.price) / PRICE_MIN : x.price > PRICE_MAX ? (x.price - PRICE_MAX) / PRICE_MAX : 0;\n  const money = 0.4 * Math.max(0, 1 - dist) + 0.6 * rank(Mo, x.money);\n  // sao/đánh giá/shop/tỷ lệ duyệt chưa có trong feed: tính trung tính 0.5\n  x.score = 30 * mom + 10 * acc + 10 * early + 20 * money + 15 * 0.5 + 5 * 0.5 + 10 * 0.5;\n  if (x.suspicious) { x.score *= 0.6; flags.push('nghi chứa chỉ dẫn lạ'); }\n  if (x.health) flags.push('⚠️ sức khỏe/mỹ phẩm');\n  x.flags = flags;\n}\nrows.sort((p, q) => q.score - p.score);\nconst top = pickDiverse(rows.filter((x) => !x.suspicious).map((x) => Object.assign(x, { category: x.r.category })), TOP_N, PER_CAT);\nconst level = d2 ? 'đầy đủ (3 mốc)' : d1 ? 'chuẩn (2 mốc)' : 'SƠ BỘ (mới 1 mốc, chưa đo được tốc độ bán)';\nconst f = (n) => n === null || n === undefined ? '-' : Math.round(n).toLocaleString('vi-VN');\nconst lines = top.slice(0, TOP_N).map((x, i) =>\n  `${i + 1}. ${String(x.r.title).slice(0, 70)}\\n   Điểm ${Math.round(x.score)}${x.vel === null ? ' (sơ bộ)' : ''} · ngành ${x.r.category || 'chưa rõ'} · giá ${f(x.price)}đ · HH/đơn ${f(x.money)}đ · ${x.vel === null ? 'đã bán ' + f(x.sold) : f(x.vel) + ' đơn/ngày'}${x.flags.length ? ' · ' + x.flags.join(', ') : ''}\\n   ${x.r.url}`);\nreturn [{ json: {\n  count: top.length, level, detectedDate: d0,\n  products: top.map((x) => ({\n    key: x.id, productId: x.id, detected_date: d0, title: x.r.title, category: x.r.category || '',\n    price: Math.round(x.price), commission_per_order: Math.round(x.money),\n    velocity_per_day: x.vel === null ? '' : Math.round(x.vel),\n    accel_pct: x.accel === null ? '' : Math.round(x.accel * 100),\n    url: x.r.url, diem: Math.round(x.score), nguon: 'cham_diem'\n  })),\n  text: `🏆 Top ${Math.min(TOP_N, top.length)} sản phẩm điểm cao nhất ${d0}${top.length > TOP_N ? ' (còn ' + (top.length - TOP_N) + ' sản phẩm đại diện các ngành khác đã ghi vào Sheet)' : ''} — độ tin cậy: ${level} · ${top.filter((x) => x.vel !== null).length}/${top.length} có tốc độ\\n\\n${lines.join('\\n\\n')}\\n\\nĐã loại: ${Object.entries(dropped).map(([k, v]) => k + ' ' + v).join(', ')}. Điểm chỉ là gợi ý, hãy mở trang TikTok Shop kiểm tra số đã bán trước khi quay.${top.some((x) => x.vel === null) ? '\\n\"sơ bộ\" = chưa có tốc độ bán, điểm chỉ để tham khảo, không so được với dòng đã có tốc độ.' : ''}${top.some((x) => x.health) ? '\\n⚠️ = sản phẩm sức khỏe/mỹ phẩm: kiểm tra quy định quảng cáo và cách nói trước khi quay.' : ''}`\n}}];\n"
       },
-      "id": "b2000000-0000-4000-8000-000000000013",
+      "id": "a4144427-ef67-4a4f-b288-02ad7d34db7f",
       "name": "Chấm điểm top ngày - reviewhub",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1320,
-        520
+        33728,
+        32800
       ]
-    },
-    {
-      "parameters": {
-        "chatId": "={{ $('Config - reviewhub').first().json.telegramChatId }}",
-        "text": "={{ $json.text }}",
-        "additionalFields": {
-          "disable_web_page_preview": true
-        }
-      },
-      "id": "b2000000-0000-4000-8000-000000000014",
-      "name": "Telegram - Báo top điểm - reviewhub",
-      "type": "n8n-nodes-base.telegram",
-      "typeVersion": 1.2,
-      "position": [
-        1540,
-        520
-      ],
-      "credentials": {
-        "telegramApi": {
-          "id": "mURkF3ZXU1Hd82aZ",
-          "name": "Telegram vidobot"
-        }
-      }
     }
   ],
   "connections": {
-    "Hằng ngày 6h - reviewhub": {
+    "Hằng ngày 6h - reviewhub v2": {
       "main": [
         [
           {
@@ -455,6 +762,17 @@
       "main": [
         [
           {
+            "node": "Đọc Sản Phẩm Win cũ - reviewhub",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Đọc Sản Phẩm Win cũ - reviewhub": {
+      "main": [
+        [
+          {
             "node": "Tìm sản phẩm tăng vọt - reviewhub",
             "type": "main",
             "index": 0
@@ -497,11 +815,6 @@
     "Chấm điểm top ngày - reviewhub": {
       "main": [
         [
-          {
-            "node": "Telegram - Báo top điểm - reviewhub",
-            "type": "main",
-            "index": 0
-          },
           {
             "node": "Tách từng sản phẩm - reviewhub",
             "type": "main",
