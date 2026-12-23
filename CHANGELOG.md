@@ -13,10 +13,11 @@ Nguồn: Claude, chat ngày 23/12 (claude.ai, chưa rõ tài khoản). Chủ kê
 - Cột `category` trước đây trống: node `Chuẩn hóa + gắn ngày` giờ ghép `category_chains` thành chuỗi gốc > lá; feed không trả tên ngành thì đoán nhóm từ tên sản phẩm và ghi `(suy từ tên) ...`, không còn ô trống.
 - `score_products.py`: mặc định giữ mọi ngành; thêm `--exclude-fashion`; `--keep-fashion` còn chạy nhưng không còn tác dụng.
 ### Thêm
-- Config `perCategoryTop` (mặc định 2): ngoài top chung, mỗi ngành giữ tối thiểu ngần này sản phẩm điểm cao nhất, để ngành bán mạnh nhất không chiếm hết danh sách.
+- Config `perCategoryTop` (mặc định 1): ngoài top chung, mỗi ngành giữ tối thiểu ngần này sản phẩm điểm cao nhất, để ngành bán mạnh nhất không chiếm hết danh sách.
+- Node `Tìm sản phẩm tăng vọt`: tầng A/B tính riêng từng ngành (trước đây một ngành đạt tầng A làm các ngành chỉ đạt tầng B bị bỏ); `saveTopN` mặc định 5 → 1 (hết lý do dự phòng vì không còn loại thời trang); tin Telegram thêm một dòng cho mỗi ngành có tăng vọt.
 - Đồng bộ `assets/n8n-accesstrade-daily-snapshot.json` với workflow đang chạy của chủ kênh (bản trong repo cũ hơn nhiều: thiếu tab `Sản Phẩm Win`, tầng A/B, node đọc Sản Phẩm Win cũ).
 ### Lưu ý
-- Dán lại code ba node: `Chuẩn hóa + gắn ngày`, `Tìm sản phẩm tăng vọt`, `Chấm điểm top ngày`; thêm vào node `Config` một dòng `perCategoryTop` = 2 (kiểu số).
+- Dán lại code ba node: `Chuẩn hóa + gắn ngày`, `Tìm sản phẩm tăng vọt`, `Chấm điểm top ngày`; thêm vào node `Config` một dòng `perCategoryTop` = 1 (kiểu số). Nếu Config đã có `saveTopN` thì xóa hoặc đặt 1.
 - Tab `Sản Phẩm Win` giờ chứa mọi ngành. Workflow viết reviewhub nếu không muốn thời trang/phụ kiện điện thoại thì phải tự lọc theo cột `category`.
 - Chưa chạy trên n8n thật: tên trường ngành của feed thật chưa xác nhận (tài liệu AccessTrade ghi `category_chains[].local_name`); nếu category ra `(suy từ tên)` thì cần xem một sản phẩm thô của feed.
 

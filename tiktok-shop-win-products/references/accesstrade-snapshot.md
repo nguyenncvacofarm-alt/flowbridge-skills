@@ -12,7 +12,8 @@ Feed trả `category_chains` tối đa 3 cấp (`id`, `parent_id`, `local_name`,
 Feed không có bộ lọc ngành (chỉ có `sort_field`, `limit`, `title_keywords`), và mỗi ngày chỉ lấy 250 sản phẩm bán chạy nhất, nên ngành bán yếu có thể không lọt top.
 
 ## Chọn sản phẩm lưu cho nhiều ngành
-Sau khi chấm, hai node (tăng vọt và chấm điểm) lấy top chung rồi bổ sung cho **mỗi ngành** đủ `perCategoryTop` sản phẩm điểm cao nhất của ngành đó (Config, mặc định 2, đặt 0 để chỉ lấy top chung). Nhờ vậy ngành bán mạnh nhất không chiếm hết danh sách và mỗi dự án đều có ứng viên của ngành mình.
+**Tăng vọt:** tầng A/B tính riêng cho từng ngành (ngành có sản phẩm đạt chuẩn A thì dùng A, không có thì nới xuống B; không có cả hai thì hôm đó ngành đó không có sản phẩm tăng vọt). Lưu `saveTopN` sản phẩm điểm cao nhất chung (Config, mặc định 1) cộng `perCategoryTop` sản phẩm tốt nhất của **mỗi ngành** có tăng vọt (mặc định 1), nên mỗi ngày mỗi ngành tăng vọt có 1 dòng, không bị top chung nuốt. Telegram báo chi tiết top 1 và liệt kê một dòng cho mỗi ngành (tối đa 15).
+**Chấm điểm top ngày:** lấy `topN` chung rồi bổ sung cho mỗi ngành đủ `perCategoryTop` sản phẩm điểm cao nhất. Đặt `perCategoryTop` = 0 để chỉ lấy top chung.
 
 ## Cột tab `snapshots`
 `key, snapshot_date, productId, title, shopName, category, priceMin, originalPriceMin, unitsSold, commissionRate, commissionAmount, url`
