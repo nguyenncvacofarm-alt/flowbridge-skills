@@ -3,6 +3,7 @@
 Repo chứa 11 skill cho dây chuyền làm video AI FlowBridge (n8n).
 Dây chuyền chính (5 khâu): `content-planner-engine` → `evidence-content-engine` → `viral-hook-architect` → `video-production-engine` → `flowbridge-policy-guard`.
 Sáu skill đứng riêng: `tiktok-shop-win-products` (chọn sản phẩm TikTok Shop cho reviewhub), `podcast-idea-engine` (đề tài cho kênh podcast), `radar-voice-director` (giọng đọc kênh Radar Tài Chính), `viral-lesson-learner` (học từ video viral, ghi tab Video Analysis), `viral-script-research` (rút cơ chế từ video viral để viết kịch bản) và `reviewhub-review-script` (viết kịch bản review 5 cảnh cho reviewhub). Ba skill viral/review đều lấy số cảnh, số từ, từ cấm từ `flowbridge-policy-guard`, không tự đặt số.
+Các dự án: reviewhub, Radar Tài Chính, Cô Nấm / Vua Nấm, podcast và **Dance** (video nhảy theo video mẫu, không lời thoại, không qua gatekeeper; xem `flowbridge-policy-guard/references/dance-workflow.md`).
 Xem `README.md` (danh sách, phiên bản) và `CHANGELOG.md` (lịch sử) khi cần, không đọc toàn bộ repo nếu việc chỉ liên quan một skill.
 
 ## Người dùng

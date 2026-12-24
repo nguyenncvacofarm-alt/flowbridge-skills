@@ -1,14 +1,14 @@
 ---
 name: flowbridge-policy-guard
-version: 3.20.2
-description: Master policy guardrail, dynamic word-count controller, and surgical self-healing editor for AI video scripts and FlowBridge prompts across all channels (Vua Nam, Co Nam Review, Healing Podcast, TikTok Shop, Radar Tai Chinh). Use when generating, auditing, or repairing multi-scene video scripts (4s/6s/8s/10s), enforcing Google Flow and TikTok Shop compliance, preventing word-count overflow, locking per-video outfit/identity, or building n8n Gatekeeper, Hook Matrix, and Repair nodes.
+version: 3.21.0
+description: Master policy guardrail, dynamic word-count controller, and surgical self-healing editor for AI video scripts and FlowBridge prompts across all channels (Vua Nam, Co Nam Review, Healing Podcast, TikTok Shop, Radar Tai Chinh, Dance). Use when generating, auditing, or repairing multi-scene video scripts (4s/6s/8s/10s), enforcing Google Flow and TikTok Shop compliance, preventing word-count overflow, locking per-video outfit/identity, or building n8n Gatekeeper, Hook Matrix, and Repair nodes.
 ---
 
 # FlowBridge Policy Guard & Self-Healing Script Producer (v3.9 Multi-Channel)
 
 A unified compliance, multi-channel word-budget, visual identity lock, and surgical repair engine shared across `reviewhub`, `conam_review`, `vua_nam`, and `healing_podcast` to prevent Google Flow (Veo) rejections, TikTok Shop policy violations, outfit/facial drift, and voiceover word-count overflow from the first generation pass.
 
-Lane Dance (video nhảy, n8n): sơ đồ và cách chạy 2 lượt ở `references/dance-workflow.md`.
+**Dự án Dance (video nhảy):** kiểu render riêng, lấy video mẫu làm tham chiếu điệu nhảy và nhạc; không lời thoại nên không áp `CHANNEL_PROFILES`, khoảng số từ hay `gatekeeper.js`. Đọc `references/dance-workflow.md`.
 
 ## When to Use
 
