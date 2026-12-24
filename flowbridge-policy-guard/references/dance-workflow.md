@@ -6,6 +6,14 @@ Gồm hai workflow: **Intake** (nhận link, xếp vào `DANCE_QUEUE`) và **lan
 
 > Mô tả theo file xuất ngày 23/12/2026. Bản đã che ID: `assets/n8n-dance-lane.json` (chỉ có trigger, bộ chọn lane và lane Dance).
 
+## Video mẫu làm ref (điểm mới của Dance)
+File video được **truyền thẳng vào Flow** cùng prompt, để render theo điệu nhảy trong đó. Node `Dựng payload` gửi `refs` gồm:
+- `nv:<tên nhân vật>` (nhân vật lưu sẵn trong Flow)
+- `<ref_base>/files/<job_id>_ref.mp4` (video mẫu đã cắt ở Intake)
+- `<job_id>_fit1.jpg`, `_fit2.jpg` (ảnh đồ, nếu có)
+
+`use_ref` = `1` (mặc định) thì gửi video ref; `0` thì chỉ render theo mô tả bằng chữ.
+
 ## Sơ đồ chạy
 
 ```
