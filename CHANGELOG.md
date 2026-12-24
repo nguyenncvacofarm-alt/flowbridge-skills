@@ -6,6 +6,15 @@ Mỗi mục ghi: ngày, skill, phiên bản, nguồn (chat nào), và nội dung
 Mẫu:
 
 ```
+## 2026-12-24 · flowbridge-policy-guard 3.21.0
+Nguồn: Claude, chat ngày 24/12 (claude.ai, chưa rõ tài khoản). Chủ kênh xác nhận Dance là dự án thứ 5 và gửi workflow Intake.
+### Thêm
+- Ghi Dance là dự án riêng (SKILL.md, CLAUDE.md): render theo video mẫu, không lời thoại, không qua gatekeeper.
+- `references/dance-workflow.md`: phần Intake và luật prompt.
+- `assets/n8n-dance-intake.json`: bản chụp Intake, đã che ID.
+### Lưu ý
+- Không đổi code, không cần dán lại gì vào n8n.
+
 ## 2026-12-23 · flowbridge-policy-guard 3.20.2
 Nguồn: Claude, chat ngày 23/12 (claude.ai, chưa rõ tài khoản). Chủ kênh gửi file xuất workflow có lane Dance.
 ### Thêm
