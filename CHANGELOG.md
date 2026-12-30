@@ -6,6 +6,16 @@ Mỗi mục ghi: ngày, skill, phiên bản, nguồn (chat nào), và nội dung
 Mẫu:
 
 ```
+## 2026-12-30 · vua-nam-topic-engine 2.4.0 (skill mới)
+Nguồn: Claude, chat ngày 27–30/12 (claude.ai, chưa rõ tài khoản). Chủ kênh Cô Nấm phản ánh video lặp chủ đề.
+### Thêm
+- Skill `vua-nam-topic-engine`: lấy bài báo trước rồi mới chọn đề tài, máy kiểm câu trích, chống trùng 60 ngày, bài học tuần phải duyệt mới dùng.
+- `assets/`: workflow nạp kho v2.4 và WF sinh prompt v7.2, đã che ID sheet và credential.
+- `references/ban_giao.md`: trạng thái và việc còn dở cho phiên sau.
+### Lưu ý
+- Chỉ thử bằng dữ liệu giả; bản v2.4 và v7.2 chưa chạy thật trên n8n.
+- File trong repo phải chọn lại sheet và credential sau khi nhập vào n8n.
+
 ## 2026-12-24 · flowbridge-policy-guard 3.21.0
 Nguồn: Claude, chat ngày 24/12 (claude.ai, chưa rõ tài khoản). Chủ kênh xác nhận Dance là dự án thứ 5 và gửi workflow Intake.
 ### Thêm

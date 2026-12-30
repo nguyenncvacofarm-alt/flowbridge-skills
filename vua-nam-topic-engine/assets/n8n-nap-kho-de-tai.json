@@ -1,0 +1,724 @@
+{
+ "name": "Cô Nấm - Nạp kho đề tài v2.4",
+ "nodes": [
+  {
+   "id": "cb3cdc00-f813-4608-bc52-ab0bd151ce4c",
+   "name": "Chủ Nhật 8:00",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "weeks",
+       "triggerAtDay": [
+        0
+       ],
+       "triggerAtHour": 8
+      }
+     ]
+    }
+   },
+   "position": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "4f497e3d-d72a-40da-96b1-c826bb180b0d",
+   "name": "KHO_DE_TAI",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.5,
+   "parameters": {
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "SHEET_ID"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "KHO_DE_TAI"
+    },
+    "options": {
+     "dataLocationOnSheet": {
+      "values": {
+       "rangeDefinition": "specifyRange",
+       "headerRow": 4,
+       "firstDataRow": 5
+      }
+     }
+    }
+   },
+   "position": [
+    240,
+    0
+   ],
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "CHON_LAI",
+     "name": "Google Sheets account 3"
+    }
+   },
+   "executeOnce": true,
+   "alwaysOutputData": true
+  },
+  {
+   "id": "39fa2ff5-6130-4937-b4ea-f4dd071356b8",
+   "name": "IDEAS",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.5,
+   "parameters": {
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "SHEET_ID"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "IDEAS"
+    },
+    "options": {
+     "dataLocationOnSheet": {
+      "values": {
+       "rangeDefinition": "specifyRange",
+       "headerRow": 4,
+       "firstDataRow": 5
+      }
+     }
+    }
+   },
+   "position": [
+    480,
+    0
+   ],
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "CHON_LAI",
+     "name": "Google Sheets account 3"
+    }
+   },
+   "executeOnce": true,
+   "alwaysOutputData": true
+  },
+  {
+   "id": "8adc4282-c0f0-42aa-ba92-17edbed2b549",
+   "name": "PRODUCTION_WIDE",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.5,
+   "parameters": {
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "SHEET_ID"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "PRODUCTION_WIDE"
+    },
+    "options": {
+     "dataLocationOnSheet": {
+      "values": {
+       "rangeDefinition": "specifyRange",
+       "headerRow": 4,
+       "firstDataRow": 5
+      }
+     }
+    }
+   },
+   "position": [
+    720,
+    0
+   ],
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "CHON_LAI",
+     "name": "Google Sheets account 3"
+    }
+   },
+   "executeOnce": true,
+   "alwaysOutputData": true
+  },
+  {
+   "id": "27caed58-2a5a-4ea4-b55b-aee728218e51",
+   "name": "FACTS",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.5,
+   "parameters": {
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "SHEET_ID"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "FACTS"
+    },
+    "options": {
+     "dataLocationOnSheet": {
+      "values": {
+       "rangeDefinition": "specifyRange",
+       "headerRow": 4,
+       "firstDataRow": 5
+      }
+     }
+    }
+   },
+   "position": [
+    960,
+    0
+   ],
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "CHON_LAI",
+     "name": "Google Sheets account 3"
+    }
+   },
+   "executeOnce": true,
+   "alwaysOutputData": true
+  },
+  {
+   "id": "7a6baa15-4db2-493a-be4e-302b33a743a9",
+   "name": "Lấy bài theo vùng",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "parameters": {
+    "jsCode": "// Code node \"Lấy bài theo vùng\": ĐI TÌM KIẾN THỨC TRƯỚC. Mỗi vùng lấy bài báo mở trên Europe PMC theo bộ truy vấn xoay theo tuần,\n// bỏ bài đã dùng, rồi đưa cho AI chọn đề tài TỪ CÁC BÀI ĐÓ (không để AI nghĩ đề tài từ trí nhớ).\nconst s = v => String(v ?? '').trim();\nconst clean = t => s(t).replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ').trim();\nconst wait = ms => new Promise(r => setTimeout(r, ms));\nconst rows = n => { try { return $(n).all().map(i => i.json); } catch (e) { return []; } };\nconst norm = t => s(t).toLowerCase().normalize('NFC');\nconst week = Math.floor((Date.now() + 7 * 3600e3) / (7 * 864e5));\nconst VUNG = {\n  'sinh học lạ': ['những chuyện lạ về sinh học của nấm', ['fungus bioluminescence light emission', 'nematode-trapping fungi predation traps', 'fungal spore discharge mechanism', 'fungi radiation melanin extreme environment', 'mycelium electrical signaling', 'Ophiocordyceps ant behavior manipulation']],\n  'nấm và muôn loài': ['nấm sống chung, săn mồi, cộng sinh với cây, côn trùng, vi khuẩn', ['ectomycorrhizal fungi tree nutrient transfer network', 'leafcutter ants fungus garden', 'Termitomyces termite fungus symbiosis', 'fungi insect spore dispersal', 'bacteria fungal hyphae interaction wood decay', 'mushroom animal mycophagy']],\n  'lịch sử, đời sống': ['nấm trong lịch sử, văn hóa, vật liệu, lên men, đời sống', ['ethnomycology mushroom traditional use', 'fungi biodeterioration cultural heritage', 'mycelium material leather packaging', 'koji Aspergillus oryzae fermentation', 'Penicillium cheese ripening fungi', 'tinder fungus Fomes fomentarius use']],\n  'trong trại nấm': ['kỹ thuật trồng nấm và điều kiện nuôi', ['mushroom cultivation substrate yield', 'mushroom mycelium growth temperature humidity', 'Pleurotus cultivation substrate', 'Agaricus bisporus cultivation light', 'Lentinula edodes cultivation sawdust', 'Flammulina velutipes fruiting body elongation', 'Volvariella volvacea cultivation']],\n  'bếp': ['nấu và sơ chế nấm: độ giòn, mất nước, đổi màu, bảo quản', ['edible mushroom cooking texture heating', 'mushroom postharvest browning shelf life', 'mushroom drying rehydration quality', 'mushroom boiling frying nutrient loss', 'mushroom washing water absorption quality', 'mushroom blanching texture']]\n};\nconst kho = rows('KHO_DE_TAI').filter(r => s(r['ID']));\nconst usedText = kho.map(r => s(r['Nguồn'])).join(' ').toLowerCase();\nconst old = [...kho.map(r => s(r['Câu hỏi'])), ...rows('PRODUCTION_WIDE').map(v => s(v['Video_Title']))].filter(Boolean).slice(-40);\nconst FACT_BAN = /bệnh|lâm sàng|bệnh nhân|điều trị|ung thư|COPD|huyết|đường huyết|liều|chữa|sức khỏe|công dụng|tác dụng/i;\nconst facts = rows('FACTS').filter(r => s(r['status']) === 'duyệt' && s(r['quote_en']) && s(r['claim_vi']) && s(r['check_pass']).toUpperCase() !== 'FALSE' && !FACT_BAN.test(s(r['claim_vi'])));\n// Bài học chủ kênh đã duyệt: chỉ để ưu tiên chọn đề tài.\nconst baiHoc = rows('LESSONS').filter(r => s(r['Trạng thái']).toLowerCase() === 'duyệt' && s(r['Phạm vi (nỗi đau / dạng / chung)']) === 'chọn đề tài').slice(-5).map(r => '- ' + s(r['Bài học'])).join('\\n');\nlet netErr = 0;\nconst get = async (url, qs) => { try { await wait(300); return await this.helpers.httpRequest({ method: 'GET', url, qs, json: true, timeout: 30000 }); } catch (e) { netErr++; return null; } };\nconst out = [];\nfor (const [vung, [moTa, qs]] of Object.entries(VUNG)) {\n  const e0 = netErr, papers = [], seen = new Set();\n  const picks = [...new Set([0, 1].map(k => qs[(week * 2 + k) % qs.length]))];\n  for (const q of picks) {\n      const r = await get('https://www.ebi.ac.uk/europepmc/webservices/rest/search', { query: q + ' AND HAS_ABSTRACT:y AND OPEN_ACCESS:y AND FIRST_PDATE:[2016-01-01 TO ' + new Date().getFullYear() + '-12-31]', format: 'json', resultType: 'core', pageSize: 40 });\n      const got = (r?.resultList?.result || []).filter(p => !/retract/i.test(s(p.pubType)));\n      let added = 0;\n      for (const p of got) {\n        const doi = s(p.doi).toLowerCase(), title = clean(p.title), text = clean(p.abstractText).slice(0, 2200), k = norm(title).slice(0, 80);\n        if (!doi || usedText.includes(doi) || text.length < 400 || seen.has(k) || !/fung|mushroom|mycel|yeast|lichen/i.test(title + ' ' + text)) continue;\n        seen.add(k); papers.push({ link: 'https://doi.org/' + doi, title, text });\n        if (++added >= 5) break; // bài đã dùng bị bỏ ở trên nên tuần sau tự lấy bài kế tiếp\n      }\n  }\n  if (vung === 'bếp') facts.slice(-5).forEach(f => papers.push({ link: f['doi_norm'] ? 'https://doi.org/' + s(f['doi_norm']) : s(f['fact_id']), title: 'FACTS ' + s(f['fact_id']), text: clean(f['quote_en']), fact: true }));\n  const use = papers.slice(0, 10); use.forEach((p, k) => p.n = 'P' + (k + 1));\n  const prompt = `Bạn chọn đề tài video 30 giây về nấm cho kênh khoa học phổ thông, mảng: ${moTa}. Chỉ dựa vào các ĐOẠN BÀI BÁO bên dưới, không dùng hiểu biết riêng. Đoạn có tiêu đề \"FACTS ...\" là câu trích đã duyệt từ kho.\nNgười xem là người đi chợ, nấu ăn, tò mò thiên nhiên. Câu HỎI HAY: \"Vì sao nấm biết giăng bẫy bắt giun?\". Câu BỊ LOẠI: hỏi về gen, protein, enzyme, tỷ lệ phối trộn, chủng nào năng suất hơn, có tên Latin trong câu hỏi. Vùng nào không có chuyện hay thì trả ít hơn hoặc trả rỗng.\nChọn tối đa 5 đề tài khiến người xem tò mò, mỗi đề tài dựa vào 1-2 đoạn và khác hẳn nhau. Mỗi đề tài gồm:\n- cau_hoi: tiếng Việt tự nhiên, ngắn gọn dưới 25 tiếng (âm tiết), hỏi về MỘT hiện tượng cụ thể (vì sao, như thế nào). KHÔNG hỏi về \"nghiên cứu\" hay \"phát hiện\". Chỉ nhắc tên loài, địa danh, thời kỳ có trong các câu trích; không thêm bối cảnh mà câu trích không nói.\n  Dùng \"Vì sao / Tại sao\" CHỈ khi câu trích nêu nguyên nhân hoặc cơ chế. Nếu câu trích chỉ nêu kết quả hoặc con số thì hỏi \"ra sao / thế nào / điều gì xảy ra khi...\". Tên kỹ thuật phải đúng như câu trích (chiên khác áp chảo, nhiễm tạp khác nhiễm khuẩn).\n  Câu hỏi phải được dien_dat TRẢ LỜI TRỰC TIẾP (hỏi khác biệt thì phải có khác biệt; không dùng \"tác nhân\", \"gây ra\", \"nguyên nhân\" khi câu trích chỉ nói phân lập được hoặc chiếm ưu thế). Người xem phổ thông phải hiểu ngay: không dùng thuật ngữ chuyên ngành chưa giải thích.\n- hap_dan: số 1-5. 5 = người xem phổ thông muốn xem ngay; 1 = chỉ chuyên gia quan tâm. Trừ điểm nếu cần thuật ngữ chuyên ngành, hoặc kết quả chỉ là danh sách, thứ tự, số đo khô khan.\n- chu_the: cụm 1-4 từ tiếng Việt nêu đối tượng chính.\n- loai: tên loài nấm ăn nếu chỉ nói một loài, không thì để trống.\n- viec: chỉ khi mảng là bếp: một từ như sơ chế, áp chảo, hãm, bảo quản. Mảng khác để trống.\n- ten_latin: tên Latin loài hoặc chi chính nếu có. BẮT BUỘC với mảng bếp và trong trại nấm (kết quả nấu, bảo quản, trồng chỉ có nghĩa khi biết loài nào). Tên tiếng Việt của nấm chỉ dùng khi chắc chắn; không chắc thì dùng tên Latin.\n- phat_hien: 1-3 mục {\"bai\":\"mã đoạn, ví dụ P2\",\"trich\":\"chép NGUYÊN VĂN một câu tiếng Anh trong đoạn đó, ít nhất 8 từ\",\"dien_dat\":\"tiếng Việt đời thường, không nói quá câu trích, giữ nguyên mức chắc chắn và từ giảm nhẹ như có thể, khoảng, gần, ở chuột, trong ống nghiệm; nếu câu trích so sánh (tăng, giảm, gấp đôi) phải nói rõ so với cái gì; nếu câu trích nêu cơ sở tính (theo khối lượng khô hay tươi, so với đối chứng nào) thì phải ghi lại; không thêm số hay tên loài ngoài câu trích\"}.\nKhông chọn đề tài về chữa bệnh, tác dụng sức khỏe, liều dùng, hái nấm rừng, ngộ độc, hệ gen, giải trình tự. Không lặp ý các đề tài ĐÃ LÀM:\n${old.join('\\n') || '(chưa có)'}\n\n${baiHoc ? 'ƯU TIÊN CỦA CHỦ KÊNH (chỉ để chọn đề tài, không thay quy tắc nào ở trên):\\n' + baiHoc + '\\n\\n' : ''}ĐOẠN BÀI BÁO:\\n${use.map(p => p.n + ' | ' + p.title + ' | ' + p.text).join('\\n\\n') || '(không tìm được bài nào)'}\n\nChỉ trả JSON: {\"de_tai\":[{\"cau_hoi\":\"\",\"chu_the\":\"\",\"loai\":\"\",\"viec\":\"\",\"ten_latin\":\"\",\"hap_dan\":4,\"phat_hien\":[{\"bai\":\"P1\",\"trich\":\"\",\"dien_dat\":\"\"}]}]}`;\n  out.push({ json: { vung, papers: use, netErr: netErr - e0, body: { contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0, responseMimeType: 'application/json' } } } });\n}\nreturn out;\n"
+   },
+   "position": [
+    1200,
+    0
+   ]
+  },
+  {
+   "id": "2cf6fa52-a186-40a5-8f19-6b2e9dbcd2ff",
+   "name": "Rút đề tài từ bài",
+   "type": "@n8n/n8n-nodes-langchain.chainLlm",
+   "typeVersion": 1.4,
+   "parameters": {
+    "promptType": "define",
+    "text": "={{ $json.body.contents[0].parts[0].text }}"
+   },
+   "position": [
+    1440,
+    0
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 20000,
+   "onError": "continueRegularOutput"
+  },
+  {
+   "id": "45593953-8667-49ff-b012-f96e946a50a0",
+   "name": "Chấm và chốt",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "parameters": {
+    "jsCode": "// Code node \"Chấm và chốt\": mọi đề tài đều xuất phát từ bài báo; máy kiểm từng phát hiện và cả câu hỏi. Không đạt thì loại và ghi lý do (không tạo hàng nháp rỗng).\nconst s = v => String(v ?? '').trim();\nconst rows = n => { try { return $(n).all().map(i => i.json); } catch (e) { return []; } };\nconst norm = t => s(t).normalize('NFKC').toLowerCase().replace(/\\s+/g, ' ');\nconst nums = t => (s(t).match(/\\d+(?:[.,]\\d+)?/g) || []).map(x => parseFloat(x.replace(',', '.')));\nconst STOP = new Set('nấm có không được là thì mà của cho với khi làm sao thế nào bị ra gì nên cách tại vì và các một những để ăn'.split(' '));\nconst toks = t => new Set((s(t).toLowerCase().normalize('NFC').match(/[\\p{L}\\p{N}]+/gu) || []).filter(w => !STOP.has(w)));\nconst sim = (a, b) => { if (!a.size || !b.size) return 0; let n = 0; a.forEach(x => { if (b.has(x)) n++; }); return n / (a.size + b.size - n); };\nconst BAN = /chữa bệnh|chữa khỏi|chữa được|trị bệnh|điều trị|ung thư|tiểu đường|huyết áp|công dụng|tác dụng|bổ dưỡng|sức khỏe|bà bầu|nấm độc|nấm rừng|ngộ độc|thần dược|liều/i;\nconst META = /^(những )?(phát hiện|nghiên cứu|bài báo)|phát hiện nào|nghiên cứu (nói|cho thấy)|được thực hiện ra sao/i;\nconst DULL = /hệ gen|bộ gen|giải trình tự|lắp ráp|phát sinh chủng loại|genome/i;\nconst HEDGE_EN = /\\b(nearly|approximately|about|roughly|around|almost|up to|may|might|could|suggest\\w*|potential\\w*|possibl\\w*|likely)\\b/i;\nconst HEDGE_VI = /khoảng|gần|xấp xỉ|ước|có thể|dường như|gợi ý|tối đa|lên đến|nhiều khả năng|tiềm năng|đến mức/i;\nconst CAUSE = /\\b(because|due to|caus\\w*|lead\\w* to|result\\w* (in|from)|through|via|trigger\\w*|enabl\\w*|allow\\w*|mechanism|so that|in order to|by (the|a|an|using|forming|producing|releasing))\\b/i;\nconst CHUYEN_MON = /\\bgen\\b|protein|enzyme|kda|bất hoạt|phiên mã|ghép nối phân tử|ái lực|polyphosphate|lipid|maillard|sinh khối|hiệu suất sinh học|đa dạng di truyền/i;\nconst LATIN = /\\b[A-Z][a-z]{3,} [a-z]{4,}\\b/;\nconst DOC = /hallucinat|poison|toxic|intoxicat/i;\nconst DAYS = 60;\nconst day = v => { let m = s(v).match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})/); if (m) return Date.UTC(+m[1], m[2] - 1, +m[3]); m = s(v).match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/); return m ? Date.UTC(+m[3], m[2] - 1, +m[1]) : null; };\nconst today = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10), now = day(today);\nconst kho = rows('KHO_DE_TAI').filter(r => s(r['ID']));\nconst videos = rows('PRODUCTION_WIDE');\nconst locked = new Set();\nfor (const r of kho) {   // khóa 60 ngày: chưa làm, hoặc làm trong 60 ngày qua\n  const key = s(r['Khóa']); if (!key || /^bỏ/i.test(s(r['Trạng thái']))) continue;\n  const dates = videos.filter(v => s(v['Idea_ID']) === s(r['ID'])).map(v => day(v['Planned_Date']));\n  if (!dates.length || dates.some(d => d === null || now - d <= DAYS * 864e5)) locked.add(key);\n}\nconst seen = [...kho.map(r => r['Câu hỏi']), ...rows('IDEAS').map(r => r['Luận điểm']), ...videos.map(v => v['Video_Title'])].filter(s).map(toks);\nconst items = $('Lấy bài theo vùng').all().map(i => i.json);\nconst res = $input.all();\nconst aiText = j => typeof j.text === 'string' ? j.text : (j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');\nconst loai = [], pairs = [], good = [], why = {};\nlet deXuat = 0;\nconst reject = (vung, q, r) => { loai.push(vung + ': ' + q + ' (' + r + ')'); why[r.replace(/:.*/, '')] = (why[r.replace(/:.*/, '')] || 0) + 1; };\nitems.forEach((it, i) => {\n  const j = (res[i] && res[i].json) || {};\n  let d = null;\n  try { d = JSON.parse(aiText(j).match(/\\{[\\s\\S]*\\}/)[0]); } catch (e) {}\n  if (!d || !Array.isArray(d.de_tai)) {\n    const r = j.error ? 'AI lỗi: ' + String(j.error.message || j.error).slice(0, 100) : !it.papers.length ? 'không lấy được bài báo' + (it.netErr ? ' (' + it.netErr + ' lỗi mạng)' : '') : 'AI không trả được kết quả';\n    return reject(it.vung, '(cả vùng)', r);\n  }\n  for (const c of d.de_tai) {\n    deXuat++;\n    const q0 = s(c.cau_hoi), vung = it.vung, chuThe = s(c.chu_the).toLowerCase().normalize('NFC');\n    const ing = s(c.loai).toLowerCase() || chuThe;\n    const key = vung === 'bếp' ? ing + '|' + s(c.viec).toLowerCase() : chuThe + '|' + vung;\n    const genus = norm(c.ten_latin).split(/\\s+/)[0] || '';\n    const ok = [], links = [], rej = { 'không có bài': 0, 'câu trích không khớp': 0, 'sai chi/loài': 0, 'chủ đề cấm': 0, 'số không khớp': 0, 'bỏ mất từ giữ mức chắc chắn': 0 };\n    for (const k of (Array.isArray(c.phat_hien) ? c.phat_hien : [])) {\n      const paper = it.papers.find(p => p.n === s(k.bai));\n      const q = norm(k.trich), said = s(k.dien_dat);\n      if (!paper) { rej['không có bài']++; continue; }\n      if (q.split(' ').length < 8 || !norm(paper.text).includes(q)) { rej['câu trích không khớp']++; continue; }\n      if (genus && !paper.fact && !norm(paper.title + ' ' + paper.text).includes(genus)) { rej['sai chi/loài']++; continue; }\n      if (!said || BAN.test(said) || DULL.test(said)) { rej['chủ đề cấm']++; continue; }\n      if (!nums(said).every(n => nums(k.trich).includes(n))) { rej['số không khớp']++; continue; }\n      if (HEDGE_EN.test(k.trich) && !HEDGE_VI.test(said)) { rej['bỏ mất từ giữ mức chắc chắn']++; continue; }\n      ok.push({ said, trich: s(k.trich), link: paper.link, title: paper.title }); links.push(paper.link);\n    }\n    if (!ok.length) { const rj = Object.entries(rej).filter(([, v]) => v).map(([a, v]) => a + ' ' + v).join(', '); reject(vung, q0, 'không phát hiện nào đạt' + (rj ? ': ' + rj : '')); continue; }\n    const evid = norm(ok.map(f => f.trich + ' ' + f.said + ' ' + (f.title || '')).join(' ') + ' ' + (genus ? c.ten_latin : '')); // tên loài đã qua kiểm 'bài nói đúng chi' hoặc có trong tiêu đề bài được trích\n    const evWords = new Set(evid.match(/\\p{L}+/gu) || []);\n    const n = q0.split(/\\s+/).filter(Boolean).length;\n    let bad = '';\n    if (n < 5 || n > 30) bad = 'độ dài câu hỏi (' + n + ' tiếng)';\n    else if (BAN.test(q0)) bad = 'câu hỏi dính chủ đề cấm';\n    else if (META.test(q0)) bad = 'câu hỏi về \"nghiên cứu\" thay vì hiện tượng';\n    else if (DULL.test(q0) || CHUYEN_MON.test(q0) || LATIN.test(q0)) bad = 'câu hỏi quá chuyên môn (thuật ngữ hoặc tên Latin)';\n    else if (vung === 'bếp' && ok.some(f => it.papers.some(p => p.link === f.link && DOC.test(p.title + ' ' + p.text)))) bad = 'bài báo nhắc tới độc tính, không làm video bếp';\n    else { const miss = q0.split(/\\s+/).slice(1).map(w => w.replace(/[?.,;:!\"()]/g, '')).filter(w => /^[A-Z][a-z]{4,}$/.test(w) && !evWords.has(w.toLowerCase())); if (miss.length) bad = 'câu hỏi nhắc \"' + miss[0] + '\" mà bằng chứng không nói'; }\n    if (!bad && /^(vì sao|tại sao)/i.test(q0) && !ok.some(f => CAUSE.test(f.trich))) bad = 'câu hỏi \"vì sao\" nhưng bằng chứng chỉ nêu kết quả, không nêu nguyên nhân';\n    if (!bad && ['bếp', 'trong trại nấm'].includes(vung) && !genus) bad = 'chưa rõ loài nấm (bắt buộc với mảng bếp và trại nấm)';\n    if (!bad && Number(c.hap_dan) < 4) bad = 'ít hấp dẫn với người xem phổ thông (' + c.hap_dan + '/5)';\n    if (!chuThe) bad = bad || 'thiếu chủ thể';\n    if (bad) { reject(vung, q0, bad); continue; }\n    if (locked.has(key)) { reject(vung, q0, 'trùng chủ thể trong ' + DAYS + ' ngày'); continue; }\n    const t = toks(q0);\n    if (seen.some(o => sim(t, o) >= 0.5)) { reject(vung, q0, 'trùng câu đã có'); continue; }\n    seen.push(t); locked.add(key);\n    ok.forEach((f, k) => pairs.push({ id: key + '#' + k, trich: f.trich, said: f.said, q: q0 }));\n    good.push({ vung, q: q0, ing, key, lines: ok.map(f => '- ' + f.said), nguon: [...new Set(links)].filter(Boolean).join(' '), pk: key });\n  }\n});\nif (!good.length) throw new Error('Không đề tài nào đạt (' + deXuat + ' đề xuất): ' + loai.slice(0, 8).join(' | '));\nconst groups = {};\ngood.forEach(g => (groups[g.vung] ||= []).push(g));\nconst mixed = [];\nfor (let k = 0; mixed.length < good.length; k++) Object.values(groups).forEach(a => { if (a[k]) mixed.push(a[k]); });\nlet next = Math.max(0, ...kho.map(r => parseInt(s(r['ID']).replace(/\\D/g, ''), 10) || 0));\nconst out = mixed.map(g => ({\n  'ID': 'Q' + String(++next).padStart(3, '0'), 'Câu hỏi': g.q, 'Nguyên liệu': g.ing, 'Science ID': '', 'Trạng thái': '',\n  'Nguồn': g.nguon, 'Ngày thêm': today, 'Khóa': g.key, 'Vùng': g.vung, 'Dữ kiện': g.lines.join('\\n'), 'Cái hay': g.lines[0].replace(/^- /, ''), _pk: g.pk\n}));\nconst history = [...kho.map(r => s(r['Câu hỏi'])), ...videos.slice(-150).map(v => s(v['Video_Title']))].filter(Boolean);\nreturn [{ json: { rows: out, history, loai, pairs, stats: { de_xuat: deXuat, qua_kiem_bang_chung: good.length, bi_loai_vi: why } } }];\n"
+   },
+   "position": [
+    1680,
+    0
+   ]
+  },
+  {
+   "id": "56a7593f-8b6c-43ac-a59b-744ad1c36b64",
+   "name": "Dựng soát diễn đạt",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "parameters": {
+    "jsCode": "// Code node \"Dựng soát diễn đạt\": một lượt AI RIÊNG xem câu tiếng Việt có nói quá câu trích tiếng Anh không.\nconst g = $input.first().json;\nconst list = g.pairs.map((p, i) => 'D' + (i + 1) + ' | CÂU HỎI: ' + p.q + ' | TRÍCH: ' + p.trich + ' | VIỆT: ' + p.said).join('\\n');\nconst prompt = `Bạn soát độ trung thành. Mỗi dòng có CÂU TRÍCH tiếng Anh và câu VIỆT diễn đạt lại. Chấm TỪNG dòng bằng đúng một trong ba nhãn:\n- \"noi_qua\": câu VIỆT thêm số hoặc tên loài không có trong trích; đổi \"có thể/gợi ý\" thành chắc chắn; đổi tế bào hoặc động vật thành người; thêm nguyên nhân, so sánh, phạm vi rộng hơn trích; bỏ từ giảm nhẹ như \"gần\", \"khoảng\"; so sánh mà không nói so với cái gì; đổi thuật ngữ sang cái khác (chiên thành áp chảo, nhiễm tạp thành nhiễm khuẩn); hoặc nghĩa khác trích.\n- \"lac_de\": trung thành với trích nhưng KHÔNG trả lời trực tiếp câu hỏi.\n- \"dat\": đúng nghĩa câu trích, không nói hơn, và trả lời được câu hỏi. Dịch thoát ý, rút gọn mà giữ nguyên nghĩa vẫn là \"dat\".\nChỉ trả JSON, đủ mọi mã, ví dụ: {\"cham\":{\"D1\":\"dat\",\"D2\":\"noi_qua\"}}\n\n${list || '(trống)'}`;\nreturn [{ json: { ...g, body: { contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0, responseMimeType: 'application/json' } } } }];\n"
+   },
+   "position": [
+    1920,
+    0
+   ]
+  },
+  {
+   "id": "2c7a04ef-f082-4fe3-a4cb-853634454efe",
+   "name": "Soát diễn đạt",
+   "type": "@n8n/n8n-nodes-langchain.chainLlm",
+   "typeVersion": 1.4,
+   "parameters": {
+    "promptType": "define",
+    "text": "={{ $json.body.contents[0].parts[0].text }}"
+   },
+   "position": [
+    2160,
+    0
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 20000,
+   "onError": "continueRegularOutput"
+  },
+  {
+   "id": "c29b3df9-7b47-4591-8bc6-88858e3e1e1c",
+   "name": "Gộp soát diễn đạt",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "parameters": {
+    "jsCode": "// Code node \"Gộp soát diễn đạt\": bỏ phát hiện bị soát là nói quá; đề tài hết phát hiện thì thành nháp. Soát lỗi thì KHÔNG cho qua.\nconst s = v => String(v ?? '').trim();\nconst g = $('Dựng soát diễn đạt').first().json;\nlet cham = null;\ntry { const t = (typeof $input.first().json.text === 'string' ? $input.first().json.text : $input.first().json.candidates[0].content.parts.map(p => p.text || '').join('')); const d = JSON.parse(t.match(/\\{[\\s\\S]*\\}/)[0]); if (d.cham && typeof d.cham === 'object') cham = d.cham; } catch (e) {}\n// Mã D1, D2... đánh theo thứ tự g.pairs, giống hệt node \"Dựng soát diễn đạt\".\nconst nhan = {};\ng.pairs.forEach((p, i) => { nhan[p.id] = s(cham?.['D' + (i + 1)]).toLowerCase(); });\nconst rows = g.rows.map(r => {\n  const { _pk: pk, ...row } = r;\n  if (!pk) return row;\n  const lines = s(row['Dữ kiện']).split('\\n');\n  const keep = lines.filter((_, k) => nhan[pk + '#' + k] === 'dat');\n  if (keep.length) return { ...row, 'Dữ kiện': keep.join('\\n'), 'Cái hay': keep[0].replace(/^- /, '') };\n  const got = lines.map((_, k) => nhan[pk + '#' + k]);\n  const why = !cham ? 'lượt soát diễn đạt không chạy được' : got.includes('noi_qua') ? 'AI soát thấy nói quá câu trích' : got.includes('lac_de') ? 'AI soát thấy không trả lời đúng câu hỏi' : 'AI soát bỏ sót câu này';\n  // Giữ nguyên dữ kiện (câu trích đã qua máy kiểm): xóa chữ \"cần duyệt\" là WF chính dùng được.\n  return { ...row, 'Trạng thái': 'cần duyệt', 'Nguồn': 'Nháp vì: ' + why + ' | ' + row['Nguồn'] + ' | trích: ' + g.pairs.filter(p => p.id.startsWith(pk + '#')).map(p => p.trich).join(' / ') };\n});\nreturn [{ json: { rows, history: g.history, loai: g.loai, stats: g.stats } }];\n"
+   },
+   "position": [
+    2400,
+    0
+   ]
+  },
+  {
+   "id": "a5a4b7b1-a5e9-4504-8d69-749f2858c347",
+   "name": "Soát trùng nghĩa",
+   "type": "@n8n/n8n-nodes-langchain.chainLlm",
+   "typeVersion": 1.4,
+   "parameters": {
+    "promptType": "define",
+    "text": "={{ 'Bạn soát trùng đề tài. Một CÂU MỚI là trùng nếu người xem nhận được cùng câu trả lời với một dòng ĐÃ LÀM hoặc với một câu mới đứng trước nó, dù khác chữ. Nghi ngờ thì tính là trùng. Chỉ trả JSON: {\"trung\":[\"Q001\"]}, không trùng thì {\"trung\":[]}.\\n\\nCÂU MỚI:\\n' + $json.rows.map(r => r['ID'] + ' | ' + r['Câu hỏi']).join('\\n') + '\\n\\nĐÃ LÀM:\\n' + $json.history.join('\\n') }}"
+   },
+   "position": [
+    2640,
+    0
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 20000,
+   "onError": "continueRegularOutput"
+  },
+  {
+   "id": "327906c9-2b72-41ae-87c8-24db40e5c5e5",
+   "name": "Bỏ câu trùng nghĩa",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "parameters": {
+    "jsCode": "// Code node \"Bỏ câu trùng nghĩa\": bỏ câu AI soát thấy trùng ý. Soát lỗi thì ghi \"cần duyệt\" vì chống trùng là yêu cầu số một.\nconst { rows } = $('Gộp soát diễn đạt').first().json;\nlet trung = null;\ntry {\n  const j = $input.first().json;\n  const text = typeof j.text === 'string' ? j.text : j.candidates[0].content.parts.map(p => p.text || '').join('');\n  const d = JSON.parse(text.match(/\\{[\\s\\S]*\\}/)[0]);\n  if (Array.isArray(d.trung)) trung = new Set(d.trung.map(String));\n} catch (e) {}\nif (!trung) return rows.map(r => ({ json: r['Trạng thái'] ? r : { ...r, 'Trạng thái': 'cần duyệt', 'Nguồn': 'Nháp vì: chưa soát được trùng | ' + r['Nguồn'] } }));\nreturn rows.filter(r => !trung.has(r['ID'])).map(r => ({ json: r }));\n"
+   },
+   "position": [
+    2880,
+    0
+   ]
+  },
+  {
+   "id": "8d4c77cd-c754-415e-8414-7837f26badf7",
+   "name": "Ghi KHO_DE_TAI",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.5,
+   "parameters": {
+    "operation": "append",
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "SHEET_ID"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "KHO_DE_TAI"
+    },
+    "columns": {
+     "mappingMode": "autoMapInputData",
+     "value": {}
+    },
+    "options": {
+     "cellFormat": "RAW",
+     "locationDefine": {
+      "values": {
+       "headerRow": 4
+      }
+     }
+    }
+   },
+   "position": [
+    3120,
+    0
+   ],
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "CHON_LAI",
+     "name": "Google Sheets account 3"
+    }
+   }
+  },
+  {
+   "id": "29c521fa-fe80-429d-9054-ddc61810846f",
+   "name": "Báo kết quả nạp kho",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "parameters": {
+    "jsCode": "// Code node \"Báo kết quả nạp kho\": bao nhiêu đề xuất, bao nhiêu qua kiểm, bao nhiêu vào kho, vì sao bị loại, và bước AI nào lỗi.\nconst s = v => String(v ?? '').trim();\nconst rows = $('Bỏ câu trùng nghĩa').all().map(i => i.json);\nconst st = (() => { try { return $('Gộp soát diễn đạt').first().json.stats || {}; } catch (e) { return {}; } })();\nconst ok = fn => { try { return !!fn(); } catch (e) { return false; } };\nconst txt = n => { const j = $(n).first().json; return typeof j.text === 'string' ? j.text : j.candidates[0].content.parts.map(p => p.text || '').join(''); };\nconst ready = rows.filter(r => !s(r['Trạng thái']));\nconst reasons = {};\nrows.filter(r => s(r['Trạng thái'])).forEach(r => { const m = s(r['Nguồn']).match(/^Nháp vì: ([^|]+)/); const k = m ? m[1].trim() : 'khác'; reasons[k] = (reasons[k] || 0) + 1; });\nreturn [{ json: {\n  de_xuat_boi_AI: st.de_xuat, qua_kiem_bang_chung: st.qua_kiem_bang_chung, vao_kho_dung_duoc: ready.length, vao_kho_nhap: rows.length - ready.length,\n  bi_loai_vi: st.bi_loai_vi || {}, nhap_vi: reasons,\n  buoc_AI_chay_duoc: {\n    'Rút đề tài từ bài': ok(() => JSON.parse(txt('Rút đề tài từ bài').match(/\\{[\\s\\S]*\\}/)[0])),\n    'Soát diễn đạt': ok(() => JSON.parse(txt('Soát diễn đạt').match(/\\{[\\s\\S]*\\}/)[0])),\n    'Soát trùng nghĩa': ok(() => JSON.parse(txt('Soát trùng nghĩa').match(/\\{[\\s\\S]*\\}/)[0]))\n  }\n} }];\n"
+   },
+   "position": [
+    3360,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "modelName": "models/gemini-3.5-flash-lite",
+    "options": {
+     "temperature": 0
+    }
+   },
+   "id": "9d5d5dbe-0539-4c9a-abd6-d63e0569d6d2",
+   "name": "Gemini Model - Soát diễn đạt",
+   "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+   "typeVersion": 1,
+   "position": [
+    2160,
+    220
+   ],
+   "credentials": {
+    "googlePalmApi": {
+     "id": "CHON_LAI",
+     "name": "Gemini Api Flowbridge-podcast"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "modelName": "models/gemini-3.5-flash-lite",
+    "options": {
+     "temperature": 0
+    }
+   },
+   "id": "aaa53295-57a8-47c9-8211-eb198302c57d",
+   "name": "Gemini Model - Soát trùng nghĩa",
+   "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+   "typeVersion": 1,
+   "position": [
+    2640,
+    220
+   ],
+   "credentials": {
+    "googlePalmApi": {
+     "id": "CHON_LAI",
+     "name": "Gemini Api Flowbridge-podcast"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "modelName": "models/gemini-3.5-flash-lite",
+    "options": {
+     "temperature": 0
+    }
+   },
+   "id": "33570e3d-ba6e-46d5-a372-ea0ae82ae793",
+   "name": "Gemini Model - Rút đề tài từ bài",
+   "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+   "typeVersion": 1,
+   "position": [
+    1440,
+    220
+   ],
+   "credentials": {
+    "googlePalmApi": {
+     "id": "CHON_LAI",
+     "name": "Gemini Api Flowbridge-podcast"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "batchSize": 1,
+    "options": {}
+   },
+   "id": "5e57b8bb-b3e1-47e1-b5dd-0357f8be9dba",
+   "name": "Lặp từng vùng",
+   "type": "n8n-nodes-base.splitInBatches",
+   "typeVersion": 3,
+   "position": [
+    1320,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "amount": 15,
+    "unit": "seconds"
+   },
+   "id": "12862e45-6bf5-449a-91cc-31bd6ea4799e",
+   "name": "Nghỉ 15 giây",
+   "type": "n8n-nodes-base.wait",
+   "typeVersion": 1.1,
+   "position": [
+    1560,
+    110
+   ]
+  },
+  {
+   "id": "5b8cc7fb-8d88-41c5-beb1-c9c17f829784",
+   "name": "LESSONS",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.5,
+   "parameters": {
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "SHEET_ID"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "LESSONS"
+    },
+    "options": {
+     "dataLocationOnSheet": {
+      "values": {
+       "rangeDefinition": "specifyRange",
+       "headerRow": 4,
+       "firstDataRow": 5
+      }
+     }
+    }
+   },
+   "position": [
+    1060,
+    200
+   ],
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "CHON_LAI",
+     "name": "Google Sheets account 3"
+    }
+   },
+   "executeOnce": true,
+   "alwaysOutputData": true
+  }
+ ],
+ "connections": {
+  "Chủ Nhật 8:00": {
+   "main": [
+    [
+     {
+      "node": "KHO_DE_TAI",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "KHO_DE_TAI": {
+   "main": [
+    [
+     {
+      "node": "IDEAS",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "IDEAS": {
+   "main": [
+    [
+     {
+      "node": "PRODUCTION_WIDE",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "PRODUCTION_WIDE": {
+   "main": [
+    [
+     {
+      "node": "FACTS",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "FACTS": {
+   "main": [
+    [
+     {
+      "node": "LESSONS",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Lấy bài theo vùng": {
+   "main": [
+    [
+     {
+      "node": "Lặp từng vùng",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Rút đề tài từ bài": {
+   "main": [
+    [
+     {
+      "node": "Nghỉ 15 giây",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Chấm và chốt": {
+   "main": [
+    [
+     {
+      "node": "Dựng soát diễn đạt",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Dựng soát diễn đạt": {
+   "main": [
+    [
+     {
+      "node": "Soát diễn đạt",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Soát diễn đạt": {
+   "main": [
+    [
+     {
+      "node": "Gộp soát diễn đạt",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Gộp soát diễn đạt": {
+   "main": [
+    [
+     {
+      "node": "Soát trùng nghĩa",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Soát trùng nghĩa": {
+   "main": [
+    [
+     {
+      "node": "Bỏ câu trùng nghĩa",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Bỏ câu trùng nghĩa": {
+   "main": [
+    [
+     {
+      "node": "Ghi KHO_DE_TAI",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Ghi KHO_DE_TAI": {
+   "main": [
+    [
+     {
+      "node": "Báo kết quả nạp kho",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Gemini Model - Rút đề tài từ bài": {
+   "ai_languageModel": [
+    [
+     {
+      "node": "Rút đề tài từ bài",
+      "type": "ai_languageModel",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Gemini Model - Soát diễn đạt": {
+   "ai_languageModel": [
+    [
+     {
+      "node": "Soát diễn đạt",
+      "type": "ai_languageModel",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Gemini Model - Soát trùng nghĩa": {
+   "ai_languageModel": [
+    [
+     {
+      "node": "Soát trùng nghĩa",
+      "type": "ai_languageModel",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Lặp từng vùng": {
+   "main": [
+    [
+     {
+      "node": "Chấm và chốt",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Rút đề tài từ bài",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Nghỉ 15 giây": {
+   "main": [
+    [
+     {
+      "node": "Lặp từng vùng",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "LESSONS": {
+   "main": [
+    [
+     {
+      "node": "Lấy bài theo vùng",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1",
+  "timezone": "Asia/Ho_Chi_Minh"
+ },
+ "active": false
+}
