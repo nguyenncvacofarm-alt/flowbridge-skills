@@ -3,7 +3,7 @@ const s = v => String(v ?? '').trim();
 const prev = $('Gom dữ liệu tuần [TUAN]').first().json;
 let o;
 try { o = JSON.parse(s($input.first().json.text).match(/\{[\s\S]*\}/)[0]); } catch (e) { throw new Error('AI không trả JSON bài học.'); }
-const CAM = /bỏ qua|nới|không cần (kiểm|nguồn|dữ kiện|bài báo)|thêm số|phóng đại|giật gân|chữa|sức khỏe|công dụng/i;
+const CAM = /bỏ qua|nới|không cần (kiểm|nguồn|dữ kiện|bài báo)|thêm số|phóng đại|giật gân|chữa|phòng bệnh/i;
 const PHAM_VI = ['chọn đề tài', 'viết kịch bản'];
 let n = prev.n_lessons;
 return (Array.isArray(o.bai_hoc) ? o.bai_hoc : []).map(b => ({ b, ev: [...new Set((b.bang_chung || []).map(s))].filter(x => prev.ids.includes(x)) }))
