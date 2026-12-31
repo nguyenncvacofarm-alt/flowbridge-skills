@@ -9,14 +9,14 @@ const week = Math.floor((Date.now() + 7 * 3600e3) / (7 * 864e5));
 const VUNG = {
   'sinh học lạ': ['những chuyện lạ về sinh học của nấm', ['fungus bioluminescence light emission', 'nematode-trapping fungi predation traps', 'fungal spore discharge mechanism', 'fungi radiation melanin extreme environment', 'mycelium electrical signaling', 'Ophiocordyceps ant behavior manipulation']],
   'nấm và muôn loài': ['nấm sống chung, săn mồi, cộng sinh với cây, côn trùng, vi khuẩn', ['ectomycorrhizal fungi tree nutrient transfer network', 'leafcutter ants fungus garden', 'Termitomyces termite fungus symbiosis', 'fungi insect spore dispersal', 'bacteria fungal hyphae interaction wood decay', 'mushroom animal mycophagy']],
-  'lịch sử, đời sống': ['nấm trong lịch sử, văn hóa, vật liệu, lên men, đời sống', ['ethnomycology mushroom traditional use', 'fungi biodeterioration cultural heritage', 'mycelium material leather packaging', 'koji Aspergillus oryzae fermentation', 'Penicillium cheese ripening fungi', 'tinder fungus Fomes fomentarius use']],
+  'lịch sử, đời sống': ['nấm trong lịch sử, vật liệu mới, lên men, đời sống hằng ngày', ['mycelium insulation building material', 'mycelium material leather packaging', 'fungi plastic degradation', 'koji Aspergillus oryzae fermentation', 'Penicillium cheese ripening fungi', 'tinder fungus Fomes fomentarius use']],
   'trong trại nấm': ['kỹ thuật trồng nấm và điều kiện nuôi', ['mushroom cultivation substrate yield', 'mushroom mycelium growth temperature humidity', 'Pleurotus cultivation substrate', 'Agaricus bisporus cultivation light', 'Lentinula edodes cultivation sawdust', 'Flammulina velutipes fruiting body elongation', 'Volvariella volvacea cultivation']],
-  'bếp': ['nấu và sơ chế nấm: độ giòn, mất nước, đổi màu, bảo quản', ['edible mushroom cooking texture heating', 'mushroom postharvest browning shelf life', 'mushroom drying rehydration quality', 'mushroom boiling frying nutrient loss', 'mushroom washing water absorption quality', 'mushroom blanching texture']]
+  'bếp': ['nấu, sơ chế, bảo quản nấm và lợi ích dinh dưỡng khi ăn', ['edible mushroom dietary fiber gut health human', 'mushroom protein nutritional value cooking', 'edible mushroom cooking texture heating', 'mushroom postharvest browning shelf life', 'mushroom drying rehydration quality', 'mushroom boiling frying nutrient loss', 'mushroom washing water absorption quality', 'mushroom blanching texture']]
 };
 const kho = rows('KHO_DE_TAI').filter(r => s(r['ID']));
 const usedText = kho.map(r => s(r['Nguồn'])).join(' ').toLowerCase();
 const old = [...kho.map(r => s(r['Câu hỏi'])), ...rows('PRODUCTION_WIDE').map(v => s(v['Video_Title']))].filter(Boolean).slice(-40);
-const FACT_BAN = /bệnh|lâm sàng|bệnh nhân|điều trị|ung thư|COPD|huyết|đường huyết|liều|chữa|sức khỏe|công dụng|tác dụng/i;
+const FACT_BAN = /lâm sàng|bệnh nhân|điều trị|ung thư|COPD|huyết áp|tiểu đường|đường huyết|liều|chữa|phòng ngừa/i;
 const facts = rows('FACTS').filter(r => s(r['status']) === 'duyệt' && s(r['quote_en']) && s(r['claim_vi']) && s(r['check_pass']).toUpperCase() !== 'FALSE' && !FACT_BAN.test(s(r['claim_vi'])));
 // Bài học chủ kênh đã duyệt: chỉ để ưu tiên chọn đề tài.
 const baiHoc = rows('LESSONS').filter(r => s(r['Trạng thái']).toLowerCase() === 'duyệt' && s(r['Phạm vi (nỗi đau / dạng / chung)']) === 'chọn đề tài').slice(-5).map(r => '- ' + s(r['Bài học'])).join('\n');
@@ -51,7 +51,7 @@ Chọn tối đa 5 đề tài khiến người xem tò mò, mỗi đề tài d�
 - viec: chỉ khi mảng là bếp: một từ như sơ chế, áp chảo, hãm, bảo quản. Mảng khác để trống.
 - ten_latin: tên Latin loài hoặc chi chính nếu có. BẮT BUỘC với mảng bếp và trong trại nấm (kết quả nấu, bảo quản, trồng chỉ có nghĩa khi biết loài nào). Tên tiếng Việt của nấm chỉ dùng khi chắc chắn; không chắc thì dùng tên Latin.
 - phat_hien: 1-3 mục {"bai":"mã đoạn, ví dụ P2","trich":"chép NGUYÊN VĂN một câu tiếng Anh trong đoạn đó, ít nhất 8 từ","dien_dat":"tiếng Việt đời thường, không nói quá câu trích, giữ nguyên mức chắc chắn và từ giảm nhẹ như có thể, khoảng, gần, ở chuột, trong ống nghiệm; nếu câu trích so sánh (tăng, giảm, gấp đôi) phải nói rõ so với cái gì; nếu câu trích nêu cơ sở tính (theo khối lượng khô hay tươi, so với đối chứng nào) thì phải ghi lại; không thêm số hay tên loài ngoài câu trích"}.
-Không chọn đề tài về chữa bệnh, tác dụng sức khỏe, liều dùng, hái nấm rừng, ngộ độc, hệ gen, giải trình tự. Không lặp ý các đề tài ĐÃ LÀM:
+Được chọn đề tài về dinh dưỡng và lợi ích sức khỏe khi ăn nấm nếu câu trích nêu rõ; dien_dat phải dè dặt (có thể, nghiên cứu ghi nhận, hỗ trợ) và nếu là thí nghiệm trên chuột, tế bào, ống nghiệm thì phải nói ra. TUYỆT ĐỐI không chọn chuyện chữa bệnh, phòng bệnh, thay thuốc, liều dùng. Không chọn hái nấm, ngộ độc, hệ gen, giải trình tự, hay khảo sát chỉ đếm và liệt kê số loài. Không lặp ý các đề tài ĐÃ LÀM:
 ${old.join('\n') || '(chưa có)'}
 
 ${baiHoc ? 'ƯU TIÊN CỦA CHỦ KÊNH (chỉ để chọn đề tài, không thay quy tắc nào ở trên):\n' + baiHoc + '\n\n' : ''}ĐOẠN BÀI BÁO:\n${use.map(p => p.n + ' | ' + p.title + ' | ' + p.text).join('\n\n') || '(không tìm được bài nào)'}

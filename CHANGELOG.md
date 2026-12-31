@@ -6,6 +6,16 @@ Mỗi mục ghi: ngày, skill, phiên bản, nguồn (chat nào), và nội dung
 Mẫu:
 
 ```
+## 2026-12-31 · vua-nam-topic-engine 2.5.0
+Nguồn: Claude, chat ngày 30–31/12 (claude.ai, chưa rõ tài khoản). Chủ kênh chạy thử v2.4: đề tài khô, hình video kể chuyện mang phong cách món ăn.
+### Sửa
+- Được nói lợi ích sức khỏe (dè dặt); vẫn cấm chữa/phòng bệnh, liều dùng; cấm thêm chủ đề hái nấm.
+- Thêm điểm phản biện độ hay (model gemini-3.6-flash); đổi từ khóa tìm bài mảng lịch sử và bếp.
+- Lời thoại: đổi số khó thành so sánh, không lặp ý. Hình: phong cách khoa học cho video kể chuyện.
+- `assets/`: một WF gộp v7.3 (đã che ID), thay hai file cũ.
+### Lưu ý
+- Chỉ thử bằng dữ liệu giả.
+
 ## 2026-12-30 · vua-nam-topic-engine 2.4.0 (skill mới)
 Nguồn: Claude, chat ngày 27–30/12 (claude.ai, chưa rõ tài khoản). Chủ kênh Cô Nấm phản ánh video lặp chủ đề.
 ### Thêm

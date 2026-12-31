@@ -1,17 +1,17 @@
 ---
 name: vua-nam-topic-engine
-version: "2.4.0"
+version: "2.5.0"
 description: Sinh đề tài hằng tuần cho kênh nấm (Cô Nấm / Vua Nấm) theo thứ tự BÀI BÁO TRƯỚC, ĐỀ TÀI SAU - lấy bài báo mở theo vùng, AI chỉ chọn đề tài từ các bài đó kèm câu trích nguyên văn, máy kiểm từng câu trích và cả câu hỏi, rồi nạp KHO_DE_TAI. Dùng khi cần đề tài mới, kho sắp cạn, video bị lặp chủ đề, hoặc tỷ lệ đề tài nháp quá cao.
 ---
 
-# Sinh đề tài kênh nấm (v2.4)
+# Sinh đề tài kênh nấm (v2.5)
 
 Nguyên tắc: đề tài KHÔNG được AI nghĩ từ trí nhớ. Mọi đề tài sinh ra từ một bài báo đã lấy về, nên đã có bằng chứng ngay từ đầu.
 
 ## Quy trình (n8n, Chủ Nhật 8:00)
 1. **Lấy bài theo vùng** (code, Europe PMC, không cần khóa): năm vùng (sinh học lạ, nấm và muôn loài, lịch sử/đời sống, trong trại nấm, bếp), mỗi vùng 2 truy vấn xoay theo tuần, chỉ bài mở có tóm tắt đủ dài, bỏ bài bị rút, bỏ bài đã dùng (DOI nằm trong cột Nguồn của KHO_DE_TAI). Vùng bếp thêm các dòng FACTS đã duyệt, không dính sức khỏe.
 2. **Rút đề tài từ bài** (AI, 1 lượt gọi mỗi vùng): chọn tối đa 5 đề tài mỗi vùng, mỗi đề tài kèm câu hỏi, chủ thể, tên Latin, và 1-3 phát hiện có câu trích nguyên văn.
-3. **Chấm và chốt** (code): câu trích có thật trong bài, bài nói đúng chi/loài, số trong diễn đạt có trong câu trích, không chủ đề cấm (sức khỏe, bệnh, nấm độc, hái nấm rừng). Rồi chấm CÂU HỎI: không hỏi về "nghiên cứu/phát hiện", không quá chuyên môn (hệ gen), mọi tên loài/địa danh trong câu hỏi phải có trong câu trích. Diễn đạt không được bỏ mất từ giảm nhẹ của câu trích (nearly, about, may...). Câu hỏi "vì sao" chỉ được dùng khi câu trích nêu nguyên nhân hoặc cơ chế. Mảng bếp và trại nấm bắt buộc có tên Latin (biết loài nào). AI tự chấm độ hấp dẫn 1-5, dưới 4 thì loại. Bước soát diễn đạt kiểm cả việc diễn đạt có TRẢ LỜI TRỰC TIẾP câu hỏi không. Khóa chủ thể 60 ngày, loại câu trùng.
+3. **Chấm và chốt** (code): câu trích có thật trong bài, bài nói đúng chi/loài, số trong diễn đạt có trong câu trích, không chủ đề cấm (chữa/phòng bệnh, liều dùng, nấm độc, hái nấm). Rồi chấm CÂU HỎI: không hỏi về "nghiên cứu/phát hiện", không quá chuyên môn (hệ gen), mọi tên loài/địa danh trong câu hỏi phải có trong câu trích. Diễn đạt không được bỏ mất từ giảm nhẹ của câu trích (nearly, about, may...). Câu hỏi "vì sao" chỉ được dùng khi câu trích nêu nguyên nhân hoặc cơ chế. Mảng bếp và trại nấm bắt buộc có tên Latin (biết loài nào). AI tự chấm độ hấp dẫn 1-5, dưới 4 thì loại. Bước soát diễn đạt kiểm cả việc diễn đạt có TRẢ LỜI TRỰC TIẾP câu hỏi không. Khóa chủ thể 60 ngày, loại câu trùng.
 4. **Soát diễn đạt** (AI riêng): câu tiếng Việt có nói quá câu trích không. Ý nói quá bị bỏ.
 5. **Soát trùng nghĩa** (AI), ghi KHO_DE_TAI, **báo kết quả**: số đề xuất, qua kiểm, vào kho, lý do bị loại, bước AI nào lỗi.
 
@@ -24,6 +24,32 @@ Soát diễn đạt chấm từng ý (dat / noi_qua / lac_de), chỉ "dat" mới
 Nhánh [TUAN] (Thứ Bảy 20:00) học từ KHO_DE_TAI, PRODUCTION_WIDE, PERF và ghi vào LESSONS với trạng thái `đề xuất` (`scripts/gom_tuan.js`, `scripts/format_bai_hoc.js`). Chỉ dòng được đổi thành `duyệt` mới được nạp kho (chọn đề tài) và SX (viết kịch bản) đọc. 
 
 **Trước khi sửa gì, đọc `references/ban_giao.md`** (đã làm gì, đang dở gì, điều chủ kênh đã bác).
+
+## Từ v2.5
+- Được nói lợi ích sức khỏe (dè dặt, ghi rõ thử trên chuột/tế bào). Cấm chữa bệnh, phòng bệnh, liều dùng, hái nấm.
+- Phản biện (model mạnh) chấm độ hay, dưới 4/5 thành `cần duyệt`.
+- Video kể chuyện dùng phong cách hình khoa học, không phải quảng cáo món ăn.
+
+## Giới hạn
+Chỉ đọc TÓM TẮT bài báo mở. Mảng bếp và trại nấm phụ thuộc vào việc có bài báo về đúng chuyện đó; truy vấn từng vùng nằm trong `scripts/lay_bai_theo_vung.js` (biến VUNG), sửa ở đó để mở rộng.
+
+## Tab KHO_DE_TAI (tiêu đề hàng 4)
+ID | Câu hỏi | Nguyên liệu | Science ID | Trạng thái | Nguồn | Ngày thêm | Khóa | Vùng | Dữ kiện | Cái hay
+
+`Trạng thái` trống = chờ làm. `Dữ kiện` chỉ có dòng đã kiểm; dòng "(chưa kiểm được)" không bao giờ được đưa cho người viết.
+
+## Chạy
+`assets/n8n-wf-sinh-prompt-v7.3.json` là MỘT workflow gộp: nạp kho (Chủ Nhật 8:00), [SX], [CANH], [TUAN]. Nhánh DE và CN03 đã bỏ. Không chạy thêm workflow nạp kho riêng.
+
+## Bài học tuần (v2.4)
+Nhánh [TUAN] (Thứ Bảy 20:00) học từ KHO_DE_TAI, PRODUCTION_WIDE, PERF và ghi vào LESSONS với trạng thái `đề xuất` (`scripts/gom_tuan.js`, `scripts/format_bai_hoc.js`). Chỉ dòng được đổi thành `duyệt` mới được nạp kho (chọn đề tài) và SX (viết kịch bản) đọc. 
+
+**Trước khi sửa gì, đọc `references/ban_giao.md`** (đã làm gì, đang dở gì, điều chủ kênh đã bác).
+
+## Từ v2.5
+- Được nói lợi ích sức khỏe (dè dặt, ghi rõ thử trên chuột/tế bào). Cấm chữa bệnh, phòng bệnh, liều dùng, hái nấm.
+- Phản biện (model mạnh) chấm độ hay, dưới 4/5 thành `cần duyệt`.
+- Video kể chuyện dùng phong cách hình khoa học, không phải quảng cáo món ăn.
 
 ## Giới hạn
 Chỉ đọc TÓM TẮT bài báo mở. Mảng bếp và trại nấm phụ thuộc vào việc có bài báo về đúng chuyện đó; truy vấn từng vùng nằm trong `scripts/lay_bai_theo_vung.js` (biến VUNG), sửa ở đó để mở rộng.

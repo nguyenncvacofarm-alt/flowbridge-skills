@@ -6,7 +6,14 @@ const nums = t => (s(t).match(/\d+(?:[.,]\d+)?/g) || []).map(x => parseFloat(x.r
 const STOP = new Set('nấm có không được là thì mà của cho với khi làm sao thế nào bị ra gì nên cách tại vì và các một những để ăn'.split(' '));
 const toks = t => new Set((s(t).toLowerCase().normalize('NFC').match(/[\p{L}\p{N}]+/gu) || []).filter(w => !STOP.has(w)));
 const sim = (a, b) => { if (!a.size || !b.size) return 0; let n = 0; a.forEach(x => { if (b.has(x)) n++; }); return n / (a.size + b.size - n); };
-const BAN = /chữa bệnh|chữa khỏi|chữa được|trị bệnh|điều trị|ung thư|tiểu đường|huyết áp|công dụng|tác dụng|bổ dưỡng|sức khỏe|bà bầu|nấm độc|nấm rừng|ngộ độc|thần dược|liều/i;
+const BAN = /chữa|trị bệnh|điều trị|phòng (bệnh|chống|ngừa)|ngừa|ung thư|tiểu đường|huyết áp|làm thuốc|thay thuốc|bệnh nhân|thần dược|liều dùng|liều lượng|bà bầu|nấm độc|nấm rừng|ngộ độc|săn nấm/i;
+// Lợi ích sức khỏe được nói, nhưng phải dè dặt và không biến thí nghiệm trên chuột, tế bào thành chuyện của người.
+const SUC_KHOE = /sức khỏe|miễn dịch|đường ruột|tiêu hóa|cholesterol|mỡ máu|chống oxy hóa|cơ thể|tim mạch|trí nhớ|giấc ngủ|có lợi|bổ dưỡng/i;
+const DE_DAT = /có thể|ghi nhận|gợi ý|nghiên cứu|bước đầu|tiềm năng|hỗ trợ/i;
+const TIEN_LAM_SANG = /\b(mice|mouse|rats?|murine|in vitro|cell lines?|animal model)\b/i;
+const CO_NGUOI = /\b(participants|patients|humans|volunteers|clinical trial|adults)\b/i;
+const VI_TIEN = /chuột|tế bào|ống nghiệm|động vật|phòng thí nghiệm/i;
+const HAI_NAM = /(?<!thu )hái nấm/i;
 const META = /^(những )?(phát hiện|nghiên cứu|bài báo)|phát hiện nào|nghiên cứu (nói|cho thấy)|được thực hiện ra sao/i;
 const DULL = /hệ gen|bộ gen|giải trình tự|lắp ráp|phát sinh chủng loại|genome/i;
 const HEDGE_EN = /\b(nearly|approximately|about|roughly|around|almost|up to|may|might|could|suggest\w*|potential\w*|possibl\w*|likely)\b/i;
@@ -47,7 +54,7 @@ items.forEach((it, i) => {
     const ing = s(c.loai).toLowerCase() || chuThe;
     const key = vung === 'bếp' ? ing + '|' + s(c.viec).toLowerCase() : chuThe + '|' + vung;
     const genus = norm(c.ten_latin).split(/\s+/)[0] || '';
-    const ok = [], links = [], rej = { 'không có bài': 0, 'câu trích không khớp': 0, 'sai chi/loài': 0, 'chủ đề cấm': 0, 'số không khớp': 0, 'bỏ mất từ giữ mức chắc chắn': 0 };
+    const ok = [], links = [], rej = { 'không có bài': 0, 'câu trích không khớp': 0, 'sai chi/loài': 0, 'chủ đề cấm': 0, 'sức khỏe nói chắc quá': 0, 'số không khớp': 0, 'bỏ mất từ giữ mức chắc chắn': 0 };
     for (const k of (Array.isArray(c.phat_hien) ? c.phat_hien : [])) {
       const paper = it.papers.find(p => p.n === s(k.bai));
       const q = norm(k.trich), said = s(k.dien_dat);
@@ -57,6 +64,10 @@ items.forEach((it, i) => {
       if (!said || BAN.test(said) || DULL.test(said)) { rej['chủ đề cấm']++; continue; }
       if (!nums(said).every(n => nums(k.trich).includes(n))) { rej['số không khớp']++; continue; }
       if (HEDGE_EN.test(k.trich) && !HEDGE_VI.test(said)) { rej['bỏ mất từ giữ mức chắc chắn']++; continue; }
+      if (SUC_KHOE.test(said)) {
+        const chuot = TIEN_LAM_SANG.test(k.trich) || (TIEN_LAM_SANG.test(paper.text) && !CO_NGUOI.test(paper.text));
+        if (!DE_DAT.test(said) || (chuot && !VI_TIEN.test(said))) { rej['sức khỏe nói chắc quá']++; continue; }
+      }
       ok.push({ said, trich: s(k.trich), link: paper.link, title: paper.title }); links.push(paper.link);
     }
     if (!ok.length) { const rj = Object.entries(rej).filter(([, v]) => v).map(([a, v]) => a + ' ' + v).join(', '); reject(vung, q0, 'không phát hiện nào đạt' + (rj ? ': ' + rj : '')); continue; }
@@ -66,6 +77,7 @@ items.forEach((it, i) => {
     let bad = '';
     if (n < 5 || n > 30) bad = 'độ dài câu hỏi (' + n + ' tiếng)';
     else if (BAN.test(q0)) bad = 'câu hỏi dính chủ đề cấm';
+    else if (HAI_NAM.test(q0)) bad = 'câu hỏi về hái nấm';
     else if (META.test(q0)) bad = 'câu hỏi về "nghiên cứu" thay vì hiện tượng';
     else if (DULL.test(q0) || CHUYEN_MON.test(q0) || LATIN.test(q0)) bad = 'câu hỏi quá chuyên môn (thuật ngữ hoặc tên Latin)';
     else if (vung === 'bếp' && ok.some(f => it.papers.some(p => p.link === f.link && DOC.test(p.title + ' ' + p.text)))) bad = 'bài báo nhắc tới độc tính, không làm video bếp';

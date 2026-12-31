@@ -1,8 +1,10 @@
-# Bàn giao kênh Cô Nấm (cập nhật 30/12/2026)
+# Bàn giao kênh Cô Nấm (cập nhật 31/12/2026)
 
 ## Chủ kênh đã yêu cầu
 - Đề tài không trùng trong ít nhất 45–60 ngày (quan trọng nhất; đang khóa 60 ngày).
 - Nội dung đúng kiến thức và hay.
+- Được nói lợi ích sức khỏe, KHÔNG nói chữa bệnh.
+- Kênh Vua Nấm là khoa học ngành nấm; mảng bếp 1/5 là hợp lý.
 - KHÔNG ghép cặp ma trận trục để sinh đề tài (đã bác).
 - Gợi ý ban đầu: tìm bài tiếng Việt cho hay, rồi kiểm với bài báo khoa học.
 
@@ -16,20 +18,19 @@
 | nạp kho 2.4, WF v7.2 | Nhánh TUAN học từ kho/video/PERF, bài học phải `duyệt` mới được nạp kho và SX đọc |
 
 ## Trạng thái trên n8n
-- Lần cuối nhìn thấy (30/12): WF chính v7.1 đang bật; nạp kho còn bản 2.2.
-- Đã giao v7.2 và 2.4, CHƯA được xác nhận đã nhập.
-- Đã nhắc xóa Q114–Q124 trong KHO_DE_TAI, chưa được xác nhận.
+- 30/12: chủ kênh tự gộp nạp kho 2.4 vào WF v7.2, bỏ DE và CN03. Luồng đã ra được kịch bản và prompt (Q100).
+- Đã giao v7.3 (một WF gộp), CHƯA được xác nhận đã nhập.
+- Đã nhắc: ghi `bỏ` cho Q125, Q127, Q128; xóa Q114–Q124; tắt WF nạp kho riêng. Chưa được xác nhận.
 
 ## Còn dở / cần kiểm
-- v2.3, v2.4, v7.2 chưa chạy thật. Chờ kết quả node `Báo kết quả nạp kho` sau lần chạy 2.4.
+- v7.3 chưa chạy thật. Xem điểm phản biện có quá gắt không (nhiều dòng `cần duyệt` vì chưa đủ hay).
 - Bước soát lời thoại: AI lỗi vài lần thì đề tài bị ghi `kịch bản lỗi` dù không sai (đã đề xuất sửa, chưa được đồng ý).
 - PERF cần một ô ghi đúng `Video_ID` thì nhánh TUAN mới dùng được số liệu.
 - Nhánh TUAN dùng model `gemini-4-hydrogen`, chưa xác nhận chạy được.
-- Nếu 2.4 ra ít đề tài hoặc khô: cân nhắc đưa lại bước tìm bài tiếng Việt để gợi ý chuyện hay.
-- CN03 chạy 3 giờ/lần, đã gợi ý giãn còn 1 lần/ngày.
+- Nếu đề tài vẫn khô: cân nhắc đưa lại bước tìm bài tiếng Việt để gợi ý chuyện hay.
 
 ## Lịch
-TUAN Thứ Bảy 20:00 · nạp kho Chủ Nhật 8:00 · SX 0:30 · CANH 1:00 (giờ n8n).
+TUAN Thứ Bảy 20:00 · nạp kho Chủ Nhật 8:00 · SX 0:30 · CANH 1:00 (CN03 đã bỏ) (giờ n8n).
 
 ## Lưu ý
 File trong `assets/` đã che ID: nhập vào n8n phải chọn lại Google Sheet (`SHEET_ID`) và credential.

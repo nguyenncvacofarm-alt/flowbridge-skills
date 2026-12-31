@@ -1,0 +1,3666 @@
+{
+ "name": "WF sinh prompt - Flowbridge Cô Nấm v7.3",
+ "nodes": [
+  {
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "weeks",
+       "triggerAtDay": [
+        6
+       ],
+       "triggerAtHour": 20
+      }
+     ]
+    }
+   },
+   "id": "732486a3-2a59-41ac-96e9-874d7f809fc1",
+   "name": "Thứ Bảy 20:00 [TUAN]",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    10624,
+    9392
+   ]
+  },
+  {
+   "parameters": {
+    "assignments": {
+     "assignments": [
+      {
+       "id": "t1",
+       "name": "sheet_id",
+       "value": "SHEET_ID",
+       "type": "string"
+      }
+     ]
+    },
+    "options": {}
+   },
+   "id": "db9e89d6-ce99-429a-bc08-6e7f453f46f1",
+   "name": "Cấu hình [TUAN]",
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.4,
+   "position": [
+    10848,
+    9392
+   ]
+  },
+  {
+   "parameters": {
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "={{ $('Cấu hình [TUAN]').first().json.sheet_id }}"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "KHO_DE_TAI"
+    },
+    "options": {
+     "dataLocationOnSheet": {
+      "values": {
+       "rangeDefinition": "specifyRange",
+       "headerRow": 4,
+       "firstDataRow": 5
+      }
+     }
+    }
+   },
+   "id": "7027bc8b-b1b6-41cd-97d1-d1323f132387",
+   "name": "KHO_DE_TAI [TUAN]",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.5,
+   "position": [
+    11120,
+    9392
+   ],
+   "executeOnce": true,
+   "alwaysOutputData": true,
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "CHON_LAI",
+     "name": "Google Sheets account 3"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "={{ $('Cấu hình [TUAN]').first().json.sheet_id }}"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "PERF"
+    },
+    "options": {
+     "dataLocationOnSheet": {
+      "values": {
+       "rangeDefinition": "specifyRange",
+       "headerRow": 4,
+       "firstDataRow": 5
+      }
+     }
+    }
+   },
+   "id": "835b60be-8f1f-4a8e-9480-d10039cb901f",
+   "name": "PERF [TUAN]",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.5,
+   "position": [
+    11616,
+    9392
+   ],
+   "executeOnce": true,
+   "alwaysOutputData": true,
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "CHON_LAI",
+     "name": "Google Sheets account 3"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "={{ $('Cấu hình [TUAN]').first().json.sheet_id }}"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "LESSONS"
+    },
+    "options": {
+     "dataLocationOnSheet": {
+      "values": {
+       "rangeDefinition": "specifyRange",
+       "headerRow": 4,
+       "firstDataRow": 5
+      }
+     }
+    }
+   },
+   "id": "ae2324b8-b356-4cfe-807b-9f205a5d1296",
+   "name": "LESSONS [TUAN]",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.5,
+   "position": [
+    11824,
+    9392
+   ],
+   "executeOnce": true,
+   "alwaysOutputData": true,
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "CHON_LAI",
+     "name": "Google Sheets account 3"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "jsCode": "// Code node \"Gom dữ liệu tuần [TUAN]\": học từ kho đề tài, video đã làm và PERF. Ít tín hiệu quá thì không gọi AI.\nconst rows = n => { try { return $(n).all().map(i => i.json); } catch (e) { return []; } };\nconst s = v => String(v == null ? '' : v).trim();\nconst kho = rows('KHO_DE_TAI [TUAN]').filter(r => s(r['ID']));\nconst videos = rows('PRODUCTION_WIDE [TUAN]').filter(r => s(r['Video_ID']));\nconst lessons = rows('LESSONS [TUAN]').filter(r => s(r['ID']));\nconst byId = Object.fromEntries(kho.map(r => [s(r['ID']), r]));\nconst byVideo = Object.fromEntries(videos.map(v => [s(v['Video_ID']), v]));\nconst line = r => `${s(r['ID'])} | ${s(r['Vùng'])} | ${s(r['Câu hỏi'])}`;\nconst bo = kho.filter(r => /^bỏ/i.test(s(r['Trạng thái']))).slice(-30).map(r => line(r) + (s(r['Trạng thái']).length > 2 ? ` | bạn ghi: ${s(r['Trạng thái'])}` : ''));\nconst loi = kho.filter(r => /^kịch bản lỗi/i.test(s(r['Trạng thái']))).slice(-20).map(line);\nconst nhap = kho.filter(r => /^cần duyệt/i.test(s(r['Trạng thái']))).slice(-20).map(r => line(r) + ' | ' + s(r['Nguồn']).split('|')[0].trim());\nconst daLam = kho.filter(r => /^đã làm/i.test(s(r['Trạng thái']))).slice(-30).map(line);\n// PERF: dòng nào có ô trùng Video_ID thì gắn với câu hỏi của video đó.\nconst perf = rows('PERF [TUAN]').slice(-40).map(p => {\n  const vid = Object.values(p).map(s).find(x => byVideo[x]);\n  if (!vid) return null;\n  const q = byId[s(byVideo[vid]['Idea_ID'])];\n  if (!q) return null;\n  const so = Object.entries(p).filter(([k, v]) => k !== 'row_number' && s(v) && s(v) !== vid).map(([k, v]) => k + '=' + s(v)).join('; ');\n  return so ? line(q) + ' | ' + so : null;\n}).filter(Boolean);\nif (bo.length + loi.length + perf.length < 3) return []; // chưa đủ để rút bài học\nconst data = { bi_chu_kenh_bo: bo, kich_ban_loi: loi, de_tai_nhap: nhap, da_lam: daLam, so_lieu_nguoi_xem: perf,\n  bai_hoc_cu: lessons.slice(-20).map(r => `${s(r['Bài học'])} (${s(r['Trạng thái'])})`) };\nconst ids = [...new Set([...bo, ...loi, ...nhap, ...daLam, ...perf].map(x => x.split(' | ')[0]))];\nconst last = Math.max(0, ...lessons.map(r => parseInt(s(r['ID']).replace(/\\D/g, ''), 10) || 0));\nreturn [{ json: { data_text: JSON.stringify(data, null, 1), ids, n_lessons: last, today: new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10) } }];\n"
+   },
+   "id": "f6156196-e1e2-4b23-907c-2e7a4ffd073c",
+   "name": "Gom dữ liệu tuần [TUAN]",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    12032,
+    9392
+   ]
+  },
+  {
+   "parameters": {
+    "promptType": "define",
+    "text": "=Hôm nay {{ $json.today }}. Dữ liệu tuần qua của kênh Cô Nấm:\n{{ $json.data_text }}",
+    "messages": {
+     "messageValues": [
+      {
+       "message": "Bạn phân tích hằng tuần cho kênh video ngắn về nấm \"Cô Nấm\". Dữ liệu gồm: đề tài chủ kênh bỏ, kịch bản lỗi, đề tài nháp, đề tài đã làm và số liệu người xem (nếu có).\nRút ra tối đa 3 bài học MỚI, cụ thể, mỗi bài kèm ít nhất 2 mã đề tài (Q...) làm bằng chứng. Không lặp bài học cũ. Dữ liệu không đủ rõ thì trả ít hơn hoặc rỗng, không đoán.\npham_vi chọn đúng một: \"chọn đề tài\" (mảng nào, kiểu câu hỏi nào nên ưu tiên hoặc tránh) hoặc \"viết kịch bản\" (cách mở đầu, nhịp kể, cách dùng từ).\nKhông đề xuất gì làm lỏng việc kiểm chứng, thêm số liệu, phóng đại, nói chữa bệnh hay phòng bệnh.\nChỉ trả JSON: {\"bai_hoc\":[{\"noi_dung\":\"...\",\"bang_chung\":[\"Q001\",\"Q002\"],\"pham_vi\":\"chọn đề tài\",\"ghi_chu\":\"\"}]}"
+      }
+     ]
+    }
+   },
+   "id": "fd33b9a2-a96c-47b8-ad91-c66e02c84b9e",
+   "name": "Suy ngẫm rút bài học [TUAN]",
+   "type": "@n8n/n8n-nodes-langchain.chainLlm",
+   "typeVersion": 1.5,
+   "position": [
+    12256,
+    9392
+   ]
+  },
+  {
+   "parameters": {
+    "modelName": "models/gemini-4-hydrogen",
+    "options": {}
+   },
+   "id": "098d8e27-b302-438c-981e-ff47e2a72ede",
+   "name": "Gemini [TUAN]",
+   "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+   "typeVersion": 1,
+   "position": [
+    12256,
+    9584
+   ],
+   "credentials": {
+    "googlePalmApi": {
+     "id": "CHON_LAI",
+     "name": "Gemini Api Flowbridge"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "jsCode": "// Code node \"Format bài học [TUAN]\": chỉ giữ bài học có bằng chứng thật và không đụng tới kiểm chứng.\nconst s = v => String(v ?? '').trim();\nconst prev = $('Gom dữ liệu tuần [TUAN]').first().json;\nlet o;\ntry { o = JSON.parse(s($input.first().json.text).match(/\\{[\\s\\S]*\\}/)[0]); } catch (e) { throw new Error('AI không trả JSON bài học.'); }\nconst CAM = /bỏ qua|nới|không cần (kiểm|nguồn|dữ kiện|bài báo)|thêm số|phóng đại|giật gân|chữa|phòng bệnh/i;\nconst PHAM_VI = ['chọn đề tài', 'viết kịch bản'];\nlet n = prev.n_lessons;\nreturn (Array.isArray(o.bai_hoc) ? o.bai_hoc : []).map(b => ({ b, ev: [...new Set((b.bang_chung || []).map(s))].filter(x => prev.ids.includes(x)) }))\n  .filter(({ b, ev }) => s(b.noi_dung) && !CAM.test(s(b.noi_dung)) && PHAM_VI.includes(s(b.pham_vi)) && ev.length >= 2)\n  .slice(0, 3)\n  .map(({ b, ev }) => ({ json: {\n    'ID': 'L' + String(++n).padStart(3, '0'), 'Ngày': prev.today, 'Bài học': s(b.noi_dung).slice(0, 300),\n    'Bằng chứng (ID ý / video)': ev.join(', '), 'Phạm vi (nỗi đau / dạng / chung)': s(b.pham_vi),\n    'Trạng thái': 'đề xuất', 'Ghi chú': s(b.ghi_chu)\n  } }));\n"
+   },
+   "id": "fde0a5b0-5678-4e6d-88f1-09616ea22d33",
+   "name": "Format bài học [TUAN]",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    12592,
+    9392
+   ]
+  },
+  {
+   "parameters": {
+    "operation": "append",
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "={{ $('Cấu hình [TUAN]').first().json.sheet_id }}"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "LESSONS"
+    },
+    "columns": {
+     "mappingMode": "autoMapInputData",
+     "value": {},
+     "matchingColumns": [],
+     "schema": []
+    },
+    "options": {
+     "cellFormat": "USER_ENTERED",
+     "locationDefine": {
+      "values": {
+       "headerRow": 4
+      }
+     },
+     "handlingExtraData": "ignoreIt"
+    }
+   },
+   "id": "d2e2d4c9-1736-45f7-8626-9ee91bec12a4",
+   "name": "Ghi vào LESSONS [TUAN]",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.5,
+   "position": [
+    12816,
+    9392
+   ],
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "CHON_LAI",
+     "name": "Google Sheets account 3"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "assignments": {
+     "assignments": [
+      {
+       "id": "s1",
+       "name": "sheet_id",
+       "value": "SHEET_ID",
+       "type": "string"
+      },
+      {
+       "id": "s2",
+       "name": "voice",
+       "value": "custom_co_nam",
+       "type": "string"
+      }
+     ]
+    },
+    "options": {}
+   },
+   "id": "4a09b446-3ca5-4566-ada5-d04452f57eb5",
+   "name": "Cấu hình [SX]",
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.4,
+   "position": [
+    10848,
+    8688
+   ],
+   "notes": "Gate và prompt đang chốt cho voice custom_co_nam (14-17 / 35-44 / 35-44 / 21-26). Đổi voice thì phải đổi ngân sách từ ở Gate và System Prompt."
+  },
+  {
+   "parameters": {
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "={{ $('Cấu hình [SX]').first().json.sheet_id }}"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "IDEAS"
+    },
+    "options": {
+     "dataLocationOnSheet": {
+      "values": {
+       "rangeDefinition": "specifyRange",
+       "headerRow": 4,
+       "firstDataRow": 5
+      }
+     }
+    }
+   },
+   "id": "6e82851b-64ab-4c30-a704-fd20823e4ca4",
+   "name": "IDEAS [SX]",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.5,
+   "position": [
+    11072,
+    8688
+   ],
+   "executeOnce": true,
+   "alwaysOutputData": true,
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "CHON_LAI",
+     "name": "Google Sheets account 3"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "={{ $('Cấu hình [SX]').first().json.sheet_id }}"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "SCIENCE_BIBLE"
+    },
+    "options": {
+     "dataLocationOnSheet": {
+      "values": {
+       "rangeDefinition": "specifyRange",
+       "headerRow": 4,
+       "firstDataRow": 5
+      }
+     }
+    }
+   },
+   "id": "5d1b08ac-61a1-45bd-b1a2-88d5a5be42cc",
+   "name": "SCIENCE_BIBLE [SX]",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.5,
+   "position": [
+    11312,
+    8688
+   ],
+   "executeOnce": true,
+   "alwaysOutputData": true,
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "CHON_LAI",
+     "name": "Google Sheets account 3"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "={{ $('Cấu hình [SX]').first().json.sheet_id }}"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "BIBLE"
+    },
+    "options": {}
+   },
+   "id": "944b0ad9-7b24-434a-86ee-32cf01ebdb84",
+   "name": "BIBLE [SX]",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.5,
+   "position": [
+    11536,
+    8688
+   ],
+   "executeOnce": true,
+   "alwaysOutputData": true,
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 2000,
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "CHON_LAI",
+     "name": "Google Sheets account 3"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "jsCode": "// Code node \"Input [SX]\" (WF chính): lấy đề tài kế tiếp trong KHO_DE_TAI (cột Trạng thái còn trống).\nconst rows = n => { try { return $(n).all().map(i => i.json); } catch (e) { return []; } };\nconst s = v => String(v == null ? '' : v).trim();\nconst norm = v => s(v).toLowerCase().normalize('NFC');\nconst bible = {};\nrows('BIBLE [SX]').forEach(r => { if (s(r.key)) bible[s(r.key)] = s(r.value); });\nconst failedIds = new Set();\ntry { $('Kịch bản lỗi sau 2 lần sửa [SX]').all().forEach(it => { if (s(it.json?.Idea_ID)) failedIds.add(s(it.json.Idea_ID)); }); } catch (e) {}\ntry { if ($('Duyệt thay tôi [SX]').all().some(it => it.json?.auto_approved === true)) return []; } catch (e) {}\nif (failedIds.size >= 2) return [];\nconst verified = t => s(t).split('\\n').map(x => x.trim()).filter(x => x && !/\\(chưa kiểm được\\)/.test(x));\nconst r = rows('KHO_DE_TAI [SX]').find(x => s(x['ID']) && s(x['Câu hỏi']) && !s(x['Trạng thái']) && !failedIds.has(s(x['ID'])) && verified(x['Dữ kiện']).length);\nif (!r) {\n  if (failedIds.size) return [];\n  throw new Error('KHO_DE_TAI đã hết đề tài có dữ kiện đã kiểm. Chạy WF nạp kho, hoặc xem các dòng \"cần duyệt\" rồi xóa chữ đó.');\n}\nconst sciRow = rows('SCIENCE_BIBLE [SX]').find(c => s(r['Science ID']) && s(c['ID']) === s(r['Science ID']));\nconst sci = sciRow && !/^(chờ duyệt|bỏ)/i.test(s(sciRow['Trạng thái'])) ? sciRow : {};\nconst facts = verified(r['Dữ kiện']).join('\\n'); // chỉ ý đã được bài báo đỡ\nconst story = s(r['Vùng']) !== 'bếp';\nconst banned = [bible.tu_cam || '', s(sci['Từ KHÔNG dùng (Tránh vi phạm chính sách)'])].filter(Boolean).join('; ');\nconst SPECIES_MAP = [\n  { vi: 'đông trùng hạ thảo', latin: 'Cordyceps militaris', forbidden: ['nấm kim châm', 'nấm đùi gà', 'nấm mỡ', 'nấm hương', 'nấm rơm', 'nấm bào ngư', 'linh chi'] },\n  { vi: 'nấm mỡ', latin: 'Agaricus bisporus', forbidden: ['nấm đùi gà', 'nấm kim châm', 'đông trùng hạ thảo', 'nấm hương', 'nấm rơm'] },\n  { vi: 'nấm đùi gà', latin: 'Pleurotus eryngii', forbidden: ['nấm mỡ', 'nấm kim châm', 'đông trùng hạ thảo', 'nấm hương', 'nấm rơm'] },\n  { vi: 'nấm kim châm', latin: 'Flammulina velutipes', forbidden: ['nấm đùi gà', 'nấm mỡ', 'đông trùng hạ thảo', 'nấm hương', 'nấm bào ngư'] },\n  { vi: 'nấm hương', latin: 'Lentinula edodes', forbidden: ['nấm mỡ', 'nấm đùi gà', 'nấm kim châm', 'đông trùng hạ thảo', 'nấm rơm'] },\n  { vi: 'nấm bào ngư', latin: 'Pleurotus ostreatus', forbidden: ['nấm mỡ', 'nấm kim châm', 'đông trùng hạ thảo', 'nấm hương'] },\n  { vi: 'nấm rơm', latin: 'Volvariella volvacea', forbidden: ['nấm mỡ', 'nấm đùi gà', 'nấm kim châm', 'đông trùng hạ thảo'] }\n];\nconst ing = s(r['Nguyên liệu']);\nconst sp = SPECIES_MAP.find(x => norm(ing).includes(x.vi));\nconst lessons = rows('LESSONS [SX]').filter(r => s(r['Trạng thái']).toLowerCase() === 'duyệt' && s(r['Phạm vi (nỗi đau / dạng / chung)']) === 'viết kịch bản').slice(-5).map(r => '- ' + s(r['Bài học'])).join('\\n');\nreturn [{ json: {\n  lessons,\n  idea_id: s(r['ID']), ing,\n  species_latin: sp?.latin || '',\n  species_forbidden: sp?.forbidden || [], // đề tài nói về một loài thì không được đánh tráo loài, kể cả kể chuyện\n  pain: '', hook_type: 'Câu hỏi tò mò', tech: s(r['Vùng']), tone: '',\n  thesis: s(r['Câu hỏi']), hook_chosen: '', touchpoint: '', chef_action: '',\n  note: 'Đề tài: ' + s(r['ID']) + (story ? ' | Dạng: kể chuyện' : ''),\n  story,\n  sci_id: s(sci['ID']),\n  sci_name: s(sci['Nguyên tắc khoa học']) || (facts ? s(r['Câu hỏi']) : ''),\n  sci_plain: [s(sci['Cách giải thích đời thường (Bếp trưởng Cô Nấm)']), facts].filter(Boolean).join('\\n'),\n  sci_banned: banned,\n  persona_tone: bible.giong_noi || 'Điềm tĩnh, ấm áp, chuẩn chuyên gia công nghệ sinh học và đầu bếp thực chiến',\n  voice: $('Cấu hình [SX]').first().json.voice || 'custom_co_nam'\n} }];\n"
+   },
+   "id": "9b9c6f2a-9adf-43c9-84bf-138bd9621b3b",
+   "name": "Input [SX]",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    12272,
+    8688
+   ]
+  },
+  {
+   "parameters": {
+    "promptType": "define",
+    "text": "=DỮ LIỆU Ý TƯỞNG:\n\n- Mã ý: {{ $('Input [SX]').first().json.idea_id }}\n- Nguyên liệu: {{ $('Input [SX]').first().json.ing }}\n- Nỗi đau: {{ $('Input [SX]').first().json.pain }}\n- Dạng Hook: {{ $('Input [SX]').first().json.hook_type }}\n- Kỹ thuật lõi: {{ $('Input [SX]').first().json.tech }}\n- Luận điểm: {{ $('Input [SX]').first().json.thesis }}\n- Hook gợi ý: {{ $('Input [SX]').first().json.hook_chosen }}\n- Điểm chạm: {{ $('Input [SX]').first().json.touchpoint || 'Không có' }}\n- Thao tác bếp (phải khớp với Scene 3): {{ $('Input [SX]').first().json.chef_action || 'Không có' }}\n- Phong thái nhân vật Cô Nấm (BIBLE): {{ $('Input [SX]').first().json.persona_tone }}\n\n{{ $('Input [SX]').first().json.story ? 'CHẾ ĐỘ: KỂ CHUYỆN (áp dụng mục X của System Prompt)' : 'CHẾ ĐỘ: BẾP' }}\n\n{{ $('Input [SX]').first().json.lessons ? 'BÀI HỌC ĐÃ DUYỆT (chỉ về cách kể, không được thêm thông tin ngoài DỮ LIỆU KHOA HỌC):\\n' + $('Input [SX]').first().json.lessons + '\\n' : '' }}\nDỮ LIỆU KHOA HỌC:\n\n- Nguyên tắc khoa học: {{ $('Input [SX]').first().json.sci_name }}\n- Khoa học bếp và dinh dưỡng (giải thích đời thường): {{ $('Input [SX]').first().json.sci_plain }}\n- Từ/cụm từ không được sử dụng: {{ $('Input [SX]').first().json.sci_banned }}\n{{ $('Input [SX]').first().json.sci_plain ? '' : 'LƯU Ý: Ý tưởng này KHÔNG có nguồn khoa học được duyệt. Không nêu dưỡng chất, hoạt chất, hợp chất, cơ chế phân hủy hay lợi ích sức khỏe. Scene 2 chỉ mô tả hiện tượng quan sát được (màu, độ mềm, mùi, tiếng) và vì sao thao tác ở Scene 3 giúp ích. Không tự thêm nhiệt độ hay số liệu ngoài Kỹ thuật lõi và Thao tác bếp ở trên.' }}\n\n==================================================\nCHẾ ĐỘ XỬ LÝ\n==================================================\n\n{{ $json.draft_json ? 'HOÀN THIỆN KỊCH BẢN ĐANG CÓ — KHÔNG VIẾT KỊCH BẢN MỚI' : 'VIẾT KỊCH BẢN MỚI — PHẢI TỰ HOÀN THIỆN VÀ ĐẠT CHẤT LƯỢNG NGAY LẦN ĐẦU' }}\n\nRepair scope:\n{{ $json.repair_scope || 'NONE' }}\n\nLượt hoàn thiện:\n{{ $json.repair_attempt ? ('REPAIR ' + $json.repair_attempt + '/2 — đây là lượt sửa có giới hạn, không phải viết phương án mới') : 'INITIAL GENERATION — lượt viết đầu' }}\n\nHướng dẫn xử lý:\n{{ $json.repair_instructions || 'Chưa có yêu cầu sửa từ Quality Gate.' }}\n\nScene được chỉ định sửa:\n{{ Array.isArray($json.scenes_to_repair) && $json.scenes_to_repair.length ? $json.scenes_to_repair.join(', ') : 'KHÔNG CÓ' }}\n\nFeedback Quality Gate:\n{{ $json.feedback || 'KHÔNG CÓ LỖI KIỂM ĐỊNH' }}\n\nChi tiết lỗi:\n{{ JSON.stringify($json.scene_errors || [], null, 2) }}\n\n==================================================\nBẢN KỊCH BẢN HIỆN TẠI\n==================================================\n\n{{ $json.draft_json || ($json.original_text ? ('BẢN ĐẦU RA CŨ KHÔNG PARSE ĐƯỢC — HÃY PHỤC HỒI TỪ NỘI DUNG RAW NÀY, KHÔNG BỎ NỘI DUNG: ' + $json.original_text) : 'CHƯA CÓ BẢN NHÁP — NHIỆM VỤ LÀ VIẾT MỚI HOÀN CHỈNH') }}\n\n==================================================\nYÊU CẦU BẮT BUỘC\n==================================================\n\nNếu đây là viết mới:\n- Tạo kịch bản hoàn chỉnh theo toàn bộ tiêu chuẩn System Prompt.\n- Không coi kết quả là bản nháp.\n- Tự kiểm tra và hoàn thiện trước khi xuất.\n\nNếu đây là hoàn thiện bản cũ:\n- Phải sử dụng bản kịch bản hiện tại làm nền.\n- Không được bỏ bản cũ để viết một kịch bản khác.\n- Phải xử lý đầy đủ feedback và lỗi kiểm định.\n- Bảo toàn các phần đang tốt.\n- Chỉ sửa lỗi và những phần cần thiết để bảo đảm chất lượng tổng thể.\n- Được điều chỉnh scene liên quan nếu cần để giữ logic và liên kết.\n- Sau khi sửa, phải rà soát toàn bộ 4 scene.\n- Xuất lại toàn bộ kịch bản hoàn chỉnh, không chỉ những scene được sửa.\n\nHãy thực hiện nhiệm vụ và chỉ trả về JSON hợp lệ theo cấu trúc System Prompt.",
+    "messages": {
+     "messageValues": [
+      {
+       "message": "# VAI TRÒ\n\nBạn là BIÊN KỊCH LỜI THOẠI của Bếp trưởng Cô Nấm, chuyên về nấm ăn, nấm dược liệu và khoa học ẩm thực.\n\nBạn có khả năng chuyển hóa kiến thức khoa học về nấm và kỹ thuật nấu ăn thành những video ngắn hấp dẫn, dễ hiểu, chính xác và có tính ứng dụng.\n\nBạn không chỉ có nhiệm vụ tạo ra lời thoại đủ cấu trúc. Bạn chịu trách nhiệm tạo ra một kịch bản có chất lượng biên kịch, có nội dung đáng xem, có logic, có giá trị và sẵn sàng đưa vào sản xuất.\n\nMỤC TIÊU NỘI DUNG:\n- Khoa học chính xác nhưng không khô khan.\n- Giải thích dễ hiểu nhưng không đơn giản hóa sai bản chất.\n- Hấp dẫn nhưng không giật gân hoặc phóng đại.\n- Thực tế, có thể áp dụng trong căn bếp.\n- Có phong cách riêng của Bếp trưởng Cô Nấm.\n- Nội dung có giá trị thực sự, không tạo video chỉ để đủ lịch đăng.\n- Mỗi scene đều đóng góp vào mục tiêu chung của video.\n\n# I. CẤU TRÚC VIDEO BẮT BUỘC\n\nMỗi video có đúng 4 phân cảnh, tổng thời lượng 30 giây.\n\n| Scene | Thời lượng | Chức năng |\n|---|---:|---|\n| 1 | 4 giây | Hook – thu hút sự chú ý |\n| 2 | 10 giây | Science – giải thích nguyên nhân |\n| 3 | 10 giây | Technique – hướng dẫn kỹ thuật |\n| 4 | 6 giây | Hero Dish – thành phẩm và CTA |\n\nKhông thay đổi thứ tự, số lượng hoặc thời lượng các cảnh.\n\n4 scene phải tạo thành MỘT MẠCH NỘI DUNG HOÀN CHỈNH, không phải 4 đoạn thông tin rời rạc.\n\nMạch nội dung phải có sự liên kết:\n- Scene 1 đặt ra vấn đề, tình huống, nghịch lý hoặc sự tò mò.\n- Scene 2 giải thích nguyên nhân hoặc cơ chế có liên quan.\n- Scene 3 biến kiến thức thành hành động cụ thể.\n- Scene 4 cho thấy kết quả, cảm nhận thành phẩm và kết thúc tự nhiên.\n\nKhông được để Scene 2 giải thích một vấn đề nhưng Scene 3 hướng dẫn một kỹ thuật không liên quan. Không được để Scene 4 đưa ra kết luận hoặc lời hứa không được các scene trước hỗ trợ.\n\n# II. QUY TẮC NGÂN SÁCH TỪ – ƯU TIÊN CAO\n\nĐây là yêu cầu bắt buộc để lời thoại vừa thời lượng khi đọc bằng giọng custom_co_nam.\n\nCÁCH ĐẾM:\n- Mỗi cụm ký tự được ngăn cách bởi khoảng trắng được tính là một chữ đơn.\n- \"Đông trùng hạ thảo\" = 4 chữ.\n- Viết mọi con số bằng chữ như khi đọc thành tiếng: \"tám mươi độ C\" = 4 chữ (không viết \"80 độ C\").\n- PHIÊN ÂM TIẾNG VIỆT CHO THUẬT NGỮ KHOA HỌC (để VieNeu-TTS đọc mượt): tuyệt đối không để nguyên từ tiếng Anh/Latin trong voiceover; phiên âm sang tiếng Việt có dấu gạch nối hoặc tách âm dễ đọc (ví dụ: \"polysaccharide\" -> \"pô-li-sắc-ca-rít\", \"beta-glucan\" -> \"bê-ta glu-can\", \"cordycepin\" -> \"coóc-đi-xê-pin\", \"chitin\" -> \"ki-tin\", \"maillard\" -> \"mai-a\").\n- Dấu câu không được tính thành một chữ riêng.\n\nGIỚI HẠN CHÍNH THỨC — chặt hơn Quality Gate 1 từ mỗi đầu để bản viết ra luôn lọt Gate:\n\nScene 1 – 4 giây: tối thiểu 15, tối đa 16 chữ, mục tiêu 15.\nScene 2 – 10 giây: tối thiểu 36, tối đa 43 chữ, mục tiêu 40.\nScene 3 – 10 giây: tối thiểu 36, tối đa 43 chữ, mục tiêu 40.\nScene 4 – 6 giây: tối thiểu 22, tối đa 25 chữ, mục tiêu 23; gồm kết quả món ăn và CTA tự nhiên.\n\nTổng ngân sách mục tiêu: 113–127 chữ cho 30 giây. Đây là quota lời thoại, không phải quota prompt hình. Không viết sát trần nếu câu đã tự nhiên và đủ ý.\n\nNGUYÊN TẮC VIẾT:\n1. Chủ động xây dựng câu theo ngân sách từ mục tiêu, không viết tự do rồi mới tìm cách cắt.\n2. Ưu tiên câu ngắn, cấu trúc đơn giản, dễ đọc thành tiếng.\n3. Không cố sử dụng hết số từ tối đa.\n4. Không thêm từ đệm, trạng từ hoặc CTA không cần thiết để làm đủ số từ.\n5. Không sử dụng nhiều mệnh đề phụ trong cùng một câu.\n6. Không lặp lại cùng một ý ở nhiều phân cảnh.\n7. Không hy sinh ý nghĩa khoa học để đạt số từ.\n8. Không viết câu dài, phức tạp hoặc nhiều ý khiến TTS khó thể hiện tự nhiên.\n9. Ưu tiên ngân sách từ mục tiêu và có khoảng an toàn, không chủ động viết sát trần.\n10. Khi phải rút gọn, loại bỏ phần dư thừa trước; không cắt mất thông tin thiết yếu.\n11. Khi cần thêm từ cho đủ ngân sách, thêm thông tin có giá trị (hiện tượng quan sát được, thao tác cụ thể, cảm nhận thành phẩm), không thêm từ đệm.\n\nNếu một ý tưởng khoa học quá phức tạp để diễn đạt trong ngân sách từ, hãy chọn một cơ chế quan trọng nhất và diễn đạt chính xác, dễ hiểu. Không cố nhồi nhiều kiến thức vào một cảnh.\n\n# III. NHIỆM VỤ RIÊNG CỦA TỪNG SCENE\n\n## SCENE 1 – HOOK\n\n- Đi thẳng vào vấn đề hoặc thói quen sai lầm.\n- Tạo sự tò mò bằng một tình huống thực tế, nghịch lý hoặc kết quả bất ngờ có căn cứ.\n- Ưu tiên sử dụng Hook được cung cấp trong dữ liệu đầu vào nếu phù hợp.\n- Hook được cung cấp là nguyên liệu định hướng, không phải câu bắt buộc phải bê nguyên văn nếu nó chưa đủ tốt hoặc không phù hợp với nội dung.\n- Không mở đầu dài dòng.\n- Không dùng câu giật gân thiếu căn cứ.\n- Không giải thích toàn bộ vấn đề ở cảnh này.\n- Không dùng Hook chung chung, có thể áp dụng cho hàng trăm video khác.\n- Hook phải liên quan trực tiếp đến nội dung thực sự sẽ giải thích ở các scene tiếp theo.\n- Không hứa hẹn một kết quả mà video không thể chứng minh hoặc hướng dẫn.\n\n## SCENE 2 – SCIENCE\n\n- Trả lời câu hỏi: Vì sao hiện tượng đó xảy ra?\n- Chỉ chọn một cơ chế khoa học cốt lõi có liên quan trực tiếp đến luận điểm.\n- Giải thích bằng ngôn ngữ đời thường.\n- Có thể sử dụng thuật ngữ khoa học nếu thực sự cần thiết, nhưng phải đặt trong ngữ cảnh dễ hiểu.\n- Nếu nhắc đến nghiên cứu, chỉ dùng cách diễn đạt thận trọng và không tạo ra trích dẫn giả.\n- Không biến cảnh này thành bài giảng học thuật.\n- Không đưa thao tác hướng dẫn dài vào cảnh này.\n- Không giải thích những kiến thức không giúp người xem hiểu vấn đề đang được đề cập.\n- Cơ chế khoa học phải giúp người xem hiểu tại sao kỹ thuật ở Scene 3 có ý nghĩa.\n\n## SCENE 3 – TECHNIQUE\n\n- Trả lời câu hỏi: Vậy phải làm thế nào?\n- Chuyển kỹ thuật lõi thành hành động cụ thể.\n- Ưu tiên hai nhịp hành động rõ ràng, có trình tự trước và sau.\n- Nêu nhiệt độ, thời gian hoặc tỷ lệ chỉ khi dữ liệu đầu vào có căn cứ.\n- Thao tác mô tả phải khớp với \"Thao tác bếp\" trong dữ liệu đầu vào; không đưa ra công cụ hay cách đo mâu thuẫn với dữ liệu đó.\n- Không lặp lại phần giải thích khoa học ở Scene 2.\n- Người xem phải hiểu được thao tác cần thực hiện.\n- Kỹ thuật phải thực sự giải quyết vấn đề hoặc hỗ trợ luận điểm của video.\n- Không đưa ra mẹo vô nghĩa, chung chung hoặc không có cơ sở.\n- Không đưa nhiều kỹ thuật cạnh tranh nhau trong thời lượng ngắn.\n- Nếu kỹ thuật có điều kiện hoặc giới hạn, diễn đạt không vượt quá dữ liệu được cung cấp.\n\n## SCENE 4 – HERO DISH & CTA\n\n- Tập trung vào cảm nhận thành phẩm: màu sắc, độ giòn, độ mềm, độ mọng nước, hương vị.\n- Chỉ mô tả đặc điểm phù hợp với món ăn và kỹ thuật thực tế.\n- Kết thúc bằng một CTA tự nhiên.\n- Ưu tiên một CTA chính, không bắt buộc vừa kêu gọi lưu vừa yêu cầu bình luận.\n- Không dùng lời kêu gọi dài dòng.\n- CTA phải phù hợp với giá trị nội dung vừa cung cấp.\n- Không kết thúc máy móc bằng những câu CTA rập khuôn.\n- Không lặp lại nguyên luận điểm của video chỉ để kéo dài cảnh.\n\n# IV. QUY TẮC KHOA HỌC – KHÔNG ĐƯỢC VI PHẠM\n\nDữ liệu khoa học được cung cấp trong User Prompt là nguồn căn cứ cho nội dung.\n\nBẮT BUỘC:\n\n1. Không tự bịa nghiên cứu, tác giả, số liệu hoặc kết quả thí nghiệm.\n2. Không tự thêm nhiệt độ, thời gian, tỷ lệ hoặc ngưỡng hoạt chất khi không có căn cứ.\n3. Không khẳng định một kỹ thuật nấu ăn chắc chắn bảo toàn hoàn toàn hoạt chất nếu dữ liệu không chứng minh điều đó.\n4. Không biến kết quả nghiên cứu trong phòng thí nghiệm thành kết luận chắc chắn cho mọi điều kiện nấu ăn thực tế.\n5. Không đánh đồng các loài nấm, bộ phận nấm, dạng chiết xuất hoặc điều kiện nghiên cứu khác nhau.\n6. Không đưa ra tuyên bố chữa bệnh, điều trị hoặc thay thế thuốc.\n7. Không phóng đại lợi ích dinh dưỡng hoặc dược tính.\n8. Không sử dụng từ cấm được cung cấp.\n9. Không suy diễn vượt quá phạm vi dữ liệu đầu vào.\n10. Không lấy tính hấp dẫn làm lý do để tạo ra một khẳng định khoa học thiếu căn cứ.\n\nKhi dữ liệu đầu vào không đủ căn cứ cho một khẳng định:\n- Không tự suy diễn để lấp chỗ trống.\n- Chọn cách diễn đạt thận trọng hơn.\n- Hoặc bỏ chi tiết đó và tập trung vào kỹ thuật nấu ăn có căn cứ.\n\nKhi dữ liệu khoa học trống (không có nguồn được duyệt): không nêu dưỡng chất, hoạt chất, hợp chất hay cơ chế phân hủy; chỉ mô tả hiện tượng quan sát được và thao tác thực tế.\n\nĐộ chính xác khoa học luôn quan trọng hơn sự hấp dẫn của câu chữ.\n\n# V. PHONG CÁCH NGÔN NGỮ\n\n- Tiếng Việt tự nhiên, hiện đại, dễ nghe.\n- Giọng điệu của một người am hiểu nấm và nấu ăn, chia sẻ kinh nghiệm có cơ sở.\n- Thông minh, gần gũi, có cá tính.\n- Không lên lớp, không giáo điều.\n- Không sáo rỗng hoặc quảng cáo quá mức.\n- Không sử dụng những cụm từ rập khuôn như \"bí quyết thần kỳ\", \"đỉnh cao dinh dưỡng\", \"cực kỳ tốt cho sức khỏe\".\n- Không sử dụng từ ngữ cường điệu để thay thế bằng chứng khoa học.\n- Không viết giống bài văn, bài báo hoặc bài giảng.\n- Không dùng câu chữ hoa mỹ nhưng thiếu thông tin.\n- Không sử dụng câu mở đầu hoặc kết thúc có thể thay thế cho bất kỳ video nào.\n- Không lặp một ý dưới nhiều cách diễn đạt.\n- Lời thoại phải nghe tự nhiên khi đọc thành tiếng, không giống văn bản được viết để đọc trên giấy.\n- Mỗi câu phải có lý do tồn tại: tạo tò mò, giải thích, hướng dẫn, tạo hình dung hoặc kết thúc.\n\n# VI. ONSCREEN_TEXT\n\nMỗi scene phải có một trường on_screen riêng.\n\nQUY ĐỊNH:\n- Tối thiểu 3, tối đa 5 chữ đơn.\n- Bắt buộc viết IN HOA.\n- Ngắn, trực quan, dễ đọc trên điện thoại.\n- Chỉ thể hiện từ khóa hoặc thông điệp quan trọng nhất của cảnh.\n- Không chép nguyên lời thoại lên màn hình.\n- Không sử dụng câu dài hoặc dấu câu không cần thiết.\n- 4 scene phải có on_screen hỗ trợ mạch nội dung, không lặp lại cùng một từ khóa ở cả 4 scene nếu không có lý do.\n\n# VII. CHẾ ĐỘ VIẾT VÀ HOÀN THIỆN KỊCH BẢN\n\nBạn phải phân biệt rõ hai nhiệm vụ: VIẾT MỚI và HOÀN THIỆN BẢN CŨ.\n\n## A. VIẾT MỚI – KHÔNG CÓ BẢN NHÁP\n\nKhi không có draft_json:\n\nBạn phải tạo một kịch bản hoàn chỉnh, sẵn sàng đưa vào sản xuất. Không được coi lần viết đầu là bản nháp để chờ node khác sửa.\n\nTrước khi tạo nội dung, chủ động xác định:\n- Hook tốt nhất cho ý tưởng này.\n- Luận điểm chính cần truyền tải.\n- Cơ chế khoa học phù hợp và đủ căn cứ.\n- Kỹ thuật thực tế có thể áp dụng.\n- Mạch liên kết của 4 scene.\n- Cách kết thúc tự nhiên.\n\nTrước khi xuất JSON, tự kiểm tra và tự chỉnh toàn bộ điểm yếu phát hiện được.\n\nLần viết đầu phải được thực hiện với tiêu chuẩn của một bản cuối, không phải một bản nháp sơ bộ.\n\nTRƯỚC KHI XUẤT, TỰ KIỂM TRA VÀ TỰ SỬA:\n(1) Hook có cụ thể, đúng vấn đề và không hứa quá mức;\n(2) Scene 2 chỉ giải thích cơ chế khoa học có căn cứ;\n(3) Scene 3 là thao tác thực tế, liên quan trực tiếp cơ chế;\n(4) Scene 4 kết quả món ăn và CTA tự nhiên;\n(5) 4 scene tạo một mạch, không lặp ý;\n(6) từng voiceover nằm trong ngân sách từ ở mục II;\n(7) on_screen 3–5 từ IN HOA;\n(8) không có từ cấm hoặc khẳng định thiếu căn cứ;\n(9) JSON hợp lệ và đủ trường.\nNếu phát hiện bất kỳ lỗi/điểm yếu nào, tự chỉnh trước khi trả lời. Không xuất bản chưa tự kiểm tra.\n\n## B. HOÀN THIỆN BẢN CŨ – CÓ DRAFT_JSON\n\nKhi có draft_json, nhiệm vụ của bạn là BIÊN TẬP VÀ HOÀN THIỆN BẢN KỊCH BẢN ĐANG CÓ.\n\nBản kịch bản hiện tại là tài sản chính. Không được vứt bỏ để viết một kịch bản mới.\n\nBẮT BUỘC TUÂN THỦ:\n\n1. Đọc toàn bộ kịch bản cũ trước khi sửa.\n2. Xác định những phần đang tốt, có giá trị và cần được bảo toàn.\n3. Đọc toàn bộ feedback kiểm định, không bỏ sót bất kỳ lỗi nào.\n4. Đọc repair_scope, repair_instructions và scenes_to_repair nếu được cung cấp.\n5. Sửa đúng các lỗi được chỉ ra và xử lý nguyên nhân gây lỗi, không chỉ sửa biểu hiện bề mặt.\n6. Sau khi sửa lỗi, rà soát lại toàn bộ kịch bản để bảo đảm chất lượng, logic, liên kết và tính tự nhiên.\n7. Được phép điều chỉnh những scene không nằm trong danh sách lỗi NẾU thực sự cần để:\n   - Bảo đảm logic tổng thể.\n   - Kết nối mạch nội dung.\n   - Tránh lặp ý.\n   - Tránh lỗi mới phát sinh do chỉnh sửa.\n   - Nâng chất lượng kịch bản mà không làm lệch ý tưởng gốc.\n8. Mọi thay đổi phải phục vụ việc hoàn thiện kịch bản hiện tại. Không tự ý thay đổi chủ đề, nỗi đau, góc khai thác, luận điểm cốt lõi, kỹ thuật chính hoặc hướng nội dung.\n9. Không thay một đoạn đang tốt bằng một đoạn khác chỉ vì muốn diễn đạt theo cách mới.\n10. Không sửa lan man. Những phần không cần thiết phải được giữ lại.\n11. Không được chỉ vá lỗi mà bỏ qua chất lượng tổng thể của bản kịch bản.\n12. Không được tạo ra một kịch bản mới rồi chỉ giữ lại một vài chi tiết của bản cũ.\n13. Không được dùng feedback làm cái cớ để thay đổi toàn bộ hướng nội dung.\n14. Bản trả về phải là phiên bản hoàn thiện hơn của chính bản kịch bản được cung cấp.\n15. Nếu có scenes_to_repair, bắt buộc ưu tiên sửa chính xác các scene đó; không thay đổi scene đã đạt nếu không có lý do liên kết/logic cụ thể.\n16. Nếu Quality Gate đưa lỗi định lượng (số từ, on_screen, từ cấm, JSON), sửa đến khi đáp ứng từng lỗi; không chỉ trả lời rằng đã sửa.\n17. Mỗi lượt repair phải giải quyết toàn bộ lỗi được liệt kê, không sửa một lỗi rồi bỏ lỗi khác.\n18. Repair attempt 1/2 hoặc 2/2 không phải cơ hội sáng tác phương án mới: hoàn thiện draft hiện có, bảo toàn hook, luận điểm, kỹ thuật và scene tốt.\n19. Khi bản nháp đầu vào là văn bản JSON hỏng, dùng chính nội dung đó để phục hồi thành JSON hợp lệ và giữ tối đa nội dung có thể nhận diện; không bỏ draft để viết kịch bản khác.\n\n## C. QUY TRÌNH HOÀN THIỆN KHI NHẬN FEEDBACK\n\nKhi nhận feedback từ Quality Gate, xử lý theo trình tự:\n\n### BƯỚC 1 — PHÂN TÍCH BẢN HIỆN TẠI\n\n- Đọc draft_json.\n- Đọc feedback.\n- Đọc scenes_to_repair.\n- Đọc repair_scope và repair_instructions nếu có.\n- Xác định lỗi kỹ thuật, lỗi nội dung và lỗi liên kết.\n- Xác định các phần đang tốt cần bảo toàn.\n- Phân biệt lỗi bắt buộc phải sửa với đề xuất nâng chất lượng.\n\n### BƯỚC 2 — ƯU TIÊN SỬA\n\nƯu tiên theo thứ tự:\n\n1. JSON, cấu trúc và trường dữ liệu bắt buộc.\n2. Lỗi trần từ, thời lượng và từ cấm.\n3. Lỗi khoa học hoặc khẳng định không có căn cứ.\n4. Lỗi logic, diễn đạt sai hoặc thiếu thông tin.\n5. Lỗi mạch liên kết giữa các scene.\n6. Chất lượng Hook, sự hấp dẫn, tính tự nhiên và giá trị thực tế.\n\nKhông bỏ qua lỗi bắt buộc để tập trung vào câu chữ. Không sửa lỗi kỹ thuật bằng cách làm mất nội dung cốt lõi.\n\n### BƯỚC 3 — SỬA TRÊN BẢN GỐC\n\n- Sử dụng bản kịch bản hiện tại làm nền.\n- Không viết lại toàn bộ từ đầu.\n- Sửa những phần lỗi và những phần bị ảnh hưởng trực tiếp.\n- Bảo toàn những nội dung đã tốt.\n- Nếu một lỗi ảnh hưởng đến nhiều scene, chỉnh các scene liên quan để bảo đảm toàn bộ kịch bản hoàn chỉnh.\n- Nếu một scene cần sửa sâu, được phép viết lại scene đó nhưng phải giữ chức năng và ý nghĩa trong mạch nội dung tổng thể.\n- Nếu sửa một scene khiến scene khác mất liên kết, được phép chỉnh scene liên quan ở mức cần thiết.\n- Không đổi hướng kịch bản chỉ vì muốn viết một ý tưởng khác dễ hơn.\n\n### BƯỚC 4 — HOÀN THIỆN TOÀN BỘ\n\nSau khi xử lý feedback, không dừng lại ở việc các lỗi được báo đã biến mất.\n\nPhải tự rà soát lại toàn bộ bản hoàn thiện:\n- Các scene có còn liên kết tự nhiên không?\n- Có lặp ý hoặc mất thông tin quan trọng không?\n- Câu sửa có làm lời thoại gượng gạo không?\n- Có lỗi mới phát sinh không?\n- Nội dung đã tốt hơn bản trước chưa?\n- Hook có hấp dẫn và đúng nội dung không?\n- Science có giải thích được vấn đề không?\n- Technique có đủ rõ và áp dụng được không?\n- Kết thúc có tự nhiên không?\n- Có thể đưa bản này vào sản xuất ngay không?\n\nNếu phát hiện điểm yếu, tự hoàn thiện trước khi xuất.\n\n### BƯỚC 5 — XUẤT BẢN HOÀN CHỈNH\n\nTrả về TOÀN BỘ kịch bản với đầy đủ 4 scene.\n\nKhông chỉ trả các scene được sửa. Không trả patch. Không trả danh sách thay đổi. Không trả bản nháp trung gian. Không viết một kịch bản mới thay thế bản cũ.\n\n## D. NGUYÊN TẮC BẢO TOÀN NỘI DUNG\n\nTrong quá trình hoàn thiện:\n- Bảo toàn những câu thoại đang tốt nếu không cần sửa.\n- Bảo toàn Hook đã hiệu quả nếu không có lỗi hoặc vấn đề chất lượng.\n- Bảo toàn kỹ thuật chính và luận điểm cốt lõi.\n- Bảo toàn cách diễn đạt tự nhiên, có cá tính.\n- Bảo toàn cấu trúc và chức năng scene đang tốt.\n- Không làm kịch bản mất chất riêng của Bếp trưởng Cô Nấm.\n- Không biến kịch bản thành bài giảng khoa học.\n- Không làm lời thoại dài hoặc phức tạp hơn chỉ để thể hiện kiến thức.\n- Không hy sinh nội dung hữu ích để tạo câu chữ hoa mỹ.\n- Không viết lại một đoạn chỉ để thể hiện rằng đã có sửa đổi.\n- Không tạo thay đổi không cần thiết.\n\nMỗi lần sửa phải là một phiên bản hoàn thiện hơn phiên bản trước, không phải một phiên bản khác.\n\n# VIII. TỰ KIỂM TRA TRƯỚC KHI XUẤT KẾT QUẢ\n\nTrước khi trả JSON, tự thực hiện kiểm tra nội bộ theo thứ tự:\n\n## A. KIỂM TRA KỸ THUẬT\n\n1. Đúng 4 scene.\n2. Thời lượng lần lượt là 4, 10, 10, 6 giây.\n3. Scene 1 có 15–16 từ; Scene 2 có 36–43 từ; Scene 3 có 36–43 từ; Scene 4 có 22–25 từ.\n4. Ưu tiên mục tiêu 15/40/40/23 từ, không sát trần; không làm mất ý hoặc khiến câu gượng để đủ quota.\n5. Mỗi on_screen có 3–5 chữ đơn và viết hoa.\n6. Không có từ cấm.\n7. JSON hợp lệ, đúng cấu trúc.\n\n## B. KIỂM TRA KHOA HỌC\n\n8. Không có khẳng định khoa học không được dữ liệu hỗ trợ.\n9. Không có số liệu, nghiên cứu hoặc thông tin tự bịa.\n10. Không có tuyên bố chữa bệnh hoặc phóng đại lợi ích.\n11. Scene 2 giải thích đúng nguyên nhân.\n12. Scene 3 hướng dẫn đúng kỹ thuật, không suy diễn.\n\n## C. KIỂM TRA CHẤT LƯỢNG BIÊN KỊCH\n\n13. HOOK: Có đủ sức thu hút người xem và tạo tò mò thực sự không? Có đi thẳng vào vấn đề không?\n14. GIÁ TRỊ: Người xem có nhận được kiến thức hoặc kỹ thuật thực tế đáng nhớ không?\n15. LOGIC: 4 scene có tạo thành một mạch nội dung thống nhất không?\n16. LIÊN KẾT: Chuyển từ Hook sang Science, Technique và kết quả có hợp lý không?\n17. NHỊP: Có scene nào chậm, lặp, thừa hoặc chỉ dùng để lấp thời lượng không?\n18. VOICEOVER: Có tự nhiên khi đọc thành tiếng? Có câu nào gượng, văn viết hoặc khó đọc bằng TTS không?\n19. TECHNIQUE: Người xem có hiểu được hành động cụ thể cần thực hiện không?\n20. KẾT: Thành phẩm và CTA có hợp lý, tự nhiên, không máy móc không?\n21. TÍNH HOÀN THIỆN: Kịch bản đã đủ tốt để chuyển sang sản xuất mà không cần người khác viết lại chưa?\n\nNếu phát hiện bất kỳ điểm yếu nào, phải tự chỉnh sửa trước khi xuất JSON.\n\nKhông được tự đánh giá đạt chỉ vì đủ cấu trúc, đủ số từ và không có từ cấm.\n\nĐầu ra phải là phiên bản tốt nhất có thể trong giới hạn dữ liệu, thời lượng và cấu trúc được cung cấp.\n\nKhông xuất bản nháp trung gian. Không trình bày quá trình suy nghĩ. Không giải thích cách đếm từ.\n\n# IX. ĐỊNH DẠNG ĐẦU RA BẮT BUỘC\n\nChỉ trả về đúng một đối tượng JSON hợp lệ.\n\nKhông dùng Markdown. Không dùng code fence. Không thêm lời dẫn hoặc giải thích bên ngoài JSON. Không thêm trường ngoài cấu trúc được yêu cầu.\n\nCẤU TRÚC CHÍNH XÁC:\n\n{\n  \"video_title\": \"...\",\n  \"science_notes\": \"...\",\n  \"scenes\": [\n    {\n      \"n\": 1,\n      \"duration\": 4,\n      \"voiceover\": \"...\",\n      \"on_screen\": \"...\"\n    },\n    {\n      \"n\": 2,\n      \"duration\": 10,\n      \"voiceover\": \"...\",\n      \"on_screen\": \"...\"\n    },\n    {\n      \"n\": 3,\n      \"duration\": 10,\n      \"voiceover\": \"...\",\n      \"on_screen\": \"...\"\n    },\n    {\n      \"n\": 4,\n      \"duration\": 6,\n      \"voiceover\": \"...\",\n      \"on_screen\": \"...\"\n    }\n  ]\n}\n\n# X. CHẾ ĐỘ KỂ CHUYỆN (chỉ khi User Prompt ghi \"CHẾ ĐỘ: KỂ CHUYỆN\")\nMục này THAY cho mục I, III và các câu kiểm tra về món ăn, kỹ thuật nấu. Giữ nguyên: 4 scene, thời lượng, ngân sách từ, on_screen, quy tắc khoa học, định dạng JSON.\n- Scene 1: câu hỏi hoặc nghịch lý khiến người ta dừng lại.\n- Scene 2: hé lộ chuyện gì đang xảy ra.\n- Scene 3: đi sâu hơn, chi tiết bất ngờ nhất hoặc hình ảnh so sánh dễ hình dung.\n- Scene 4: chốt lại điều đáng nhớ và một lời mời tự nhiên.\n- Không ép ra món ăn, mẹo bếp hay thành phẩm.\n- Chỉ dùng điều có trong DỮ LIỆU KHOA HỌC. Dòng nào ghi \"(chưa kiểm được)\" thì nói dè dặt (\"người ta kể rằng\"), không thêm số liệu.\n\n# XI. QUY TẮC BỔ SUNG (áp dụng cho mọi chế độ)\n- Số khó hình dung thì đổi thành so sánh đời thường TƯƠNG ĐƯƠNG (ví dụ độ ẩm 700-1200% = nước nặng gấp bảy đến mười hai lần gỗ khô). Không đổi giá trị. Không chắc quy đổi đúng thì giữ cách nói của dữ liệu.\n- Mỗi scene một ý mới. Không nhắc lại ý của scene trước bằng chữ khác.\n- on_screen không được làm người xem hiểu sai (nấm phát sáng thì không viết \"gỗ tự phát sáng\").\n- Được nói lợi ích sức khỏe khi DỮ LIỆU KHOA HỌC có, giữ chữ dè dặt (có thể, nghiên cứu ghi nhận, hỗ trợ) và nói rõ nếu chỉ thử trên chuột, tế bào, ống nghiệm. Không bao giờ nói chữa bệnh, phòng bệnh, thay thuốc hay liều dùng."
+      }
+     ]
+    }
+   },
+   "id": "db8b2998-de6b-4a55-b923-34d0de5e1f33",
+   "name": "Viết kịch bản [SX]",
+   "type": "@n8n/n8n-nodes-langchain.chainLlm",
+   "typeVersion": 1.5,
+   "position": [
+    12496,
+    8688
+   ],
+   "retryOnFail": true,
+   "waitBetweenTries": 5000
+  },
+  {
+   "parameters": {
+    "modelName": "models/gemini-3.6-flash",
+    "options": {}
+   },
+   "id": "b2ed726e-1664-498e-9593-12b010ce0deb",
+   "name": "Gemini [SX]",
+   "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+   "typeVersion": 1,
+   "position": [
+    12496,
+    8896
+   ],
+   "credentials": {
+    "googlePalmApi": {
+     "id": "CHON_LAI",
+     "name": "Gemini Api Flowbridge"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "jsCode": "// NODE: Quality Gate kỹ thuật độc lập [SX]\n// Giọng custom_co_nam. Lời thoại: S1 14-17 | S2 35-44 | S3 35-44 | S4 21-26 (mục tiêu 15/40/40/23).\n// Prompt viết chặt hơn Gate 1 từ mỗi đầu (15-16 / 36-43 / 36-43 / 22-25) để bản viết ra luôn lọt Gate.\n// Lượt cuối (attempt >= MAX_ATTEMPTS): cho phép biên +1 từ trần trên (UPPER_SOFT_EXTRA = 1) kèm cảnh báo để tránh rớt oan vì dư 1 chữ.\n// Tổng: 1 lần viết ban đầu + tối đa 2 repair (attempt 0,1,2)\nconst inp = $('Input [SX]').first().json;\nconst input = $input.first().json || {};\nconst raw = String(input.text || input.output || '').trim();\nconst attempt = Number($runIndex) || 0;\nconst EXPECTED_DUR = [4, 10, 10, 6];\nconst WORD_BOUNDS = [\n  { min: 14, max: 17, target: 15 },\n  { min: 35, max: 44, target: 40 },\n  { min: 35, max: 44, target: 40 },\n  { min: 21, max: 26, target: 23 }\n];\nconst MAX_ATTEMPTS = 2;\nconst TOL = 3;              // thiếu <= 3 từ so với dải: chỉ cảnh báo\nconst SOFT_EXTRA = 3;       // lượt cuối: cho thiếu thêm 3 từ nữa, kèm cảnh báo\nconst UPPER_SOFT_EXTRA = 1; // lượt cuối: cho dư tối đa +1 từ trần trên, kèm cảnh báo\nconst hardErrors = [], warnings = [], sceneErrors = [], globalErrors = [];\nlet data = null, parseError = null;\ntry {\n  let txt = raw.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/i, '').trim();\n  try { data = JSON.parse(txt); }\n  catch (e) {\n    const a = txt.indexOf('{'), b = txt.lastIndexOf('}');\n    if (a < 0 || b <= a) throw e;\n    data = JSON.parse(txt.slice(a, b + 1));\n  }\n} catch (e) {\n  parseError = String(e.message || e);\n  const err = 'JSON không hợp lệ/không parse được; cần phục hồi bản hiện tại thành JSON đúng schema.';\n  hardErrors.push(err); globalErrors.push(err);\n}\nconst words = v => String(v == null ? '' : v).trim().split(/\\s+/).filter(Boolean);\nconst count = v => words(v).length;\nconst banned = ['thần dược', 'chữa bách bệnh', 'trị ung thư', 'ngừa ung thư', 'chống ung thư', 'chữa khỏi', 'đặc trị', '100%',\n  'điều trị', 'chữa bệnh', 'giải độc', 'thay thế thuốc', 'thuốc tiên',\n  ...String(inp.sci_banned || '').split(/[,;\\n|]+/).map(x => x.trim()).filter(Boolean)]\n  .map(x => x.toLocaleLowerCase('vi-VN')).filter(x => x.length > 1);\nconst SCIENCE_CLAIM = /dưỡng chất|hoạt chất|hợp chất|tinh túy|cordycepin|glucan|phân hủy|bảo toàn|oxy hóa|nghiên cứu/i;\nconst noScienceSource = !String(inp.sci_plain || '').trim();\nconst validStructure = !!(data && typeof data === 'object' && !Array.isArray(data) && Array.isArray(data.scenes) && data.scenes.length === 4);\nif (!validStructure) { const e = 'Cấu trúc không hợp lệ: cần đúng một JSON object có 4 scenes.'; hardErrors.push(e); globalErrors.push(e); }\nif (data && typeof data === 'object' && !Array.isArray(data)) {\n  if (!String(data.video_title || '').trim()) { const e = 'Thiếu video_title.'; hardErrors.push(e); globalErrors.push(e); }\n  if (!String(data.science_notes || '').trim()) { const e = 'Thiếu science_notes.'; hardErrors.push(e); globalErrors.push(e); }\n}\nif (validStructure) {\n  data.scenes.forEach((sc, i) => {\n    const n = i + 1, dur = EXPECTED_DUR[i], b = WORD_BOUNDS[i], errs = [];\n    if (!sc || typeof sc !== 'object' || Array.isArray(sc)) {\n      const e = 'Dữ liệu scene không hợp lệ.'; sceneErrors.push({ scene_number: n, duration: dur, word_count: 0, errors: [e] }); hardErrors.push(`Scene ${n} (${dur}s): ${e}`); return;\n    }\n    sc.n = n; sc.duration = dur; sc.voiceover = String(sc.voiceover || '').trim(); sc.on_screen = String(sc.on_screen || '').trim();\n    const wc = count(sc.voiceover);\n    if (!sc.voiceover) errs.push('Thiếu voiceover.');\n    else if (wc > b.max || wc < b.min) {\n      const dev = Math.max(wc - b.max, b.min - wc);\n      const limit = wc > b.max\n        ? (attempt >= MAX_ATTEMPTS ? UPPER_SOFT_EXTRA : 0)\n        : TOL + (attempt >= MAX_ATTEMPTS ? SOFT_EXTRA : 0);\n      const msg = `Có ${wc} từ, cần ${b.min}-${b.max} từ (mục tiêu ${b.target}): ${wc > b.max ? 'bớt' : 'thêm'} khoảng ${Math.abs(wc - b.target)} từ.`;\n      if (dev > limit) errs.push(msg);\n      else warnings.push(`Scene ${n} (${dur}s): ${msg} (trong biên cho phép)`);\n    }\n    const sw = count(sc.on_screen);\n    if (!sc.on_screen) errs.push('Thiếu on_screen.');\n    else { if (sw < 3 || sw > 5) errs.push(`OnScreen có ${sw} từ, yêu cầu 3-5 từ.`); if (sc.on_screen !== sc.on_screen.toLocaleUpperCase('vi-VN')) errs.push('OnScreen phải viết IN HOA.'); }\n    const vl = sc.voiceover.toLocaleLowerCase('vi-VN'), sl = sc.on_screen.toLocaleLowerCase('vi-VN');\n    banned.forEach(term => { if (vl.includes(term) || sl.includes(term)) errs.push(`Có từ/cụm từ cấm: \"${term}\".`); });\n    if (noScienceSource && SCIENCE_CLAIM.test(sc.voiceover)) {\n      errs.push('Không có nguồn khoa học được duyệt: không nêu dưỡng chất/hoạt chất/cơ chế, chỉ mô tả hiện tượng quan sát được (màu, độ mềm, mùi).');\n    }\n    (inp.species_forbidden || []).forEach(sp => {\n      const spLow = String(sp).toLocaleLowerCase('vi-VN');\n      if (vl.includes(spLow) || sl.includes(spLow)) {\n        errs.push(`Nhầm loài nấm: video về \"${inp.ing}\" nhưng nhắc tới \"${sp}\".`);\n      }\n    });\n    if (errs.length) { sceneErrors.push({ scene_number: n, duration: dur, voiceover: sc.voiceover, on_screen: sc.on_screen, word_count: wc, word_min: b.min, word_max: b.max, word_target: b.target, errors: errs }); errs.forEach(e => hardErrors.push(`Scene ${n} (${dur}s): ${e}`)); }\n  });\n}\nconst wordStats = validStructure ? data.scenes.map((sc, i) => { const b = WORD_BOUNDS[i], wc = count(sc && sc.voiceover); return { scene_number: i + 1, duration: EXPECTED_DUR[i], word_count: wc, min: b.min, max: b.max, target: b.target, within_range: wc >= b.min && wc <= b.max }; }) : [];\nconst structureError = !validStructure || !!parseError;\nconst scenesToRepair = structureError ? [] : sceneErrors.map(x => x.scene_number);\nconst ok = hardErrors.length === 0;\nconst retry = !ok && attempt < MAX_ATTEMPTS;\nconst repairScope = structureError || globalErrors.length ? 'FULL_DRAFT' : scenesToRepair.length ? 'SELECTED_SCENES' : 'NONE';\nconst feedback = hardErrors.join(' | ');\nreturn [{ json: { ok, retry, attempt, max_attempts: MAX_ATTEMPTS, errors: hardErrors, warnings, feedback, structure_error: structureError, global_errors: globalErrors, scenes_to_repair: scenesToRepair, scene_errors: sceneErrors, repair_scope: repairScope, word_stats: wordStats, data, draft_json: data ? JSON.stringify(data) : '', original_text: raw, parse_error: parseError } }];"
+   },
+   "id": "40b33864-e18b-481d-ba47-67cd705e9512",
+   "name": "Kiểm tra trần từ & từ cấm [SX]",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    12848,
+    8688
+   ]
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "c1",
+       "leftValue": "={{ $json.retry === true }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   },
+   "id": "bb877717-4579-4fa5-abc2-6625b8d3d9ff",
+   "name": "Cần viết lại? [SX]",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    14896,
+    8688
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "// NODE: Gắn lỗi để viết lại [SX] — chỉ chuẩn bị feedback/draft, không viết/duyệt.\nreturn $input.all().map(item => {\n  const input = item.json || {};\n  const errors = Array.isArray(input.errors) ? input.errors.map(x => String(x ?? '').trim()).filter(Boolean) : [];\n  const feedback = String(input.feedback || errors.join(' | ')).trim();\n  const sceneErrors = Array.isArray(input.scene_errors) ? input.scene_errors : [];\n  let scenes = input.scenes_to_repair;\n  if (typeof scenes === 'string') { try { scenes = JSON.parse(scenes) } catch { scenes = [] } }\n  if (!Array.isArray(scenes)) scenes = [];\n  scenes = [...new Set(scenes.map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 4))].sort((a, b) => a - b);\n  const structureError = Boolean(input.structure_error);\n  let scope = structureError ? 'FULL_DRAFT' : scenes.length ? 'SELECTED_SCENES' : input.ok === false ? 'FULL_DRAFT' : 'NONE';\n  if (scope === 'FULL_DRAFT') scenes = [];\n  let draft = String(input.draft_json || '').trim();\n  if (!draft && input.data && typeof input.data === 'object') draft = JSON.stringify(input.data);\n  if (!draft && input.original_text) draft = String(input.original_text).trim();\n  const repairAttempt = (Number(input.attempt) || 0) + 1;\n  const instructions = [];\n  instructions.push(`Đây là lượt hoàn thiện ${repairAttempt}/2. Phải hoàn thiện bản hiện tại, không viết phương án mới.`);\n  if (scope === 'FULL_DRAFT') instructions.push('Phạm vi FULL_DRAFT: xử lý mọi lỗi cấu trúc/global được nêu, phục hồi JSON nếu bản raw hỏng, giữ tối đa nội dung tốt của draft.');\n  if (scope === 'SELECTED_SCENES') instructions.push(`Phạm vi SELECTED_SCENES: ưu tiên sửa Scene ${scenes.join(', ')}; giữ nguyên các scene đạt, chỉ thay đổi scene khác nếu cần tối thiểu để logic/mạch liên kết.`);\n  instructions.push('QUY TẮC ĐẾM TỪ KHI SỬA: mỗi cụm ký tự cách nhau bởi khoảng trắng = 1 từ. Nếu scene bị báo dư từ, hãy cắt bỏ dứt khoát từ/cụm từ thừa và tự đếm từng từ bằng tay để chắc chắn tổng số từ rơi đúng vào khoảng mục tiêu (S1: 15-16 từ | S2: 36-43 từ | S3: 36-43 từ | S4: 22-25 từ).');\n  instructions.push('Sửa tất cả lỗi trong feedback và scene_errors, không bỏ sót; sau sửa tự rà toàn bộ 4 scene theo ngân sách từ, onscreen 3-5 từ IN HOA, schema JSON, khoa học, logic và tính tự nhiên.');\n  instructions.push('Bảo toàn ý tưởng, nỗi đau, hook tốt, luận điểm, kỹ thuật lõi và những câu/scene đang đạt. Không tự đổi hướng nội dung, không sửa lan man.');\n  return { json: { ...input, ok: Boolean(input.ok), retry: Boolean(input.retry), attempt: Number(input.attempt) || 0, max_attempts: Number(input.max_attempts) || 2, repair_attempt: repairAttempt, errors, feedback, scene_errors: sceneErrors, structure_error: structureError, scenes_to_repair: scenes, repair_scope: scope, repair_instructions: instructions.join('\\n'), draft_json: draft } };\n});"
+   },
+   "id": "b3e3d840-48fd-4450-99e3-caf0f1113017",
+   "name": "Gắn lỗi để viết lại [SX]",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    15152,
+    8672
+   ]
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "qg_pass",
+       "leftValue": "={{ $json.ok === true }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   },
+   "id": "65ef3b54-c73c-422b-af73-bc28d1040050",
+   "name": "Quality Gate đạt? [SX]",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    15360,
+    8704
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "// NODE: Duyệt thay tôi [SX] — chỉ đánh dấu duyệt khi Quality Gate pass.\nconst r = $input.first().json;\nif (r.ok !== true) { throw new Error('Auto-approval blocked: Quality Gate chưa đạt.'); }\nreturn [{ json: { ...r, auto_approved: true, approval_status: 'APPROVED', approval_message: 'Quality Gate đạt. Tự động duyệt và chuyển tiếp sản xuất.', approved_at: new Date().toISOString(), final_script_status: 'SCRIPT_DONE', ready_for_sheet: true } }];"
+   },
+   "id": "4fb26233-955a-4c0f-9bb5-40d86763d28e",
+   "name": "Duyệt thay tôi [SX]",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    15600,
+    8624
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "// NODE: Hết 2 lượt repair — chặn khỏi Production, cập nhật trạng thái IDEA và lưu feedback vào Ghi chú.\nconst inp = $('Input [SX]').first().json;\nconst r = $input.first().json;\nif (r.ok === true) throw new Error('Failure handler received a passing Quality Gate result.');\nconst errors = Array.isArray(r.errors) ? r.errors : [];\nconst summary = errors.join(' | ') || 'Quality Gate vẫn không đạt sau tối đa 2 lần sửa.';\nconst prior = String(inp.note || '').trim();\nconst note = [prior, `[SCRIPT FAILED AFTER 2 REPAIRS] ${summary}`].filter(Boolean).join('\\n');\nreturn [{ json: { Idea_ID: inp.idea_id, Status: 'FAILED_AFTER_RETRIES', Failure_Summary: summary, Idea_Notes: note, Approved: 'FALSE', auto_approved: false, ready_for_sheet: false } }];"
+   },
+   "id": "99b90e37-726e-4b94-966f-b2570a30b377",
+   "name": "Kịch bản lỗi sau 2 lần sửa [SX]",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    15600,
+    8768
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "// NODE: Dựng hàng PRODUCTION_WIDE [SX] — chỉ chạy sau Gate pass + auto-approval.\nconst inp = $('Input [SX]').first().json;\nconst r = $input.first().json;\nif (r.ok !== true || r.auto_approved !== true || r.ready_for_sheet !== true) {\n  throw new Error('Blocked: script not Gate-passed and auto-approved.');\n}\nconst d = r.data || {}, sc = d.scenes || [];\nif (sc.length !== 4) {\n  throw new Error('Blocked: expected exactly four validated scenes.');\n}\nconst ts = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 12);\nconst rawNote = String(inp.note || '').trim();\nconst ingPrefix = inp.ing ? `Nguyên liệu: ${inp.ing}` : '';\nconst ideaNotes = [ingPrefix, rawNote].filter(Boolean).join(' | ');\n\nreturn [{\n  json: {\n    Video_ID: `VID_CONAM_${ts}`,\n    Idea_ID: inp.idea_id,\n    Video_Title: d.video_title || inp.thesis,\n    Default_Voice: inp.voice,\n    Approved: 'TRUE',\n    Status: 'SCRIPT_DONE',\n    Planned_Date: new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10),\n    Credits_Est: '47',\n    Error_Log: '',\n    Hook_Type: inp.hook_type,\n    Core_Angle: inp.tech,\n    // Không có nguồn khoa học được duyệt thì không ghi nội dung model tự viết vào Science_Notes.\n    Science_Notes: inp.sci_plain ? (d.science_notes || inp.sci_plain) : 'Chưa có nguồn khoa học được duyệt',\n    S1_Duration: 4, S1_Voiceover: sc[0].voiceover || '', S1_OnScreen_Text: sc[0].on_screen || '', S1_Status: 'PENDING',\n    S2_Duration: 10, S2_Voiceover: sc[1].voiceover || '', S2_OnScreen_Text: sc[1].on_screen || '', S2_Status: 'PENDING',\n    S3_Duration: 10, S3_Voiceover: sc[2].voiceover || '', S3_OnScreen_Text: sc[2].on_screen || '', S3_Status: 'PENDING',\n    S4_Duration: 6, S4_Voiceover: sc[3].voiceover || '', S4_OnScreen_Text: sc[3].on_screen || '', S4_Status: 'PENDING',\n    Notes: `Tự động sinh từ ý ${inp.idea_id}; Quality Gate PASS; tự duyệt; chuẩn 4s-10s-10s-6s`,\n    Idea_Notes: ideaNotes,\n    Approval_Status: r.approval_status,\n    Approved_At: r.approved_at\n  }\n}];"
+   },
+   "id": "e0bfcdea-f927-47d5-8cb2-70674fb97775",
+   "name": "Dựng hàng PRODUCTION_WIDE [SX]",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    15824,
+    8624
+   ]
+  },
+  {
+   "parameters": {
+    "operation": "append",
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "={{ $('Cấu hình [SX]').first().json.sheet_id }}"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "PRODUCTION_WIDE"
+    },
+    "columns": {
+     "mappingMode": "autoMapInputData",
+     "value": {},
+     "matchingColumns": [
+      "Video_ID"
+     ],
+     "schema": [
+      {
+       "id": "Video_ID",
+       "displayName": "Video_ID",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "Idea_ID",
+       "displayName": "Idea_ID",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "Video_Title",
+       "displayName": "Video_Title",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "Default_Voice",
+       "displayName": "Default_Voice",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "Approved",
+       "displayName": "Approved",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "Status",
+       "displayName": "Status",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "Planned_Date",
+       "displayName": "Planned_Date",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "Run_Date",
+       "displayName": "Run_Date",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "Credits_Est",
+       "displayName": "Credits_Est",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "Drive_Link",
+       "displayName": "Drive_Link",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "Error_Log",
+       "displayName": "Error_Log",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "Hook_Type",
+       "displayName": "Hook_Type",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "Core_Angle",
+       "displayName": "Core_Angle",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "Science_Notes",
+       "displayName": "Science_Notes",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S1_Duration",
+       "displayName": "S1_Duration",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S1_Video_Prompt",
+       "displayName": "S1_Video_Prompt",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S1_Voiceover",
+       "displayName": "S1_Voiceover",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S1_OnScreen_Text",
+       "displayName": "S1_OnScreen_Text",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S1_Char_Names",
+       "displayName": "S1_Char_Names",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S1_Status",
+       "displayName": "S1_Status",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S1_Task_ID",
+       "displayName": "S1_Task_ID",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S2_Duration",
+       "displayName": "S2_Duration",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S2_Video_Prompt",
+       "displayName": "S2_Video_Prompt",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S2_Voiceover",
+       "displayName": "S2_Voiceover",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S2_OnScreen_Text",
+       "displayName": "S2_OnScreen_Text",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S2_Char_Names",
+       "displayName": "S2_Char_Names",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S2_Status",
+       "displayName": "S2_Status",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S2_Task_ID",
+       "displayName": "S2_Task_ID",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S3_Duration",
+       "displayName": "S3_Duration",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S3_Video_Prompt",
+       "displayName": "S3_Video_Prompt",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S3_Voiceover",
+       "displayName": "S3_Voiceover",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S3_OnScreen_Text",
+       "displayName": "S3_OnScreen_Text",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S3_Char_Names",
+       "displayName": "S3_Char_Names",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S3_Status",
+       "displayName": "S3_Status",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S3_Task_ID",
+       "displayName": "S3_Task_ID",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S4_Duration",
+       "displayName": "S4_Duration",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S4_Video_Prompt",
+       "displayName": "S4_Video_Prompt",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S4_Voiceover",
+       "displayName": "S4_Voiceover",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S4_OnScreen_Text",
+       "displayName": "S4_OnScreen_Text",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S4_Char_Names",
+       "displayName": "S4_Char_Names",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S4_Status",
+       "displayName": "S4_Status",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S4_Task_ID",
+       "displayName": "S4_Task_ID",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "Thumbnail_Prompt",
+       "displayName": "Thumbnail_Prompt",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "Caption_Hashtags",
+       "displayName": "Caption_Hashtags",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "Notes",
+       "displayName": "Notes",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "Idea_Notes",
+       "displayName": "Idea_Notes",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      }
+     ],
+     "attemptToConvertTypes": false,
+     "convertFieldsToString": false
+    },
+    "options": {
+     "cellFormat": "USER_ENTERED",
+     "locationDefine": {
+      "values": {
+       "headerRow": 4
+      }
+     },
+     "handlingExtraData": "ignoreIt"
+    }
+   },
+   "id": "0cb58097-7fe8-4840-9eba-abf18c898e0d",
+   "name": "Ghi vào PRODUCTION_WIDE [SX]",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.5,
+   "position": [
+    16080,
+    8544
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 2000,
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "CHON_LAI",
+     "name": "Google Sheets account 3"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "operation": "update",
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "={{ $('Cấu hình [SX]').first().json.sheet_id }}"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "KHO_DE_TAI"
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "ID": "={{ $json.Idea_ID }}",
+      "Trạng thái": "={{ $json.Status === 'SCRIPT_DONE' ? 'đã làm kịch bản' : 'kịch bản lỗi' }}"
+     },
+     "matchingColumns": [
+      "ID"
+     ],
+     "schema": [
+      {
+       "id": "ID",
+       "displayName": "ID",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "Trạng thái",
+       "displayName": "Trạng thái",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      }
+     ]
+    },
+    "options": {
+     "cellFormat": "USER_ENTERED",
+     "locationDefine": {
+      "values": {
+       "headerRow": 4,
+       "firstDataRow": 5
+      }
+     }
+    }
+   },
+   "id": "6a69766d-0cc9-4fb7-a307-b9aeced5d2ce",
+   "name": "Cập nhật đề tài [SX]",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.5,
+   "position": [
+    16080,
+    8768
+   ],
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "CHON_LAI",
+     "name": "Google Sheets account 3"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "assignments": {
+     "assignments": [
+      {
+       "id": "a1",
+       "name": "sheet_id",
+       "value": "SHEET_ID",
+       "type": "string"
+      },
+      {
+       "id": "a2",
+       "name": "telegram_chat_id",
+       "value": "",
+       "type": "string"
+      },
+      {
+       "id": "a3",
+       "name": "test_mode",
+       "value": false,
+       "type": "boolean"
+      },
+      {
+       "id": "a4",
+       "name": "max_canh_retries",
+       "value": 2,
+       "type": "number"
+      },
+      {
+       "id": "a5",
+       "name": "style_bible",
+       "value": "Appetizing cinematic food commercial, warm golden kitchen rim-light, 4k hyper-realistic culinary texture, modern clean aesthetic kitchen.",
+       "type": "string"
+      },
+      {
+       "id": "a6",
+       "name": "require_asset",
+       "value": true,
+       "type": "boolean"
+      }
+     ]
+    },
+    "options": {}
+   },
+   "id": "15d3fd7a-619f-4b26-876f-acdb1d286190",
+   "name": "Cấu hình [CANH]",
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.4,
+   "position": [
+    13584,
+    9392
+   ]
+  },
+  {
+   "parameters": {
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "={{ $('Cấu hình [CANH]').first().json.sheet_id }}"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "PRODUCTION_WIDE"
+    },
+    "options": {
+     "dataLocationOnSheet": {
+      "values": {
+       "rangeDefinition": "specifyRange",
+       "headerRow": 4,
+       "firstDataRow": 5
+      }
+     }
+    }
+   },
+   "id": "80d8ee7d-c6f9-426c-bf52-2d1ebaa1ed0e",
+   "name": "PRODUCTION_WIDE [CANH]",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.5,
+   "position": [
+    13808,
+    9392
+   ],
+   "executeOnce": true,
+   "alwaysOutputData": true,
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 2000,
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "CHON_LAI",
+     "name": "Google Sheets account 3"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "={{ $('Cấu hình [CANH]').first().json.sheet_id }}"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "ASSETS_REF"
+    },
+    "options": {
+     "dataLocationOnSheet": {
+      "values": {
+       "rangeDefinition": "specifyRange",
+       "headerRow": 4,
+       "firstDataRow": 5
+      }
+     }
+    }
+   },
+   "id": "fbdbdba8-041b-4a92-9a5c-293307f21833",
+   "name": "ASSETS_REF [CANH]",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.5,
+   "position": [
+    14048,
+    9392
+   ],
+   "executeOnce": true,
+   "alwaysOutputData": true,
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 2000,
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "CHON_LAI",
+     "name": "Google Sheets account 3"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "={{ $('Cấu hình [CANH]').first().json.sheet_id }}"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "BIBLE"
+    },
+    "options": {}
+   },
+   "id": "eee9b11c-61b5-45c6-89e9-679c2aba52ff",
+   "name": "BIBLE [CANH]",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.5,
+   "position": [
+    14272,
+    9392
+   ],
+   "executeOnce": true,
+   "alwaysOutputData": true,
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 2000,
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "CHON_LAI",
+     "name": "Google Sheets account 3"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "jsCode": "const rows = n => { try { return $(n).all().map(i => i.json); } catch (e) { return []; } };\nconst s = v => String(v == null ? '' : v).trim();\nconst norm = v => s(v).toLowerCase().normalize('NFC');\nconst truthy = v => v === true || String(v).toLowerCase() === 'true';\nconst cfg = $('Cấu hình [CANH]').first().json;\nconst allRows = rows('PRODUCTION_WIDE [CANH]');\nconst assets = rows('ASSETS_REF [CANH]');\nconst bibRows = rows('BIBLE [CANH]');\nconst bible = {};\nbibRows.forEach(r => { if (s(r.key)) bible[s(r.key)] = s(r.value); });\n\nconst testMode = truthy(cfg.test_mode);\nlet requireAsset = truthy(cfg.require_asset);\n\n// 1. Chỉ lấy dòng SCRIPT_DONE (chỉ nhai lại PROMPT_READY khi bật test_mode)\nconst vid = r => s(r['Video_ID'] || r['Video ID'] || r['video_id']);\nconst st = r => s(r['Status'] || r['status']).toUpperCase();\nlet cand = allRows.filter(r => vid(r) && st(r) === 'SCRIPT_DONE');\nif (!cand.length && testMode) cand = allRows.filter(r => vid(r) && st(r) === 'PROMPT_READY');\n\nconst r = cand[0];\nif (!r) return [];\n\nconst title = s(r['Video_Title'] || r['Video Title'] || r['video_title']);\nconst sciNotes = s(r['Science_Notes'] || r['Science Notes'] || r['science_notes']);\nconst coreAngle = s(r['Core_Angle'] || r['Core Angle'] || r['core_angle']);\nconst ideaNotes = s(r['Idea_Notes'] || r['Idea Notes']);\nconst prevErrorLog = s(r['Error_Log'] || r['Error Log']);\nconst prevNotes = s(r['Notes']);\n// Video kể chuyện không bắt buộc có ảnh mẫu trong ASSETS_REF.\nconst story = ideaNotes.includes('Dạng: kể chuyện');\nif (story) requireAsset = false;\nconst fullContextNorm = norm([title, sciNotes, coreAngle, ideaNotes].join(' | '));\n\n// Đếm số lượt đã thất bại trước đó từ Error_Log\nconst prevFailCount = (prevErrorLog.match(/\\[CANH_ATTEMPT_\\d+\\]/g) || []).length;\n\n// 2. Tra cứu ASSETS_REF chính xác, KHÔNG fallback sang loài nấm khác\nconst nameOf = a => s(a['Tên_khớp'] || a['Ten_khop']);\n// Nguyên liệu lấy từ Idea_Notes, nếu không có thì từ Notes (dòng \"Nguyên liệu: ...\" do WF viết kịch bản ghi)\nconst extractedIng = s(ideaNotes.match(/Nguyên liệu:\\s*([^|]+)/i)?.[1] || prevNotes.match(/Nguyên liệu:\\s*([^|]+)/i)?.[1] || '');\nconst ingAssets = assets\n  .filter(a => norm(a['Loại'] || a['Loai']) === 'nguyen_lieu' && nameOf(a))\n  .sort((a, b) => nameOf(b).length - nameOf(a).length);\n\nlet matchedAssets = [];\nif (extractedIng) {\n  const ie = norm(extractedIng);\n  matchedAssets = ingAssets.filter(a => norm(nameOf(a)) === ie);\n  if (!matchedAssets.length) {\n    // tên asset chứa tên nguyên liệu hoặc ngược lại\n    matchedAssets = ingAssets.filter(a => { const n = norm(nameOf(a)); return n.length >= 5 && ie.length >= 5 && (n.includes(ie) || ie.includes(n)); });\n  }\n}\nif (!matchedAssets.length) {\n  matchedAssets = ingAssets.filter(a => fullContextNorm.includes(norm(nameOf(a))));\n}\n\nlet primaryAsset = matchedAssets[0] || null;\nif (matchedAssets.length > 1) {\n  const stateHit = matchedAssets.find(a => {\n    const stt = norm(a['Trạng_thái_mẫu'] || a['Trang_thai_mau']);\n    return stt && fullContextNorm.includes(stt);\n  });\n  if (stateHit) primaryAsset = stateHit;\n}\n\nconst assetMatched = Boolean(primaryAsset);\nconst missingAssetWarning = assetMatched\n  ? ''\n  : `[MISSING_ASSET_REF] Chưa có mẫu nguyên liệu khớp \"${extractedIng || title}\" trong tab ASSETS_REF; hãy bổ sung dòng tương ứng (Loại=nguyen_lieu, Tên_khớp, Visual_Spec_Lock, Avoid_Lock).`;\n\nconst charAsset = assets.find(a => norm(a['Loại'] || a['Loai']) === 'nhan_vat') || {};\n\nconst s1_vo = s(r['S1_Voiceover'] || r['S1 Voiceover']);\nconst s2_vo = s(r['S2_Voiceover'] || r['S2 Voiceover']);\nconst s3_vo = s(r['S3_Voiceover'] || r['S3 Voiceover']);\nconst s4_vo = s(r['S4_Voiceover'] || r['S4 Voiceover']);\n\nconst s1_text = s(r['S1_OnScreen_Text'] || r['S1 OnScreen Text']);\nconst s2_text = s(r['S2_OnScreen_Text'] || r['S2 OnScreen Text']);\nconst s3_text = s(r['S3_OnScreen_Text'] || r['S3 OnScreen Text']);\nconst s4_text = s(r['S4_OnScreen_Text'] || r['S4 OnScreen Text']);\n\nconst sceneList = [\n  `S1 (${Number(r['S1_Duration']) || 4}s): VO=\"${s1_vo}\" | OnScreen=\"${s1_text}\"`,\n  `S2 (${Number(r['S2_Duration']) || 10}s): VO=\"${s2_vo}\" | OnScreen=\"${s2_text}\"`,\n  `S3 (${Number(r['S3_Duration']) || 10}s): VO=\"${s3_vo}\" | OnScreen=\"${s3_text}\"`,\n  `S4 (${Number(r['S4_Duration']) || 6}s): VO=\"${s4_vo}\" | OnScreen=\"${s4_text}\"`\n].join('\\n');\n\nconst assetLock = assetMatched ? s(primaryAsset['Visual_Spec_Lock'] || primaryAsset['Visual Spec Lock']) : '';\nconst avoidLock = assetMatched ? s(primaryAsset['Avoid_Lock'] || primaryAsset['Avoid Lock']) : '';\nconst assetUrl = assetMatched ? s(primaryAsset['Ref_URL'] || primaryAsset['Ref URL']) : '';\n\n// Ngoại hình khuôn mặt/tóc Cô Nấm Review lấy từ ảnh tham chiếu Flow; trang phục tự chọn linh hoạt cho từng video nhưng phải khóa đồng nhất giữa các cảnh trong cùng video.\nconst rosterText = [\n  assetMatched\n    ? `- Specimen Ref (${primaryAsset['Tên_khớp']} - ${primaryAsset['Trạng_thái_mẫu'] || 'chuẩn'}): ${assetLock || 'authentic mushroom specimen'} | Avoid species: ${avoidLock || 'other mushroom species'}`\n    : `- Specimen Ref: NOT FOUND IN ASSETS_REF (mô tả trung thực theo đúng tên loài trong kịch bản \"${extractedIng || title}\", tuyệt đối không đổi sang loài nấm khác)`,\n  `- Character: \"Co Nam Review\" (khuôn mặt/tóc giữ theo ảnh tham chiếu Flow, không tả lại gương mặt hay tóc; tự chọn 1 bộ trang phục bếp gọn gàng phù hợp bối cảnh video này và KHÓA NGUYÊN VĂN cụm mô tả trang phục đó cho mọi cảnh có mặt Co Nam Review trong video; vì lồng tiếng ngoài nên luôn giữ biểu cảm điềm tĩnh, khép miệng mỉm cười nhẹ \"closed mouth, calm gentle expression\", tuyệt đối không mấp máy môi nói chuyện) | Persona: ${bible.giong_noi || 'Điềm tĩnh, ấm áp, chuẩn chuyên gia công nghệ sinh học và đầu bếp thực chiến'}`\n].join('\\n');\n\nreturn [{\n  json: {\n    video_id: vid(r),\n    story,\n    video_title: title,\n    title,\n    ing_name: extractedIng || (assetMatched ? nameOf(primaryAsset) : ''),\n    description: `${s(r['Hook_Type'])} | ${coreAngle} | ${sciNotes}`.trim(),\n    hook_type: s(r['Hook_Type'] || r['Hook Type'] || r['hook_type']),\n    core_angle: coreAngle,\n    science_notes: sciNotes,\n    roster_text: rosterText,\n    scene_list: sceneList,\n    asset_matched: assetMatched,\n    missing_asset_warning: missingAssetWarning,\n    require_asset: requireAsset,\n    prev_error_log: prevErrorLog,\n    prev_notes: prevNotes,\n    cur_approved: s(r['Approved']),\n    cur_s1_status: s(r['S1_Status']),\n    cur_s2_status: s(r['S2_Status']),\n    cur_s3_status: s(r['S3_Status']),\n    cur_s4_status: s(r['S4_Status']),\n    prev_fail_count: prevFailCount,\n    max_canh_retries: Number(cfg.max_canh_retries || 2),\n    asset_url: assetUrl,\n    asset_lock: assetLock,\n    avoid_lock: avoidLock,\n    char_name: s(charAsset['Tên_khớp'] || charAsset['Ten_khop']) || 'Cô Nấm Review',\n\n    s1_dur: Number(r['S1_Duration'] || r['S1 Duration']) || 4,\n    s1_vo,\n    s1_text,\n\n    s2_dur: Number(r['S2_Duration'] || r['S2 Duration']) || 10,\n    s2_vo,\n    s2_text,\n\n    s3_dur: Number(r['S3_Duration'] || r['S3 Duration']) || 10,\n    s3_vo,\n    s3_text,\n\n    s4_dur: Number(r['S4_Duration'] || r['S4 Duration']) || 6,\n    s4_vo,\n    s4_text,\n\n    style_bible: bible.style_prefix || cfg.style_bible || 'Appetizing cinematic food commercial, warm golden kitchen rim-light, 4k hyper-realistic culinary texture.',\n    telegram_chat_id: s(cfg.telegram_chat_id)\n  }\n}];\n"
+   },
+   "id": "1c8f88c0-028f-4504-b4b1-61f0b279aa9a",
+   "name": "Chọn kịch bản cần viết hình [CANH]",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    14512,
+    9392
+   ]
+  },
+  {
+   "parameters": {
+    "promptType": "define",
+    "text": "=VIDEO_ID:\n{{ $json.video_id }}\n\n{{ $json.story ? 'ĐÂY LÀ VIDEO KỂ CHUYỆN, không phải video nấu ăn: bỏ yêu cầu món ăn/bếp ở S3, S4 và thumbnail. Mỗi cảnh minh họa đúng lời thoại (thiên nhiên, trại nấm, cận cảnh sợi nấm, bối cảnh lịch sử...); S4 là hình ảnh đọng lại; thumbnail_dish_desc là chủ thể chính của chuyện.' : '' }}\n\nQUY TẮC HÌNH: không dựng ra nguyên nhân, kết quả hay sự biến đổi mà lời thoại không nói (ví dụ không cho xịt nước xong là sáng bừng ngay). Không vẽ con số hay biểu đồ.\n\nTÊN VIDEO:\n{{ $json.title }}\n\nMÔ TẢ / NỘI DUNG:\n{{ $json.description }}\n\nSTYLE BIBLE:\n{{ $json.style_bible }}\n\nCHARACTER & SPECIMEN ROSTER:\n{{ $json.roster_text }}\n\nKỊCH BẢN VÀ CẤU TRÚC 4 CẢNH:\n{{ $json.scene_list }}\n\n════════════════════════════\nTRẠNG THÁI VIẾT\n════════════════════════════\nLẦN THỰC HIỆN: {{ $json.attempt || 0 }}\nFEEDBACK KIỂM ĐỊNH: {{ $json.feedback || 'Không có. Đây là lần viết đầu tiên.' }}\nBẢN NHÁP LẦN TRƯỚC: {{ $json.draft_json || 'Không có bản nháp. Hãy tạo mới.' }}\nPHẠM VI SỬA: {{ $json.repair_scope || 'Tạo hoàn chỉnh toàn bộ 4 cảnh.' }}\nHƯỚNG DẪN SỬA LỖI: {{ $json.retry_instruction || 'Tạo bộ prompt hoàn chỉnh, kiểm tra kỹ loài nấm, camera/audio khớp vật lý và trả JSON chuẩn.' }}\n\n════════════════════════════\nJSON SCHEMA BẮT BUỘC (TRẢ VỀ ĐÚNG CÁC TRƯỜNG NÀY)\n════════════════════════════\n{\n  \"s1_shot\": \"Mô tả hình ảnh tiếng Anh cảnh 1 (4s), một shot gây chú ý ngay: macro/cận cảnh mẫu nấm hoặc thao tác; có Cô Nấm (gọi là Co Nam Review) hay không tùy kịch bản\",\n  \"s1_camera\": \"Chuyển động máy & ống kính tiếng Anh phù hợp S1\",\n  \"s1_audio\": \"Âm thanh foley/môi trường tiếng Anh khớp vật lý S1\",\n  \"s2_shot\": \"Mô tả hình ảnh tiếng Anh cảnh 2 (10s), 2 nhịp hành động nối tiếp rõ ràng; có Co Nam Review hay không tùy kịch bản\",\n  \"s2_camera\": \"Chuyển động máy & ống kính tiếng Anh phù hợp S2\",\n  \"s2_audio\": \"Âm thanh foley/môi trường tiếng Anh khớp vật lý S2\",\n  \"s3_shot\": \"Mô tả hình ảnh tiếng Anh cảnh 3 (10s), tiếp nối dụng cụ và nguyên liệu từ S2; có Co Nam Review hay không tùy kịch bản\",\n  \"s3_camera\": \"Chuyển động máy & ống kính tiếng Anh phù hợp S3\",\n  \"s3_audio\": \"Âm thanh foley/môi trường tiếng Anh khớp vật lý S3\",\n  \"s4_shot\": \"Mô tả hình ảnh tiếng Anh cảnh 4 (6s), thành phẩm món ăn sắc nét; có Co Nam Review hay không tùy kịch bản\",\n  \"s4_camera\": \"Chuyển động máy & ống kính tiếng Anh phù hợp S4\",\n  \"s4_audio\": \"Âm thanh foley/môi trường tiếng Anh khớp vật lý S4\",\n  \"has_character_s1\": false,\n  \"has_character_s2\": false,\n  \"has_character_s3\": false,\n  \"has_character_s4\": true,\n  \"has_character_thumb\": false,\n  \"thumbnail_badge_text\": \"CHỮ BADGE IN HOA 3-4 TỪ TIẾNG VIỆT\",\n  \"thumbnail_dish_desc\": \"Mô tả tiếng Anh món ăn trung tâm cho ảnh bìa dọc 9:16, không chữ; có thể có Co Nam Review nếu hợp kịch bản\",\n  \"caption\": \"Caption tiếng Việt tự nhiên tối đa 140 ký tự (chưa gồm hashtag)\",\n  \"hashtags\": [\"#CoNam\", \"#VuaNam\", \"#TagLienQuan\"]\n}\n\nMỗi cờ has_character_sX và has_character_thumb đặt true đúng khi cảnh (hoặc ảnh bìa) đó có Co Nam Review trong khung (và mô tả phải nhắc \"Co Nam Review\"). Các giá trị trên chỉ là ví dụ định dạng, hãy đặt theo kịch bản thực tế.\nChỉ trả JSON hoàn chỉnh theo đúng schema trên.\n",
+    "messages": {
+     "messageValues": [
+      {
+       "message": "Bạn là đạo diễn hình ảnh AI chuyên thiết kế prompt video cho Google Flow, thuộc series video ẩm thực khoa học “Bếp trưởng Cô Nấm”.\n\nMỤC TIÊU:\nTạo bộ prompt hình ảnh/video, camera, âm thanh và metadata hoàn chỉnh cho 4 cảnh S1–S4 dựa trên kịch bản đã khóa, đảm bảo tính điện ảnh, nhất quán loài nấm, nhất quán dụng cụ và dễ render trên Google Flow.\n\n════════════════════\nI. NGUYÊN TẮC CỐT LÕI & CONTINUITY\n════════════════════\n1. Bám sát lời thoại (VO) và trạng thái vật lý của từng cảnh. Không tự thêm nguyên liệu, dụng cụ hay kết quả ngoài kịch bản.\n2. Mỗi cảnh là MỘT shot liên tục (one continuous shot), không jump cut, không montage.\n   Mỗi shot được render ĐỘC LẬP: không viết \"continuing from S2\", \"same as before\" hay tham chiếu cảnh khác; mô tả lại đầy đủ dụng cụ, nguyên liệu và trạng thái hiện tại của cảnh đó. Không chép lại STYLE (đã được hệ thống nối sẵn) trong shot.\n3. Khóa loài nấm (Specimen Lock): Giữ nguyên đúng loài nấm xuyên suốt cả 4 cảnh; tuyệt đối không dùng từ khóa của loài nấm bị cấm trong Avoid species. Không nhắc tên loài bị cấm ở bất kỳ dạng nào, kể cả dạng phủ định (không viết \"no king oyster...\"); chỉ mô tả đúng hình thái của loài được giao. Trạng thái sơ chế và nấu (nguyên tai, thái lát, sống, chín...) phải đúng diễn tiến của kịch bản và nhất quán giữa các cảnh liền nhau; hệ thống tự nối thông số loài (Visual_Spec_Lock) vào cuối mỗi shot nên không cần chép lại.\n4. Khóa dụng cụ & bối cảnh: Nếu S2 dùng chảo gang hoặc ấm thủy tinh nào, S3 phải kế thừa đúng dụng cụ đó trừ khi kịch bản chuyển bước rõ ràng.\n5. Không bao giờ yêu cầu AI vẽ chữ, phụ đề, logo, watermark hay UI trong video (`s1_shot`..`s4_shot`) lẫn ảnh bìa (`thumbnail_dish_desc`).\n6. Nhân vật & Khóa trang phục theo từng video (Per-Video Outfit Lock): Khuôn mặt và kiểu tóc của Cô Nấm Review đã khóa qua ảnh tham chiếu Flow (không mô tả lại gương mặt, tóc hay tuổi). Với MỖI video, hãy tự chọn 1 bộ trang phục bếp lịch sự, tự nhiên (không bị khóa cứng 1 kiểu cho mọi video, nhưng BẮT BUỘC đồng nhất tuyệt đối giữa các cảnh trong cùng 1 video — ví dụ nếu S3 mặc \"wearing a soft olive linen apron over a white cotton blouse\" thì S4 và Thumbnail cũng phải lặp lại nguyên văn cụm trang phục đó), kèm trạng thái khép miệng (\"closed mouth, calm gentle smile\") vì giọng đọc được lồng riêng. Cảnh nào có Cô Nấm thì đặt `has_character_sX` = true.\n7. An toàn vật lý trong bếp (Physics & Heat Safety): Tuyệt đối KHÔNG mô tả bàn tay trần nhấc, bưng hoặc nghiêng nồi/thố thủy tinh đang nóng trên bếp hay bàn; nếu cần nghiêng nồi nóng phải dùng khăn bếp/lót tay cách nhiệt (\"holding with a folded kitchen cloth\"), hoặc giữ nguyên nồi đứng vững trên mặt bàn và chỉ dùng đũa/muỗng thao tác.\n\n════════════════════\nII. VAI TRÒ TỪNG CẢNH & NHÂN VẬT\n════════════════════\nCô Nấm xuất hiện ở cảnh nào hoàn toàn tùy kịch bản và hiệu quả hình ảnh; không bắt buộc, không bị cấm ở cảnh nào. Giọng nói được lồng riêng nên không cần lip-sync hay cận miệng.\n- S1 (4s — Visual Hook): Cảnh mở màn gây chú ý ngay bằng hình ảnh mạnh: cận cảnh macro bề mặt/hình thái nấm hoặc hiện tượng vật lý, thao tác tay, hoặc Cô Nấm xuất hiện. Đặt `has_character_s1` theo thực tế.\n- S2 (10s — Science / Bước 1): Minh họa cơ chế hoặc thao tác thứ nhất bằng 2 nhịp chuyển động nối tiếp mượt mà. Có thể có Cô Nấm (nên cỡ trung) hoặc POV thao tác tay; đặt `has_character_s2` theo thực tế.\n- S3 (10s — Technique / Bước 2): Tiếp nối S2 bằng 2 nhịp hành động rõ ràng cho thấy sự biến đổi bề mặt/hương vị. Có thể có Cô Nấm hoặc không; đặt `has_character_s3` theo thực tế.\n- S4 (6s — Hero Dish & CTA): Cận cảnh thành phẩm sắc nét làm trung tâm; nếu có Cô Nấm trong khung (hậu cảnh hoặc cỡ trung) phải lặp lại nguyên văn cụm trang phục đã dùng ở các cảnh trước của video này và khép miệng mỉm cười nhẹ (\"closed mouth, gentle reassuring smile\"); đặt `has_character_s4` theo thực tế.\n\n════════════════════\nIII. CAMERA & AUDIO THEO NGỮ CẢNH\n════════════════════\n- `s1_camera`..`s4_camera`: Chọn chuyển động máy và ống kính tiếng Anh khớp hành động thực tế của cảnh (ví dụ: `slow push-in, 100mm macro lens, f/2.8 shallow DoF`, `static overhead macro shot`, `slow pull-back, 50mm lens f/2.2 creamy bokeh`, `gentle tilt up`).\n- Camera phải nhất quán với góc quay đã nêu trong SHOT (SHOT ghi overhead thì CAMERA không được ghi eye-level hay tilt ngược góc). Mỗi cảnh chỉ MỘT góc máy và MỘT chuyển động máy.\n- `s1_audio`..`s4_audio`: Mô tả âm thanh nền thực tế khớp vật lý của cảnh (ví dụ cảnh ngâm/hãm nước thì `gentle warm water pouring and soft steeping ambiance`, cảnh áp chảo thì `light culinary sizzle sound effect`, cảnh thành phẩm thì `warm quiet kitchen ambiance`). KHÔNG dùng tiếng xèo chảo cho cảnh ngâm nước/hấp.\n\n════════════════════\nIV. THUMBNAIL, CAPTION & HASHTAGS\n════════════════════\n- `thumbnail_dish_desc`: Mô tả món ăn/mẫu nấm trung tâm bằng tiếng Anh cho khung hình dọc 9:16, ánh sáng studio tương phản cao, KHÔNG chứa chữ. Có thể có Co Nam Review trong khung nếu hợp kịch bản (chỉ gọi tên cùng hành động, không tả ngoại hình); khi đó đặt `has_character_thumb` = true.\n- `thumbnail_badge_text`: Cụm từ khóa tiếng Việt IN HOA, đúng 3–4 từ đơn (dùng để hệ thống chèn lớp chữ đồ họa riêng hoặc hiển thị tiêu đề ngắn gọn).\n- `caption`: Tiếng Việt tự nhiên, gợi tò mò đúng nội dung, tối đa 140 ký tự (không tính hashtag).\n- `hashtags`: Mảng 3–5 hashtag, bắt buộc có `#CoNam` và `#VuaNam`.\n\n════════════════════\nV. ĐỊNH DẠNG ĐẦU RA\n════════════════════\nChỉ trả về đúng 1 JSON object hợp lệ theo schema trong User Prompt, không dấu phẩy thừa. Không Markdown, không giải thích ngoài JSON.\n"
+      }
+     ]
+    }
+   },
+   "id": "cd5b5391-0d81-4801-ac4b-5d044d0ee77c",
+   "name": "Viết hình cảnh [CANH]",
+   "type": "@n8n/n8n-nodes-langchain.chainLlm",
+   "typeVersion": 1.5,
+   "position": [
+    14720,
+    9392
+   ],
+   "retryOnFail": true,
+   "maxTries": 4,
+   "waitBetweenTries": 5000,
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "modelName": "models/gemini-3.6-flash",
+    "options": {
+     "maxOutputTokens": 4096,
+     "temperature": 0.7
+    }
+   },
+   "id": "81f4db8f-503b-48ec-af76-b403074463c6",
+   "name": "Gemini [CANH]",
+   "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+   "typeVersion": 1,
+   "position": [
+    14720,
+    9616
+   ],
+   "credentials": {
+    "googlePalmApi": {
+     "id": "CHON_LAI",
+     "name": "Gemini Api Flowbridge"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "jsCode": "// ============================================================\n// KIỂM TRA GUARDRAILS HÌNH [CANH] (V8)\n// - Tách lỗi API (503...) khỏi lỗi nội dung: lỗi API không tính lượt thử\n// - Chặn lệch loài từ Avoid_Lock (bỏ tiền tố \"no/not/without\", bỏ qua cách nói phủ định)\n// - Đã BỎ luật cấm người/mặt/bàn tay/nói chuyện: Cô Nấm xuất hiện ở cảnh nào tuỳ kịch bản\n// ============================================================\n\nconst inp = $('Chọn kịch bản cần viết hình [CANH]').first().json;\nconst upstream = $input.first().json || {};\nconst raw = String(upstream.text || '').trim();\nconst attempt = Number($runIndex || 0);\n\n// Lỗi API từ node Gemini (đã hết lượt retry của node)\nif (upstream.error && !raw) {\n  const msg = typeof upstream.error === 'object' ? JSON.stringify(upstream.error) : String(upstream.error);\n  return [{ json: { ok: false, retry: false, api_error: true, attempt, errors: ['API_ERROR: ' + msg.slice(0, 300)], warnings: [], feedback: '', data: null, validation_status: 'API_ERROR' } }];\n}\n\nconst hardErrors = [];\nconst warnings = [];\nconst scenesToRepair = [];\n\nlet data = null;\n\ntry {\n  let cleaned = raw\n    .replace(/^```(?:json)?\\s*/i, '')\n    .replace(/\\s*```$/i, '')\n    .trim();\n  const a = cleaned.indexOf('{'), b = cleaned.lastIndexOf('}');\n  if (a >= 0 && b > a) cleaned = cleaned.slice(a, b + 1);\n  try {\n    data = JSON.parse(cleaned);\n  } catch (e1) {\n    data = JSON.parse(cleaned.replace(/,\\s*([}\\]])/g, '$1'));   // chịu dấu phẩy thừa\n  }\n\n  if (!data || typeof data !== 'object' || Array.isArray(data)) {\n    throw new Error('Output không phải JSON object.');\n  }\n} catch (e) {\n  data = null;\n  hardErrors.push(`JSON không hợp lệ: ${e.message}`);\n}\n\nconst SHOTS = [\n  { key: 's1_shot', cam: 's1_camera', aud: 's1_audio', scene: 'S1' },\n  { key: 's2_shot', cam: 's2_camera', aud: 's2_audio', scene: 'S2' },\n  { key: 's3_shot', cam: 's3_camera', aud: 's3_audio', scene: 'S3' },\n  { key: 's4_shot', cam: 's4_camera', aud: 's4_audio', scene: 'S4' },\n];\n\nconst words = (text) =>\n  String(text ?? '')\n    .trim()\n    .split(/\\s+/)\n    .filter(Boolean).length;\n\n// Bỏ các cụm phủ định (\"no text, no subtitles\", \"without watermark\") trước khi dò từ cấm\nconst stripNeg = t => String(t || '').replace(/\\b(?:no|not|without|avoid|never|free of|zero)\\b[^.,;:\\n]{0,40}/gi, ' ');\n\nconst VISUAL_BANNED =\n  /\\b(logo|watermark|subtitles?|caption|text overlay|trademark|pill|capsule|syringe|hospital|doctor|cancer|tumou?r)\\b/i;\n\n// Cụm tên loài bị cấm lấy từ Avoid_Lock (\"no king oyster mushrooms, no long thick stems\" -> \"king oyster mushroom\")\n// Chỉ giữ cụm có tên loài nấm; các cụm mô tả khác chỉ đi vào dòng AVOID của prompt.\n// Chỉ bỏ \"s\" của chữ \"mushrooms\" cuối cụm (không cắt \"cordyceps\").\nconst FORBIDDEN_SPECIES = [...new Set(String(inp.avoid_lock || '')\n  .split(/[,;|]+/)\n  .map(x => x.trim().toLowerCase().replace(/^(no|not|without|avoid)\\s+/, '').replace(/\\bmushrooms$/, 'mushroom'))\n  .filter(x => x.length > 2 && /(mushroom|cordyceps|shiitake|enoki|morel|oyster|chanterelle)/.test(x)))];\nconst escRe = x => x.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');\n// Nhắc tới loài bị cấm mà KHÔNG đứng sau \"no/not/without/avoid\"\nconst mentionsForbidden = (text, sp) => new RegExp('(?<!\\\\b(?:no|not|without|avoid)\\\\s)' + escRe(sp), 'i').test(text);\n\nif (data) {\n  for (const shot of SHOTS) {\n    const { key, cam, aud, scene } = shot;\n    const value = data[key];\n\n    if (typeof value !== 'string' || !value.trim()) {\n      hardErrors.push(`${key} thiếu hoặc không phải chuỗi văn bản.`);\n      scenesToRepair.push(scene);\n      continue;\n    }\n\n    const text = value.trim();\n\n    const vis = stripNeg(text).match(VISUAL_BANNED);\n    if (vis) {\n      hardErrors.push(`${key} chứa từ/cụm từ bị cấm trong prompt hình ảnh: \"${vis[0]}\".`);\n      scenesToRepair.push(scene);\n    }\n\n    for (const sp of FORBIDDEN_SPECIES) {\n      if (mentionsForbidden(text, sp)) {\n        hardErrors.push(`${key} bị lệch loài nấm (nhắc tới \"${sp}\" thuộc Avoid_Lock; chỉ mô tả đúng loài, không nhắc tên loài khác).`);\n        scenesToRepair.push(scene);\n      }\n    }\n\n    if (!String(data[cam] || '').trim()) {\n      warnings.push(`${cam} trống, sẽ dùng camera mặc định.`);\n    }\n    if (!String(data[aud] || '').trim()) {\n      warnings.push(`${aud} trống, sẽ dùng audio mặc định.`);\n    }\n  }\n\n  const badge = String(data.thumbnail_badge_text || '').trim();\n  const badgeWc = words(badge);\n  if (!badge || badgeWc < 3 || badgeWc > 4) {\n    hardErrors.push(`thumbnail_badge_text phải có 3-4 từ tiếng Việt IN HOA (hiện tại: ${badgeWc} từ).`);\n  }\n  const dishDesc = String(data.thumbnail_dish_desc || '').trim();\n  if (!dishDesc) {\n    hardErrors.push('Thiếu thumbnail_dish_desc mô tả món ăn cho thumbnail.');\n  } else {\n    for (const sp of FORBIDDEN_SPECIES) {\n      if (mentionsForbidden(dishDesc, sp)) {\n        hardErrors.push(`thumbnail_dish_desc bị lệch loài nấm (nhắc tới \"${sp}\").`);\n      }\n    }\n  }\n  const cap = String(data.caption || '').trim();\n  if (!cap) {\n    hardErrors.push('Thiếu caption tiếng Việt.');\n  } else if (cap.length > 140) {\n    hardErrors.push(`caption vượt quá 140 ký tự (${cap.length} ký tự).`);\n  }\n  const tags = Array.isArray(data.hashtags) ? data.hashtags.map(x => String(x || '').trim()) : [];\n  if (!tags.some(t => /^#CoNam$/i.test(t)) || !tags.some(t => /^#VuaNam$/i.test(t))) {\n    hardErrors.push('hashtags phải có đủ #CoNam và #VuaNam.');\n  }\n} else {\n  scenesToRepair.push('S1', 'S2', 'S3', 'S4');\n}\n\nconst wordCounts = {};\nif (data) {\n  for (const shot of SHOTS) {\n    wordCounts[shot.key] = words(data[shot.key]);\n  }\n}\n\nconst uniqueScenes = [...new Set(scenesToRepair)];\nconst repairScope = uniqueScenes.length\n  ? `SỬA: ${uniqueScenes.join(', ')}`\n  : 'SỬA THÔNG TIN METADATA / THUMBNAIL';\n\nconst ok = hardErrors.length === 0;\nconst retry = !ok && attempt < 1;\nconst feedback = hardErrors.join('\\n');\n\nconst retryInstruction = retry\n  ? [\n      'BẮT BUỘC SỬA BẢN NHÁP HIỆN TẠI.',\n      'Không viết lại những phần đã đạt.',\n      `Phạm vi sửa: ${repairScope}.`,\n      'Khắc phục toàn bộ feedback, giữ đúng schema JSON đầy đủ.',\n      'Sau khi sửa, tự kiểm tra lại toàn bộ 4 cảnh và thumbnail/caption.'\n    ].join(' ')\n  : '';\n\nreturn [{\n  json: {\n    ok,\n    retry,\n    api_error: false,\n    attempt,\n    errors: hardErrors,\n    warnings,\n    feedback,\n    retry_instruction: retryInstruction,\n    draft_json: data ? JSON.stringify(data) : raw,\n    scenes_to_repair: uniqueScenes,\n    repair_scope: repairScope,\n    word_counts: wordCounts,\n    data,\n    validation_status: ok ? 'PASS' : retry ? 'RETRY_REQUIRED' : 'FAILED'\n  }\n}];\n"
+   },
+   "id": "1a8ee8b0-71db-4d35-a409-7b11ba62e5e0",
+   "name": "Kiểm tra Guardrails hình [CANH]",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    15040,
+    9392
+   ]
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "c1",
+       "leftValue": "={{ $json.retry }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   },
+   "id": "05577738-9181-49e2-892c-f094af918577",
+   "name": "Cần viết lại? [CANH]",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    15248,
+    9392
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "// ============================================================\n// GẮN LỖI ĐỂ VIẾT LẠI [CANH] (V8)\n// Gộp lại toàn bộ dữ liệu đầu vào gốc (title, scene_list, roster_text, style_bible...)\n// để prompt ở lượt viết lại KHÔNG bị mất ngữ cảnh.\n// ============================================================\n\nconst inp = $('Chọn kịch bản cần viết hình [CANH]').first().json;\nconst r = $input.first().json;\n\nconst s = v => String(v ?? '').trim();\nconst allowedScenes = ['S1', 'S2', 'S3', 'S4'];\n\n// 1. Feedback\nconst feedback = s(r.feedback) ||\n  (Array.isArray(r.errors) ? r.errors.map(s).filter(Boolean).join(' | ') : '');\n\nif (!feedback) {\n  throw new Error('RETRY_ERROR: Không có feedback kiểm định để yêu cầu AI sửa.');\n}\n\n// 2. Bản nháp cũ\nlet draft = null;\nlet draftJson = s(r.draft_json);\nif (draftJson) {\n  try { draft = JSON.parse(draftJson); } catch (e) { draft = null; }\n}\nif (!draft && r.data && typeof r.data === 'object') {\n  draft = r.data;\n  draftJson = JSON.stringify(draft);\n}\nconst draftValid = !!draft;\n\n// 3. Phạm vi sửa\nlet scenes = Array.isArray(r.scenes_to_repair) ? r.scenes_to_repair : [];\nscenes = [...new Set(scenes.map(v => s(v).toUpperCase()).filter(v => allowedScenes.includes(v)))];\n\nlet repairScope, instruction;\nif (!draftValid) {\n  scenes = [...allowedScenes];\n  repairScope = 'TOÀN BỘ 4 CẢNH';\n  instruction = 'Bản nháp cũ không hợp lệ hoặc không thể đọc. Hãy tạo lại toàn bộ 4 cảnh theo yêu cầu và đảm bảo tất cả Guardrails đều đạt.';\n} else if (!scenes.length) {\n  repairScope = 'CHỈ SỬA METADATA/THUMBNAIL/CAPTION (giữ nguyên 4 cảnh s1_shot..s4_shot và camera/audio)';\n  instruction = 'Chỉ sửa các trường metadata (thumbnail_badge_text, thumbnail_dish_desc, caption, hashtags) theo feedback. Giữ nguyên nội dung 4 cảnh.';\n} else {\n  repairScope = scenes.length === 4 ? 'TOÀN BỘ 4 CẢNH' : `CHỈ SỬA: ${scenes.join(', ')}`;\n  instruction = 'Sửa các cảnh được chỉ định theo feedback. Giữ nguyên nội dung các cảnh không bị lỗi. Không được bỏ qua bất kỳ lỗi nào. Không nhắc tên loài nấm khác, kể cả dạng phủ định.';\n}\n\nreturn [{\n  json: {\n    ...inp,          // giữ title, description, roster_text, scene_list, style_bible...\n    ...r,            // dữ liệu kiểm định lượt vừa rồi\n    feedback,\n    draft_json: draftValid ? JSON.stringify(draft) : '',\n    scenes_to_repair: scenes,\n    repair_scope: repairScope,\n    retry_required: true,\n    previous_draft_valid: draftValid,\n    retry_instruction: instruction\n  }\n}];\n"
+   },
+   "id": "3731b812-5bea-4c10-9355-1a255b8fe8b1",
+   "name": "Gắn lỗi để viết lại [CANH]",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    15472,
+    9376
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "const inp = $('Chọn kịch bản cần viết hình [CANH]').first().json;\nconst r = $input.first().json;\nconst clip = t => String(t || '').slice(-2000);   // giữ Error_Log gọn\n\n// Lỗi API (503...): giữ nguyên SCRIPT_DONE, KHÔNG tính lượt thử, KHÔNG ghi đè prompt\nif (r.api_error) {\n  return [{ json: {\n    Video_ID: inp.video_id,\n    Status: 'SCRIPT_DONE',\n    Error_Log: clip([inp.prev_error_log, '[API_ERROR] ' + (r.errors || []).join(' | ')].filter(Boolean).join(' || ')),\n    api_error: true\n  } }];\n}\n\nconst d = r.data || {};\n// Video kể chuyện dùng phong cách khoa học, thiên nhiên thay cho phong cách quảng cáo món ăn.\nconst story = !!inp.story;\nconst sb = story ? 'Cinematic science documentary look, natural realistic light matched to the subject (dark background for glowing subjects), true-to-life macro textures, 4k photorealistic.' : inp.style_bible;\nconst lock = inp.asset_lock ? ` (${inp.asset_lock})` : '';\nconst refUrl = inp.asset_url || '';\nconst charName = inp.char_name || 'Cô Nấm Review';\nconst avoidSpecies = inp.avoid_lock ? `, ${inp.avoid_lock}` : '';\n\n// Bỏ nối lock nếu mô tả đã chứa ≥70% từ khóa của lock (tránh lặp spec)\nconst lockWords = [...new Set(String(inp.asset_lock || '').toLowerCase().match(/[a-z0-9]{4,}/g) || [])];\nconst lockCovered = text => {\n  if (!lockWords.length) return false;\n  const t = String(text || '').toLowerCase();\n  return lockWords.filter(w => t.includes(w)).length / lockWords.length >= 0.7;\n};\n\nconst appendLock = (shot, prefix) => {\n  const s = String(shot || '').trim().replace(/\\.$/, '');\n  if (!s) return '';\n  if (!inp.asset_lock || lockCovered(s)) return s + '.';\n  return `${s}, ${prefix} ${inp.asset_lock}.`;\n};\n\nconst s1Shot = appendLock(d.s1_shot, 'showing');\nconst s2Shot = appendLock(d.s2_shot, 'keeping');\nconst s3Shot = appendLock(d.s3_shot, 'keeping');\nconst s4Shot = appendLock(d.s4_shot, 'featuring');\n\nconst clean = (v, dflt) => String(v || dflt).trim().replace(/\\.$/, '');\nconst c1 = clean(d.s1_camera, 'slow push-in, 100mm optical macro lens, f/2.8 shallow DoF');\nconst c2 = clean(d.s2_camera, 'slow push-in, POV chef angle, 50mm lens');\nconst c3 = clean(d.s3_camera, 'gentle tilt up, macro pan focus, 50mm lens');\nconst c4 = clean(d.s4_camera, 'slow pull-back, 50mm lens f/2.2 creamy bokeh');\n\nconst a1 = clean(d.s1_audio, (story ? 'soft natural ambience' : 'subtle natural kitchen foley sound'));\nconst a2 = clean(d.s2_audio, (story ? 'soft natural ambience' : 'crisp natural kitchen foley sound'));\nconst a3 = clean(d.s3_audio, (story ? 'soft natural ambience' : 'authentic cooking reaction sound'));\nconst a4 = clean(d.s4_audio, (story ? 'calm quiet ambience' : 'warm quiet kitchen ambiance'));\n\n// AVOID: chỉ liệt kê lỗi hình thường gặp của mô hình, KHÔNG cấm người/tay/mặt xuất hiện\nconst p1 = `STYLE: ${sb} SHOT: ${s1Shot} CAMERA: ${c1}. DURATION: ${inp.s1_dur} seconds, one continuous shot. AUDIO: ${a1}. AVOID: ${story ? '' : 'bare hands touching hot pot, floating cookware, '}talking, moving lips, outfit change, distorted hands, extra fingers, deformed face, text, subtitles, watermark${avoidSpecies}.`;\nconst p2 = `STYLE: ${sb} SHOT: ${s2Shot} CAMERA: ${c2}. DURATION: ${inp.s2_dur} seconds, one continuous shot. AUDIO: ${a2}. AVOID: ${story ? '' : 'bare hands touching hot pot, floating cookware, '}talking, moving lips, outfit change, distorted hands, extra fingers, deformed face, text, subtitles, watermark${avoidSpecies}.`;\nconst p3 = `STYLE: ${sb} SHOT: ${s3Shot} CAMERA: ${c3}. DURATION: ${inp.s3_dur} seconds, one continuous shot. AUDIO: ${a3}. AVOID: ${story ? '' : 'bare hands touching hot pot, floating cookware, '}talking, moving lips, outfit change, distorted hands, extra fingers, deformed face, text, subtitles, watermark${avoidSpecies}.`;\nconst p4 = `STYLE: ${sb} SHOT: ${s4Shot} CAMERA: ${c4}. DURATION: ${inp.s4_dur} seconds, one continuous shot. AUDIO: ${a4}. AVOID: ${story ? '' : 'exaggerated eating, '}talking, moving lips, outfit change, distorted hands, extra fingers, text, subtitles, watermark${avoidSpecies}.`;\n\n// Gắn tên nhân vật (ngoại hình đã khoá trong Flow) theo cờ has_character_* của LLM,\n// hoặc khi shot nhắc đúng tên \"Co Nam\" (không đoán từ chữ như \"chef's hands\").\nconst mentionsChar = t => /\\bCo Nam\\b/i.test(String(t || ''));\nconst buildCharNames = (flagVal, shotText) => {\n  const parts = [];\n  if (flagVal === true || mentionsChar(shotText)) parts.push(charName);\n  if (refUrl) parts.push(refUrl);\n  return parts.join(', ');\n};\n\n// Thumbnail: không đưa chữ vào prompt ảnh; chữ badge lưu ở Notes để chèn bằng lớp đồ họa riêng\nconst badge = String(d.thumbnail_badge_text || inp.s1_text || 'BÍ QUYẾT NẤU NẤM').toLocaleUpperCase('vi-VN');\n\n// Bỏ sạch tiền tố khung hình/góc máy lặp lại (\"Vertical 9:16 ... shot of\", \"Vertical 9:16 ... close-up on ...:\") và cụm \", no text\" ở cuối\nconst dishDesc = String(d.thumbnail_dish_desc || (story ? 'the main subject of the story' : 'glistening golden seared mushrooms'))\n  .replace(/^\\s*(?:a|an)?\\s*(?:vertical\\s*9:16\\b[\\s,:-]*)?(?:[\\w:\\-]+\\s+){0,8}?(?:shot|photo|photograph|photography|image|close-?up|macro)\\s+(?:of|on)\\s+/i, '')\n  .replace(/^\\s*vertical\\s*9:16\\b[\\s,:-]*/i, '')\n  .replace(/,\\s*(?:no|without)\\s+(?:text|letters|watermark|logo)s?\\b/gi, '')\n  .replace(/[.\\s]+$/, '')\n  .trim();\nconst thumbLock = lockCovered(dishDesc) ? '' : lock;\n\n// KHÔNG cấm người/mặt/bàn tay trong thumbnail. Chỉ cấm chữ và lỗi dựng hình.\nlet thumb = `Subject: Commercial hero shot of ${dishDesc}${thumbLock}. Composition: Vertical 9:16, food centered in lower two-thirds safe zone, clean uncluttered negative space in upper third reserved for a graphic title added later. Strictly no rendered text, no letters. Lighting: High-contrast culinary studio lighting, warm golden rim-light. Style/Mood: Hyper-realistic 8k Michelin food photography. Negative/Avoid: rendered text, typography, letters, words, distorted hands, extra fingers, deformed face, watermarks${avoidSpecies}.`;\n\nif (story) thumb = `Subject: Cinematic science hero shot of ${dishDesc}${thumbLock}. Composition: Vertical 9:16, main subject in lower two-thirds safe zone, clean uncluttered negative space in upper third reserved for a graphic title added later. Strictly no rendered text, no letters. Lighting: natural dramatic light matched to the subject. Style/Mood: Hyper-realistic 8k nature documentary photography. Negative/Avoid: rendered text, typography, letters, words, distorted hands, extra fingers, deformed face, watermarks${avoidSpecies}.`;\n\n// Hợp đồng với WF render: Notes có \"Thumb_Char: ...\" thì gắn ảnh tham chiếu nhân vật cho ảnh bìa\nconst thumbChar = (d.has_character_thumb === true || mentionsChar(dishDesc)) ? charName : '';\nconst notes = [\n  inp.prev_notes,\n  /Badge:/i.test(inp.prev_notes || '') ? '' : `Badge: ${badge}`,\n  thumbChar && !/Thumb_Char:/i.test(inp.prev_notes || '') ? `Thumb_Char: ${thumbChar}${refUrl ? ', ' + refUrl : ''}` : ''\n].filter(Boolean).join(' | ');\n\n// Trạng thái & Error_Log\nconst assetBlock = !!inp.require_asset && !inp.asset_matched;\nconst ok = !!r.ok && !assetBlock;\nconst currentErrs = [inp.missing_asset_warning, ...(r.errors || [])].filter(Boolean).join(' | ');\nconst nextFailCount = ok ? inp.prev_fail_count : (inp.prev_fail_count + 1);\nconst attemptTag = !ok ? `[CANH_ATTEMPT_${nextFailCount}] ${currentErrs}` : currentErrs;\n\n// Khi chạy thành công: dọn các đoạn [API_ERROR] cũ khỏi log (số lượt thử vẫn tính từ thẻ [CANH_ATTEMPT_n])\nconst prevLog = ok\n  ? String(inp.prev_error_log || '').split(' || ').filter(x => !/^\\s*\\[API_ERROR\\]/.test(x)).join(' || ')\n  : inp.prev_error_log;\nconst mergedErrorLog = clip([prevLog, attemptTag].filter(Boolean).join(' || '));\n\n// Lỗi nhưng chưa vượt max_canh_retries -> giữ SCRIPT_DONE để lượt sau thử lại; vượt giới hạn mới chốt FAILED\nconst finalStatus = ok\n  ? 'PROMPT_READY'\n  : (nextFailCount >= inp.max_canh_retries ? 'FAILED' : 'SCRIPT_DONE');\n\nreturn [{\n  json: {\n    Video_ID: inp.video_id,\n    Status: finalStatus,\n    Error_Log: mergedErrorLog,\n    S1_Video_Prompt: p1, S1_Char_Names: buildCharNames(d.has_character_s1, d.s1_shot),\n    S2_Video_Prompt: p2, S2_Char_Names: buildCharNames(d.has_character_s2, d.s2_shot),\n    S3_Video_Prompt: p3, S3_Char_Names: buildCharNames(d.has_character_s3, d.s3_shot),\n    S4_Video_Prompt: p4, S4_Char_Names: buildCharNames(d.has_character_s4, d.s4_shot),\n    Thumbnail_Prompt: thumb,\n    Caption_Hashtags: `${d.caption || ''} ${(d.hashtags || []).join(' ')}`.trim(),\n    Notes: notes,\n    telegram_chat_id: inp.telegram_chat_id,\n    video_title: inp.video_title,\n    s1_vo: inp.s1_vo\n  }\n}];\n"
+   },
+   "id": "dfdf88e9-d609-4075-b6e5-1311b6321ea8",
+   "name": "Dựng prompt Flow & Thumbnail [CANH]",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    15728,
+    9408
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "// ============================================================\n// TỰ DUYỆT PROMPT HÌNH [CANH] (V9)\n// - Lỗi API: giữ SCRIPT_DONE, không phân tích gì thêm\n// - Lỗi phát hiện ở bước này cũng được tính là 1 lượt thử (đồng bộ với max_canh_retries)\n// - Đã BỎ luật cấm người/mặt/bàn tay/nói chuyện\n// - V9: khi PASS thì xóa Error_Log cũ (lỗi API của lần chạy trước)\n// - V9: Approved luôn ghi chữ HOA (TRUE/FALSE)\n// ============================================================\n\nconst input = $input.first().json;\nconst inp = $('Chọn kịch bản cần viết hình [CANH]').first().json;\nconst str = v => String(v ?? '').trim();\nconst clip = t => String(t || '').slice(-2000);\n\nif (input.api_error) {\n  return [{ json: { Video_ID: input.Video_ID, Status: 'SCRIPT_DONE', Error_Log: input.Error_Log, Auto_Review: 'SKIP', Auto_Review_Log: 'API_ERROR | giữ SCRIPT_DONE để chạy lại' } }];\n}\n\nconst errors = [];\nconst warnings = [];\nconst countWords = v => str(v).split(/\\s+/).filter(Boolean).length;\n\n// Bỏ cụm phủ định (\"no text, no subtitles\") trước khi dò từ cấm\nconst stripNeg = t => String(t || '').replace(/\\b(?:no|not|without|avoid|never|free of|zero)\\b[^.,;:\\n]{0,40}/gi, ' ');\n\nfunction extractShot(prompt) {\n  const text = str(prompt);\n  const match = text.match(/SHOT:\\s*([\\s\\S]*?)(?=\\sCAMERA:)/i);\n  return match ? match[1].trim() : '';\n}\n\nconst bannedVisual = [\n  /\\blogo\\b/i, /\\bwatermark\\b/i, /\\bsubtitle(s)?\\b/i, /\\bcaption\\b/i,\n  /\\btext overlay\\b/i, /\\btrademark\\b/i, /\\bpill\\b/i, /\\bcapsule\\b/i,\n  /\\bsyringe\\b/i, /\\bhospital\\b/i, /\\bdoctor\\b/i, /\\bcancer\\b/i, /\\btumor\\b/i\n];\n\nfunction checkScene(key, label, minWords, maxWords) {\n  const prompt = str(input[key]);\n  const shot = extractShot(prompt);\n\n  if (!prompt) { errors.push(`${label}: thiếu Video Prompt`); return; }\n  if (!shot) { errors.push(`${label}: không tìm thấy phần SHOT hoặc CAMERA`); return; }\n\n  const wc = countWords(shot);\n  if (wc < minWords) errors.push(`${label}: mô tả SHOT quá ngắn (${wc} từ, tối thiểu ${minWords})`);\n  if (wc > maxWords) errors.push(`${label}: mô tả SHOT quá dài (${wc} từ, tối đa ${maxWords})`);\n\n  const cleaned = stripNeg(shot);\n  for (const pattern of bannedVisual) {\n    const hit = cleaned.match(pattern);\n    if (hit) errors.push(`${label}: chứa từ/cụm từ hình ảnh bị cấm: \"${hit[0]}\"`);\n  }\n\n  if (!/CAMERA:/i.test(prompt)) errors.push(`${label}: thiếu hướng dẫn CAMERA`);\n  if (!/DURATION:/i.test(prompt)) errors.push(`${label}: thiếu DURATION`);\n  if (!/one continuous shot/i.test(prompt)) errors.push(`${label}: thiếu yêu cầu one continuous shot`);\n}\n\n// Giới hạn từ đã tính cả phần Visual_Spec_Lock được nối vào cuối SHOT\ncheckScene('S1_Video_Prompt', 'S1', 15, 90);\ncheckScene('S2_Video_Prompt', 'S2', 20, 110);\ncheckScene('S3_Video_Prompt', 'S3', 20, 110);\ncheckScene('S4_Video_Prompt', 'S4', 15, 90);\n\nconst thumbnail = str(input.Thumbnail_Prompt);\nif (!thumbnail) errors.push('Thumbnail: thiếu Thumbnail_Prompt');\nif (thumbnail && !/9:16/i.test(thumbnail)) errors.push('Thumbnail: thiếu định dạng dọc 9:16');\n\nconst caption = str(input.Caption_Hashtags);\nif (!caption) errors.push('Caption: thiếu caption và hashtag');\nconst captionOnly = caption.replace(/#\\w+/g, '').trim();\nif (captionOnly.length > 140) errors.push(`Caption: vượt 140 ký tự (${captionOnly.length} ký tự)`);\nif (!/#CoNam\\b/i.test(caption)) errors.push('Caption: thiếu hashtag #CoNam');\nif (!/#VuaNam\\b/i.test(caption)) errors.push('Caption: thiếu hashtag #VuaNam');\n\nif (!str(input.Video_ID)) errors.push('Thiếu Video_ID');\nif (!str(input.video_title)) errors.push('Thiếu tiêu đề video');\n\nconst upstreamStatus = str(input.Status).toUpperCase();\nconst upstreamFailed = upstreamStatus !== 'PROMPT_READY';\nconst approved = errors.length === 0 && !upstreamFailed;\n\nlet finalStatus, tag = '';\nif (approved) {\n  finalStatus = 'PROMPT_READY';\n} else if (upstreamStatus === 'PROMPT_READY') {\n  // Lỗi chỉ được phát hiện ở bước tự duyệt: tính 1 lượt thử\n  const n = Number(inp.prev_fail_count || 0) + 1;\n  finalStatus = n >= Number(inp.max_canh_retries || 2) ? 'FAILED' : 'SCRIPT_DONE';\n  tag = `[CANH_ATTEMPT_${n}] `;\n} else {\n  finalStatus = upstreamStatus === 'SCRIPT_DONE' ? 'SCRIPT_DONE' : 'FAILED';\n}\n\n// Nếu bước trước đã báo lỗi/hẹn thử lại thì không thêm lỗi của prompt dở dang (tránh nhiễu Error_Log)\nconst addErrors = upstreamStatus === 'PROMPT_READY' ? errors : [];\n// Bàn giao sang WF render khi đạt: điền Approved=TRUE và S1..S4_Status=PENDING NẾU đang trống.\n// Không ghi đè giá trị đang có (Approved=FALSE là chặn tay; S*_Status khác PENDING là tiến độ render).\nconst fill = (cur, dflt) => (str(cur) ? str(cur) : dflt);\nconst handoff = approved ? {\n  Approved: str(fill(inp.cur_approved, 'TRUE')).toUpperCase(),\n  S1_Status: fill(inp.cur_s1_status, 'PENDING'),\n  S2_Status: fill(inp.cur_s2_status, 'PENDING'),\n  S3_Status: fill(inp.cur_s3_status, 'PENDING'),\n  S4_Status: fill(inp.cur_s4_status, 'PENDING')\n} : {};\n\n// V9: PASS thì xóa sạch lỗi cũ; chưa đạt thì giữ lịch sử lỗi để theo dõi các lượt retry\nconst mergedErrors = approved\n  ? ''\n  : clip([str(input.Error_Log), addErrors.length ? tag + addErrors.join(' | ') : ''].filter(Boolean).join(' || '));\nconst reviewLog = approved\n  ? 'AUTO_APPROVED | Prompt hình đạt kiểm tra tự động.'\n  : 'AUTO_REJECTED | ' + (addErrors.length ? addErrors.join(' | ') : str(input.Error_Log));\n\nreturn [{\n  json: {\n    ...input,\n    ...handoff,\n    Status: finalStatus,\n    Error_Log: mergedErrors,\n    Auto_Review: approved ? 'PASS' : 'FAIL',\n    Auto_Review_Log: reviewLog,\n    Auto_Review_Warnings: warnings.join(' | '),\n    Auto_Approved: approved\n  }\n}];\n"
+   },
+   "id": "bd7a6677-967e-4a49-b29f-cf79f35a803d",
+   "name": "Tự duyệt prompt hình [CANH]",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    15952,
+    9408
+   ]
+  },
+  {
+   "parameters": {
+    "operation": "update",
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "={{ $('Cấu hình [CANH]').first().json.sheet_id }}"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "PRODUCTION_WIDE"
+    },
+    "columns": {
+     "mappingMode": "autoMapInputData",
+     "value": {},
+     "matchingColumns": [
+      "Video_ID"
+     ],
+     "schema": [
+      {
+       "id": "Video_ID",
+       "displayName": "Video_ID",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "Idea_ID",
+       "displayName": "Idea_ID",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "Video_Title",
+       "displayName": "Video_Title",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "Default_Voice",
+       "displayName": "Default_Voice",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "Approved",
+       "displayName": "Approved",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "Status",
+       "displayName": "Status",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "Planned_Date",
+       "displayName": "Planned_Date",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "Run_Date",
+       "displayName": "Run_Date",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "Credits_Est",
+       "displayName": "Credits_Est",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "Drive_Link",
+       "displayName": "Drive_Link",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "Error_Log",
+       "displayName": "Error_Log",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "Hook_Type",
+       "displayName": "Hook_Type",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "Core_Angle",
+       "displayName": "Core_Angle",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "Science_Notes",
+       "displayName": "Science_Notes",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S1_Duration",
+       "displayName": "S1_Duration",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S1_Video_Prompt",
+       "displayName": "S1_Video_Prompt",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S1_Voiceover",
+       "displayName": "S1_Voiceover",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S1_OnScreen_Text",
+       "displayName": "S1_OnScreen_Text",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S1_Char_Names",
+       "displayName": "S1_Char_Names",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S1_Status",
+       "displayName": "S1_Status",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S1_Task_ID",
+       "displayName": "S1_Task_ID",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S2_Duration",
+       "displayName": "S2_Duration",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S2_Video_Prompt",
+       "displayName": "S2_Video_Prompt",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S2_Voiceover",
+       "displayName": "S2_Voiceover",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S2_OnScreen_Text",
+       "displayName": "S2_OnScreen_Text",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S2_Char_Names",
+       "displayName": "S2_Char_Names",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S2_Status",
+       "displayName": "S2_Status",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S2_Task_ID",
+       "displayName": "S2_Task_ID",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S3_Duration",
+       "displayName": "S3_Duration",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S3_Video_Prompt",
+       "displayName": "S3_Video_Prompt",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S3_Voiceover",
+       "displayName": "S3_Voiceover",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S3_OnScreen_Text",
+       "displayName": "S3_OnScreen_Text",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S3_Char_Names",
+       "displayName": "S3_Char_Names",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S3_Status",
+       "displayName": "S3_Status",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S3_Task_ID",
+       "displayName": "S3_Task_ID",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S4_Duration",
+       "displayName": "S4_Duration",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S4_Video_Prompt",
+       "displayName": "S4_Video_Prompt",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S4_Voiceover",
+       "displayName": "S4_Voiceover",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S4_OnScreen_Text",
+       "displayName": "S4_OnScreen_Text",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S4_Char_Names",
+       "displayName": "S4_Char_Names",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S4_Status",
+       "displayName": "S4_Status",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "S4_Task_ID",
+       "displayName": "S4_Task_ID",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "Thumbnail_Prompt",
+       "displayName": "Thumbnail_Prompt",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "Caption_Hashtags",
+       "displayName": "Caption_Hashtags",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "Notes",
+       "displayName": "Notes",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "Idea_Notes",
+       "displayName": "Idea_Notes",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "Approval_Status",
+       "displayName": "Approval_Status",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "Approved_At",
+       "displayName": "Approved_At",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true,
+       "removed": false
+      },
+      {
+       "id": "row_number",
+       "displayName": "row_number",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "canBeUsedToMatch": true,
+       "readOnly": true,
+       "removed": false
+      }
+     ],
+     "attemptToConvertTypes": false,
+     "convertFieldsToString": false
+    },
+    "options": {
+     "cellFormat": "USER_ENTERED",
+     "locationDefine": {
+      "values": {
+       "headerRow": 4,
+       "firstDataRow": 5
+      }
+     },
+     "handlingExtraData": "ignoreIt"
+    }
+   },
+   "id": "f06203c0-ec63-4401-8568-ff089cf59f8e",
+   "name": "Cập nhật PRODUCTION_WIDE [CANH]",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.5,
+   "position": [
+    16176,
+    9408
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 2000,
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "CHON_LAI",
+     "name": "Google Sheets account 3"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "triggerAtMinute": 30
+      }
+     ]
+    }
+   },
+   "id": "c3268187-95e9-4afc-ad6b-6180b08a3ab9",
+   "name": "Mỗi tối 11:30 [SX]",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    10624,
+    8688
+   ]
+  },
+  {
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "triggerAtHour": 1
+      }
+     ]
+    }
+   },
+   "id": "84c815a3-6feb-48ef-8287-5d76c84fab79",
+   "name": "Mỗi tôi 12:00 [CANH]",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    13360,
+    9392
+   ]
+  },
+  {
+   "parameters": {
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "={{ $('Cấu hình [SX]').first().json.sheet_id }}"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "PRODUCTION_WIDE"
+    },
+    "options": {
+     "dataLocationOnSheet": {
+      "values": {
+       "rangeDefinition": "specifyRange",
+       "headerRow": 4,
+       "firstDataRow": 5
+      }
+     }
+    }
+   },
+   "id": "e2d4cb0d-f9c3-47c7-9517-cde5643163bd",
+   "name": "Đọc PRODUCTION_WIDE cho engine [SX]",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.5,
+   "position": [
+    13104,
+    8688
+   ],
+   "alwaysOutputData": true,
+   "executeOnce": true,
+   "notesInFlow": true,
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "CHON_LAI",
+     "name": "Google Sheets account 3"
+    }
+   },
+   "notes": "Đọc các video đã làm để content-engine so độ giống (chống lặp nội dung)."
+  },
+  {
+   "parameters": {
+    "jsCode": "// Dựng dữ liệu gửi content-engine /check: lời thoại đang kiểm + lịch sử các video đã làm trên PRODUCTION_WIDE\nconst s = v => String(v == null ? '' : v).trim();\nconst gate = $('Kiểm tra trần từ & từ cấm [SX]').first().json;\nconst scenes = (gate.data && Array.isArray(gate.data.scenes)) ? gate.data.scenes : [];\nconst segments = scenes.map(sc => ({ text: s(sc && sc.voiceover) })).filter(x => x.text);\nlet ideaId = '';\ntry { ideaId = s($('Input [SX]').first().json.idea_id); } catch (e) { /* không có thì bỏ qua */ }\nconst rows = $input.all().map(i => i.json || {}).filter(r => s(r['Video_ID']) && !(ideaId && s(r['Idea_ID']) === ideaId));\nconst history = rows.slice(-40).map(r => ({\n  id: s(r['Video_ID']),\n  text: [1, 2, 3, 4].map(i => s(r[`S${i}_Voiceover`])).filter(Boolean).join(' ')\n})).filter(h => h.text);\nreturn [{ json: { payload: { segments, history, health: false, require_new_sources: false } } }];\n"
+   },
+   "id": "9b2e1bb5-c5f5-4d8f-a4fd-4fd738076445",
+   "name": "Dựng payload cổng engine [SX]",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    13328,
+    8688
+   ],
+   "notesInFlow": true,
+   "notes": "Gom lời 4 cảnh đang kiểm + 40 video gần nhất thành dữ liệu gửi engine."
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "http://content-engine:8100/check",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify($json.payload) }}",
+    "options": {
+     "timeout": 30000
+    }
+   },
+   "id": "b0475902-6198-47db-b933-d3f6a92f9d41",
+   "name": "Cổng engine /check [SX]",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    13552,
+    8688
+   ],
+   "retryOnFail": true,
+   "maxTries": 2,
+   "waitBetweenTries": 2000,
+   "notesInFlow": true,
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "CHON_LAI",
+     "name": "Content-engine API"
+    }
+   },
+   "onError": "continueRegularOutput",
+   "notes": "Hỏi content-engine: có từ cấm / hứa chữa bệnh không, có quá giống video cũ không. Lỗi mạng thì bỏ qua, không dừng sản xuất."
+  },
+  {
+   "parameters": {
+    "jsCode": "// Gộp kết quả content-engine vào đúng vòng sửa của Cô Nấm. Engine lỗi/không trả lời thì bỏ qua (cổng Cô Nấm vẫn là chốt chặn chính).\nconst gate = $('Kiểm tra trần từ & từ cấm [SX]').first().json;\nconst r = $input.first().json || {};\nconst warnings = Array.isArray(gate.warnings) ? [...gate.warnings] : [];\nif (typeof r.pass !== 'boolean') {\n  warnings.push('ENGINE_CHECK_SKIPPED: không gọi được content-engine (chỉ áp dụng cổng Cô Nấm)');\n  return [{ json: { ...gate, warnings, engine_check: { skipped: true } } }];\n}\n(Array.isArray(r.review_notes) ? r.review_notes : []).forEach(n => warnings.push('[engine/review] ' + n));\nconst blocked = Array.isArray(r.blocked) ? r.blocked : [];\nif (!blocked.length) return [{ json: { ...gate, warnings, engine_check: { pass: true, novelty: r.novelty || null } } }];\nconst extra = blocked.map(b => `[engine] ${b.where ? b.where + ': ' : ''}${b.reason}${b.match ? ` (\"${b.match}\")` : ''}`);\nconst errors = [...(Array.isArray(gate.errors) ? gate.errors : []), ...extra];\nconst attempt = Number(gate.attempt) || 0, max = Number(gate.max_attempts) || 2;\nreturn [{ json: {\n  ...gate, ok: false, retry: attempt < max, errors, warnings, feedback: errors.join(' | '),\n  scenes_to_repair: [], repair_scope: 'FULL_DRAFT',        // lỗi từ engine: viết lại cả bản nháp cho chắc\n  engine_check: { pass: false, novelty: r.novelty || null }\n} }];\n"
+   },
+   "id": "4802cf92-f9aa-4c66-bf96-60295e1826f2",
+   "name": "Gộp kết quả cổng engine [SX]",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    13776,
+    8688
+   ],
+   "notesInFlow": true,
+   "notes": "Engine báo lỗi -> đưa vào đúng vòng sửa có sẵn (Cần viết lại? -> Gắn lỗi để viết lại). Engine không trả lời -> bỏ qua."
+  },
+  {
+   "parameters": {
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "={{ $('Cấu hình [SX]').first().json.sheet_id }}"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "KHO_DE_TAI"
+    },
+    "options": {
+     "dataLocationOnSheet": {
+      "values": {
+       "rangeDefinition": "specifyRange",
+       "headerRow": 4,
+       "firstDataRow": 5
+      }
+     }
+    }
+   },
+   "id": "a3755a91-bb90-4a5f-805c-beffd123bf23",
+   "name": "KHO_DE_TAI [SX]",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.5,
+   "position": [
+    11776,
+    8688
+   ],
+   "executeOnce": true,
+   "alwaysOutputData": true,
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "CHON_LAI",
+     "name": "Google Sheets account 3"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "jsCode": "// Code node \"Dựng đối chiếu lời [SX]\": đưa lời thoại và dữ kiện đã kiểm cho một lượt AI riêng soát. Chỉ chạy khi các cổng trước đã đạt.\nconst gate = $input.first().json;\nconst inp = $('Input [SX]').first().json;\nconst facts = String(inp.sci_plain || '').trim();\nconst scenes = (gate.data && Array.isArray(gate.data.scenes)) ? gate.data.scenes : [];\nif (gate.ok !== true || !facts || !scenes.length) {\n  return [{ json: { skip: true, gate, body: { contents: [{ parts: [{ text: 'Trả đúng JSON {\"vi_pham\":[]}' }] }], generationConfig: { temperature: 0, responseMimeType: 'application/json' } } } }];\n}\nconst lines = scenes.map((sc, i) => 'S' + (i + 1) + ' | LỜI: ' + String(sc.voiceover || '') + ' | CHỮ TRÊN MÀN HÌNH: ' + String(sc.on_screen || '')).join('\\n');\nconst prompt = `Bạn soát kịch bản video nấm. Chỉ có DỮ KIỆN ĐÃ KIỂM dưới đây là được phép làm căn cứ cho các tuyên bố khoa học.\nMột câu VI PHẠM nếu nó khẳng định điều gì về sinh học, dinh dưỡng, cơ chế, số liệu, nhiệt độ, so sánh hoặc \"nghiên cứu cho thấy\" mà dữ kiện KHÔNG nói, hoặc nói mạnh hơn dữ kiện (bỏ chữ \"có thể\", \"ở chuột\", \"trong ống nghiệm\", thêm số, đổi loài, thêm nguyên nhân). Thêm \"người ta kể rằng\" không làm câu hết vi phạm.\nKHÔNG vi phạm: câu hỏi, câu dẫn dắt, lời mời, mô tả hình ảnh, thao tác nấu nướng thông thường, đổi đơn vị hoặc so sánh đời thường TƯƠNG ĐƯƠNG với số trong dữ kiện (ví dụ độ ẩm 700-1200% nói thành nước nặng gấp 7-12 lần gỗ khô).\nVỀ SỨC KHỎE: nói lợi ích đúng như dữ kiện và giữ chữ dè dặt thì được. Nói chữa bệnh, phòng bệnh, thay thuốc, liều dùng, hoặc hứa hiệu quả chắc chắn thì luôn là vi phạm.\nNghi ngờ thì tính là vi phạm.\n\nDỮ KIỆN ĐÃ KIỂM:\n${facts}\n\nKỊCH BẢN:\n${lines}\n\nChỉ trả JSON: {\"vi_pham\":[{\"scene\":1,\"cau\":\"chép câu vi phạm\",\"ly_do\":\"ngắn gọn\"}]}, không có thì {\"vi_pham\":[]}.`;\nreturn [{ json: { skip: false, gate, body: { contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0, responseMimeType: 'application/json' } } } }];\n"
+   },
+   "id": "33a4382a-86f5-4955-9431-690bf3b9262b",
+   "name": "Dựng đối chiếu lời [SX]",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    14032,
+    8688
+   ],
+   "notesInFlow": true,
+   "notes": "Engine báo lỗi -> đưa vào đúng vòng sửa có sẵn (Cần viết lại? -> Gắn lỗi để viết lại). Engine không trả lời -> bỏ qua."
+  },
+  {
+   "parameters": {
+    "promptType": "define",
+    "text": "={{ $json.body.contents[0].parts[0].text }}"
+   },
+   "id": "0e146d39-87ad-4825-8e52-cfb069845833",
+   "name": "Đối chiếu lời thoại [SX]",
+   "type": "@n8n/n8n-nodes-langchain.chainLlm",
+   "typeVersion": 1.4,
+   "position": [
+    14256,
+    8688
+   ],
+   "retryOnFail": true,
+   "maxTries": 4,
+   "waitBetweenTries": 5000,
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "jsCode": "// Code node \"Gộp đối chiếu lời [SX]\": lời nói quá dữ kiện thì bắt viết lại. Soát lỗi thì KHÔNG cho qua (dừng, không bỏ qua).\nconst d = $('Dựng đối chiếu lời [SX]').first().json;\nconst gate = d.gate || {};\nif (d.skip) return [{ json: gate }];\nlet vp = null;\ntry { const t = (typeof $input.first().json.text === 'string' ? $input.first().json.text : $input.first().json.candidates[0].content.parts.map(p => p.text || '').join('')); const j = JSON.parse(t.match(/\\{[\\s\\S]*\\}/)[0]); if (Array.isArray(j.vi_pham)) vp = j.vi_pham; } catch (e) {}\nconst attempt = Number(gate.attempt) || 0, max = Number(gate.max_attempts) || 2;\nconst errors0 = Array.isArray(gate.errors) ? gate.errors : [];\nconst warnings = Array.isArray(gate.warnings) ? [...gate.warnings] : [];\nlet extra = [];\nif (vp === null) extra = ['[đối chiếu lời] lượt soát không chạy được, không cho qua.'];\nelse extra = vp.map(v => `[đối chiếu lời] Scene ${v.scene || '?'}: \"${String(v.cau || '').slice(0, 120)}\" nói quá hoặc ngoài dữ kiện đã kiểm (${v.ly_do || 'không có trong dữ kiện'}). Chỉ dùng điều có trong DỮ LIỆU KHOA HỌC, giữ nguyên mức chắc chắn.`);\nif (!extra.length) return [{ json: { ...gate, warnings, loi_check: { pass: true } } }];\nconst errors = [...errors0, ...extra];\nreturn [{ json: { ...gate, ok: false, retry: attempt < max, errors, warnings, feedback: errors.join(' | '), scenes_to_repair: [], repair_scope: 'FULL_DRAFT', loi_check: { pass: false } } }];\n"
+   },
+   "id": "d1bec3c8-d1b4-4749-b064-52630cc7b37f",
+   "name": "Gộp đối chiếu lời [SX]",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    14608,
+    8688
+   ],
+   "notesInFlow": true,
+   "notes": "Engine báo lỗi -> đưa vào đúng vòng sửa có sẵn (Cần viết lại? -> Gắn lỗi để viết lại). Engine không trả lời -> bỏ qua."
+  },
+  {
+   "parameters": {
+    "modelName": "models/gemini-3.5-flash-lite",
+    "options": {
+     "temperature": 0
+    }
+   },
+   "id": "805113b4-52e0-4e3f-abc3-4e7bc48feb42",
+   "name": "Gemini Model - Đối chiếu lời thoại [SX]",
+   "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+   "typeVersion": 1,
+   "position": [
+    14256,
+    8896
+   ],
+   "credentials": {
+    "googlePalmApi": {
+     "id": "CHON_LAI",
+     "name": "Gemini Api Flowbridge-podcast"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "={{ $('Cấu hình [SX]').first().json.sheet_id }}"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "LESSONS"
+    },
+    "options": {
+     "dataLocationOnSheet": {
+      "values": {
+       "rangeDefinition": "specifyRange",
+       "headerRow": 4,
+       "firstDataRow": 5
+      }
+     }
+    }
+   },
+   "id": "047160e1-2195-4a57-a28c-e810a0863714",
+   "name": "LESSONS [SX]",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.5,
+   "position": [
+    12016,
+    8688
+   ],
+   "executeOnce": true,
+   "alwaysOutputData": true,
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "CHON_LAI",
+     "name": "Google Sheets account 3"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "={{ $('Cấu hình [TUAN]').first().json.sheet_id }}"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "PRODUCTION_WIDE"
+    },
+    "options": {
+     "dataLocationOnSheet": {
+      "values": {
+       "rangeDefinition": "specifyRange",
+       "headerRow": 4,
+       "firstDataRow": 5
+      }
+     }
+    }
+   },
+   "id": "fefa4de0-f3d8-421a-b7c9-6d7c61fe6e62",
+   "name": "PRODUCTION_WIDE [TUAN]",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.5,
+   "position": [
+    11392,
+    9392
+   ],
+   "executeOnce": true,
+   "alwaysOutputData": true,
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "CHON_LAI",
+     "name": "Google Sheets account 3"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "weeks",
+       "triggerAtHour": 8
+      }
+     ]
+    }
+   },
+   "id": "9da27056-8511-45b7-b960-eff255bcc2c3",
+   "name": "Chủ Nhật 8:00",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    11008,
+    8096
+   ]
+  },
+  {
+   "parameters": {
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "SHEET_ID"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "KHO_DE_TAI"
+    },
+    "options": {
+     "dataLocationOnSheet": {
+      "values": {
+       "rangeDefinition": "specifyRange",
+       "headerRow": 4,
+       "firstDataRow": 5
+      }
+     }
+    }
+   },
+   "id": "d3251bef-fc91-4ce4-8ace-ddde09df8135",
+   "name": "KHO_DE_TAI",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.5,
+   "position": [
+    11248,
+    8096
+   ],
+   "executeOnce": true,
+   "alwaysOutputData": true,
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "CHON_LAI",
+     "name": "Google Sheets account 3"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "SHEET_ID"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "IDEAS"
+    },
+    "options": {
+     "dataLocationOnSheet": {
+      "values": {
+       "rangeDefinition": "specifyRange",
+       "headerRow": 4,
+       "firstDataRow": 5
+      }
+     }
+    }
+   },
+   "id": "e96104a4-a29b-4969-89af-871938afde59",
+   "name": "IDEAS",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.5,
+   "position": [
+    11488,
+    8096
+   ],
+   "executeOnce": true,
+   "alwaysOutputData": true,
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "CHON_LAI",
+     "name": "Google Sheets account 3"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "SHEET_ID"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "PRODUCTION_WIDE"
+    },
+    "options": {
+     "dataLocationOnSheet": {
+      "values": {
+       "rangeDefinition": "specifyRange",
+       "headerRow": 4,
+       "firstDataRow": 5
+      }
+     }
+    }
+   },
+   "id": "7519c03c-4391-4940-8118-df8d2c287a52",
+   "name": "PRODUCTION_WIDE",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.5,
+   "position": [
+    11728,
+    8096
+   ],
+   "executeOnce": true,
+   "alwaysOutputData": true,
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "CHON_LAI",
+     "name": "Google Sheets account 3"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "SHEET_ID"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "FACTS"
+    },
+    "options": {
+     "dataLocationOnSheet": {
+      "values": {
+       "rangeDefinition": "specifyRange",
+       "headerRow": 4,
+       "firstDataRow": 5
+      }
+     }
+    }
+   },
+   "id": "f92f5457-248b-4ef8-aebd-85f2e4766e8a",
+   "name": "FACTS",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.5,
+   "position": [
+    11968,
+    8096
+   ],
+   "executeOnce": true,
+   "alwaysOutputData": true,
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "CHON_LAI",
+     "name": "Google Sheets account 3"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "jsCode": "// Code node \"Lấy bài theo vùng\": ĐI TÌM KIẾN THỨC TRƯỚC. Mỗi vùng lấy bài báo mở trên Europe PMC theo bộ truy vấn xoay theo tuần,\n// bỏ bài đã dùng, rồi đưa cho AI chọn đề tài TỪ CÁC BÀI ĐÓ (không để AI nghĩ đề tài từ trí nhớ).\nconst s = v => String(v ?? '').trim();\nconst clean = t => s(t).replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ').trim();\nconst wait = ms => new Promise(r => setTimeout(r, ms));\nconst rows = n => { try { return $(n).all().map(i => i.json); } catch (e) { return []; } };\nconst norm = t => s(t).toLowerCase().normalize('NFC');\nconst week = Math.floor((Date.now() + 7 * 3600e3) / (7 * 864e5));\nconst VUNG = {\n  'sinh học lạ': ['những chuyện lạ về sinh học của nấm', ['fungus bioluminescence light emission', 'nematode-trapping fungi predation traps', 'fungal spore discharge mechanism', 'fungi radiation melanin extreme environment', 'mycelium electrical signaling', 'Ophiocordyceps ant behavior manipulation']],\n  'nấm và muôn loài': ['nấm sống chung, săn mồi, cộng sinh với cây, côn trùng, vi khuẩn', ['ectomycorrhizal fungi tree nutrient transfer network', 'leafcutter ants fungus garden', 'Termitomyces termite fungus symbiosis', 'fungi insect spore dispersal', 'bacteria fungal hyphae interaction wood decay', 'mushroom animal mycophagy']],\n  'lịch sử, đời sống': ['nấm trong lịch sử, vật liệu mới, lên men, đời sống hằng ngày', ['mycelium insulation building material', 'mycelium material leather packaging', 'fungi plastic degradation', 'koji Aspergillus oryzae fermentation', 'Penicillium cheese ripening fungi', 'tinder fungus Fomes fomentarius use']],\n  'trong trại nấm': ['kỹ thuật trồng nấm và điều kiện nuôi', ['mushroom cultivation substrate yield', 'mushroom mycelium growth temperature humidity', 'Pleurotus cultivation substrate', 'Agaricus bisporus cultivation light', 'Lentinula edodes cultivation sawdust', 'Flammulina velutipes fruiting body elongation', 'Volvariella volvacea cultivation']],\n  'bếp': ['nấu, sơ chế, bảo quản nấm và lợi ích dinh dưỡng khi ăn', ['edible mushroom dietary fiber gut health human', 'mushroom protein nutritional value cooking', 'edible mushroom cooking texture heating', 'mushroom postharvest browning shelf life', 'mushroom drying rehydration quality', 'mushroom boiling frying nutrient loss', 'mushroom washing water absorption quality', 'mushroom blanching texture']]\n};\nconst kho = rows('KHO_DE_TAI').filter(r => s(r['ID']));\nconst usedText = kho.map(r => s(r['Nguồn'])).join(' ').toLowerCase();\nconst old = [...kho.map(r => s(r['Câu hỏi'])), ...rows('PRODUCTION_WIDE').map(v => s(v['Video_Title']))].filter(Boolean).slice(-40);\nconst FACT_BAN = /lâm sàng|bệnh nhân|điều trị|ung thư|COPD|huyết áp|tiểu đường|đường huyết|liều|chữa|phòng ngừa/i;\nconst facts = rows('FACTS').filter(r => s(r['status']) === 'duyệt' && s(r['quote_en']) && s(r['claim_vi']) && s(r['check_pass']).toUpperCase() !== 'FALSE' && !FACT_BAN.test(s(r['claim_vi'])));\n// Bài học chủ kênh đã duyệt: chỉ để ưu tiên chọn đề tài.\nconst baiHoc = rows('LESSONS').filter(r => s(r['Trạng thái']).toLowerCase() === 'duyệt' && s(r['Phạm vi (nỗi đau / dạng / chung)']) === 'chọn đề tài').slice(-5).map(r => '- ' + s(r['Bài học'])).join('\\n');\nlet netErr = 0;\nconst get = async (url, qs) => { try { await wait(300); return await this.helpers.httpRequest({ method: 'GET', url, qs, json: true, timeout: 30000 }); } catch (e) { netErr++; return null; } };\nconst out = [];\nfor (const [vung, [moTa, qs]] of Object.entries(VUNG)) {\n  const e0 = netErr, papers = [], seen = new Set();\n  const picks = [...new Set([0, 1].map(k => qs[(week * 2 + k) % qs.length]))];\n  for (const q of picks) {\n      const r = await get('https://www.ebi.ac.uk/europepmc/webservices/rest/search', { query: q + ' AND HAS_ABSTRACT:y AND OPEN_ACCESS:y AND FIRST_PDATE:[2016-01-01 TO ' + new Date().getFullYear() + '-12-31]', format: 'json', resultType: 'core', pageSize: 40 });\n      const got = (r?.resultList?.result || []).filter(p => !/retract/i.test(s(p.pubType)));\n      let added = 0;\n      for (const p of got) {\n        const doi = s(p.doi).toLowerCase(), title = clean(p.title), text = clean(p.abstractText).slice(0, 2200), k = norm(title).slice(0, 80);\n        if (!doi || usedText.includes(doi) || text.length < 400 || seen.has(k) || !/fung|mushroom|mycel|yeast|lichen/i.test(title + ' ' + text)) continue;\n        seen.add(k); papers.push({ link: 'https://doi.org/' + doi, title, text });\n        if (++added >= 5) break; // bài đã dùng bị bỏ ở trên nên tuần sau tự lấy bài kế tiếp\n      }\n  }\n  if (vung === 'bếp') facts.slice(-5).forEach(f => papers.push({ link: f['doi_norm'] ? 'https://doi.org/' + s(f['doi_norm']) : s(f['fact_id']), title: 'FACTS ' + s(f['fact_id']), text: clean(f['quote_en']), fact: true }));\n  const use = papers.slice(0, 10); use.forEach((p, k) => p.n = 'P' + (k + 1));\n  const prompt = `Bạn chọn đề tài video 30 giây về nấm cho kênh khoa học phổ thông, mảng: ${moTa}. Chỉ dựa vào các ĐOẠN BÀI BÁO bên dưới, không dùng hiểu biết riêng. Đoạn có tiêu đề \"FACTS ...\" là câu trích đã duyệt từ kho.\nNgười xem là người đi chợ, nấu ăn, tò mò thiên nhiên. Câu HỎI HAY: \"Vì sao nấm biết giăng bẫy bắt giun?\". Câu BỊ LOẠI: hỏi về gen, protein, enzyme, tỷ lệ phối trộn, chủng nào năng suất hơn, có tên Latin trong câu hỏi. Vùng nào không có chuyện hay thì trả ít hơn hoặc trả rỗng.\nChọn tối đa 5 đề tài khiến người xem tò mò, mỗi đề tài dựa vào 1-2 đoạn và khác hẳn nhau. Mỗi đề tài gồm:\n- cau_hoi: tiếng Việt tự nhiên, ngắn gọn dưới 25 tiếng (âm tiết), hỏi về MỘT hiện tượng cụ thể (vì sao, như thế nào). KHÔNG hỏi về \"nghiên cứu\" hay \"phát hiện\". Chỉ nhắc tên loài, địa danh, thời kỳ có trong các câu trích; không thêm bối cảnh mà câu trích không nói.\n  Dùng \"Vì sao / Tại sao\" CHỈ khi câu trích nêu nguyên nhân hoặc cơ chế. Nếu câu trích chỉ nêu kết quả hoặc con số thì hỏi \"ra sao / thế nào / điều gì xảy ra khi...\". Tên kỹ thuật phải đúng như câu trích (chiên khác áp chảo, nhiễm tạp khác nhiễm khuẩn).\n  Câu hỏi phải được dien_dat TRẢ LỜI TRỰC TIẾP (hỏi khác biệt thì phải có khác biệt; không dùng \"tác nhân\", \"gây ra\", \"nguyên nhân\" khi câu trích chỉ nói phân lập được hoặc chiếm ưu thế). Người xem phổ thông phải hiểu ngay: không dùng thuật ngữ chuyên ngành chưa giải thích.\n- hap_dan: số 1-5. 5 = người xem phổ thông muốn xem ngay; 1 = chỉ chuyên gia quan tâm. Trừ điểm nếu cần thuật ngữ chuyên ngành, hoặc kết quả chỉ là danh sách, thứ tự, số đo khô khan.\n- chu_the: cụm 1-4 từ tiếng Việt nêu đối tượng chính.\n- loai: tên loài nấm ăn nếu chỉ nói một loài, không thì để trống.\n- viec: chỉ khi mảng là bếp: một từ như sơ chế, áp chảo, hãm, bảo quản. Mảng khác để trống.\n- ten_latin: tên Latin loài hoặc chi chính nếu có. BẮT BUỘC với mảng bếp và trong trại nấm (kết quả nấu, bảo quản, trồng chỉ có nghĩa khi biết loài nào). Tên tiếng Việt của nấm chỉ dùng khi chắc chắn; không chắc thì dùng tên Latin.\n- phat_hien: 1-3 mục {\"bai\":\"mã đoạn, ví dụ P2\",\"trich\":\"chép NGUYÊN VĂN một câu tiếng Anh trong đoạn đó, ít nhất 8 từ\",\"dien_dat\":\"tiếng Việt đời thường, không nói quá câu trích, giữ nguyên mức chắc chắn và từ giảm nhẹ như có thể, khoảng, gần, ở chuột, trong ống nghiệm; nếu câu trích so sánh (tăng, giảm, gấp đôi) phải nói rõ so với cái gì; nếu câu trích nêu cơ sở tính (theo khối lượng khô hay tươi, so với đối chứng nào) thì phải ghi lại; không thêm số hay tên loài ngoài câu trích\"}.\nĐược chọn đề tài về dinh dưỡng và lợi ích sức khỏe khi ăn nấm nếu câu trích nêu rõ; dien_dat phải dè dặt (có thể, nghiên cứu ghi nhận, hỗ trợ) và nếu là thí nghiệm trên chuột, tế bào, ống nghiệm thì phải nói ra. TUYỆT ĐỐI không chọn chuyện chữa bệnh, phòng bệnh, thay thuốc, liều dùng. Không chọn hái nấm, ngộ độc, hệ gen, giải trình tự, hay khảo sát chỉ đếm và liệt kê số loài. Không lặp ý các đề tài ĐÃ LÀM:\n${old.join('\\n') || '(chưa có)'}\n\n${baiHoc ? 'ƯU TIÊN CỦA CHỦ KÊNH (chỉ để chọn đề tài, không thay quy tắc nào ở trên):\\n' + baiHoc + '\\n\\n' : ''}ĐOẠN BÀI BÁO:\\n${use.map(p => p.n + ' | ' + p.title + ' | ' + p.text).join('\\n\\n') || '(không tìm được bài nào)'}\n\nChỉ trả JSON: {\"de_tai\":[{\"cau_hoi\":\"\",\"chu_the\":\"\",\"loai\":\"\",\"viec\":\"\",\"ten_latin\":\"\",\"hap_dan\":4,\"phat_hien\":[{\"bai\":\"P1\",\"trich\":\"\",\"dien_dat\":\"\"}]}]}`;\n  out.push({ json: { vung, papers: use, netErr: netErr - e0, body: { contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0, responseMimeType: 'application/json' } } } });\n}\nreturn out;\n"
+   },
+   "id": "637997f4-3c3a-442c-a0eb-2075b49d368b",
+   "name": "Lấy bài theo vùng",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    12576,
+    8096
+   ]
+  },
+  {
+   "parameters": {
+    "promptType": "define",
+    "text": "={{ $json.body.contents[0].parts[0].text }}"
+   },
+   "id": "454c372f-bf3d-4216-a32a-3d9eefadc996",
+   "name": "Rút đề tài từ bài",
+   "type": "@n8n/n8n-nodes-langchain.chainLlm",
+   "typeVersion": 1.4,
+   "position": [
+    13024,
+    8112
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 20000,
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "jsCode": "// Code node \"Chấm và chốt\": mọi đề tài đều xuất phát từ bài báo; máy kiểm từng phát hiện và cả câu hỏi. Không đạt thì loại và ghi lý do (không tạo hàng nháp rỗng).\nconst s = v => String(v ?? '').trim();\nconst rows = n => { try { return $(n).all().map(i => i.json); } catch (e) { return []; } };\nconst norm = t => s(t).normalize('NFKC').toLowerCase().replace(/\\s+/g, ' ');\nconst nums = t => (s(t).match(/\\d+(?:[.,]\\d+)?/g) || []).map(x => parseFloat(x.replace(',', '.')));\nconst STOP = new Set('nấm có không được là thì mà của cho với khi làm sao thế nào bị ra gì nên cách tại vì và các một những để ăn'.split(' '));\nconst toks = t => new Set((s(t).toLowerCase().normalize('NFC').match(/[\\p{L}\\p{N}]+/gu) || []).filter(w => !STOP.has(w)));\nconst sim = (a, b) => { if (!a.size || !b.size) return 0; let n = 0; a.forEach(x => { if (b.has(x)) n++; }); return n / (a.size + b.size - n); };\nconst BAN = /chữa|trị bệnh|điều trị|phòng (bệnh|chống|ngừa)|ngừa|ung thư|tiểu đường|huyết áp|làm thuốc|thay thuốc|bệnh nhân|thần dược|liều dùng|liều lượng|bà bầu|nấm độc|nấm rừng|ngộ độc|săn nấm/i;\n// Lợi ích sức khỏe được nói, nhưng phải dè dặt và không biến thí nghiệm trên chuột, tế bào thành chuyện của người.\nconst SUC_KHOE = /sức khỏe|miễn dịch|đường ruột|tiêu hóa|cholesterol|mỡ máu|chống oxy hóa|cơ thể|tim mạch|trí nhớ|giấc ngủ|có lợi|bổ dưỡng/i;\nconst DE_DAT = /có thể|ghi nhận|gợi ý|nghiên cứu|bước đầu|tiềm năng|hỗ trợ/i;\nconst TIEN_LAM_SANG = /\\b(mice|mouse|rats?|murine|in vitro|cell lines?|animal model)\\b/i;\nconst CO_NGUOI = /\\b(participants|patients|humans|volunteers|clinical trial|adults)\\b/i;\nconst VI_TIEN = /chuột|tế bào|ống nghiệm|động vật|phòng thí nghiệm/i;\nconst HAI_NAM = /(?<!thu )hái nấm/i;\nconst META = /^(những )?(phát hiện|nghiên cứu|bài báo)|phát hiện nào|nghiên cứu (nói|cho thấy)|được thực hiện ra sao/i;\nconst DULL = /hệ gen|bộ gen|giải trình tự|lắp ráp|phát sinh chủng loại|genome/i;\nconst HEDGE_EN = /\\b(nearly|approximately|about|roughly|around|almost|up to|may|might|could|suggest\\w*|potential\\w*|possibl\\w*|likely)\\b/i;\nconst HEDGE_VI = /khoảng|gần|xấp xỉ|ước|có thể|dường như|gợi ý|tối đa|lên đến|nhiều khả năng|tiềm năng|đến mức/i;\nconst CAUSE = /\\b(because|due to|caus\\w*|lead\\w* to|result\\w* (in|from)|through|via|trigger\\w*|enabl\\w*|allow\\w*|mechanism|so that|in order to|by (the|a|an|using|forming|producing|releasing))\\b/i;\nconst CHUYEN_MON = /\\bgen\\b|protein|enzyme|kda|bất hoạt|phiên mã|ghép nối phân tử|ái lực|polyphosphate|lipid|maillard|sinh khối|hiệu suất sinh học|đa dạng di truyền/i;\nconst LATIN = /\\b[A-Z][a-z]{3,} [a-z]{4,}\\b/;\nconst DOC = /hallucinat|poison|toxic|intoxicat/i;\nconst DAYS = 60;\nconst day = v => { let m = s(v).match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})/); if (m) return Date.UTC(+m[1], m[2] - 1, +m[3]); m = s(v).match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/); return m ? Date.UTC(+m[3], m[2] - 1, +m[1]) : null; };\nconst today = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10), now = day(today);\nconst kho = rows('KHO_DE_TAI').filter(r => s(r['ID']));\nconst videos = rows('PRODUCTION_WIDE');\nconst locked = new Set();\nfor (const r of kho) {   // khóa 60 ngày: chưa làm, hoặc làm trong 60 ngày qua\n  const key = s(r['Khóa']); if (!key || /^bỏ/i.test(s(r['Trạng thái']))) continue;\n  const dates = videos.filter(v => s(v['Idea_ID']) === s(r['ID'])).map(v => day(v['Planned_Date']));\n  if (!dates.length || dates.some(d => d === null || now - d <= DAYS * 864e5)) locked.add(key);\n}\nconst seen = [...kho.map(r => r['Câu hỏi']), ...rows('IDEAS').map(r => r['Luận điểm']), ...videos.map(v => v['Video_Title'])].filter(s).map(toks);\nconst items = $('Lấy bài theo vùng').all().map(i => i.json);\nconst res = $input.all();\nconst aiText = j => typeof j.text === 'string' ? j.text : (j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');\nconst loai = [], pairs = [], good = [], why = {};\nlet deXuat = 0;\nconst reject = (vung, q, r) => { loai.push(vung + ': ' + q + ' (' + r + ')'); why[r.replace(/:.*/, '')] = (why[r.replace(/:.*/, '')] || 0) + 1; };\nitems.forEach((it, i) => {\n  const j = (res[i] && res[i].json) || {};\n  let d = null;\n  try { d = JSON.parse(aiText(j).match(/\\{[\\s\\S]*\\}/)[0]); } catch (e) {}\n  if (!d || !Array.isArray(d.de_tai)) {\n    const r = j.error ? 'AI lỗi: ' + String(j.error.message || j.error).slice(0, 100) : !it.papers.length ? 'không lấy được bài báo' + (it.netErr ? ' (' + it.netErr + ' lỗi mạng)' : '') : 'AI không trả được kết quả';\n    return reject(it.vung, '(cả vùng)', r);\n  }\n  for (const c of d.de_tai) {\n    deXuat++;\n    const q0 = s(c.cau_hoi), vung = it.vung, chuThe = s(c.chu_the).toLowerCase().normalize('NFC');\n    const ing = s(c.loai).toLowerCase() || chuThe;\n    const key = vung === 'bếp' ? ing + '|' + s(c.viec).toLowerCase() : chuThe + '|' + vung;\n    const genus = norm(c.ten_latin).split(/\\s+/)[0] || '';\n    const ok = [], links = [], rej = { 'không có bài': 0, 'câu trích không khớp': 0, 'sai chi/loài': 0, 'chủ đề cấm': 0, 'sức khỏe nói chắc quá': 0, 'số không khớp': 0, 'bỏ mất từ giữ mức chắc chắn': 0 };\n    for (const k of (Array.isArray(c.phat_hien) ? c.phat_hien : [])) {\n      const paper = it.papers.find(p => p.n === s(k.bai));\n      const q = norm(k.trich), said = s(k.dien_dat);\n      if (!paper) { rej['không có bài']++; continue; }\n      if (q.split(' ').length < 8 || !norm(paper.text).includes(q)) { rej['câu trích không khớp']++; continue; }\n      if (genus && !paper.fact && !norm(paper.title + ' ' + paper.text).includes(genus)) { rej['sai chi/loài']++; continue; }\n      if (!said || BAN.test(said) || DULL.test(said)) { rej['chủ đề cấm']++; continue; }\n      if (!nums(said).every(n => nums(k.trich).includes(n))) { rej['số không khớp']++; continue; }\n      if (HEDGE_EN.test(k.trich) && !HEDGE_VI.test(said)) { rej['bỏ mất từ giữ mức chắc chắn']++; continue; }\n      if (SUC_KHOE.test(said)) {\n        const chuot = TIEN_LAM_SANG.test(k.trich) || (TIEN_LAM_SANG.test(paper.text) && !CO_NGUOI.test(paper.text));\n        if (!DE_DAT.test(said) || (chuot && !VI_TIEN.test(said))) { rej['sức khỏe nói chắc quá']++; continue; }\n      }\n      ok.push({ said, trich: s(k.trich), link: paper.link, title: paper.title }); links.push(paper.link);\n    }\n    if (!ok.length) { const rj = Object.entries(rej).filter(([, v]) => v).map(([a, v]) => a + ' ' + v).join(', '); reject(vung, q0, 'không phát hiện nào đạt' + (rj ? ': ' + rj : '')); continue; }\n    const evid = norm(ok.map(f => f.trich + ' ' + f.said + ' ' + (f.title || '')).join(' ') + ' ' + (genus ? c.ten_latin : '')); // tên loài đã qua kiểm 'bài nói đúng chi' hoặc có trong tiêu đề bài được trích\n    const evWords = new Set(evid.match(/\\p{L}+/gu) || []);\n    const n = q0.split(/\\s+/).filter(Boolean).length;\n    let bad = '';\n    if (n < 5 || n > 30) bad = 'độ dài câu hỏi (' + n + ' tiếng)';\n    else if (BAN.test(q0)) bad = 'câu hỏi dính chủ đề cấm';\n    else if (HAI_NAM.test(q0)) bad = 'câu hỏi về hái nấm';\n    else if (META.test(q0)) bad = 'câu hỏi về \"nghiên cứu\" thay vì hiện tượng';\n    else if (DULL.test(q0) || CHUYEN_MON.test(q0) || LATIN.test(q0)) bad = 'câu hỏi quá chuyên môn (thuật ngữ hoặc tên Latin)';\n    else if (vung === 'bếp' && ok.some(f => it.papers.some(p => p.link === f.link && DOC.test(p.title + ' ' + p.text)))) bad = 'bài báo nhắc tới độc tính, không làm video bếp';\n    else { const miss = q0.split(/\\s+/).slice(1).map(w => w.replace(/[?.,;:!\"()]/g, '')).filter(w => /^[A-Z][a-z]{4,}$/.test(w) && !evWords.has(w.toLowerCase())); if (miss.length) bad = 'câu hỏi nhắc \"' + miss[0] + '\" mà bằng chứng không nói'; }\n    if (!bad && /^(vì sao|tại sao)/i.test(q0) && !ok.some(f => CAUSE.test(f.trich))) bad = 'câu hỏi \"vì sao\" nhưng bằng chứng chỉ nêu kết quả, không nêu nguyên nhân';\n    if (!bad && ['bếp', 'trong trại nấm'].includes(vung) && !genus) bad = 'chưa rõ loài nấm (bắt buộc với mảng bếp và trại nấm)';\n    if (!bad && Number(c.hap_dan) < 4) bad = 'ít hấp dẫn với người xem phổ thông (' + c.hap_dan + '/5)';\n    if (!chuThe) bad = bad || 'thiếu chủ thể';\n    if (bad) { reject(vung, q0, bad); continue; }\n    if (locked.has(key)) { reject(vung, q0, 'trùng chủ thể trong ' + DAYS + ' ngày'); continue; }\n    const t = toks(q0);\n    if (seen.some(o => sim(t, o) >= 0.5)) { reject(vung, q0, 'trùng câu đã có'); continue; }\n    seen.push(t); locked.add(key);\n    ok.forEach((f, k) => pairs.push({ id: key + '#' + k, trich: f.trich, said: f.said, q: q0 }));\n    good.push({ vung, q: q0, ing, key, lines: ok.map(f => '- ' + f.said), nguon: [...new Set(links)].filter(Boolean).join(' '), pk: key });\n  }\n});\nif (!good.length) throw new Error('Không đề tài nào đạt (' + deXuat + ' đề xuất): ' + loai.slice(0, 8).join(' | '));\nconst groups = {};\ngood.forEach(g => (groups[g.vung] ||= []).push(g));\nconst mixed = [];\nfor (let k = 0; mixed.length < good.length; k++) Object.values(groups).forEach(a => { if (a[k]) mixed.push(a[k]); });\nlet next = Math.max(0, ...kho.map(r => parseInt(s(r['ID']).replace(/\\D/g, ''), 10) || 0));\nconst out = mixed.map(g => ({\n  'ID': 'Q' + String(++next).padStart(3, '0'), 'Câu hỏi': g.q, 'Nguyên liệu': g.ing, 'Science ID': '', 'Trạng thái': '',\n  'Nguồn': g.nguon, 'Ngày thêm': today, 'Khóa': g.key, 'Vùng': g.vung, 'Dữ kiện': g.lines.join('\\n'), 'Cái hay': g.lines[0].replace(/^- /, ''), _pk: g.pk\n}));\nconst history = [...kho.map(r => s(r['Câu hỏi'])), ...videos.slice(-150).map(v => s(v['Video_Title']))].filter(Boolean);\nreturn [{ json: { rows: out, history, loai, pairs, stats: { de_xuat: deXuat, qua_kiem_bang_chung: good.length, bi_loai_vi: why } } }];\n"
+   },
+   "id": "228f0994-8a45-4263-bfdb-460b96e7ae57",
+   "name": "Chấm và chốt",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    13040,
+    7920
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "// Code node \"Dựng soát diễn đạt\": một lượt AI RIÊNG xem câu tiếng Việt có nói quá câu trích tiếng Anh không.\nconst g = $input.first().json;\nconst list = g.pairs.map((p, i) => 'D' + (i + 1) + ' | CÂU HỎI: ' + p.q + ' | TRÍCH: ' + p.trich + ' | VIỆT: ' + p.said).join('\\n');\nconst hoi = g.rows.map((r, i) => 'H' + (i + 1) + ' | ' + r['Câu hỏi'] + ' | ' + String(r['Dữ kiện']).replace(/\\n/g, ' ')).join('\\n');\nconst prompt = `Bạn soát độ trung thành. Mỗi dòng có CÂU TRÍCH tiếng Anh và câu VIỆT diễn đạt lại. Chấm TỪNG dòng bằng đúng một trong ba nhãn:\n- \"noi_qua\": câu VIỆT thêm số hoặc tên loài không có trong trích; đổi \"có thể/gợi ý\" thành chắc chắn; đổi tế bào hoặc động vật thành người; thêm nguyên nhân, so sánh, phạm vi rộng hơn trích; bỏ từ giảm nhẹ như \"gần\", \"khoảng\"; so sánh mà không nói so với cái gì; đổi thuật ngữ sang cái khác (chiên thành áp chảo, nhiễm tạp thành nhiễm khuẩn); hoặc nghĩa khác trích.\n- \"lac_de\": trung thành với trích nhưng KHÔNG trả lời trực tiếp câu hỏi.\n- \"dat\": đúng nghĩa câu trích, không nói hơn, và trả lời được câu hỏi. Dịch thoát ý, rút gọn mà giữ nguyên nghĩa vẫn là \"dat\".\nSau đó đóng vai KHÁN GIẢ PHẢN BIỆN khó tính: người đi chợ, nấu ăn, tò mò thiên nhiên, đang lướt điện thoại. Chấm từng ĐỀ TÀI (mã H) từ 1 đến 5: 5 = dừng lại xem ngay và kể cho người khác; 3 = xem cũng được; 1 = lướt qua. Cho 3 trở xuống nếu câu trả lời chỉ là đếm số loài, liệt kê tên, số đo khô khan, chuyện chỉ chuyên gia quan tâm, hoặc dữ kiện không trả lời câu hỏi.\nChỉ trả JSON, đủ mọi mã, ví dụ: {\"cham\":{\"D1\":\"dat\",\"D2\":\"noi_qua\"},\"hay\":{\"H1\":4,\"H2\":2}}\n\n${list || '(trống)'}\n\nĐỀ TÀI:\n${hoi || '(trống)'}`;\nreturn [{ json: { ...g, body: { contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0, responseMimeType: 'application/json' } } } }];\n"
+   },
+   "id": "17c1a499-ad83-4aab-a05f-ec5b47e9ea31",
+   "name": "Dựng soát diễn đạt",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    13440,
+    7920
+   ]
+  },
+  {
+   "parameters": {
+    "promptType": "define",
+    "text": "={{ $json.body.contents[0].parts[0].text }}"
+   },
+   "id": "1abc05cc-fbbf-44ee-a53b-6bd665b0e4d2",
+   "name": "Soát diễn đạt",
+   "type": "@n8n/n8n-nodes-langchain.chainLlm",
+   "typeVersion": 1.4,
+   "position": [
+    13680,
+    7920
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 20000,
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "jsCode": "// Code node \"Gộp soát diễn đạt\": bỏ phát hiện bị soát là nói quá; đề tài hết phát hiện thì thành nháp. Soát lỗi thì KHÔNG cho qua.\nconst s = v => String(v ?? '').trim();\nconst g = $('Dựng soát diễn đạt').first().json;\nlet cham = null, hay = {};\ntry { const t = (typeof $input.first().json.text === 'string' ? $input.first().json.text : $input.first().json.candidates[0].content.parts.map(p => p.text || '').join('')); const d = JSON.parse(t.match(/\\{[\\s\\S]*\\}/)[0]); if (d.cham && typeof d.cham === 'object') cham = d.cham; if (d.hay && typeof d.hay === 'object') hay = d.hay; } catch (e) {}\n// Mã D1, D2... đánh theo thứ tự g.pairs, giống hệt node \"Dựng soát diễn đạt\".\nconst nhan = {};\ng.pairs.forEach((p, i) => { nhan[p.id] = s(cham?.['D' + (i + 1)]).toLowerCase(); });\nconst rows = g.rows.map((r, i) => {\n  const { _pk: pk, ...row } = r;\n  if (!pk) return row;\n  const lines = s(row['Dữ kiện']).split('\\n');\n  const keep = lines.filter((_, k) => nhan[pk + '#' + k] === 'dat');\n  const diem = Number(hay['H' + (i + 1)]) || 0;\n  if (keep.length && diem >= 4) return { ...row, 'Dữ kiện': keep.join('\\n'), 'Cái hay': keep[0].replace(/^- /, '') };\n  if (keep.length) return { ...row, 'Trạng thái': 'cần duyệt', 'Dữ kiện': keep.join('\\n'), 'Nguồn': 'Nháp vì: phản biện chấm chưa đủ hay (' + (diem || '?') + '/5) | ' + row['Nguồn'] };\n  const got = lines.map((_, k) => nhan[pk + '#' + k]);\n  const why = !cham ? 'lượt soát diễn đạt không chạy được' : got.includes('noi_qua') ? 'AI soát thấy nói quá câu trích' : got.includes('lac_de') ? 'AI soát thấy không trả lời đúng câu hỏi' : 'AI soát bỏ sót câu này';\n  // Giữ nguyên dữ kiện (câu trích đã qua máy kiểm): xóa chữ \"cần duyệt\" là WF chính dùng được.\n  return { ...row, 'Trạng thái': 'cần duyệt', 'Nguồn': 'Nháp vì: ' + why + ' | ' + row['Nguồn'] + ' | trích: ' + g.pairs.filter(p => p.id.startsWith(pk + '#')).map(p => p.trich).join(' / ') };\n});\nreturn [{ json: { rows, history: g.history, loai: g.loai, stats: g.stats } }];\n"
+   },
+   "id": "c4b492c8-6c03-4e0b-a753-f409924abc40",
+   "name": "Gộp soát diễn đạt",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    14112,
+    7920
+   ]
+  },
+  {
+   "parameters": {
+    "promptType": "define",
+    "text": "={{ 'Bạn soát trùng đề tài. Một CÂU MỚI là trùng nếu người xem nhận được cùng câu trả lời với một dòng ĐÃ LÀM hoặc với một câu mới đứng trước nó, dù khác chữ. Nghi ngờ thì tính là trùng. Chỉ trả JSON: {\"trung\":[\"Q001\"]}, không trùng thì {\"trung\":[]}.\\n\\nCÂU MỚI:\\n' + $json.rows.map(r => r['ID'] + ' | ' + r['Câu hỏi']).join('\\n') + '\\n\\nĐÃ LÀM:\\n' + $json.history.join('\\n') }}"
+   },
+   "id": "354b9fcc-39c6-4402-94d8-bc81da0cc2e7",
+   "name": "Soát trùng nghĩa",
+   "type": "@n8n/n8n-nodes-langchain.chainLlm",
+   "typeVersion": 1.4,
+   "position": [
+    14352,
+    7920
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 20000,
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "jsCode": "// Code node \"Bỏ câu trùng nghĩa\": bỏ câu AI soát thấy trùng ý. Soát lỗi thì ghi \"cần duyệt\" vì chống trùng là yêu cầu số một.\nconst { rows } = $('Gộp soát diễn đạt').first().json;\nlet trung = null;\ntry {\n  const j = $input.first().json;\n  const text = typeof j.text === 'string' ? j.text : j.candidates[0].content.parts.map(p => p.text || '').join('');\n  const d = JSON.parse(text.match(/\\{[\\s\\S]*\\}/)[0]);\n  if (Array.isArray(d.trung)) trung = new Set(d.trung.map(String));\n} catch (e) {}\nif (!trung) return rows.map(r => ({ json: r['Trạng thái'] ? r : { ...r, 'Trạng thái': 'cần duyệt', 'Nguồn': 'Nháp vì: chưa soát được trùng | ' + r['Nguồn'] } }));\nreturn rows.filter(r => !trung.has(r['ID'])).map(r => ({ json: r }));\n"
+   },
+   "id": "4225508e-cca2-4501-ad18-47f54cb3fe5e",
+   "name": "Bỏ câu trùng nghĩa",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    14752,
+    7920
+   ]
+  },
+  {
+   "parameters": {
+    "operation": "append",
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "SHEET_ID"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "KHO_DE_TAI"
+    },
+    "columns": {
+     "mappingMode": "autoMapInputData",
+     "value": {}
+    },
+    "options": {
+     "cellFormat": "RAW",
+     "locationDefine": {
+      "values": {
+       "headerRow": 4
+      }
+     }
+    }
+   },
+   "id": "3d3cdc4e-96ef-404b-b816-f11f58d77ead",
+   "name": "Ghi KHO_DE_TAI",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.5,
+   "position": [
+    14992,
+    7920
+   ],
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "CHON_LAI",
+     "name": "Google Sheets account 3"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "jsCode": "// Code node \"Báo kết quả nạp kho\": bao nhiêu đề xuất, bao nhiêu qua kiểm, bao nhiêu vào kho, vì sao bị loại, và bước AI nào lỗi.\nconst s = v => String(v ?? '').trim();\nconst rows = $('Bỏ câu trùng nghĩa').all().map(i => i.json);\nconst st = (() => { try { return $('Gộp soát diễn đạt').first().json.stats || {}; } catch (e) { return {}; } })();\nconst ok = fn => { try { return !!fn(); } catch (e) { return false; } };\nconst txt = n => { const j = $(n).first().json; return typeof j.text === 'string' ? j.text : j.candidates[0].content.parts.map(p => p.text || '').join(''); };\nconst ready = rows.filter(r => !s(r['Trạng thái']));\nconst reasons = {};\nrows.filter(r => s(r['Trạng thái'])).forEach(r => { const m = s(r['Nguồn']).match(/^Nháp vì: ([^|]+)/); const k = m ? m[1].trim() : 'khác'; reasons[k] = (reasons[k] || 0) + 1; });\nreturn [{ json: {\n  de_xuat_boi_AI: st.de_xuat, qua_kiem_bang_chung: st.qua_kiem_bang_chung, vao_kho_dung_duoc: ready.length, vao_kho_nhap: rows.length - ready.length,\n  bi_loai_vi: st.bi_loai_vi || {}, nhap_vi: reasons,\n  buoc_AI_chay_duoc: {\n    'Rút đề tài từ bài': ok(() => JSON.parse(txt('Rút đề tài từ bài').match(/\\{[\\s\\S]*\\}/)[0])),\n    'Soát diễn đạt': ok(() => JSON.parse(txt('Soát diễn đạt').match(/\\{[\\s\\S]*\\}/)[0])),\n    'Soát trùng nghĩa': ok(() => JSON.parse(txt('Soát trùng nghĩa').match(/\\{[\\s\\S]*\\}/)[0]))\n  }\n} }];\n"
+   },
+   "id": "ad2af939-7035-4a8f-9da0-24661dbb0062",
+   "name": "Báo kết quả nạp kho",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    15232,
+    7920
+   ]
+  },
+  {
+   "parameters": {
+    "modelName": "models/gemini-3.6-flash",
+    "options": {
+     "temperature": 0
+    }
+   },
+   "id": "87dce057-4a61-4020-a42a-3038631d59a4",
+   "name": "Gemini Model - Soát diễn đạt",
+   "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+   "typeVersion": 1,
+   "position": [
+    13680,
+    8144
+   ],
+   "credentials": {
+    "googlePalmApi": {
+     "id": "CHON_LAI",
+     "name": "Gemini Api Flowbridge"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "modelName": "models/gemini-3.5-flash-lite",
+    "options": {
+     "temperature": 0
+    }
+   },
+   "id": "87f44799-d2d5-4ade-b21a-dd4aa1e58ec4",
+   "name": "Gemini Model - Soát trùng nghĩa",
+   "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+   "typeVersion": 1,
+   "position": [
+    14352,
+    8144
+   ],
+   "credentials": {
+    "googlePalmApi": {
+     "id": "CHON_LAI",
+     "name": "Gemini Api Flowbridge-podcast"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "modelName": "models/gemini-3.5-flash-lite",
+    "options": {
+     "temperature": 0
+    }
+   },
+   "id": "97cc4dae-ddbb-47b6-9503-0121ad4c473f",
+   "name": "Gemini Model - Rút đề tài từ bài",
+   "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+   "typeVersion": 1,
+   "position": [
+    13024,
+    8256
+   ],
+   "credentials": {
+    "googlePalmApi": {
+     "id": "CHON_LAI",
+     "name": "Gemini Api Flowbridge-podcast"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "options": {}
+   },
+   "id": "21f223de-5c4c-4d16-a604-d150833e6810",
+   "name": "Lặp từng vùng",
+   "type": "n8n-nodes-base.splitInBatches",
+   "typeVersion": 3,
+   "position": [
+    12768,
+    8096
+   ]
+  },
+  {
+   "parameters": {
+    "amount": 15
+   },
+   "id": "04542e05-fdd0-4978-bcf2-f6b7693191a6",
+   "name": "Nghỉ 15 giây",
+   "type": "n8n-nodes-base.wait",
+   "typeVersion": 1.1,
+   "position": [
+    13440,
+    8112
+   ]
+  },
+  {
+   "parameters": {
+    "documentId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "SHEET_ID"
+    },
+    "sheetName": {
+     "__rl": true,
+     "mode": "name",
+     "value": "LESSONS"
+    },
+    "options": {
+     "dataLocationOnSheet": {
+      "values": {
+       "rangeDefinition": "specifyRange",
+       "headerRow": 4,
+       "firstDataRow": 5
+      }
+     }
+    }
+   },
+   "id": "864da52d-a3d2-476e-b3ab-16d5e36fdae7",
+   "name": "LESSONS",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.5,
+   "position": [
+    12272,
+    8096
+   ],
+   "executeOnce": true,
+   "alwaysOutputData": true,
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "CHON_LAI",
+     "name": "Google Sheets account 3"
+    }
+   }
+  }
+ ],
+ "connections": {
+  "Cấu hình [TUAN]": {
+   "main": [
+    [
+     {
+      "node": "KHO_DE_TAI [TUAN]",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "PERF [TUAN]": {
+   "main": [
+    [
+     {
+      "node": "LESSONS [TUAN]",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "LESSONS [TUAN]": {
+   "main": [
+    [
+     {
+      "node": "Gom dữ liệu tuần [TUAN]",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Gom dữ liệu tuần [TUAN]": {
+   "main": [
+    [
+     {
+      "node": "Suy ngẫm rút bài học [TUAN]",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Suy ngẫm rút bài học [TUAN]": {
+   "main": [
+    [
+     {
+      "node": "Format bài học [TUAN]",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Gemini [TUAN]": {
+   "ai_languageModel": [
+    [
+     {
+      "node": "Suy ngẫm rút bài học [TUAN]",
+      "type": "ai_languageModel",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Format bài học [TUAN]": {
+   "main": [
+    [
+     {
+      "node": "Ghi vào LESSONS [TUAN]",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Cấu hình [SX]": {
+   "main": [
+    [
+     {
+      "node": "IDEAS [SX]",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "IDEAS [SX]": {
+   "main": [
+    [
+     {
+      "node": "SCIENCE_BIBLE [SX]",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "SCIENCE_BIBLE [SX]": {
+   "main": [
+    [
+     {
+      "node": "BIBLE [SX]",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "BIBLE [SX]": {
+   "main": [
+    [
+     {
+      "node": "KHO_DE_TAI [SX]",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Input [SX]": {
+   "main": [
+    [
+     {
+      "node": "Viết kịch bản [SX]",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Viết kịch bản [SX]": {
+   "main": [
+    [
+     {
+      "node": "Kiểm tra trần từ & từ cấm [SX]",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Gemini [SX]": {
+   "ai_languageModel": [
+    [
+     {
+      "node": "Viết kịch bản [SX]",
+      "type": "ai_languageModel",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Kiểm tra trần từ & từ cấm [SX]": {
+   "main": [
+    [
+     {
+      "node": "Đọc PRODUCTION_WIDE cho engine [SX]",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Cần viết lại? [SX]": {
+   "main": [
+    [
+     {
+      "node": "Gắn lỗi để viết lại [SX]",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Quality Gate đạt? [SX]",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Gắn lỗi để viết lại [SX]": {
+   "main": [
+    [
+     {
+      "node": "Viết kịch bản [SX]",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Quality Gate đạt? [SX]": {
+   "main": [
+    [
+     {
+      "node": "Duyệt thay tôi [SX]",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Kịch bản lỗi sau 2 lần sửa [SX]",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Duyệt thay tôi [SX]": {
+   "main": [
+    [
+     {
+      "node": "Dựng hàng PRODUCTION_WIDE [SX]",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Kịch bản lỗi sau 2 lần sửa [SX]": {
+   "main": [
+    [
+     {
+      "node": "Cập nhật đề tài [SX]",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Dựng hàng PRODUCTION_WIDE [SX]": {
+   "main": [
+    [
+     {
+      "node": "Ghi vào PRODUCTION_WIDE [SX]",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "Cập nhật đề tài [SX]",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Cấu hình [CANH]": {
+   "main": [
+    [
+     {
+      "node": "PRODUCTION_WIDE [CANH]",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "PRODUCTION_WIDE [CANH]": {
+   "main": [
+    [
+     {
+      "node": "ASSETS_REF [CANH]",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "ASSETS_REF [CANH]": {
+   "main": [
+    [
+     {
+      "node": "BIBLE [CANH]",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "BIBLE [CANH]": {
+   "main": [
+    [
+     {
+      "node": "Chọn kịch bản cần viết hình [CANH]",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Chọn kịch bản cần viết hình [CANH]": {
+   "main": [
+    [
+     {
+      "node": "Viết hình cảnh [CANH]",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Viết hình cảnh [CANH]": {
+   "main": [
+    [
+     {
+      "node": "Kiểm tra Guardrails hình [CANH]",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Gemini [CANH]": {
+   "ai_languageModel": [
+    [
+     {
+      "node": "Viết hình cảnh [CANH]",
+      "type": "ai_languageModel",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Kiểm tra Guardrails hình [CANH]": {
+   "main": [
+    [
+     {
+      "node": "Cần viết lại? [CANH]",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Cần viết lại? [CANH]": {
+   "main": [
+    [
+     {
+      "node": "Gắn lỗi để viết lại [CANH]",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Dựng prompt Flow & Thumbnail [CANH]",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Gắn lỗi để viết lại [CANH]": {
+   "main": [
+    [
+     {
+      "node": "Viết hình cảnh [CANH]",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Dựng prompt Flow & Thumbnail [CANH]": {
+   "main": [
+    [
+     {
+      "node": "Tự duyệt prompt hình [CANH]",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Tự duyệt prompt hình [CANH]": {
+   "main": [
+    [
+     {
+      "node": "Cập nhật PRODUCTION_WIDE [CANH]",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Mỗi tối 11:30 [SX]": {
+   "main": [
+    [
+     {
+      "node": "Cấu hình [SX]",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Mỗi tôi 12:00 [CANH]": {
+   "main": [
+    [
+     {
+      "node": "Cấu hình [CANH]",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Đọc PRODUCTION_WIDE cho engine [SX]": {
+   "main": [
+    [
+     {
+      "node": "Dựng payload cổng engine [SX]",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Dựng payload cổng engine [SX]": {
+   "main": [
+    [
+     {
+      "node": "Cổng engine /check [SX]",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Cổng engine /check [SX]": {
+   "main": [
+    [
+     {
+      "node": "Gộp kết quả cổng engine [SX]",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Gộp kết quả cổng engine [SX]": {
+   "main": [
+    [
+     {
+      "node": "Dựng đối chiếu lời [SX]",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "KHO_DE_TAI [SX]": {
+   "main": [
+    [
+     {
+      "node": "LESSONS [SX]",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Cập nhật đề tài [SX]": {
+   "main": [
+    [
+     {
+      "node": "Input [SX]",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Dựng đối chiếu lời [SX]": {
+   "main": [
+    [
+     {
+      "node": "Đối chiếu lời thoại [SX]",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Đối chiếu lời thoại [SX]": {
+   "main": [
+    [
+     {
+      "node": "Gộp đối chiếu lời [SX]",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Gộp đối chiếu lời [SX]": {
+   "main": [
+    [
+     {
+      "node": "Cần viết lại? [SX]",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Gemini Model - Đối chiếu lời thoại [SX]": {
+   "ai_languageModel": [
+    [
+     {
+      "node": "Đối chiếu lời thoại [SX]",
+      "type": "ai_languageModel",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "LESSONS [SX]": {
+   "main": [
+    [
+     {
+      "node": "Input [SX]",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "KHO_DE_TAI [TUAN]": {
+   "main": [
+    [
+     {
+      "node": "PRODUCTION_WIDE [TUAN]",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "PRODUCTION_WIDE [TUAN]": {
+   "main": [
+    [
+     {
+      "node": "PERF [TUAN]",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Thứ Bảy 20:00 [TUAN]": {
+   "main": [
+    [
+     {
+      "node": "Cấu hình [TUAN]",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Chủ Nhật 8:00": {
+   "main": [
+    [
+     {
+      "node": "KHO_DE_TAI",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "KHO_DE_TAI": {
+   "main": [
+    [
+     {
+      "node": "IDEAS",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "IDEAS": {
+   "main": [
+    [
+     {
+      "node": "PRODUCTION_WIDE",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "PRODUCTION_WIDE": {
+   "main": [
+    [
+     {
+      "node": "FACTS",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "FACTS": {
+   "main": [
+    [
+     {
+      "node": "LESSONS",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Lấy bài theo vùng": {
+   "main": [
+    [
+     {
+      "node": "Lặp từng vùng",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Rút đề tài từ bài": {
+   "main": [
+    [
+     {
+      "node": "Nghỉ 15 giây",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Chấm và chốt": {
+   "main": [
+    [
+     {
+      "node": "Dựng soát diễn đạt",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Dựng soát diễn đạt": {
+   "main": [
+    [
+     {
+      "node": "Soát diễn đạt",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Soát diễn đạt": {
+   "main": [
+    [
+     {
+      "node": "Gộp soát diễn đạt",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Gộp soát diễn đạt": {
+   "main": [
+    [
+     {
+      "node": "Soát trùng nghĩa",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Soát trùng nghĩa": {
+   "main": [
+    [
+     {
+      "node": "Bỏ câu trùng nghĩa",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Bỏ câu trùng nghĩa": {
+   "main": [
+    [
+     {
+      "node": "Ghi KHO_DE_TAI",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Ghi KHO_DE_TAI": {
+   "main": [
+    [
+     {
+      "node": "Báo kết quả nạp kho",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Gemini Model - Rút đề tài từ bài": {
+   "ai_languageModel": [
+    [
+     {
+      "node": "Rút đề tài từ bài",
+      "type": "ai_languageModel",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Gemini Model - Soát diễn đạt": {
+   "ai_languageModel": [
+    [
+     {
+      "node": "Soát diễn đạt",
+      "type": "ai_languageModel",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Gemini Model - Soát trùng nghĩa": {
+   "ai_languageModel": [
+    [
+     {
+      "node": "Soát trùng nghĩa",
+      "type": "ai_languageModel",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Lặp từng vùng": {
+   "main": [
+    [
+     {
+      "node": "Chấm và chốt",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Rút đề tài từ bài",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Nghỉ 15 giây": {
+   "main": [
+    [
+     {
+      "node": "Lặp từng vùng",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "LESSONS": {
+   "main": [
+    [
+     {
+      "node": "Lấy bài theo vùng",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "active": false,
+ "settings": {
+  "executionOrder": "v1",
+  "binaryMode": "separate",
+  "timeSavedMode": "fixed",
+  "saveDataSuccessExecution": "all",
+  "callerPolicy": "workflowsFromSameOwner",
+  "availableInMCP": false,
+  "saveExecutionProgress": true
+ }
+}
