@@ -1,4 +1,4 @@
-# Bàn giao kênh Cô Nấm (cập nhật 31/12/2026)
+# Bàn giao kênh Cô Nấm (cập nhật 01/01/2027)
 
 ## Chủ kênh đã yêu cầu
 - Đề tài không trùng trong ít nhất 45–60 ngày (quan trọng nhất; đang khóa 60 ngày).
@@ -16,15 +16,18 @@
 | nạp kho 2.1–2.2, WF v7.1 | (phiên khác) Bài báo trước, đề tài sau; thêm bước soát lời thoại với dữ kiện. Bỏ phần tìm bài tiếng Việt |
 | nạp kho 2.3 | Sửa: AI soát bị hiểu ngược (11 dòng Q114–Q124 thành nháp), mã ý chứa dấu `\|`, dòng nháp không cứu được; câu hỏi quá chuyên môn |
 | nạp kho 2.4, WF v7.2 | Nhánh TUAN học từ kho/video/PERF, bài học phải `duyệt` mới được nạp kho và SX đọc |
+| nạp kho 2.5, WF v7.3 | Được nói lợi ích sức khỏe; chấm độ hay; hình khoa học cho video kể chuyện |
+| WF v7.4 (skill 2.6) | Bài không đạt vẫn lưu nháp; soát lỗi không viết lại; gọt từ nhấn mạnh; model dự phòng |
 
 ## Trạng thái trên n8n
 - 30/12: chủ kênh tự gộp nạp kho 2.4 vào WF v7.2, bỏ DE và CN03. Luồng đã ra được kịch bản và prompt (Q100).
-- Đã giao v7.3 (một WF gộp), CHƯA được xác nhận đã nhập.
+- 01/01: v7.3/v7.2 chạy [SX] gặp Gemini 503 và Q102 rớt chỉ vì hai cụm từ nhấn mạnh. Đã giao v7.4, CHƯA được xác nhận đã nhập.
 - Đã nhắc: ghi `bỏ` cho Q125, Q127, Q128; xóa Q114–Q124; tắt WF nạp kho riêng. Chưa được xác nhận.
 
 ## Còn dở / cần kiểm
-- v7.3 chưa chạy thật. Xem điểm phản biện có quá gắt không (nhiều dòng `cần duyệt` vì chưa đủ hay).
-- Bước soát lời thoại: AI lỗi vài lần thì đề tài bị ghi `kịch bản lỗi` dù không sai (đã đề xuất sửa, chưa được đồng ý).
+- v7.4 chưa chạy thật (mới thử bằng dữ liệu giả). Xem điểm phản biện có quá gắt không (nhiều dòng `cần duyệt` vì chưa đủ hay).
+- Số lượt sửa đếm theo `$runIndex`: đề tài thứ hai trong cùng lượt chạy (chỉ xảy ra khi đề tài đầu không có gì để lưu) sẽ không được sửa lại.
+- Q101 (bản cũ) nội dung nhạt, hình kiểu món ăn: đã khuyên không render.
 - PERF cần một ô ghi đúng `Video_ID` thì nhánh TUAN mới dùng được số liệu.
 - Nhánh TUAN dùng model `gemini-4-hydrogen`, chưa xác nhận chạy được.
 - Nếu đề tài vẫn khô: cân nhắc đưa lại bước tìm bài tiếng Việt để gợi ý chuyện hay.

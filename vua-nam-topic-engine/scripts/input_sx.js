@@ -7,6 +7,7 @@ rows('BIBLE [SX]').forEach(r => { if (s(r.key)) bible[s(r.key)] = s(r.value); })
 const failedIds = new Set();
 try { $('Kịch bản lỗi sau 2 lần sửa [SX]').all().forEach(it => { if (s(it.json?.Idea_ID)) failedIds.add(s(it.json.Idea_ID)); }); } catch (e) {}
 try { if ($('Duyệt thay tôi [SX]').all().some(it => it.json?.auto_approved === true)) return []; } catch (e) {}
+try { if ($('Kịch bản lỗi sau 2 lần sửa [SX]').all().some(it => it.json?.has_draft === true)) return []; } catch (e) {} // đã có bản nháp thì không tốn thêm cho đề tài khác
 if (failedIds.size >= 2) return [];
 const verified = t => s(t).split('\n').map(x => x.trim()).filter(x => x && !/\(chưa kiểm được\)/.test(x));
 const r = rows('KHO_DE_TAI [SX]').find(x => s(x['ID']) && s(x['Câu hỏi']) && !s(x['Trạng thái']) && !failedIds.has(s(x['ID'])) && verified(x['Dữ kiện']).length);
@@ -47,3 +48,4 @@ return [{ json: {
   persona_tone: bible.giong_noi || 'Điềm tĩnh, ấm áp, chuẩn chuyên gia công nghệ sinh học và đầu bếp thực chiến',
   voice: $('Cấu hình [SX]').first().json.voice || 'custom_co_nam'
 } }];
+

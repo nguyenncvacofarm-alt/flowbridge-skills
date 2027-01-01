@@ -1,10 +1,10 @@
 ---
 name: vua-nam-topic-engine
-version: "2.5.0"
+version: "2.6.0"
 description: Sinh đề tài hằng tuần cho kênh nấm (Cô Nấm / Vua Nấm) theo thứ tự BÀI BÁO TRƯỚC, ĐỀ TÀI SAU - lấy bài báo mở theo vùng, AI chỉ chọn đề tài từ các bài đó kèm câu trích nguyên văn, máy kiểm từng câu trích và cả câu hỏi, rồi nạp KHO_DE_TAI. Dùng khi cần đề tài mới, kho sắp cạn, video bị lặp chủ đề, hoặc tỷ lệ đề tài nháp quá cao.
 ---
 
-# Sinh đề tài kênh nấm (v2.5)
+# Sinh đề tài kênh nấm (v2.6)
 
 Nguyên tắc: đề tài KHÔNG được AI nghĩ từ trí nhớ. Mọi đề tài sinh ra từ một bài báo đã lấy về, nên đã có bằng chứng ngay từ đầu.
 
@@ -39,7 +39,7 @@ ID | Câu hỏi | Nguyên liệu | Science ID | Trạng thái | Nguồn | Ngày 
 `Trạng thái` trống = chờ làm. `Dữ kiện` chỉ có dòng đã kiểm; dòng "(chưa kiểm được)" không bao giờ được đưa cho người viết.
 
 ## Chạy
-`assets/n8n-wf-sinh-prompt-v7.3.json` là MỘT workflow gộp: nạp kho (Chủ Nhật 8:00), [SX], [CANH], [TUAN]. Nhánh DE và CN03 đã bỏ. Không chạy thêm workflow nạp kho riêng.
+`assets/n8n-wf-sinh-prompt-v7.4.json` là MỘT workflow gộp: nạp kho (Chủ Nhật 8:00), [SX], [CANH], [TUAN]. Nhánh DE và CN03 đã bỏ. Không chạy thêm workflow nạp kho riêng.
 
 ## Bài học tuần (v2.4)
 Nhánh [TUAN] (Thứ Bảy 20:00) học từ KHO_DE_TAI, PRODUCTION_WIDE, PERF và ghi vào LESSONS với trạng thái `đề xuất` (`scripts/gom_tuan.js`, `scripts/format_bai_hoc.js`). Chỉ dòng được đổi thành `duyệt` mới được nạp kho (chọn đề tài) và SX (viết kịch bản) đọc. 
@@ -62,3 +62,9 @@ ID | Câu hỏi | Nguyên liệu | Science ID | Trạng thái | Nguồn | Ngày 
 ## Chạy
 - `assets/n8n-nap-kho-de-tai.json`: dùng node AI của n8n (chainLlm + Gemini), Code node gọi `this.helpers.httpRequest`.
 - WF chính (`assets/n8n-wf-sinh-prompt-v7.2.json`): `Input [SX]` chỉ lấy đề tài có dữ kiện đã kiểm, không dùng "Cái hay" làm hook; cổng đối chiếu lời thoại với dữ kiện (`dung_doi_chieu_loi.js`, `gop_doi_chieu_loi.js`).
+
+## Từ v2.6 (WF v7.4)
+- Kịch bản không đạt sau 2 lần sửa: vẫn lưu bản ít lỗi nhất vào PRODUCTION_WIDE (`CAN_DUYET_TAY`, Approved trống, lý do ở Error_Log); kho ghi `kịch bản cần duyệt`. Muốn dùng: sửa lời rồi đổi Status thành `SCRIPT_DONE`.
+- Lượt soát lời thoại không chạy được thì không viết lại, đi thẳng ra bản cần duyệt.
+- Từ nhấn mạnh AI tự thêm (vượt trội, rõ rệt, vô cùng…) được code gọt nếu dữ kiện không dùng.
+- Mọi node AI bật model dự phòng, dùng credential Gemini chính.

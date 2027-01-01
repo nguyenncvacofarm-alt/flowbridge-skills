@@ -27,7 +27,7 @@ tiktok-shop-win-products  →  content-planner-engine  →  evidence-content-eng
 | [viral-lesson-learner](viral-lesson-learner/) | 1.2.1 | Hai nhánh (Telegram `/hoc` và cào hàng tuần) ghi chung tab Video Analysis; workflow viết reviewhub gom theo cụm và đọc thêm khuôn hook từ tab Formula, chỉ dùng công thức khi có từ 3 video của 3 tác giả; ghi `rule_ids` (bài học đã dùng) vào cột Notes của PRODUCTION_WIDE, kèm bản workflow Video Doctor đo bài học nào giúp video tốt hơn; có script `analyze_videos.py` xếp hạng cả lô video |
 | [viral-script-research](viral-script-research/) | 1.0.0 | Phân tích video viral thành pattern card, rút công thức/giả thuyết, chuyển thể thành hook và kịch bản gốc cho radar, podcast, Vua Nấm |
 | [reviewhub-review-script](reviewhub-review-script/) | 1.0.1 | Viết kịch bản review reviewhub đúng 5 cảnh của policy-guard: chọn 1 trong 12 format, hook A/B, quy tắc trung thực, chống lặp |
-| [vua-nam-topic-engine](vua-nam-topic-engine/) | 2.5.0 | Mỗi tuần nạp đề tài cho kênh nấm (Cô Nấm) từ bài báo khoa học, kiểm câu trích, chống trùng 60 ngày, học từ phản hồi đã duyệt; kèm workflow n8n |
+| [vua-nam-topic-engine](vua-nam-topic-engine/) | 2.6.0 | Mỗi tuần nạp đề tài cho kênh nấm (Cô Nấm) từ bài báo khoa học, kiểm câu trích, chống trùng 60 ngày, học từ phản hồi đã duyệt; kèm workflow n8n |
 
 ## Quy tắc khi update
 

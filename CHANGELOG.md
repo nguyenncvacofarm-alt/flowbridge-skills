@@ -6,6 +6,15 @@ Mỗi mục ghi: ngày, skill, phiên bản, nguồn (chat nào), và nội dung
 Mẫu:
 
 ```
+## 2027-01-01 · vua-nam-topic-engine 2.6.0
+Nguồn: Claude, chat ngày 30/12–01/01 (claude.ai, chưa rõ tài khoản). Chủ kênh chạy [SX]: Gemini 503; Q102 rớt vì "cao vượt trội", "cao hơn rõ rệt", mất cả bài đã trả tiền.
+### Thêm
+- WF v7.4: lưu bản nháp `CAN_DUYET_TAY` khi không đạt; model dự phòng cho mọi node AI; code gọt từ nhấn mạnh.
+### Sửa
+- Lượt soát lời không chạy được thì không bắt viết lại. Đã có bản nháp thì không làm thêm đề tài khác trong đêm đó.
+### Lưu ý
+- Nhập `assets/n8n-wf-sinh-prompt-v7.4.json`, chọn lại Sheet và credential; tắt bản cũ. Mới thử bằng dữ liệu giả.
+
 ## 2026-12-31 · vua-nam-topic-engine 2.5.0
 Nguồn: Claude, chat ngày 30–31/12 (claude.ai, chưa rõ tài khoản). Chủ kênh chạy thử v2.4: đề tài khô, hình video kể chuyện mang phong cách món ăn.
 ### Sửa

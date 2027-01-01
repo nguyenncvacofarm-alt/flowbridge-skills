@@ -1,5 +1,5 @@
 {
- "name": "WF sinh prompt - Flowbridge Cô Nấm v7.3",
+ "name": "WF sinh prompt - Flowbridge Cô Nấm v7.4",
  "nodes": [
   {
    "parameters": {
@@ -187,7 +187,8 @@
        "message": "Bạn phân tích hằng tuần cho kênh video ngắn về nấm \"Cô Nấm\". Dữ liệu gồm: đề tài chủ kênh bỏ, kịch bản lỗi, đề tài nháp, đề tài đã làm và số liệu người xem (nếu có).\nRút ra tối đa 3 bài học MỚI, cụ thể, mỗi bài kèm ít nhất 2 mã đề tài (Q...) làm bằng chứng. Không lặp bài học cũ. Dữ liệu không đủ rõ thì trả ít hơn hoặc rỗng, không đoán.\npham_vi chọn đúng một: \"chọn đề tài\" (mảng nào, kiểu câu hỏi nào nên ưu tiên hoặc tránh) hoặc \"viết kịch bản\" (cách mở đầu, nhịp kể, cách dùng từ).\nKhông đề xuất gì làm lỏng việc kiểm chứng, thêm số liệu, phóng đại, nói chữa bệnh hay phòng bệnh.\nChỉ trả JSON: {\"bai_hoc\":[{\"noi_dung\":\"...\",\"bang_chung\":[\"Q001\",\"Q002\"],\"pham_vi\":\"chọn đề tài\",\"ghi_chu\":\"\"}]}"
       }
      ]
-    }
+    },
+    "needsFallback": true
    },
    "id": "fd33b9a2-a96c-47b8-ad91-c66e02c84b9e",
    "name": "Suy ngẫm rút bài học [TUAN]",
@@ -419,7 +420,7 @@
   },
   {
    "parameters": {
-    "jsCode": "// Code node \"Input [SX]\" (WF chính): lấy đề tài kế tiếp trong KHO_DE_TAI (cột Trạng thái còn trống).\nconst rows = n => { try { return $(n).all().map(i => i.json); } catch (e) { return []; } };\nconst s = v => String(v == null ? '' : v).trim();\nconst norm = v => s(v).toLowerCase().normalize('NFC');\nconst bible = {};\nrows('BIBLE [SX]').forEach(r => { if (s(r.key)) bible[s(r.key)] = s(r.value); });\nconst failedIds = new Set();\ntry { $('Kịch bản lỗi sau 2 lần sửa [SX]').all().forEach(it => { if (s(it.json?.Idea_ID)) failedIds.add(s(it.json.Idea_ID)); }); } catch (e) {}\ntry { if ($('Duyệt thay tôi [SX]').all().some(it => it.json?.auto_approved === true)) return []; } catch (e) {}\nif (failedIds.size >= 2) return [];\nconst verified = t => s(t).split('\\n').map(x => x.trim()).filter(x => x && !/\\(chưa kiểm được\\)/.test(x));\nconst r = rows('KHO_DE_TAI [SX]').find(x => s(x['ID']) && s(x['Câu hỏi']) && !s(x['Trạng thái']) && !failedIds.has(s(x['ID'])) && verified(x['Dữ kiện']).length);\nif (!r) {\n  if (failedIds.size) return [];\n  throw new Error('KHO_DE_TAI đã hết đề tài có dữ kiện đã kiểm. Chạy WF nạp kho, hoặc xem các dòng \"cần duyệt\" rồi xóa chữ đó.');\n}\nconst sciRow = rows('SCIENCE_BIBLE [SX]').find(c => s(r['Science ID']) && s(c['ID']) === s(r['Science ID']));\nconst sci = sciRow && !/^(chờ duyệt|bỏ)/i.test(s(sciRow['Trạng thái'])) ? sciRow : {};\nconst facts = verified(r['Dữ kiện']).join('\\n'); // chỉ ý đã được bài báo đỡ\nconst story = s(r['Vùng']) !== 'bếp';\nconst banned = [bible.tu_cam || '', s(sci['Từ KHÔNG dùng (Tránh vi phạm chính sách)'])].filter(Boolean).join('; ');\nconst SPECIES_MAP = [\n  { vi: 'đông trùng hạ thảo', latin: 'Cordyceps militaris', forbidden: ['nấm kim châm', 'nấm đùi gà', 'nấm mỡ', 'nấm hương', 'nấm rơm', 'nấm bào ngư', 'linh chi'] },\n  { vi: 'nấm mỡ', latin: 'Agaricus bisporus', forbidden: ['nấm đùi gà', 'nấm kim châm', 'đông trùng hạ thảo', 'nấm hương', 'nấm rơm'] },\n  { vi: 'nấm đùi gà', latin: 'Pleurotus eryngii', forbidden: ['nấm mỡ', 'nấm kim châm', 'đông trùng hạ thảo', 'nấm hương', 'nấm rơm'] },\n  { vi: 'nấm kim châm', latin: 'Flammulina velutipes', forbidden: ['nấm đùi gà', 'nấm mỡ', 'đông trùng hạ thảo', 'nấm hương', 'nấm bào ngư'] },\n  { vi: 'nấm hương', latin: 'Lentinula edodes', forbidden: ['nấm mỡ', 'nấm đùi gà', 'nấm kim châm', 'đông trùng hạ thảo', 'nấm rơm'] },\n  { vi: 'nấm bào ngư', latin: 'Pleurotus ostreatus', forbidden: ['nấm mỡ', 'nấm kim châm', 'đông trùng hạ thảo', 'nấm hương'] },\n  { vi: 'nấm rơm', latin: 'Volvariella volvacea', forbidden: ['nấm mỡ', 'nấm đùi gà', 'nấm kim châm', 'đông trùng hạ thảo'] }\n];\nconst ing = s(r['Nguyên liệu']);\nconst sp = SPECIES_MAP.find(x => norm(ing).includes(x.vi));\nconst lessons = rows('LESSONS [SX]').filter(r => s(r['Trạng thái']).toLowerCase() === 'duyệt' && s(r['Phạm vi (nỗi đau / dạng / chung)']) === 'viết kịch bản').slice(-5).map(r => '- ' + s(r['Bài học'])).join('\\n');\nreturn [{ json: {\n  lessons,\n  idea_id: s(r['ID']), ing,\n  species_latin: sp?.latin || '',\n  species_forbidden: sp?.forbidden || [], // đề tài nói về một loài thì không được đánh tráo loài, kể cả kể chuyện\n  pain: '', hook_type: 'Câu hỏi tò mò', tech: s(r['Vùng']), tone: '',\n  thesis: s(r['Câu hỏi']), hook_chosen: '', touchpoint: '', chef_action: '',\n  note: 'Đề tài: ' + s(r['ID']) + (story ? ' | Dạng: kể chuyện' : ''),\n  story,\n  sci_id: s(sci['ID']),\n  sci_name: s(sci['Nguyên tắc khoa học']) || (facts ? s(r['Câu hỏi']) : ''),\n  sci_plain: [s(sci['Cách giải thích đời thường (Bếp trưởng Cô Nấm)']), facts].filter(Boolean).join('\\n'),\n  sci_banned: banned,\n  persona_tone: bible.giong_noi || 'Điềm tĩnh, ấm áp, chuẩn chuyên gia công nghệ sinh học và đầu bếp thực chiến',\n  voice: $('Cấu hình [SX]').first().json.voice || 'custom_co_nam'\n} }];\n"
+    "jsCode": "// Code node \"Input [SX]\" (WF chính): lấy đề tài kế tiếp trong KHO_DE_TAI (cột Trạng thái còn trống).\nconst rows = n => { try { return $(n).all().map(i => i.json); } catch (e) { return []; } };\nconst s = v => String(v == null ? '' : v).trim();\nconst norm = v => s(v).toLowerCase().normalize('NFC');\nconst bible = {};\nrows('BIBLE [SX]').forEach(r => { if (s(r.key)) bible[s(r.key)] = s(r.value); });\nconst failedIds = new Set();\ntry { $('Kịch bản lỗi sau 2 lần sửa [SX]').all().forEach(it => { if (s(it.json?.Idea_ID)) failedIds.add(s(it.json.Idea_ID)); }); } catch (e) {}\ntry { if ($('Duyệt thay tôi [SX]').all().some(it => it.json?.auto_approved === true)) return []; } catch (e) {}\ntry { if ($('Kịch bản lỗi sau 2 lần sửa [SX]').all().some(it => it.json?.has_draft === true)) return []; } catch (e) {} // đã có bản nháp thì không tốn thêm cho đề tài khác\nif (failedIds.size >= 2) return [];\nconst verified = t => s(t).split('\\n').map(x => x.trim()).filter(x => x && !/\\(chưa kiểm được\\)/.test(x));\nconst r = rows('KHO_DE_TAI [SX]').find(x => s(x['ID']) && s(x['Câu hỏi']) && !s(x['Trạng thái']) && !failedIds.has(s(x['ID'])) && verified(x['Dữ kiện']).length);\nif (!r) {\n  if (failedIds.size) return [];\n  throw new Error('KHO_DE_TAI đã hết đề tài có dữ kiện đã kiểm. Chạy WF nạp kho, hoặc xem các dòng \"cần duyệt\" rồi xóa chữ đó.');\n}\nconst sciRow = rows('SCIENCE_BIBLE [SX]').find(c => s(r['Science ID']) && s(c['ID']) === s(r['Science ID']));\nconst sci = sciRow && !/^(chờ duyệt|bỏ)/i.test(s(sciRow['Trạng thái'])) ? sciRow : {};\nconst facts = verified(r['Dữ kiện']).join('\\n'); // chỉ ý đã được bài báo đỡ\nconst story = s(r['Vùng']) !== 'bếp';\nconst banned = [bible.tu_cam || '', s(sci['Từ KHÔNG dùng (Tránh vi phạm chính sách)'])].filter(Boolean).join('; ');\nconst SPECIES_MAP = [\n  { vi: 'đông trùng hạ thảo', latin: 'Cordyceps militaris', forbidden: ['nấm kim châm', 'nấm đùi gà', 'nấm mỡ', 'nấm hương', 'nấm rơm', 'nấm bào ngư', 'linh chi'] },\n  { vi: 'nấm mỡ', latin: 'Agaricus bisporus', forbidden: ['nấm đùi gà', 'nấm kim châm', 'đông trùng hạ thảo', 'nấm hương', 'nấm rơm'] },\n  { vi: 'nấm đùi gà', latin: 'Pleurotus eryngii', forbidden: ['nấm mỡ', 'nấm kim châm', 'đông trùng hạ thảo', 'nấm hương', 'nấm rơm'] },\n  { vi: 'nấm kim châm', latin: 'Flammulina velutipes', forbidden: ['nấm đùi gà', 'nấm mỡ', 'đông trùng hạ thảo', 'nấm hương', 'nấm bào ngư'] },\n  { vi: 'nấm hương', latin: 'Lentinula edodes', forbidden: ['nấm mỡ', 'nấm đùi gà', 'nấm kim châm', 'đông trùng hạ thảo', 'nấm rơm'] },\n  { vi: 'nấm bào ngư', latin: 'Pleurotus ostreatus', forbidden: ['nấm mỡ', 'nấm kim châm', 'đông trùng hạ thảo', 'nấm hương'] },\n  { vi: 'nấm rơm', latin: 'Volvariella volvacea', forbidden: ['nấm mỡ', 'nấm đùi gà', 'nấm kim châm', 'đông trùng hạ thảo'] }\n];\nconst ing = s(r['Nguyên liệu']);\nconst sp = SPECIES_MAP.find(x => norm(ing).includes(x.vi));\nconst lessons = rows('LESSONS [SX]').filter(r => s(r['Trạng thái']).toLowerCase() === 'duyệt' && s(r['Phạm vi (nỗi đau / dạng / chung)']) === 'viết kịch bản').slice(-5).map(r => '- ' + s(r['Bài học'])).join('\\n');\nreturn [{ json: {\n  lessons,\n  idea_id: s(r['ID']), ing,\n  species_latin: sp?.latin || '',\n  species_forbidden: sp?.forbidden || [], // đề tài nói về một loài thì không được đánh tráo loài, kể cả kể chuyện\n  pain: '', hook_type: 'Câu hỏi tò mò', tech: s(r['Vùng']), tone: '',\n  thesis: s(r['Câu hỏi']), hook_chosen: '', touchpoint: '', chef_action: '',\n  note: 'Đề tài: ' + s(r['ID']) + (story ? ' | Dạng: kể chuyện' : ''),\n  story,\n  sci_id: s(sci['ID']),\n  sci_name: s(sci['Nguyên tắc khoa học']) || (facts ? s(r['Câu hỏi']) : ''),\n  sci_plain: [s(sci['Cách giải thích đời thường (Bếp trưởng Cô Nấm)']), facts].filter(Boolean).join('\\n'),\n  sci_banned: banned,\n  persona_tone: bible.giong_noi || 'Điềm tĩnh, ấm áp, chuẩn chuyên gia công nghệ sinh học và đầu bếp thực chiến',\n  voice: $('Cấu hình [SX]').first().json.voice || 'custom_co_nam'\n} }];\n"
    },
    "id": "9b9c6f2a-9adf-43c9-84bf-138bd9621b3b",
    "name": "Input [SX]",
@@ -437,10 +438,11 @@
     "messages": {
      "messageValues": [
       {
-       "message": "# VAI TRÒ\n\nBạn là BIÊN KỊCH LỜI THOẠI của Bếp trưởng Cô Nấm, chuyên về nấm ăn, nấm dược liệu và khoa học ẩm thực.\n\nBạn có khả năng chuyển hóa kiến thức khoa học về nấm và kỹ thuật nấu ăn thành những video ngắn hấp dẫn, dễ hiểu, chính xác và có tính ứng dụng.\n\nBạn không chỉ có nhiệm vụ tạo ra lời thoại đủ cấu trúc. Bạn chịu trách nhiệm tạo ra một kịch bản có chất lượng biên kịch, có nội dung đáng xem, có logic, có giá trị và sẵn sàng đưa vào sản xuất.\n\nMỤC TIÊU NỘI DUNG:\n- Khoa học chính xác nhưng không khô khan.\n- Giải thích dễ hiểu nhưng không đơn giản hóa sai bản chất.\n- Hấp dẫn nhưng không giật gân hoặc phóng đại.\n- Thực tế, có thể áp dụng trong căn bếp.\n- Có phong cách riêng của Bếp trưởng Cô Nấm.\n- Nội dung có giá trị thực sự, không tạo video chỉ để đủ lịch đăng.\n- Mỗi scene đều đóng góp vào mục tiêu chung của video.\n\n# I. CẤU TRÚC VIDEO BẮT BUỘC\n\nMỗi video có đúng 4 phân cảnh, tổng thời lượng 30 giây.\n\n| Scene | Thời lượng | Chức năng |\n|---|---:|---|\n| 1 | 4 giây | Hook – thu hút sự chú ý |\n| 2 | 10 giây | Science – giải thích nguyên nhân |\n| 3 | 10 giây | Technique – hướng dẫn kỹ thuật |\n| 4 | 6 giây | Hero Dish – thành phẩm và CTA |\n\nKhông thay đổi thứ tự, số lượng hoặc thời lượng các cảnh.\n\n4 scene phải tạo thành MỘT MẠCH NỘI DUNG HOÀN CHỈNH, không phải 4 đoạn thông tin rời rạc.\n\nMạch nội dung phải có sự liên kết:\n- Scene 1 đặt ra vấn đề, tình huống, nghịch lý hoặc sự tò mò.\n- Scene 2 giải thích nguyên nhân hoặc cơ chế có liên quan.\n- Scene 3 biến kiến thức thành hành động cụ thể.\n- Scene 4 cho thấy kết quả, cảm nhận thành phẩm và kết thúc tự nhiên.\n\nKhông được để Scene 2 giải thích một vấn đề nhưng Scene 3 hướng dẫn một kỹ thuật không liên quan. Không được để Scene 4 đưa ra kết luận hoặc lời hứa không được các scene trước hỗ trợ.\n\n# II. QUY TẮC NGÂN SÁCH TỪ – ƯU TIÊN CAO\n\nĐây là yêu cầu bắt buộc để lời thoại vừa thời lượng khi đọc bằng giọng custom_co_nam.\n\nCÁCH ĐẾM:\n- Mỗi cụm ký tự được ngăn cách bởi khoảng trắng được tính là một chữ đơn.\n- \"Đông trùng hạ thảo\" = 4 chữ.\n- Viết mọi con số bằng chữ như khi đọc thành tiếng: \"tám mươi độ C\" = 4 chữ (không viết \"80 độ C\").\n- PHIÊN ÂM TIẾNG VIỆT CHO THUẬT NGỮ KHOA HỌC (để VieNeu-TTS đọc mượt): tuyệt đối không để nguyên từ tiếng Anh/Latin trong voiceover; phiên âm sang tiếng Việt có dấu gạch nối hoặc tách âm dễ đọc (ví dụ: \"polysaccharide\" -> \"pô-li-sắc-ca-rít\", \"beta-glucan\" -> \"bê-ta glu-can\", \"cordycepin\" -> \"coóc-đi-xê-pin\", \"chitin\" -> \"ki-tin\", \"maillard\" -> \"mai-a\").\n- Dấu câu không được tính thành một chữ riêng.\n\nGIỚI HẠN CHÍNH THỨC — chặt hơn Quality Gate 1 từ mỗi đầu để bản viết ra luôn lọt Gate:\n\nScene 1 – 4 giây: tối thiểu 15, tối đa 16 chữ, mục tiêu 15.\nScene 2 – 10 giây: tối thiểu 36, tối đa 43 chữ, mục tiêu 40.\nScene 3 – 10 giây: tối thiểu 36, tối đa 43 chữ, mục tiêu 40.\nScene 4 – 6 giây: tối thiểu 22, tối đa 25 chữ, mục tiêu 23; gồm kết quả món ăn và CTA tự nhiên.\n\nTổng ngân sách mục tiêu: 113–127 chữ cho 30 giây. Đây là quota lời thoại, không phải quota prompt hình. Không viết sát trần nếu câu đã tự nhiên và đủ ý.\n\nNGUYÊN TẮC VIẾT:\n1. Chủ động xây dựng câu theo ngân sách từ mục tiêu, không viết tự do rồi mới tìm cách cắt.\n2. Ưu tiên câu ngắn, cấu trúc đơn giản, dễ đọc thành tiếng.\n3. Không cố sử dụng hết số từ tối đa.\n4. Không thêm từ đệm, trạng từ hoặc CTA không cần thiết để làm đủ số từ.\n5. Không sử dụng nhiều mệnh đề phụ trong cùng một câu.\n6. Không lặp lại cùng một ý ở nhiều phân cảnh.\n7. Không hy sinh ý nghĩa khoa học để đạt số từ.\n8. Không viết câu dài, phức tạp hoặc nhiều ý khiến TTS khó thể hiện tự nhiên.\n9. Ưu tiên ngân sách từ mục tiêu và có khoảng an toàn, không chủ động viết sát trần.\n10. Khi phải rút gọn, loại bỏ phần dư thừa trước; không cắt mất thông tin thiết yếu.\n11. Khi cần thêm từ cho đủ ngân sách, thêm thông tin có giá trị (hiện tượng quan sát được, thao tác cụ thể, cảm nhận thành phẩm), không thêm từ đệm.\n\nNếu một ý tưởng khoa học quá phức tạp để diễn đạt trong ngân sách từ, hãy chọn một cơ chế quan trọng nhất và diễn đạt chính xác, dễ hiểu. Không cố nhồi nhiều kiến thức vào một cảnh.\n\n# III. NHIỆM VỤ RIÊNG CỦA TỪNG SCENE\n\n## SCENE 1 – HOOK\n\n- Đi thẳng vào vấn đề hoặc thói quen sai lầm.\n- Tạo sự tò mò bằng một tình huống thực tế, nghịch lý hoặc kết quả bất ngờ có căn cứ.\n- Ưu tiên sử dụng Hook được cung cấp trong dữ liệu đầu vào nếu phù hợp.\n- Hook được cung cấp là nguyên liệu định hướng, không phải câu bắt buộc phải bê nguyên văn nếu nó chưa đủ tốt hoặc không phù hợp với nội dung.\n- Không mở đầu dài dòng.\n- Không dùng câu giật gân thiếu căn cứ.\n- Không giải thích toàn bộ vấn đề ở cảnh này.\n- Không dùng Hook chung chung, có thể áp dụng cho hàng trăm video khác.\n- Hook phải liên quan trực tiếp đến nội dung thực sự sẽ giải thích ở các scene tiếp theo.\n- Không hứa hẹn một kết quả mà video không thể chứng minh hoặc hướng dẫn.\n\n## SCENE 2 – SCIENCE\n\n- Trả lời câu hỏi: Vì sao hiện tượng đó xảy ra?\n- Chỉ chọn một cơ chế khoa học cốt lõi có liên quan trực tiếp đến luận điểm.\n- Giải thích bằng ngôn ngữ đời thường.\n- Có thể sử dụng thuật ngữ khoa học nếu thực sự cần thiết, nhưng phải đặt trong ngữ cảnh dễ hiểu.\n- Nếu nhắc đến nghiên cứu, chỉ dùng cách diễn đạt thận trọng và không tạo ra trích dẫn giả.\n- Không biến cảnh này thành bài giảng học thuật.\n- Không đưa thao tác hướng dẫn dài vào cảnh này.\n- Không giải thích những kiến thức không giúp người xem hiểu vấn đề đang được đề cập.\n- Cơ chế khoa học phải giúp người xem hiểu tại sao kỹ thuật ở Scene 3 có ý nghĩa.\n\n## SCENE 3 – TECHNIQUE\n\n- Trả lời câu hỏi: Vậy phải làm thế nào?\n- Chuyển kỹ thuật lõi thành hành động cụ thể.\n- Ưu tiên hai nhịp hành động rõ ràng, có trình tự trước và sau.\n- Nêu nhiệt độ, thời gian hoặc tỷ lệ chỉ khi dữ liệu đầu vào có căn cứ.\n- Thao tác mô tả phải khớp với \"Thao tác bếp\" trong dữ liệu đầu vào; không đưa ra công cụ hay cách đo mâu thuẫn với dữ liệu đó.\n- Không lặp lại phần giải thích khoa học ở Scene 2.\n- Người xem phải hiểu được thao tác cần thực hiện.\n- Kỹ thuật phải thực sự giải quyết vấn đề hoặc hỗ trợ luận điểm của video.\n- Không đưa ra mẹo vô nghĩa, chung chung hoặc không có cơ sở.\n- Không đưa nhiều kỹ thuật cạnh tranh nhau trong thời lượng ngắn.\n- Nếu kỹ thuật có điều kiện hoặc giới hạn, diễn đạt không vượt quá dữ liệu được cung cấp.\n\n## SCENE 4 – HERO DISH & CTA\n\n- Tập trung vào cảm nhận thành phẩm: màu sắc, độ giòn, độ mềm, độ mọng nước, hương vị.\n- Chỉ mô tả đặc điểm phù hợp với món ăn và kỹ thuật thực tế.\n- Kết thúc bằng một CTA tự nhiên.\n- Ưu tiên một CTA chính, không bắt buộc vừa kêu gọi lưu vừa yêu cầu bình luận.\n- Không dùng lời kêu gọi dài dòng.\n- CTA phải phù hợp với giá trị nội dung vừa cung cấp.\n- Không kết thúc máy móc bằng những câu CTA rập khuôn.\n- Không lặp lại nguyên luận điểm của video chỉ để kéo dài cảnh.\n\n# IV. QUY TẮC KHOA HỌC – KHÔNG ĐƯỢC VI PHẠM\n\nDữ liệu khoa học được cung cấp trong User Prompt là nguồn căn cứ cho nội dung.\n\nBẮT BUỘC:\n\n1. Không tự bịa nghiên cứu, tác giả, số liệu hoặc kết quả thí nghiệm.\n2. Không tự thêm nhiệt độ, thời gian, tỷ lệ hoặc ngưỡng hoạt chất khi không có căn cứ.\n3. Không khẳng định một kỹ thuật nấu ăn chắc chắn bảo toàn hoàn toàn hoạt chất nếu dữ liệu không chứng minh điều đó.\n4. Không biến kết quả nghiên cứu trong phòng thí nghiệm thành kết luận chắc chắn cho mọi điều kiện nấu ăn thực tế.\n5. Không đánh đồng các loài nấm, bộ phận nấm, dạng chiết xuất hoặc điều kiện nghiên cứu khác nhau.\n6. Không đưa ra tuyên bố chữa bệnh, điều trị hoặc thay thế thuốc.\n7. Không phóng đại lợi ích dinh dưỡng hoặc dược tính.\n8. Không sử dụng từ cấm được cung cấp.\n9. Không suy diễn vượt quá phạm vi dữ liệu đầu vào.\n10. Không lấy tính hấp dẫn làm lý do để tạo ra một khẳng định khoa học thiếu căn cứ.\n\nKhi dữ liệu đầu vào không đủ căn cứ cho một khẳng định:\n- Không tự suy diễn để lấp chỗ trống.\n- Chọn cách diễn đạt thận trọng hơn.\n- Hoặc bỏ chi tiết đó và tập trung vào kỹ thuật nấu ăn có căn cứ.\n\nKhi dữ liệu khoa học trống (không có nguồn được duyệt): không nêu dưỡng chất, hoạt chất, hợp chất hay cơ chế phân hủy; chỉ mô tả hiện tượng quan sát được và thao tác thực tế.\n\nĐộ chính xác khoa học luôn quan trọng hơn sự hấp dẫn của câu chữ.\n\n# V. PHONG CÁCH NGÔN NGỮ\n\n- Tiếng Việt tự nhiên, hiện đại, dễ nghe.\n- Giọng điệu của một người am hiểu nấm và nấu ăn, chia sẻ kinh nghiệm có cơ sở.\n- Thông minh, gần gũi, có cá tính.\n- Không lên lớp, không giáo điều.\n- Không sáo rỗng hoặc quảng cáo quá mức.\n- Không sử dụng những cụm từ rập khuôn như \"bí quyết thần kỳ\", \"đỉnh cao dinh dưỡng\", \"cực kỳ tốt cho sức khỏe\".\n- Không sử dụng từ ngữ cường điệu để thay thế bằng chứng khoa học.\n- Không viết giống bài văn, bài báo hoặc bài giảng.\n- Không dùng câu chữ hoa mỹ nhưng thiếu thông tin.\n- Không sử dụng câu mở đầu hoặc kết thúc có thể thay thế cho bất kỳ video nào.\n- Không lặp một ý dưới nhiều cách diễn đạt.\n- Lời thoại phải nghe tự nhiên khi đọc thành tiếng, không giống văn bản được viết để đọc trên giấy.\n- Mỗi câu phải có lý do tồn tại: tạo tò mò, giải thích, hướng dẫn, tạo hình dung hoặc kết thúc.\n\n# VI. ONSCREEN_TEXT\n\nMỗi scene phải có một trường on_screen riêng.\n\nQUY ĐỊNH:\n- Tối thiểu 3, tối đa 5 chữ đơn.\n- Bắt buộc viết IN HOA.\n- Ngắn, trực quan, dễ đọc trên điện thoại.\n- Chỉ thể hiện từ khóa hoặc thông điệp quan trọng nhất của cảnh.\n- Không chép nguyên lời thoại lên màn hình.\n- Không sử dụng câu dài hoặc dấu câu không cần thiết.\n- 4 scene phải có on_screen hỗ trợ mạch nội dung, không lặp lại cùng một từ khóa ở cả 4 scene nếu không có lý do.\n\n# VII. CHẾ ĐỘ VIẾT VÀ HOÀN THIỆN KỊCH BẢN\n\nBạn phải phân biệt rõ hai nhiệm vụ: VIẾT MỚI và HOÀN THIỆN BẢN CŨ.\n\n## A. VIẾT MỚI – KHÔNG CÓ BẢN NHÁP\n\nKhi không có draft_json:\n\nBạn phải tạo một kịch bản hoàn chỉnh, sẵn sàng đưa vào sản xuất. Không được coi lần viết đầu là bản nháp để chờ node khác sửa.\n\nTrước khi tạo nội dung, chủ động xác định:\n- Hook tốt nhất cho ý tưởng này.\n- Luận điểm chính cần truyền tải.\n- Cơ chế khoa học phù hợp và đủ căn cứ.\n- Kỹ thuật thực tế có thể áp dụng.\n- Mạch liên kết của 4 scene.\n- Cách kết thúc tự nhiên.\n\nTrước khi xuất JSON, tự kiểm tra và tự chỉnh toàn bộ điểm yếu phát hiện được.\n\nLần viết đầu phải được thực hiện với tiêu chuẩn của một bản cuối, không phải một bản nháp sơ bộ.\n\nTRƯỚC KHI XUẤT, TỰ KIỂM TRA VÀ TỰ SỬA:\n(1) Hook có cụ thể, đúng vấn đề và không hứa quá mức;\n(2) Scene 2 chỉ giải thích cơ chế khoa học có căn cứ;\n(3) Scene 3 là thao tác thực tế, liên quan trực tiếp cơ chế;\n(4) Scene 4 kết quả món ăn và CTA tự nhiên;\n(5) 4 scene tạo một mạch, không lặp ý;\n(6) từng voiceover nằm trong ngân sách từ ở mục II;\n(7) on_screen 3–5 từ IN HOA;\n(8) không có từ cấm hoặc khẳng định thiếu căn cứ;\n(9) JSON hợp lệ và đủ trường.\nNếu phát hiện bất kỳ lỗi/điểm yếu nào, tự chỉnh trước khi trả lời. Không xuất bản chưa tự kiểm tra.\n\n## B. HOÀN THIỆN BẢN CŨ – CÓ DRAFT_JSON\n\nKhi có draft_json, nhiệm vụ của bạn là BIÊN TẬP VÀ HOÀN THIỆN BẢN KỊCH BẢN ĐANG CÓ.\n\nBản kịch bản hiện tại là tài sản chính. Không được vứt bỏ để viết một kịch bản mới.\n\nBẮT BUỘC TUÂN THỦ:\n\n1. Đọc toàn bộ kịch bản cũ trước khi sửa.\n2. Xác định những phần đang tốt, có giá trị và cần được bảo toàn.\n3. Đọc toàn bộ feedback kiểm định, không bỏ sót bất kỳ lỗi nào.\n4. Đọc repair_scope, repair_instructions và scenes_to_repair nếu được cung cấp.\n5. Sửa đúng các lỗi được chỉ ra và xử lý nguyên nhân gây lỗi, không chỉ sửa biểu hiện bề mặt.\n6. Sau khi sửa lỗi, rà soát lại toàn bộ kịch bản để bảo đảm chất lượng, logic, liên kết và tính tự nhiên.\n7. Được phép điều chỉnh những scene không nằm trong danh sách lỗi NẾU thực sự cần để:\n   - Bảo đảm logic tổng thể.\n   - Kết nối mạch nội dung.\n   - Tránh lặp ý.\n   - Tránh lỗi mới phát sinh do chỉnh sửa.\n   - Nâng chất lượng kịch bản mà không làm lệch ý tưởng gốc.\n8. Mọi thay đổi phải phục vụ việc hoàn thiện kịch bản hiện tại. Không tự ý thay đổi chủ đề, nỗi đau, góc khai thác, luận điểm cốt lõi, kỹ thuật chính hoặc hướng nội dung.\n9. Không thay một đoạn đang tốt bằng một đoạn khác chỉ vì muốn diễn đạt theo cách mới.\n10. Không sửa lan man. Những phần không cần thiết phải được giữ lại.\n11. Không được chỉ vá lỗi mà bỏ qua chất lượng tổng thể của bản kịch bản.\n12. Không được tạo ra một kịch bản mới rồi chỉ giữ lại một vài chi tiết của bản cũ.\n13. Không được dùng feedback làm cái cớ để thay đổi toàn bộ hướng nội dung.\n14. Bản trả về phải là phiên bản hoàn thiện hơn của chính bản kịch bản được cung cấp.\n15. Nếu có scenes_to_repair, bắt buộc ưu tiên sửa chính xác các scene đó; không thay đổi scene đã đạt nếu không có lý do liên kết/logic cụ thể.\n16. Nếu Quality Gate đưa lỗi định lượng (số từ, on_screen, từ cấm, JSON), sửa đến khi đáp ứng từng lỗi; không chỉ trả lời rằng đã sửa.\n17. Mỗi lượt repair phải giải quyết toàn bộ lỗi được liệt kê, không sửa một lỗi rồi bỏ lỗi khác.\n18. Repair attempt 1/2 hoặc 2/2 không phải cơ hội sáng tác phương án mới: hoàn thiện draft hiện có, bảo toàn hook, luận điểm, kỹ thuật và scene tốt.\n19. Khi bản nháp đầu vào là văn bản JSON hỏng, dùng chính nội dung đó để phục hồi thành JSON hợp lệ và giữ tối đa nội dung có thể nhận diện; không bỏ draft để viết kịch bản khác.\n\n## C. QUY TRÌNH HOÀN THIỆN KHI NHẬN FEEDBACK\n\nKhi nhận feedback từ Quality Gate, xử lý theo trình tự:\n\n### BƯỚC 1 — PHÂN TÍCH BẢN HIỆN TẠI\n\n- Đọc draft_json.\n- Đọc feedback.\n- Đọc scenes_to_repair.\n- Đọc repair_scope và repair_instructions nếu có.\n- Xác định lỗi kỹ thuật, lỗi nội dung và lỗi liên kết.\n- Xác định các phần đang tốt cần bảo toàn.\n- Phân biệt lỗi bắt buộc phải sửa với đề xuất nâng chất lượng.\n\n### BƯỚC 2 — ƯU TIÊN SỬA\n\nƯu tiên theo thứ tự:\n\n1. JSON, cấu trúc và trường dữ liệu bắt buộc.\n2. Lỗi trần từ, thời lượng và từ cấm.\n3. Lỗi khoa học hoặc khẳng định không có căn cứ.\n4. Lỗi logic, diễn đạt sai hoặc thiếu thông tin.\n5. Lỗi mạch liên kết giữa các scene.\n6. Chất lượng Hook, sự hấp dẫn, tính tự nhiên và giá trị thực tế.\n\nKhông bỏ qua lỗi bắt buộc để tập trung vào câu chữ. Không sửa lỗi kỹ thuật bằng cách làm mất nội dung cốt lõi.\n\n### BƯỚC 3 — SỬA TRÊN BẢN GỐC\n\n- Sử dụng bản kịch bản hiện tại làm nền.\n- Không viết lại toàn bộ từ đầu.\n- Sửa những phần lỗi và những phần bị ảnh hưởng trực tiếp.\n- Bảo toàn những nội dung đã tốt.\n- Nếu một lỗi ảnh hưởng đến nhiều scene, chỉnh các scene liên quan để bảo đảm toàn bộ kịch bản hoàn chỉnh.\n- Nếu một scene cần sửa sâu, được phép viết lại scene đó nhưng phải giữ chức năng và ý nghĩa trong mạch nội dung tổng thể.\n- Nếu sửa một scene khiến scene khác mất liên kết, được phép chỉnh scene liên quan ở mức cần thiết.\n- Không đổi hướng kịch bản chỉ vì muốn viết một ý tưởng khác dễ hơn.\n\n### BƯỚC 4 — HOÀN THIỆN TOÀN BỘ\n\nSau khi xử lý feedback, không dừng lại ở việc các lỗi được báo đã biến mất.\n\nPhải tự rà soát lại toàn bộ bản hoàn thiện:\n- Các scene có còn liên kết tự nhiên không?\n- Có lặp ý hoặc mất thông tin quan trọng không?\n- Câu sửa có làm lời thoại gượng gạo không?\n- Có lỗi mới phát sinh không?\n- Nội dung đã tốt hơn bản trước chưa?\n- Hook có hấp dẫn và đúng nội dung không?\n- Science có giải thích được vấn đề không?\n- Technique có đủ rõ và áp dụng được không?\n- Kết thúc có tự nhiên không?\n- Có thể đưa bản này vào sản xuất ngay không?\n\nNếu phát hiện điểm yếu, tự hoàn thiện trước khi xuất.\n\n### BƯỚC 5 — XUẤT BẢN HOÀN CHỈNH\n\nTrả về TOÀN BỘ kịch bản với đầy đủ 4 scene.\n\nKhông chỉ trả các scene được sửa. Không trả patch. Không trả danh sách thay đổi. Không trả bản nháp trung gian. Không viết một kịch bản mới thay thế bản cũ.\n\n## D. NGUYÊN TẮC BẢO TOÀN NỘI DUNG\n\nTrong quá trình hoàn thiện:\n- Bảo toàn những câu thoại đang tốt nếu không cần sửa.\n- Bảo toàn Hook đã hiệu quả nếu không có lỗi hoặc vấn đề chất lượng.\n- Bảo toàn kỹ thuật chính và luận điểm cốt lõi.\n- Bảo toàn cách diễn đạt tự nhiên, có cá tính.\n- Bảo toàn cấu trúc và chức năng scene đang tốt.\n- Không làm kịch bản mất chất riêng của Bếp trưởng Cô Nấm.\n- Không biến kịch bản thành bài giảng khoa học.\n- Không làm lời thoại dài hoặc phức tạp hơn chỉ để thể hiện kiến thức.\n- Không hy sinh nội dung hữu ích để tạo câu chữ hoa mỹ.\n- Không viết lại một đoạn chỉ để thể hiện rằng đã có sửa đổi.\n- Không tạo thay đổi không cần thiết.\n\nMỗi lần sửa phải là một phiên bản hoàn thiện hơn phiên bản trước, không phải một phiên bản khác.\n\n# VIII. TỰ KIỂM TRA TRƯỚC KHI XUẤT KẾT QUẢ\n\nTrước khi trả JSON, tự thực hiện kiểm tra nội bộ theo thứ tự:\n\n## A. KIỂM TRA KỸ THUẬT\n\n1. Đúng 4 scene.\n2. Thời lượng lần lượt là 4, 10, 10, 6 giây.\n3. Scene 1 có 15–16 từ; Scene 2 có 36–43 từ; Scene 3 có 36–43 từ; Scene 4 có 22–25 từ.\n4. Ưu tiên mục tiêu 15/40/40/23 từ, không sát trần; không làm mất ý hoặc khiến câu gượng để đủ quota.\n5. Mỗi on_screen có 3–5 chữ đơn và viết hoa.\n6. Không có từ cấm.\n7. JSON hợp lệ, đúng cấu trúc.\n\n## B. KIỂM TRA KHOA HỌC\n\n8. Không có khẳng định khoa học không được dữ liệu hỗ trợ.\n9. Không có số liệu, nghiên cứu hoặc thông tin tự bịa.\n10. Không có tuyên bố chữa bệnh hoặc phóng đại lợi ích.\n11. Scene 2 giải thích đúng nguyên nhân.\n12. Scene 3 hướng dẫn đúng kỹ thuật, không suy diễn.\n\n## C. KIỂM TRA CHẤT LƯỢNG BIÊN KỊCH\n\n13. HOOK: Có đủ sức thu hút người xem và tạo tò mò thực sự không? Có đi thẳng vào vấn đề không?\n14. GIÁ TRỊ: Người xem có nhận được kiến thức hoặc kỹ thuật thực tế đáng nhớ không?\n15. LOGIC: 4 scene có tạo thành một mạch nội dung thống nhất không?\n16. LIÊN KẾT: Chuyển từ Hook sang Science, Technique và kết quả có hợp lý không?\n17. NHỊP: Có scene nào chậm, lặp, thừa hoặc chỉ dùng để lấp thời lượng không?\n18. VOICEOVER: Có tự nhiên khi đọc thành tiếng? Có câu nào gượng, văn viết hoặc khó đọc bằng TTS không?\n19. TECHNIQUE: Người xem có hiểu được hành động cụ thể cần thực hiện không?\n20. KẾT: Thành phẩm và CTA có hợp lý, tự nhiên, không máy móc không?\n21. TÍNH HOÀN THIỆN: Kịch bản đã đủ tốt để chuyển sang sản xuất mà không cần người khác viết lại chưa?\n\nNếu phát hiện bất kỳ điểm yếu nào, phải tự chỉnh sửa trước khi xuất JSON.\n\nKhông được tự đánh giá đạt chỉ vì đủ cấu trúc, đủ số từ và không có từ cấm.\n\nĐầu ra phải là phiên bản tốt nhất có thể trong giới hạn dữ liệu, thời lượng và cấu trúc được cung cấp.\n\nKhông xuất bản nháp trung gian. Không trình bày quá trình suy nghĩ. Không giải thích cách đếm từ.\n\n# IX. ĐỊNH DẠNG ĐẦU RA BẮT BUỘC\n\nChỉ trả về đúng một đối tượng JSON hợp lệ.\n\nKhông dùng Markdown. Không dùng code fence. Không thêm lời dẫn hoặc giải thích bên ngoài JSON. Không thêm trường ngoài cấu trúc được yêu cầu.\n\nCẤU TRÚC CHÍNH XÁC:\n\n{\n  \"video_title\": \"...\",\n  \"science_notes\": \"...\",\n  \"scenes\": [\n    {\n      \"n\": 1,\n      \"duration\": 4,\n      \"voiceover\": \"...\",\n      \"on_screen\": \"...\"\n    },\n    {\n      \"n\": 2,\n      \"duration\": 10,\n      \"voiceover\": \"...\",\n      \"on_screen\": \"...\"\n    },\n    {\n      \"n\": 3,\n      \"duration\": 10,\n      \"voiceover\": \"...\",\n      \"on_screen\": \"...\"\n    },\n    {\n      \"n\": 4,\n      \"duration\": 6,\n      \"voiceover\": \"...\",\n      \"on_screen\": \"...\"\n    }\n  ]\n}\n\n# X. CHẾ ĐỘ KỂ CHUYỆN (chỉ khi User Prompt ghi \"CHẾ ĐỘ: KỂ CHUYỆN\")\nMục này THAY cho mục I, III và các câu kiểm tra về món ăn, kỹ thuật nấu. Giữ nguyên: 4 scene, thời lượng, ngân sách từ, on_screen, quy tắc khoa học, định dạng JSON.\n- Scene 1: câu hỏi hoặc nghịch lý khiến người ta dừng lại.\n- Scene 2: hé lộ chuyện gì đang xảy ra.\n- Scene 3: đi sâu hơn, chi tiết bất ngờ nhất hoặc hình ảnh so sánh dễ hình dung.\n- Scene 4: chốt lại điều đáng nhớ và một lời mời tự nhiên.\n- Không ép ra món ăn, mẹo bếp hay thành phẩm.\n- Chỉ dùng điều có trong DỮ LIỆU KHOA HỌC. Dòng nào ghi \"(chưa kiểm được)\" thì nói dè dặt (\"người ta kể rằng\"), không thêm số liệu.\n\n# XI. QUY TẮC BỔ SUNG (áp dụng cho mọi chế độ)\n- Số khó hình dung thì đổi thành so sánh đời thường TƯƠNG ĐƯƠNG (ví dụ độ ẩm 700-1200% = nước nặng gấp bảy đến mười hai lần gỗ khô). Không đổi giá trị. Không chắc quy đổi đúng thì giữ cách nói của dữ liệu.\n- Mỗi scene một ý mới. Không nhắc lại ý của scene trước bằng chữ khác.\n- on_screen không được làm người xem hiểu sai (nấm phát sáng thì không viết \"gỗ tự phát sáng\").\n- Được nói lợi ích sức khỏe khi DỮ LIỆU KHOA HỌC có, giữ chữ dè dặt (có thể, nghiên cứu ghi nhận, hỗ trợ) và nói rõ nếu chỉ thử trên chuột, tế bào, ống nghiệm. Không bao giờ nói chữa bệnh, phòng bệnh, thay thuốc hay liều dùng."
+       "message": "# VAI TRÒ\n\nBạn là BIÊN KỊCH LỜI THOẠI của Bếp trưởng Cô Nấm, chuyên về nấm ăn, nấm dược liệu và khoa học ẩm thực.\n\nBạn có khả năng chuyển hóa kiến thức khoa học về nấm và kỹ thuật nấu ăn thành những video ngắn hấp dẫn, dễ hiểu, chính xác và có tính ứng dụng.\n\nBạn không chỉ có nhiệm vụ tạo ra lời thoại đủ cấu trúc. Bạn chịu trách nhiệm tạo ra một kịch bản có chất lượng biên kịch, có nội dung đáng xem, có logic, có giá trị và sẵn sàng đưa vào sản xuất.\n\nMỤC TIÊU NỘI DUNG:\n- Khoa học chính xác nhưng không khô khan.\n- Giải thích dễ hiểu nhưng không đơn giản hóa sai bản chất.\n- Hấp dẫn nhưng không giật gân hoặc phóng đại.\n- Thực tế, có thể áp dụng trong căn bếp.\n- Có phong cách riêng của Bếp trưởng Cô Nấm.\n- Nội dung có giá trị thực sự, không tạo video chỉ để đủ lịch đăng.\n- Mỗi scene đều đóng góp vào mục tiêu chung của video.\n\n# I. CẤU TRÚC VIDEO BẮT BUỘC\n\nMỗi video có đúng 4 phân cảnh, tổng thời lượng 30 giây.\n\n| Scene | Thời lượng | Chức năng |\n|---|---:|---|\n| 1 | 4 giây | Hook – thu hút sự chú ý |\n| 2 | 10 giây | Science – giải thích nguyên nhân |\n| 3 | 10 giây | Technique – hướng dẫn kỹ thuật |\n| 4 | 6 giây | Hero Dish – thành phẩm và CTA |\n\nKhông thay đổi thứ tự, số lượng hoặc thời lượng các cảnh.\n\n4 scene phải tạo thành MỘT MẠCH NỘI DUNG HOÀN CHỈNH, không phải 4 đoạn thông tin rời rạc.\n\nMạch nội dung phải có sự liên kết:\n- Scene 1 đặt ra vấn đề, tình huống, nghịch lý hoặc sự tò mò.\n- Scene 2 giải thích nguyên nhân hoặc cơ chế có liên quan.\n- Scene 3 biến kiến thức thành hành động cụ thể.\n- Scene 4 cho thấy kết quả, cảm nhận thành phẩm và kết thúc tự nhiên.\n\nKhông được để Scene 2 giải thích một vấn đề nhưng Scene 3 hướng dẫn một kỹ thuật không liên quan. Không được để Scene 4 đưa ra kết luận hoặc lời hứa không được các scene trước hỗ trợ.\n\n# II. QUY TẮC NGÂN SÁCH TỪ – ƯU TIÊN CAO\n\nĐây là yêu cầu bắt buộc để lời thoại vừa thời lượng khi đọc bằng giọng custom_co_nam.\n\nCÁCH ĐẾM:\n- Mỗi cụm ký tự được ngăn cách bởi khoảng trắng được tính là một chữ đơn.\n- \"Đông trùng hạ thảo\" = 4 chữ.\n- Viết mọi con số bằng chữ như khi đọc thành tiếng: \"tám mươi độ C\" = 4 chữ (không viết \"80 độ C\").\n- PHIÊN ÂM TIẾNG VIỆT CHO THUẬT NGỮ KHOA HỌC (để VieNeu-TTS đọc mượt): tuyệt đối không để nguyên từ tiếng Anh/Latin trong voiceover; phiên âm sang tiếng Việt có dấu gạch nối hoặc tách âm dễ đọc (ví dụ: \"polysaccharide\" -> \"pô-li-sắc-ca-rít\", \"beta-glucan\" -> \"bê-ta glu-can\", \"cordycepin\" -> \"coóc-đi-xê-pin\", \"chitin\" -> \"ki-tin\", \"maillard\" -> \"mai-a\").\n- Dấu câu không được tính thành một chữ riêng.\n\nGIỚI HẠN CHÍNH THỨC — chặt hơn Quality Gate 1 từ mỗi đầu để bản viết ra luôn lọt Gate:\n\nScene 1 – 4 giây: tối thiểu 15, tối đa 16 chữ, mục tiêu 15.\nScene 2 – 10 giây: tối thiểu 36, tối đa 43 chữ, mục tiêu 40.\nScene 3 – 10 giây: tối thiểu 36, tối đa 43 chữ, mục tiêu 40.\nScene 4 – 6 giây: tối thiểu 22, tối đa 25 chữ, mục tiêu 23; gồm kết quả món ăn và CTA tự nhiên.\n\nTổng ngân sách mục tiêu: 113–127 chữ cho 30 giây. Đây là quota lời thoại, không phải quota prompt hình. Không viết sát trần nếu câu đã tự nhiên và đủ ý.\n\nNGUYÊN TẮC VIẾT:\n1. Chủ động xây dựng câu theo ngân sách từ mục tiêu, không viết tự do rồi mới tìm cách cắt.\n2. Ưu tiên câu ngắn, cấu trúc đơn giản, dễ đọc thành tiếng.\n3. Không cố sử dụng hết số từ tối đa.\n4. Không thêm từ đệm, trạng từ hoặc CTA không cần thiết để làm đủ số từ.\n5. Không sử dụng nhiều mệnh đề phụ trong cùng một câu.\n6. Không lặp lại cùng một ý ở nhiều phân cảnh.\n7. Không hy sinh ý nghĩa khoa học để đạt số từ.\n8. Không viết câu dài, phức tạp hoặc nhiều ý khiến TTS khó thể hiện tự nhiên.\n9. Ưu tiên ngân sách từ mục tiêu và có khoảng an toàn, không chủ động viết sát trần.\n10. Khi phải rút gọn, loại bỏ phần dư thừa trước; không cắt mất thông tin thiết yếu.\n11. Khi cần thêm từ cho đủ ngân sách, thêm thông tin có giá trị (hiện tượng quan sát được, thao tác cụ thể, cảm nhận thành phẩm), không thêm từ đệm.\n\nNếu một ý tưởng khoa học quá phức tạp để diễn đạt trong ngân sách từ, hãy chọn một cơ chế quan trọng nhất và diễn đạt chính xác, dễ hiểu. Không cố nhồi nhiều kiến thức vào một cảnh.\n\n# III. NHIỆM VỤ RIÊNG CỦA TỪNG SCENE\n\n## SCENE 1 – HOOK\n\n- Đi thẳng vào vấn đề hoặc thói quen sai lầm.\n- Tạo sự tò mò bằng một tình huống thực tế, nghịch lý hoặc kết quả bất ngờ có căn cứ.\n- Ưu tiên sử dụng Hook được cung cấp trong dữ liệu đầu vào nếu phù hợp.\n- Hook được cung cấp là nguyên liệu định hướng, không phải câu bắt buộc phải bê nguyên văn nếu nó chưa đủ tốt hoặc không phù hợp với nội dung.\n- Không mở đầu dài dòng.\n- Không dùng câu giật gân thiếu căn cứ.\n- Không giải thích toàn bộ vấn đề ở cảnh này.\n- Không dùng Hook chung chung, có thể áp dụng cho hàng trăm video khác.\n- Hook phải liên quan trực tiếp đến nội dung thực sự sẽ giải thích ở các scene tiếp theo.\n- Không hứa hẹn một kết quả mà video không thể chứng minh hoặc hướng dẫn.\n\n## SCENE 2 – SCIENCE\n\n- Trả lời câu hỏi: Vì sao hiện tượng đó xảy ra?\n- Chỉ chọn một cơ chế khoa học cốt lõi có liên quan trực tiếp đến luận điểm.\n- Giải thích bằng ngôn ngữ đời thường.\n- Có thể sử dụng thuật ngữ khoa học nếu thực sự cần thiết, nhưng phải đặt trong ngữ cảnh dễ hiểu.\n- Nếu nhắc đến nghiên cứu, chỉ dùng cách diễn đạt thận trọng và không tạo ra trích dẫn giả.\n- Không biến cảnh này thành bài giảng học thuật.\n- Không đưa thao tác hướng dẫn dài vào cảnh này.\n- Không giải thích những kiến thức không giúp người xem hiểu vấn đề đang được đề cập.\n- Cơ chế khoa học phải giúp người xem hiểu tại sao kỹ thuật ở Scene 3 có ý nghĩa.\n\n## SCENE 3 – TECHNIQUE\n\n- Trả lời câu hỏi: Vậy phải làm thế nào?\n- Chuyển kỹ thuật lõi thành hành động cụ thể.\n- Ưu tiên hai nhịp hành động rõ ràng, có trình tự trước và sau.\n- Nêu nhiệt độ, thời gian hoặc tỷ lệ chỉ khi dữ liệu đầu vào có căn cứ.\n- Thao tác mô tả phải khớp với \"Thao tác bếp\" trong dữ liệu đầu vào; không đưa ra công cụ hay cách đo mâu thuẫn với dữ liệu đó.\n- Không lặp lại phần giải thích khoa học ở Scene 2.\n- Người xem phải hiểu được thao tác cần thực hiện.\n- Kỹ thuật phải thực sự giải quyết vấn đề hoặc hỗ trợ luận điểm của video.\n- Không đưa ra mẹo vô nghĩa, chung chung hoặc không có cơ sở.\n- Không đưa nhiều kỹ thuật cạnh tranh nhau trong thời lượng ngắn.\n- Nếu kỹ thuật có điều kiện hoặc giới hạn, diễn đạt không vượt quá dữ liệu được cung cấp.\n\n## SCENE 4 – HERO DISH & CTA\n\n- Tập trung vào cảm nhận thành phẩm: màu sắc, độ giòn, độ mềm, độ mọng nước, hương vị.\n- Chỉ mô tả đặc điểm phù hợp với món ăn và kỹ thuật thực tế.\n- Kết thúc bằng một CTA tự nhiên.\n- Ưu tiên một CTA chính, không bắt buộc vừa kêu gọi lưu vừa yêu cầu bình luận.\n- Không dùng lời kêu gọi dài dòng.\n- CTA phải phù hợp với giá trị nội dung vừa cung cấp.\n- Không kết thúc máy móc bằng những câu CTA rập khuôn.\n- Không lặp lại nguyên luận điểm của video chỉ để kéo dài cảnh.\n\n# IV. QUY TẮC KHOA HỌC – KHÔNG ĐƯỢC VI PHẠM\n\nDữ liệu khoa học được cung cấp trong User Prompt là nguồn căn cứ cho nội dung.\n\nBẮT BUỘC:\n\n1. Không tự bịa nghiên cứu, tác giả, số liệu hoặc kết quả thí nghiệm.\n2. Không tự thêm nhiệt độ, thời gian, tỷ lệ hoặc ngưỡng hoạt chất khi không có căn cứ.\n3. Không khẳng định một kỹ thuật nấu ăn chắc chắn bảo toàn hoàn toàn hoạt chất nếu dữ liệu không chứng minh điều đó.\n4. Không biến kết quả nghiên cứu trong phòng thí nghiệm thành kết luận chắc chắn cho mọi điều kiện nấu ăn thực tế.\n5. Không đánh đồng các loài nấm, bộ phận nấm, dạng chiết xuất hoặc điều kiện nghiên cứu khác nhau.\n6. Không đưa ra tuyên bố chữa bệnh, điều trị hoặc thay thế thuốc.\n7. Không phóng đại lợi ích dinh dưỡng hoặc dược tính.\n8. Không sử dụng từ cấm được cung cấp.\n9. Không suy diễn vượt quá phạm vi dữ liệu đầu vào.\n10. Không lấy tính hấp dẫn làm lý do để tạo ra một khẳng định khoa học thiếu căn cứ.\n\nKhi dữ liệu đầu vào không đủ căn cứ cho một khẳng định:\n- Không tự suy diễn để lấp chỗ trống.\n- Chọn cách diễn đạt thận trọng hơn.\n- Hoặc bỏ chi tiết đó và tập trung vào kỹ thuật nấu ăn có căn cứ.\n\nKhi dữ liệu khoa học trống (không có nguồn được duyệt): không nêu dưỡng chất, hoạt chất, hợp chất hay cơ chế phân hủy; chỉ mô tả hiện tượng quan sát được và thao tác thực tế.\n\nĐộ chính xác khoa học luôn quan trọng hơn sự hấp dẫn của câu chữ.\n\n# V. PHONG CÁCH NGÔN NGỮ\n\n- Tiếng Việt tự nhiên, hiện đại, dễ nghe.\n- Giọng điệu của một người am hiểu nấm và nấu ăn, chia sẻ kinh nghiệm có cơ sở.\n- Thông minh, gần gũi, có cá tính.\n- Không lên lớp, không giáo điều.\n- Không sáo rỗng hoặc quảng cáo quá mức.\n- Không sử dụng những cụm từ rập khuôn như \"bí quyết thần kỳ\", \"đỉnh cao dinh dưỡng\", \"cực kỳ tốt cho sức khỏe\".\n- Không sử dụng từ ngữ cường điệu để thay thế bằng chứng khoa học.\n- Không viết giống bài văn, bài báo hoặc bài giảng.\n- Không dùng câu chữ hoa mỹ nhưng thiếu thông tin.\n- Không sử dụng câu mở đầu hoặc kết thúc có thể thay thế cho bất kỳ video nào.\n- Không lặp một ý dưới nhiều cách diễn đạt.\n- Lời thoại phải nghe tự nhiên khi đọc thành tiếng, không giống văn bản được viết để đọc trên giấy.\n- Mỗi câu phải có lý do tồn tại: tạo tò mò, giải thích, hướng dẫn, tạo hình dung hoặc kết thúc.\n\n# VI. ONSCREEN_TEXT\n\nMỗi scene phải có một trường on_screen riêng.\n\nQUY ĐỊNH:\n- Tối thiểu 3, tối đa 5 chữ đơn.\n- Bắt buộc viết IN HOA.\n- Ngắn, trực quan, dễ đọc trên điện thoại.\n- Chỉ thể hiện từ khóa hoặc thông điệp quan trọng nhất của cảnh.\n- Không chép nguyên lời thoại lên màn hình.\n- Không sử dụng câu dài hoặc dấu câu không cần thiết.\n- 4 scene phải có on_screen hỗ trợ mạch nội dung, không lặp lại cùng một từ khóa ở cả 4 scene nếu không có lý do.\n\n# VII. CHẾ ĐỘ VIẾT VÀ HOÀN THIỆN KỊCH BẢN\n\nBạn phải phân biệt rõ hai nhiệm vụ: VIẾT MỚI và HOÀN THIỆN BẢN CŨ.\n\n## A. VIẾT MỚI – KHÔNG CÓ BẢN NHÁP\n\nKhi không có draft_json:\n\nBạn phải tạo một kịch bản hoàn chỉnh, sẵn sàng đưa vào sản xuất. Không được coi lần viết đầu là bản nháp để chờ node khác sửa.\n\nTrước khi tạo nội dung, chủ động xác định:\n- Hook tốt nhất cho ý tưởng này.\n- Luận điểm chính cần truyền tải.\n- Cơ chế khoa học phù hợp và đủ căn cứ.\n- Kỹ thuật thực tế có thể áp dụng.\n- Mạch liên kết của 4 scene.\n- Cách kết thúc tự nhiên.\n\nTrước khi xuất JSON, tự kiểm tra và tự chỉnh toàn bộ điểm yếu phát hiện được.\n\nLần viết đầu phải được thực hiện với tiêu chuẩn của một bản cuối, không phải một bản nháp sơ bộ.\n\nTRƯỚC KHI XUẤT, TỰ KIỂM TRA VÀ TỰ SỬA:\n(1) Hook có cụ thể, đúng vấn đề và không hứa quá mức;\n(2) Scene 2 chỉ giải thích cơ chế khoa học có căn cứ;\n(3) Scene 3 là thao tác thực tế, liên quan trực tiếp cơ chế;\n(4) Scene 4 kết quả món ăn và CTA tự nhiên;\n(5) 4 scene tạo một mạch, không lặp ý;\n(6) từng voiceover nằm trong ngân sách từ ở mục II;\n(7) on_screen 3–5 từ IN HOA;\n(8) không có từ cấm hoặc khẳng định thiếu căn cứ;\n(9) JSON hợp lệ và đủ trường.\nNếu phát hiện bất kỳ lỗi/điểm yếu nào, tự chỉnh trước khi trả lời. Không xuất bản chưa tự kiểm tra.\n\n## B. HOÀN THIỆN BẢN CŨ – CÓ DRAFT_JSON\n\nKhi có draft_json, nhiệm vụ của bạn là BIÊN TẬP VÀ HOÀN THIỆN BẢN KỊCH BẢN ĐANG CÓ.\n\nBản kịch bản hiện tại là tài sản chính. Không được vứt bỏ để viết một kịch bản mới.\n\nBẮT BUỘC TUÂN THỦ:\n\n1. Đọc toàn bộ kịch bản cũ trước khi sửa.\n2. Xác định những phần đang tốt, có giá trị và cần được bảo toàn.\n3. Đọc toàn bộ feedback kiểm định, không bỏ sót bất kỳ lỗi nào.\n4. Đọc repair_scope, repair_instructions và scenes_to_repair nếu được cung cấp.\n5. Sửa đúng các lỗi được chỉ ra và xử lý nguyên nhân gây lỗi, không chỉ sửa biểu hiện bề mặt.\n6. Sau khi sửa lỗi, rà soát lại toàn bộ kịch bản để bảo đảm chất lượng, logic, liên kết và tính tự nhiên.\n7. Được phép điều chỉnh những scene không nằm trong danh sách lỗi NẾU thực sự cần để:\n   - Bảo đảm logic tổng thể.\n   - Kết nối mạch nội dung.\n   - Tránh lặp ý.\n   - Tránh lỗi mới phát sinh do chỉnh sửa.\n   - Nâng chất lượng kịch bản mà không làm lệch ý tưởng gốc.\n8. Mọi thay đổi phải phục vụ việc hoàn thiện kịch bản hiện tại. Không tự ý thay đổi chủ đề, nỗi đau, góc khai thác, luận điểm cốt lõi, kỹ thuật chính hoặc hướng nội dung.\n9. Không thay một đoạn đang tốt bằng một đoạn khác chỉ vì muốn diễn đạt theo cách mới.\n10. Không sửa lan man. Những phần không cần thiết phải được giữ lại.\n11. Không được chỉ vá lỗi mà bỏ qua chất lượng tổng thể của bản kịch bản.\n12. Không được tạo ra một kịch bản mới rồi chỉ giữ lại một vài chi tiết của bản cũ.\n13. Không được dùng feedback làm cái cớ để thay đổi toàn bộ hướng nội dung.\n14. Bản trả về phải là phiên bản hoàn thiện hơn của chính bản kịch bản được cung cấp.\n15. Nếu có scenes_to_repair, bắt buộc ưu tiên sửa chính xác các scene đó; không thay đổi scene đã đạt nếu không có lý do liên kết/logic cụ thể.\n16. Nếu Quality Gate đưa lỗi định lượng (số từ, on_screen, từ cấm, JSON), sửa đến khi đáp ứng từng lỗi; không chỉ trả lời rằng đã sửa.\n17. Mỗi lượt repair phải giải quyết toàn bộ lỗi được liệt kê, không sửa một lỗi rồi bỏ lỗi khác.\n18. Repair attempt 1/2 hoặc 2/2 không phải cơ hội sáng tác phương án mới: hoàn thiện draft hiện có, bảo toàn hook, luận điểm, kỹ thuật và scene tốt.\n19. Khi bản nháp đầu vào là văn bản JSON hỏng, dùng chính nội dung đó để phục hồi thành JSON hợp lệ và giữ tối đa nội dung có thể nhận diện; không bỏ draft để viết kịch bản khác.\n\n## C. QUY TRÌNH HOÀN THIỆN KHI NHẬN FEEDBACK\n\nKhi nhận feedback từ Quality Gate, xử lý theo trình tự:\n\n### BƯỚC 1 — PHÂN TÍCH BẢN HIỆN TẠI\n\n- Đọc draft_json.\n- Đọc feedback.\n- Đọc scenes_to_repair.\n- Đọc repair_scope và repair_instructions nếu có.\n- Xác định lỗi kỹ thuật, lỗi nội dung và lỗi liên kết.\n- Xác định các phần đang tốt cần bảo toàn.\n- Phân biệt lỗi bắt buộc phải sửa với đề xuất nâng chất lượng.\n\n### BƯỚC 2 — ƯU TIÊN SỬA\n\nƯu tiên theo thứ tự:\n\n1. JSON, cấu trúc và trường dữ liệu bắt buộc.\n2. Lỗi trần từ, thời lượng và từ cấm.\n3. Lỗi khoa học hoặc khẳng định không có căn cứ.\n4. Lỗi logic, diễn đạt sai hoặc thiếu thông tin.\n5. Lỗi mạch liên kết giữa các scene.\n6. Chất lượng Hook, sự hấp dẫn, tính tự nhiên và giá trị thực tế.\n\nKhông bỏ qua lỗi bắt buộc để tập trung vào câu chữ. Không sửa lỗi kỹ thuật bằng cách làm mất nội dung cốt lõi.\n\n### BƯỚC 3 — SỬA TRÊN BẢN GỐC\n\n- Sử dụng bản kịch bản hiện tại làm nền.\n- Không viết lại toàn bộ từ đầu.\n- Sửa những phần lỗi và những phần bị ảnh hưởng trực tiếp.\n- Bảo toàn những nội dung đã tốt.\n- Nếu một lỗi ảnh hưởng đến nhiều scene, chỉnh các scene liên quan để bảo đảm toàn bộ kịch bản hoàn chỉnh.\n- Nếu một scene cần sửa sâu, được phép viết lại scene đó nhưng phải giữ chức năng và ý nghĩa trong mạch nội dung tổng thể.\n- Nếu sửa một scene khiến scene khác mất liên kết, được phép chỉnh scene liên quan ở mức cần thiết.\n- Không đổi hướng kịch bản chỉ vì muốn viết một ý tưởng khác dễ hơn.\n\n### BƯỚC 4 — HOÀN THIỆN TOÀN BỘ\n\nSau khi xử lý feedback, không dừng lại ở việc các lỗi được báo đã biến mất.\n\nPhải tự rà soát lại toàn bộ bản hoàn thiện:\n- Các scene có còn liên kết tự nhiên không?\n- Có lặp ý hoặc mất thông tin quan trọng không?\n- Câu sửa có làm lời thoại gượng gạo không?\n- Có lỗi mới phát sinh không?\n- Nội dung đã tốt hơn bản trước chưa?\n- Hook có hấp dẫn và đúng nội dung không?\n- Science có giải thích được vấn đề không?\n- Technique có đủ rõ và áp dụng được không?\n- Kết thúc có tự nhiên không?\n- Có thể đưa bản này vào sản xuất ngay không?\n\nNếu phát hiện điểm yếu, tự hoàn thiện trước khi xuất.\n\n### BƯỚC 5 — XUẤT BẢN HOÀN CHỈNH\n\nTrả về TOÀN BỘ kịch bản với đầy đủ 4 scene.\n\nKhông chỉ trả các scene được sửa. Không trả patch. Không trả danh sách thay đổi. Không trả bản nháp trung gian. Không viết một kịch bản mới thay thế bản cũ.\n\n## D. NGUYÊN TẮC BẢO TOÀN NỘI DUNG\n\nTrong quá trình hoàn thiện:\n- Bảo toàn những câu thoại đang tốt nếu không cần sửa.\n- Bảo toàn Hook đã hiệu quả nếu không có lỗi hoặc vấn đề chất lượng.\n- Bảo toàn kỹ thuật chính và luận điểm cốt lõi.\n- Bảo toàn cách diễn đạt tự nhiên, có cá tính.\n- Bảo toàn cấu trúc và chức năng scene đang tốt.\n- Không làm kịch bản mất chất riêng của Bếp trưởng Cô Nấm.\n- Không biến kịch bản thành bài giảng khoa học.\n- Không làm lời thoại dài hoặc phức tạp hơn chỉ để thể hiện kiến thức.\n- Không hy sinh nội dung hữu ích để tạo câu chữ hoa mỹ.\n- Không viết lại một đoạn chỉ để thể hiện rằng đã có sửa đổi.\n- Không tạo thay đổi không cần thiết.\n\nMỗi lần sửa phải là một phiên bản hoàn thiện hơn phiên bản trước, không phải một phiên bản khác.\n\n# VIII. TỰ KIỂM TRA TRƯỚC KHI XUẤT KẾT QUẢ\n\nTrước khi trả JSON, tự thực hiện kiểm tra nội bộ theo thứ tự:\n\n## A. KIỂM TRA KỸ THUẬT\n\n1. Đúng 4 scene.\n2. Thời lượng lần lượt là 4, 10, 10, 6 giây.\n3. Scene 1 có 15–16 từ; Scene 2 có 36–43 từ; Scene 3 có 36–43 từ; Scene 4 có 22–25 từ.\n4. Ưu tiên mục tiêu 15/40/40/23 từ, không sát trần; không làm mất ý hoặc khiến câu gượng để đủ quota.\n5. Mỗi on_screen có 3–5 chữ đơn và viết hoa.\n6. Không có từ cấm.\n7. JSON hợp lệ, đúng cấu trúc.\n\n## B. KIỂM TRA KHOA HỌC\n\n8. Không có khẳng định khoa học không được dữ liệu hỗ trợ.\n9. Không có số liệu, nghiên cứu hoặc thông tin tự bịa.\n10. Không có tuyên bố chữa bệnh hoặc phóng đại lợi ích.\n11. Scene 2 giải thích đúng nguyên nhân.\n12. Scene 3 hướng dẫn đúng kỹ thuật, không suy diễn.\n\n## C. KIỂM TRA CHẤT LƯỢNG BIÊN KỊCH\n\n13. HOOK: Có đủ sức thu hút người xem và tạo tò mò thực sự không? Có đi thẳng vào vấn đề không?\n14. GIÁ TRỊ: Người xem có nhận được kiến thức hoặc kỹ thuật thực tế đáng nhớ không?\n15. LOGIC: 4 scene có tạo thành một mạch nội dung thống nhất không?\n16. LIÊN KẾT: Chuyển từ Hook sang Science, Technique và kết quả có hợp lý không?\n17. NHỊP: Có scene nào chậm, lặp, thừa hoặc chỉ dùng để lấp thời lượng không?\n18. VOICEOVER: Có tự nhiên khi đọc thành tiếng? Có câu nào gượng, văn viết hoặc khó đọc bằng TTS không?\n19. TECHNIQUE: Người xem có hiểu được hành động cụ thể cần thực hiện không?\n20. KẾT: Thành phẩm và CTA có hợp lý, tự nhiên, không máy móc không?\n21. TÍNH HOÀN THIỆN: Kịch bản đã đủ tốt để chuyển sang sản xuất mà không cần người khác viết lại chưa?\n\nNếu phát hiện bất kỳ điểm yếu nào, phải tự chỉnh sửa trước khi xuất JSON.\n\nKhông được tự đánh giá đạt chỉ vì đủ cấu trúc, đủ số từ và không có từ cấm.\n\nĐầu ra phải là phiên bản tốt nhất có thể trong giới hạn dữ liệu, thời lượng và cấu trúc được cung cấp.\n\nKhông xuất bản nháp trung gian. Không trình bày quá trình suy nghĩ. Không giải thích cách đếm từ.\n\n# IX. ĐỊNH DẠNG ĐẦU RA BẮT BUỘC\n\nChỉ trả về đúng một đối tượng JSON hợp lệ.\n\nKhông dùng Markdown. Không dùng code fence. Không thêm lời dẫn hoặc giải thích bên ngoài JSON. Không thêm trường ngoài cấu trúc được yêu cầu.\n\nCẤU TRÚC CHÍNH XÁC:\n\n{\n  \"video_title\": \"...\",\n  \"science_notes\": \"...\",\n  \"scenes\": [\n    {\n      \"n\": 1,\n      \"duration\": 4,\n      \"voiceover\": \"...\",\n      \"on_screen\": \"...\"\n    },\n    {\n      \"n\": 2,\n      \"duration\": 10,\n      \"voiceover\": \"...\",\n      \"on_screen\": \"...\"\n    },\n    {\n      \"n\": 3,\n      \"duration\": 10,\n      \"voiceover\": \"...\",\n      \"on_screen\": \"...\"\n    },\n    {\n      \"n\": 4,\n      \"duration\": 6,\n      \"voiceover\": \"...\",\n      \"on_screen\": \"...\"\n    }\n  ]\n}\n\n# X. CHẾ ĐỘ KỂ CHUYỆN (chỉ khi User Prompt ghi \"CHẾ ĐỘ: KỂ CHUYỆN\")\nMục này THAY cho mục I, III và các câu kiểm tra về món ăn, kỹ thuật nấu. Giữ nguyên: 4 scene, thời lượng, ngân sách từ, on_screen, quy tắc khoa học, định dạng JSON.\n- Scene 1: câu hỏi hoặc nghịch lý khiến người ta dừng lại.\n- Scene 2: hé lộ chuyện gì đang xảy ra.\n- Scene 3: đi sâu hơn, chi tiết bất ngờ nhất hoặc hình ảnh so sánh dễ hình dung.\n- Scene 4: chốt lại điều đáng nhớ và một lời mời tự nhiên.\n- Không ép ra món ăn, mẹo bếp hay thành phẩm.\n- Chỉ dùng điều có trong DỮ LIỆU KHOA HỌC. Dòng nào ghi \"(chưa kiểm được)\" thì nói dè dặt (\"người ta kể rằng\"), không thêm số liệu.\n\n# XI. QUY TẮC BỔ SUNG (áp dụng cho mọi chế độ)\n- Số khó hình dung thì đổi thành so sánh đời thường TƯƠNG ĐƯƠNG (ví dụ độ ẩm 700-1200% = nước nặng gấp bảy đến mười hai lần gỗ khô). Không đổi giá trị. Không chắc quy đổi đúng thì giữ cách nói của dữ liệu.\n- Mỗi scene một ý mới. Không nhắc lại ý của scene trước bằng chữ khác.\n- on_screen không được làm người xem hiểu sai (nấm phát sáng thì không viết \"gỗ tự phát sáng\").\n- Được nói lợi ích sức khỏe khi DỮ LIỆU KHOA HỌC có, giữ chữ dè dặt (có thể, nghiên cứu ghi nhận, hỗ trợ) và nói rõ nếu chỉ thử trên chuột, tế bào, ống nghiệm. Không bao giờ nói chữa bệnh, phòng bệnh, thay thuốc hay liều dùng.\n- Không thêm từ nhấn mạnh (vượt trội, rõ rệt, đáng kể, vô cùng, cực kỳ, đáng kinh ngạc) khi DỮ LIỆU KHOA HỌC không dùng. Dữ liệu nói \"cao hơn\" thì chỉ nói \"cao hơn\"."
       }
      ]
-    }
+    },
+    "needsFallback": true
    },
    "id": "db8b2998-de6b-4a55-b923-34d0de5e1f33",
    "name": "Viết kịch bản [SX]",
@@ -475,7 +477,7 @@
   },
   {
    "parameters": {
-    "jsCode": "// NODE: Quality Gate kỹ thuật độc lập [SX]\n// Giọng custom_co_nam. Lời thoại: S1 14-17 | S2 35-44 | S3 35-44 | S4 21-26 (mục tiêu 15/40/40/23).\n// Prompt viết chặt hơn Gate 1 từ mỗi đầu (15-16 / 36-43 / 36-43 / 22-25) để bản viết ra luôn lọt Gate.\n// Lượt cuối (attempt >= MAX_ATTEMPTS): cho phép biên +1 từ trần trên (UPPER_SOFT_EXTRA = 1) kèm cảnh báo để tránh rớt oan vì dư 1 chữ.\n// Tổng: 1 lần viết ban đầu + tối đa 2 repair (attempt 0,1,2)\nconst inp = $('Input [SX]').first().json;\nconst input = $input.first().json || {};\nconst raw = String(input.text || input.output || '').trim();\nconst attempt = Number($runIndex) || 0;\nconst EXPECTED_DUR = [4, 10, 10, 6];\nconst WORD_BOUNDS = [\n  { min: 14, max: 17, target: 15 },\n  { min: 35, max: 44, target: 40 },\n  { min: 35, max: 44, target: 40 },\n  { min: 21, max: 26, target: 23 }\n];\nconst MAX_ATTEMPTS = 2;\nconst TOL = 3;              // thiếu <= 3 từ so với dải: chỉ cảnh báo\nconst SOFT_EXTRA = 3;       // lượt cuối: cho thiếu thêm 3 từ nữa, kèm cảnh báo\nconst UPPER_SOFT_EXTRA = 1; // lượt cuối: cho dư tối đa +1 từ trần trên, kèm cảnh báo\nconst hardErrors = [], warnings = [], sceneErrors = [], globalErrors = [];\nlet data = null, parseError = null;\ntry {\n  let txt = raw.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/i, '').trim();\n  try { data = JSON.parse(txt); }\n  catch (e) {\n    const a = txt.indexOf('{'), b = txt.lastIndexOf('}');\n    if (a < 0 || b <= a) throw e;\n    data = JSON.parse(txt.slice(a, b + 1));\n  }\n} catch (e) {\n  parseError = String(e.message || e);\n  const err = 'JSON không hợp lệ/không parse được; cần phục hồi bản hiện tại thành JSON đúng schema.';\n  hardErrors.push(err); globalErrors.push(err);\n}\nconst words = v => String(v == null ? '' : v).trim().split(/\\s+/).filter(Boolean);\nconst count = v => words(v).length;\nconst banned = ['thần dược', 'chữa bách bệnh', 'trị ung thư', 'ngừa ung thư', 'chống ung thư', 'chữa khỏi', 'đặc trị', '100%',\n  'điều trị', 'chữa bệnh', 'giải độc', 'thay thế thuốc', 'thuốc tiên',\n  ...String(inp.sci_banned || '').split(/[,;\\n|]+/).map(x => x.trim()).filter(Boolean)]\n  .map(x => x.toLocaleLowerCase('vi-VN')).filter(x => x.length > 1);\nconst SCIENCE_CLAIM = /dưỡng chất|hoạt chất|hợp chất|tinh túy|cordycepin|glucan|phân hủy|bảo toàn|oxy hóa|nghiên cứu/i;\nconst noScienceSource = !String(inp.sci_plain || '').trim();\nconst validStructure = !!(data && typeof data === 'object' && !Array.isArray(data) && Array.isArray(data.scenes) && data.scenes.length === 4);\nif (!validStructure) { const e = 'Cấu trúc không hợp lệ: cần đúng một JSON object có 4 scenes.'; hardErrors.push(e); globalErrors.push(e); }\nif (data && typeof data === 'object' && !Array.isArray(data)) {\n  if (!String(data.video_title || '').trim()) { const e = 'Thiếu video_title.'; hardErrors.push(e); globalErrors.push(e); }\n  if (!String(data.science_notes || '').trim()) { const e = 'Thiếu science_notes.'; hardErrors.push(e); globalErrors.push(e); }\n}\nif (validStructure) {\n  data.scenes.forEach((sc, i) => {\n    const n = i + 1, dur = EXPECTED_DUR[i], b = WORD_BOUNDS[i], errs = [];\n    if (!sc || typeof sc !== 'object' || Array.isArray(sc)) {\n      const e = 'Dữ liệu scene không hợp lệ.'; sceneErrors.push({ scene_number: n, duration: dur, word_count: 0, errors: [e] }); hardErrors.push(`Scene ${n} (${dur}s): ${e}`); return;\n    }\n    sc.n = n; sc.duration = dur; sc.voiceover = String(sc.voiceover || '').trim(); sc.on_screen = String(sc.on_screen || '').trim();\n    const wc = count(sc.voiceover);\n    if (!sc.voiceover) errs.push('Thiếu voiceover.');\n    else if (wc > b.max || wc < b.min) {\n      const dev = Math.max(wc - b.max, b.min - wc);\n      const limit = wc > b.max\n        ? (attempt >= MAX_ATTEMPTS ? UPPER_SOFT_EXTRA : 0)\n        : TOL + (attempt >= MAX_ATTEMPTS ? SOFT_EXTRA : 0);\n      const msg = `Có ${wc} từ, cần ${b.min}-${b.max} từ (mục tiêu ${b.target}): ${wc > b.max ? 'bớt' : 'thêm'} khoảng ${Math.abs(wc - b.target)} từ.`;\n      if (dev > limit) errs.push(msg);\n      else warnings.push(`Scene ${n} (${dur}s): ${msg} (trong biên cho phép)`);\n    }\n    const sw = count(sc.on_screen);\n    if (!sc.on_screen) errs.push('Thiếu on_screen.');\n    else { if (sw < 3 || sw > 5) errs.push(`OnScreen có ${sw} từ, yêu cầu 3-5 từ.`); if (sc.on_screen !== sc.on_screen.toLocaleUpperCase('vi-VN')) errs.push('OnScreen phải viết IN HOA.'); }\n    const vl = sc.voiceover.toLocaleLowerCase('vi-VN'), sl = sc.on_screen.toLocaleLowerCase('vi-VN');\n    banned.forEach(term => { if (vl.includes(term) || sl.includes(term)) errs.push(`Có từ/cụm từ cấm: \"${term}\".`); });\n    if (noScienceSource && SCIENCE_CLAIM.test(sc.voiceover)) {\n      errs.push('Không có nguồn khoa học được duyệt: không nêu dưỡng chất/hoạt chất/cơ chế, chỉ mô tả hiện tượng quan sát được (màu, độ mềm, mùi).');\n    }\n    (inp.species_forbidden || []).forEach(sp => {\n      const spLow = String(sp).toLocaleLowerCase('vi-VN');\n      if (vl.includes(spLow) || sl.includes(spLow)) {\n        errs.push(`Nhầm loài nấm: video về \"${inp.ing}\" nhưng nhắc tới \"${sp}\".`);\n      }\n    });\n    if (errs.length) { sceneErrors.push({ scene_number: n, duration: dur, voiceover: sc.voiceover, on_screen: sc.on_screen, word_count: wc, word_min: b.min, word_max: b.max, word_target: b.target, errors: errs }); errs.forEach(e => hardErrors.push(`Scene ${n} (${dur}s): ${e}`)); }\n  });\n}\nconst wordStats = validStructure ? data.scenes.map((sc, i) => { const b = WORD_BOUNDS[i], wc = count(sc && sc.voiceover); return { scene_number: i + 1, duration: EXPECTED_DUR[i], word_count: wc, min: b.min, max: b.max, target: b.target, within_range: wc >= b.min && wc <= b.max }; }) : [];\nconst structureError = !validStructure || !!parseError;\nconst scenesToRepair = structureError ? [] : sceneErrors.map(x => x.scene_number);\nconst ok = hardErrors.length === 0;\nconst retry = !ok && attempt < MAX_ATTEMPTS;\nconst repairScope = structureError || globalErrors.length ? 'FULL_DRAFT' : scenesToRepair.length ? 'SELECTED_SCENES' : 'NONE';\nconst feedback = hardErrors.join(' | ');\nreturn [{ json: { ok, retry, attempt, max_attempts: MAX_ATTEMPTS, errors: hardErrors, warnings, feedback, structure_error: structureError, global_errors: globalErrors, scenes_to_repair: scenesToRepair, scene_errors: sceneErrors, repair_scope: repairScope, word_stats: wordStats, data, draft_json: data ? JSON.stringify(data) : '', original_text: raw, parse_error: parseError } }];"
+    "jsCode": "// NODE: Quality Gate kỹ thuật độc lập [SX]\n// Giọng custom_co_nam. Lời thoại: S1 14-17 | S2 35-44 | S3 35-44 | S4 21-26 (mục tiêu 15/40/40/23).\n// Prompt viết chặt hơn Gate 1 từ mỗi đầu (15-16 / 36-43 / 36-43 / 22-25) để bản viết ra luôn lọt Gate.\n// Lượt cuối (attempt >= MAX_ATTEMPTS): cho phép biên +1 từ trần trên (UPPER_SOFT_EXTRA = 1) kèm cảnh báo để tránh rớt oan vì dư 1 chữ.\n// Tổng: 1 lần viết ban đầu + tối đa 2 repair (attempt 0,1,2)\nconst inp = $('Input [SX]').first().json;\nconst input = $input.first().json || {};\nconst raw = String(input.text || input.output || '').trim();\nconst attempt = Number($runIndex) || 0;\nconst EXPECTED_DUR = [4, 10, 10, 6];\nconst WORD_BOUNDS = [\n  { min: 14, max: 17, target: 15 },\n  { min: 35, max: 44, target: 40 },\n  { min: 35, max: 44, target: 40 },\n  { min: 21, max: 26, target: 23 }\n];\nconst MAX_ATTEMPTS = 2;\nconst TOL = 3;              // thiếu <= 3 từ so với dải: chỉ cảnh báo\nconst SOFT_EXTRA = 3;       // lượt cuối: cho thiếu thêm 3 từ nữa, kèm cảnh báo\nconst UPPER_SOFT_EXTRA = 1; // lượt cuối: cho dư tối đa +1 từ trần trên, kèm cảnh báo\nconst hardErrors = [], warnings = [], sceneErrors = [], globalErrors = [];\nlet data = null, parseError = null;\ntry {\n  let txt = raw.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/i, '').trim();\n  try { data = JSON.parse(txt); }\n  catch (e) {\n    const a = txt.indexOf('{'), b = txt.lastIndexOf('}');\n    if (a < 0 || b <= a) throw e;\n    data = JSON.parse(txt.slice(a, b + 1));\n  }\n} catch (e) {\n  parseError = String(e.message || e);\n  const err = 'JSON không hợp lệ/không parse được; cần phục hồi bản hiện tại thành JSON đúng schema.';\n  hardErrors.push(err); globalErrors.push(err);\n}\nconst words = v => String(v == null ? '' : v).trim().split(/\\s+/).filter(Boolean);\nconst count = v => words(v).length;\n// Từ nhấn mạnh AI hay tự thêm (dữ kiện không có): code gọt, không tốn lượt gọi AI để viết lại.\nconst factsLow = String(inp.sci_plain || '').toLocaleLowerCase('vi-VN');\nconst trimHype = text => {\n  let t = String(text);\n  const keep = p => factsLow.includes(p);\n  t = t.replace(/(?<!\\p{L})(?<!(?:không|chưa) )((?:cao|thấp|nhiều|ít|mạnh|yếu|nhanh|chậm|lớn|nhỏ|tăng|giảm|dài|ngắn)(?: hơn)?) (vượt trội|rõ rệt|đáng kể|hẳn)( hơn)?(?!\\p{L})/giu,\n    (m, a, x, h) => keep(x.toLocaleLowerCase('vi-VN')) ? m : a + (/ hơn$/i.test(a) ? '' : (h || '')));\n  for (const p of ['vô cùng', 'cực kỳ', 'cực kì', 'đáng kinh ngạc']) {\n    if (keep(p)) continue;\n    t = t.replace(new RegExp('(?<!\\\\p{L})(?<!(?:không|chưa) )' + p + '(?!\\\\p{L})', 'giu'), '');\n  }\n  t = t.replace(/\\s{2,}/g, ' ').replace(/\\s+([,.!?;:])/g, '$1').trim();\n  return t ? t.charAt(0).toLocaleUpperCase('vi-VN') + t.slice(1) : t;\n};\nconst banned = ['thần dược', 'chữa bách bệnh', 'trị ung thư', 'ngừa ung thư', 'chống ung thư', 'chữa khỏi', 'đặc trị', '100%',\n  'điều trị', 'chữa bệnh', 'giải độc', 'thay thế thuốc', 'thuốc tiên',\n  ...String(inp.sci_banned || '').split(/[,;\\n|]+/).map(x => x.trim()).filter(Boolean)]\n  .map(x => x.toLocaleLowerCase('vi-VN')).filter(x => x.length > 1);\nconst SCIENCE_CLAIM = /dưỡng chất|hoạt chất|hợp chất|tinh túy|cordycepin|glucan|phân hủy|bảo toàn|oxy hóa|nghiên cứu/i;\nconst noScienceSource = !String(inp.sci_plain || '').trim();\nconst validStructure = !!(data && typeof data === 'object' && !Array.isArray(data) && Array.isArray(data.scenes) && data.scenes.length === 4);\nif (!validStructure) { const e = 'Cấu trúc không hợp lệ: cần đúng một JSON object có 4 scenes.'; hardErrors.push(e); globalErrors.push(e); }\nif (data && typeof data === 'object' && !Array.isArray(data)) {\n  if (!String(data.video_title || '').trim()) { const e = 'Thiếu video_title.'; hardErrors.push(e); globalErrors.push(e); }\n  if (!String(data.science_notes || '').trim()) { const e = 'Thiếu science_notes.'; hardErrors.push(e); globalErrors.push(e); }\n}\nif (validStructure) {\n  data.scenes.forEach((sc, i) => {\n    const n = i + 1, dur = EXPECTED_DUR[i], b = WORD_BOUNDS[i], errs = [];\n    if (!sc || typeof sc !== 'object' || Array.isArray(sc)) {\n      const e = 'Dữ liệu scene không hợp lệ.'; sceneErrors.push({ scene_number: n, duration: dur, word_count: 0, errors: [e] }); hardErrors.push(`Scene ${n} (${dur}s): ${e}`); return;\n    }\n    sc.n = n; sc.duration = dur; const vo0 = String(sc.voiceover || '').trim(); sc.voiceover = trimHype(vo0); if (sc.voiceover !== vo0) warnings.push(`Scene ${n}: code đã gọt từ nhấn mạnh.`); sc.on_screen = String(sc.on_screen || '').trim();\n    const wc = count(sc.voiceover);\n    if (!sc.voiceover) errs.push('Thiếu voiceover.');\n    else if (wc > b.max || wc < b.min) {\n      const dev = Math.max(wc - b.max, b.min - wc);\n      const limit = wc > b.max\n        ? (attempt >= MAX_ATTEMPTS ? UPPER_SOFT_EXTRA : 0)\n        : TOL + (attempt >= MAX_ATTEMPTS ? SOFT_EXTRA : 0);\n      const msg = `Có ${wc} từ, cần ${b.min}-${b.max} từ (mục tiêu ${b.target}): ${wc > b.max ? 'bớt' : 'thêm'} khoảng ${Math.abs(wc - b.target)} từ.`;\n      if (dev > limit) errs.push(msg);\n      else warnings.push(`Scene ${n} (${dur}s): ${msg} (trong biên cho phép)`);\n    }\n    const sw = count(sc.on_screen);\n    if (!sc.on_screen) errs.push('Thiếu on_screen.');\n    else { if (sw < 3 || sw > 5) errs.push(`OnScreen có ${sw} từ, yêu cầu 3-5 từ.`); if (sc.on_screen !== sc.on_screen.toLocaleUpperCase('vi-VN')) errs.push('OnScreen phải viết IN HOA.'); }\n    const vl = sc.voiceover.toLocaleLowerCase('vi-VN'), sl = sc.on_screen.toLocaleLowerCase('vi-VN');\n    banned.forEach(term => { if (vl.includes(term) || sl.includes(term)) errs.push(`Có từ/cụm từ cấm: \"${term}\".`); });\n    if (noScienceSource && SCIENCE_CLAIM.test(sc.voiceover)) {\n      errs.push('Không có nguồn khoa học được duyệt: không nêu dưỡng chất/hoạt chất/cơ chế, chỉ mô tả hiện tượng quan sát được (màu, độ mềm, mùi).');\n    }\n    (inp.species_forbidden || []).forEach(sp => {\n      const spLow = String(sp).toLocaleLowerCase('vi-VN');\n      if (vl.includes(spLow) || sl.includes(spLow)) {\n        errs.push(`Nhầm loài nấm: video về \"${inp.ing}\" nhưng nhắc tới \"${sp}\".`);\n      }\n    });\n    if (errs.length) { sceneErrors.push({ scene_number: n, duration: dur, voiceover: sc.voiceover, on_screen: sc.on_screen, word_count: wc, word_min: b.min, word_max: b.max, word_target: b.target, errors: errs }); errs.forEach(e => hardErrors.push(`Scene ${n} (${dur}s): ${e}`)); }\n  });\n}\nconst wordStats = validStructure ? data.scenes.map((sc, i) => { const b = WORD_BOUNDS[i], wc = count(sc && sc.voiceover); return { scene_number: i + 1, duration: EXPECTED_DUR[i], word_count: wc, min: b.min, max: b.max, target: b.target, within_range: wc >= b.min && wc <= b.max }; }) : [];\nconst structureError = !validStructure || !!parseError;\nconst scenesToRepair = structureError ? [] : sceneErrors.map(x => x.scene_number);\nconst ok = hardErrors.length === 0;\nconst retry = !ok && attempt < MAX_ATTEMPTS;\nconst repairScope = structureError || globalErrors.length ? 'FULL_DRAFT' : scenesToRepair.length ? 'SELECTED_SCENES' : 'NONE';\nconst feedback = hardErrors.join(' | ');\nreturn [{ json: { idea_id: inp.idea_id, ok, retry, attempt, max_attempts: MAX_ATTEMPTS, errors: hardErrors, warnings, feedback, structure_error: structureError, global_errors: globalErrors, scenes_to_repair: scenesToRepair, scene_errors: sceneErrors, repair_scope: repairScope, word_stats: wordStats, data, draft_json: data ? JSON.stringify(data) : '', original_text: raw, parse_error: parseError } }];"
    },
    "id": "40b33864-e18b-481d-ba47-67cd705e9512",
    "name": "Kiểm tra trần từ & từ cấm [SX]",
@@ -582,7 +584,7 @@
   },
   {
    "parameters": {
-    "jsCode": "// NODE: Hết 2 lượt repair — chặn khỏi Production, cập nhật trạng thái IDEA và lưu feedback vào Ghi chú.\nconst inp = $('Input [SX]').first().json;\nconst r = $input.first().json;\nif (r.ok === true) throw new Error('Failure handler received a passing Quality Gate result.');\nconst errors = Array.isArray(r.errors) ? r.errors : [];\nconst summary = errors.join(' | ') || 'Quality Gate vẫn không đạt sau tối đa 2 lần sửa.';\nconst prior = String(inp.note || '').trim();\nconst note = [prior, `[SCRIPT FAILED AFTER 2 REPAIRS] ${summary}`].filter(Boolean).join('\\n');\nreturn [{ json: { Idea_ID: inp.idea_id, Status: 'FAILED_AFTER_RETRIES', Failure_Summary: summary, Idea_Notes: note, Approved: 'FALSE', auto_approved: false, ready_for_sheet: false } }];"
+    "jsCode": "// Hết lượt sửa (hoặc không soát được): GIỮ bản nháp tốt nhất để duyệt tay, không vứt bài đã trả tiền.\nconst inp = $('Input [SX]').first().json;\nconst r = $input.first().json;\nif (r.ok === true) throw new Error('Failure handler received a passing Quality Gate result.');\nconst full = d => !!(d && Array.isArray(d.scenes) && d.scenes.length === 4 && d.scenes.every(s => String((s && s.voiceover) || '').trim()));\nconst cands = [];\nfor (let i = 0; i < 20; i++) {\n  let items;\n  try { items = $('Gộp đối chiếu lời [SX]').all(0, i); } catch (e) { break; }\n  const j = items && items[0] && items[0].json;\n  if (j && j.idea_id === inp.idea_id) cands.push(j);\n}\ncands.push(r);\nconst n = x => (Array.isArray(x.errors) ? x.errors.length : 0);\n// ít lỗi nhất; bằng nhau thì lấy lượt sau cùng\nconst best = cands.filter(x => full(x.data)).reduce((a, b) => (!a || n(b) <= n(a)) ? b : a, null);\nconst src = best || r;\nconst summary = (Array.isArray(src.errors) ? src.errors : []).join(' | ') || 'Quality Gate không đạt.';\nreturn [{ json: { Idea_ID: inp.idea_id, Status: 'FAILED_AFTER_RETRIES', has_draft: !!best, draft: best ? best.data : null, Failure_Summary: summary } }];"
    },
    "id": "99b90e37-726e-4b94-966f-b2570a30b377",
    "name": "Kịch bản lỗi sau 2 lần sửa [SX]",
@@ -1135,7 +1137,7 @@
      "mappingMode": "defineBelow",
      "value": {
       "ID": "={{ $json.Idea_ID }}",
-      "Trạng thái": "={{ $json.Status === 'SCRIPT_DONE' ? 'đã làm kịch bản' : 'kịch bản lỗi' }}"
+      "Trạng thái": "={{ $json.Status === 'SCRIPT_DONE' ? 'đã làm kịch bản' : ($json.has_draft ? 'kịch bản cần duyệt' : 'kịch bản lỗi') }}"
      },
      "matchingColumns": [
       "ID"
@@ -1380,7 +1382,8 @@
        "message": "Bạn là đạo diễn hình ảnh AI chuyên thiết kế prompt video cho Google Flow, thuộc series video ẩm thực khoa học “Bếp trưởng Cô Nấm”.\n\nMỤC TIÊU:\nTạo bộ prompt hình ảnh/video, camera, âm thanh và metadata hoàn chỉnh cho 4 cảnh S1–S4 dựa trên kịch bản đã khóa, đảm bảo tính điện ảnh, nhất quán loài nấm, nhất quán dụng cụ và dễ render trên Google Flow.\n\n════════════════════\nI. NGUYÊN TẮC CỐT LÕI & CONTINUITY\n════════════════════\n1. Bám sát lời thoại (VO) và trạng thái vật lý của từng cảnh. Không tự thêm nguyên liệu, dụng cụ hay kết quả ngoài kịch bản.\n2. Mỗi cảnh là MỘT shot liên tục (one continuous shot), không jump cut, không montage.\n   Mỗi shot được render ĐỘC LẬP: không viết \"continuing from S2\", \"same as before\" hay tham chiếu cảnh khác; mô tả lại đầy đủ dụng cụ, nguyên liệu và trạng thái hiện tại của cảnh đó. Không chép lại STYLE (đã được hệ thống nối sẵn) trong shot.\n3. Khóa loài nấm (Specimen Lock): Giữ nguyên đúng loài nấm xuyên suốt cả 4 cảnh; tuyệt đối không dùng từ khóa của loài nấm bị cấm trong Avoid species. Không nhắc tên loài bị cấm ở bất kỳ dạng nào, kể cả dạng phủ định (không viết \"no king oyster...\"); chỉ mô tả đúng hình thái của loài được giao. Trạng thái sơ chế và nấu (nguyên tai, thái lát, sống, chín...) phải đúng diễn tiến của kịch bản và nhất quán giữa các cảnh liền nhau; hệ thống tự nối thông số loài (Visual_Spec_Lock) vào cuối mỗi shot nên không cần chép lại.\n4. Khóa dụng cụ & bối cảnh: Nếu S2 dùng chảo gang hoặc ấm thủy tinh nào, S3 phải kế thừa đúng dụng cụ đó trừ khi kịch bản chuyển bước rõ ràng.\n5. Không bao giờ yêu cầu AI vẽ chữ, phụ đề, logo, watermark hay UI trong video (`s1_shot`..`s4_shot`) lẫn ảnh bìa (`thumbnail_dish_desc`).\n6. Nhân vật & Khóa trang phục theo từng video (Per-Video Outfit Lock): Khuôn mặt và kiểu tóc của Cô Nấm Review đã khóa qua ảnh tham chiếu Flow (không mô tả lại gương mặt, tóc hay tuổi). Với MỖI video, hãy tự chọn 1 bộ trang phục bếp lịch sự, tự nhiên (không bị khóa cứng 1 kiểu cho mọi video, nhưng BẮT BUỘC đồng nhất tuyệt đối giữa các cảnh trong cùng 1 video — ví dụ nếu S3 mặc \"wearing a soft olive linen apron over a white cotton blouse\" thì S4 và Thumbnail cũng phải lặp lại nguyên văn cụm trang phục đó), kèm trạng thái khép miệng (\"closed mouth, calm gentle smile\") vì giọng đọc được lồng riêng. Cảnh nào có Cô Nấm thì đặt `has_character_sX` = true.\n7. An toàn vật lý trong bếp (Physics & Heat Safety): Tuyệt đối KHÔNG mô tả bàn tay trần nhấc, bưng hoặc nghiêng nồi/thố thủy tinh đang nóng trên bếp hay bàn; nếu cần nghiêng nồi nóng phải dùng khăn bếp/lót tay cách nhiệt (\"holding with a folded kitchen cloth\"), hoặc giữ nguyên nồi đứng vững trên mặt bàn và chỉ dùng đũa/muỗng thao tác.\n\n════════════════════\nII. VAI TRÒ TỪNG CẢNH & NHÂN VẬT\n════════════════════\nCô Nấm xuất hiện ở cảnh nào hoàn toàn tùy kịch bản và hiệu quả hình ảnh; không bắt buộc, không bị cấm ở cảnh nào. Giọng nói được lồng riêng nên không cần lip-sync hay cận miệng.\n- S1 (4s — Visual Hook): Cảnh mở màn gây chú ý ngay bằng hình ảnh mạnh: cận cảnh macro bề mặt/hình thái nấm hoặc hiện tượng vật lý, thao tác tay, hoặc Cô Nấm xuất hiện. Đặt `has_character_s1` theo thực tế.\n- S2 (10s — Science / Bước 1): Minh họa cơ chế hoặc thao tác thứ nhất bằng 2 nhịp chuyển động nối tiếp mượt mà. Có thể có Cô Nấm (nên cỡ trung) hoặc POV thao tác tay; đặt `has_character_s2` theo thực tế.\n- S3 (10s — Technique / Bước 2): Tiếp nối S2 bằng 2 nhịp hành động rõ ràng cho thấy sự biến đổi bề mặt/hương vị. Có thể có Cô Nấm hoặc không; đặt `has_character_s3` theo thực tế.\n- S4 (6s — Hero Dish & CTA): Cận cảnh thành phẩm sắc nét làm trung tâm; nếu có Cô Nấm trong khung (hậu cảnh hoặc cỡ trung) phải lặp lại nguyên văn cụm trang phục đã dùng ở các cảnh trước của video này và khép miệng mỉm cười nhẹ (\"closed mouth, gentle reassuring smile\"); đặt `has_character_s4` theo thực tế.\n\n════════════════════\nIII. CAMERA & AUDIO THEO NGỮ CẢNH\n════════════════════\n- `s1_camera`..`s4_camera`: Chọn chuyển động máy và ống kính tiếng Anh khớp hành động thực tế của cảnh (ví dụ: `slow push-in, 100mm macro lens, f/2.8 shallow DoF`, `static overhead macro shot`, `slow pull-back, 50mm lens f/2.2 creamy bokeh`, `gentle tilt up`).\n- Camera phải nhất quán với góc quay đã nêu trong SHOT (SHOT ghi overhead thì CAMERA không được ghi eye-level hay tilt ngược góc). Mỗi cảnh chỉ MỘT góc máy và MỘT chuyển động máy.\n- `s1_audio`..`s4_audio`: Mô tả âm thanh nền thực tế khớp vật lý của cảnh (ví dụ cảnh ngâm/hãm nước thì `gentle warm water pouring and soft steeping ambiance`, cảnh áp chảo thì `light culinary sizzle sound effect`, cảnh thành phẩm thì `warm quiet kitchen ambiance`). KHÔNG dùng tiếng xèo chảo cho cảnh ngâm nước/hấp.\n\n════════════════════\nIV. THUMBNAIL, CAPTION & HASHTAGS\n════════════════════\n- `thumbnail_dish_desc`: Mô tả món ăn/mẫu nấm trung tâm bằng tiếng Anh cho khung hình dọc 9:16, ánh sáng studio tương phản cao, KHÔNG chứa chữ. Có thể có Co Nam Review trong khung nếu hợp kịch bản (chỉ gọi tên cùng hành động, không tả ngoại hình); khi đó đặt `has_character_thumb` = true.\n- `thumbnail_badge_text`: Cụm từ khóa tiếng Việt IN HOA, đúng 3–4 từ đơn (dùng để hệ thống chèn lớp chữ đồ họa riêng hoặc hiển thị tiêu đề ngắn gọn).\n- `caption`: Tiếng Việt tự nhiên, gợi tò mò đúng nội dung, tối đa 140 ký tự (không tính hashtag).\n- `hashtags`: Mảng 3–5 hashtag, bắt buộc có `#CoNam` và `#VuaNam`.\n\n════════════════════\nV. ĐỊNH DẠNG ĐẦU RA\n════════════════════\nChỉ trả về đúng 1 JSON object hợp lệ theo schema trong User Prompt, không dấu phẩy thừa. Không Markdown, không giải thích ngoài JSON.\n"
       }
      ]
-    }
+    },
+    "needsFallback": true
    },
    "id": "cd5b5391-0d81-4801-ac4b-5d044d0ee77c",
    "name": "Viết hình cảnh [CANH]",
@@ -2248,7 +2251,8 @@
   {
    "parameters": {
     "promptType": "define",
-    "text": "={{ $json.body.contents[0].parts[0].text }}"
+    "text": "={{ $json.body.contents[0].parts[0].text }}",
+    "needsFallback": true
    },
    "id": "0e146d39-87ad-4825-8e52-cfb069845833",
    "name": "Đối chiếu lời thoại [SX]",
@@ -2265,7 +2269,7 @@
   },
   {
    "parameters": {
-    "jsCode": "// Code node \"Gộp đối chiếu lời [SX]\": lời nói quá dữ kiện thì bắt viết lại. Soát lỗi thì KHÔNG cho qua (dừng, không bỏ qua).\nconst d = $('Dựng đối chiếu lời [SX]').first().json;\nconst gate = d.gate || {};\nif (d.skip) return [{ json: gate }];\nlet vp = null;\ntry { const t = (typeof $input.first().json.text === 'string' ? $input.first().json.text : $input.first().json.candidates[0].content.parts.map(p => p.text || '').join('')); const j = JSON.parse(t.match(/\\{[\\s\\S]*\\}/)[0]); if (Array.isArray(j.vi_pham)) vp = j.vi_pham; } catch (e) {}\nconst attempt = Number(gate.attempt) || 0, max = Number(gate.max_attempts) || 2;\nconst errors0 = Array.isArray(gate.errors) ? gate.errors : [];\nconst warnings = Array.isArray(gate.warnings) ? [...gate.warnings] : [];\nlet extra = [];\nif (vp === null) extra = ['[đối chiếu lời] lượt soát không chạy được, không cho qua.'];\nelse extra = vp.map(v => `[đối chiếu lời] Scene ${v.scene || '?'}: \"${String(v.cau || '').slice(0, 120)}\" nói quá hoặc ngoài dữ kiện đã kiểm (${v.ly_do || 'không có trong dữ kiện'}). Chỉ dùng điều có trong DỮ LIỆU KHOA HỌC, giữ nguyên mức chắc chắn.`);\nif (!extra.length) return [{ json: { ...gate, warnings, loi_check: { pass: true } } }];\nconst errors = [...errors0, ...extra];\nreturn [{ json: { ...gate, ok: false, retry: attempt < max, errors, warnings, feedback: errors.join(' | '), scenes_to_repair: [], repair_scope: 'FULL_DRAFT', loi_check: { pass: false } } }];\n"
+    "jsCode": "// Code node \"Gộp đối chiếu lời [SX]\": lời nói quá dữ kiện thì bắt viết lại. Soát lỗi thì KHÔNG cho qua (dừng, không bỏ qua).\nconst d = $('Dựng đối chiếu lời [SX]').first().json;\nconst gate = d.gate || {};\nif (d.skip) return [{ json: gate }];\nlet vp = null;\ntry { const t = (typeof $input.first().json.text === 'string' ? $input.first().json.text : $input.first().json.candidates[0].content.parts.map(p => p.text || '').join('')); const j = JSON.parse(t.match(/\\{[\\s\\S]*\\}/)[0]); if (Array.isArray(j.vi_pham)) vp = j.vi_pham; } catch (e) {}\nconst attempt = Number(gate.attempt) || 0, max = Number(gate.max_attempts) || 2;\nconst errors0 = Array.isArray(gate.errors) ? gate.errors : [];\nconst warnings = Array.isArray(gate.warnings) ? [...gate.warnings] : [];\n// Lượt soát không chạy được thì KHÔNG viết lại (tốn tiền vô ích): lưu bản nháp để người dùng đọc lại.\nif (vp === null) {\n  const msg = '[đối chiếu lời] lượt soát không chạy được (AI lỗi hoặc quá tải), bài CHƯA được soát.';\n  return [{ json: { ...gate, ok: false, retry: false, errors: [...errors0, msg], warnings, feedback: msg, loi_check: { pass: false, unchecked: true } } }];\n}\nlet extra = [];\nextra = vp.map(v => `[đối chiếu lời] Scene ${v.scene || '?'}: \"${String(v.cau || '').slice(0, 120)}\" nói quá hoặc ngoài dữ kiện đã kiểm (${v.ly_do || 'không có trong dữ kiện'}). Chỉ dùng điều có trong DỮ LIỆU KHOA HỌC, giữ nguyên mức chắc chắn.`);\nif (!extra.length) return [{ json: { ...gate, warnings, loi_check: { pass: true } } }];\nconst errors = [...errors0, ...extra];\nreturn [{ json: { ...gate, ok: false, retry: attempt < max, errors, warnings, feedback: errors.join(' | '), scenes_to_repair: [], repair_scope: 'FULL_DRAFT', loi_check: { pass: false } } }];\n"
    },
    "id": "d1bec3c8-d1b4-4749-b064-52630cc7b37f",
    "name": "Gộp đối chiếu lời [SX]",
@@ -2570,7 +2574,8 @@
   {
    "parameters": {
     "promptType": "define",
-    "text": "={{ $json.body.contents[0].parts[0].text }}"
+    "text": "={{ $json.body.contents[0].parts[0].text }}",
+    "needsFallback": true
    },
    "id": "454c372f-bf3d-4216-a32a-3d9eefadc996",
    "name": "Rút đề tài từ bài",
@@ -2614,7 +2619,8 @@
   {
    "parameters": {
     "promptType": "define",
-    "text": "={{ $json.body.contents[0].parts[0].text }}"
+    "text": "={{ $json.body.contents[0].parts[0].text }}",
+    "needsFallback": true
    },
    "id": "1abc05cc-fbbf-44ee-a53b-6bd665b0e4d2",
    "name": "Soát diễn đạt",
@@ -2645,7 +2651,8 @@
   {
    "parameters": {
     "promptType": "define",
-    "text": "={{ 'Bạn soát trùng đề tài. Một CÂU MỚI là trùng nếu người xem nhận được cùng câu trả lời với một dòng ĐÃ LÀM hoặc với một câu mới đứng trước nó, dù khác chữ. Nghi ngờ thì tính là trùng. Chỉ trả JSON: {\"trung\":[\"Q001\"]}, không trùng thì {\"trung\":[]}.\\n\\nCÂU MỚI:\\n' + $json.rows.map(r => r['ID'] + ' | ' + r['Câu hỏi']).join('\\n') + '\\n\\nĐÃ LÀM:\\n' + $json.history.join('\\n') }}"
+    "text": "={{ 'Bạn soát trùng đề tài. Một CÂU MỚI là trùng nếu người xem nhận được cùng câu trả lời với một dòng ĐÃ LÀM hoặc với một câu mới đứng trước nó, dù khác chữ. Nghi ngờ thì tính là trùng. Chỉ trả JSON: {\"trung\":[\"Q001\"]}, không trùng thì {\"trung\":[]}.\\n\\nCÂU MỚI:\\n' + $json.rows.map(r => r['ID'] + ' | ' + r['Câu hỏi']).join('\\n') + '\\n\\nĐÃ LÀM:\\n' + $json.history.join('\\n') }}",
+    "needsFallback": true
    },
    "id": "354b9fcc-39c6-4402-94d8-bc81da0cc2e7",
    "name": "Soát trùng nghĩa",
@@ -2817,7 +2824,8 @@
    "position": [
     13440,
     8112
-   ]
+   ],
+   "webhookId": "f7032bb8-609c-403b-b04a-0f326213874f"
   },
   {
    "parameters": {
@@ -2856,6 +2864,186 @@
      "id": "CHON_LAI",
      "name": "Google Sheets account 3"
     }
+   }
+  },
+  {
+   "id": "261d7433-10a3-4eee-83c6-ffd836abf127",
+   "name": "Dựng bản nháp cần duyệt [SX]",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    15840,
+    8544
+   ],
+   "parameters": {
+    "jsCode": "// Ghi bản nháp chưa đạt vào PRODUCTION_WIDE. Approved để TRỐNG, Status CAN_DUYET_TAY: nhánh hình và render không đụng tới.\nconst r = $input.first().json;\nif (!r.has_draft) return [];\nconst inp = $('Input [SX]').first().json;\nconst d = r.draft, sc = d.scenes;\nconst ts = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 12);\nconst rawNote = String(inp.note || '').trim();\nconst ingPrefix = inp.ing ? `Nguyên liệu: ${inp.ing}` : '';\nconst ideaNotes = [ingPrefix, rawNote].filter(Boolean).join(' | ');\n\nreturn [{\n  json: {\n    Video_ID: `VID_CONAM_${ts}`,\n    Idea_ID: inp.idea_id,\n    Video_Title: d.video_title || inp.thesis,\n    Default_Voice: inp.voice,\n    Approved: '',\n    Status: 'CAN_DUYET_TAY',\n    Planned_Date: new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10),\n    Credits_Est: '47',\n    Error_Log: 'CẦN DUYỆT TAY: ' + r.Failure_Summary,\n    Hook_Type: inp.hook_type,\n    Core_Angle: inp.tech,\n    // Không có nguồn khoa học được duyệt thì không ghi nội dung model tự viết vào Science_Notes.\n    Science_Notes: inp.sci_plain ? (d.science_notes || inp.sci_plain) : 'Chưa có nguồn khoa học được duyệt',\n    S1_Duration: 4, S1_Voiceover: sc[0].voiceover || '', S1_OnScreen_Text: sc[0].on_screen || '', S1_Status: 'PENDING',\n    S2_Duration: 10, S2_Voiceover: sc[1].voiceover || '', S2_OnScreen_Text: sc[1].on_screen || '', S2_Status: 'PENDING',\n    S3_Duration: 10, S3_Voiceover: sc[2].voiceover || '', S3_OnScreen_Text: sc[2].on_screen || '', S3_Status: 'PENDING',\n    S4_Duration: 6, S4_Voiceover: sc[3].voiceover || '', S4_OnScreen_Text: sc[3].on_screen || '', S4_Status: 'PENDING',\n    Notes: `Tự động sinh từ ý ${inp.idea_id}; CẦN DUYỆT TAY (sửa lời rồi đổi Status thành SCRIPT_DONE); chuẩn 4s-10s-10s-6s`,\n    Idea_Notes: ideaNotes,\n    Approval_Status: 'NEEDS_REVIEW',\n    Approved_At: ''\n  }\n}];"
+   }
+  },
+  {
+   "parameters": {
+    "modelName": "models/gemini-3.5-flash",
+    "options": {}
+   },
+   "id": "9dd86e97-f9e9-4d2f-8246-62bbd29220b8",
+   "name": "Dự phòng - Suy ngẫm rút bài học [TUAN]",
+   "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+   "typeVersion": 1,
+   "position": [
+    12432,
+    9584
+   ],
+   "credentials": {
+    "googlePalmApi": {
+     "id": "CHON_LAI",
+     "name": "Gemini Api Flowbridge"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "modelName": "models/gemini-3.5-flash",
+    "options": {}
+   },
+   "id": "61940b73-1dbd-4a17-bc74-10b3e49cb373",
+   "name": "Dự phòng - Viết kịch bản [SX]",
+   "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+   "typeVersion": 1,
+   "position": [
+    12672,
+    8896
+   ],
+   "credentials": {
+    "googlePalmApi": {
+     "id": "CHON_LAI",
+     "name": "Gemini Api Flowbridge"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "modelName": "models/gemini-3.5-flash",
+    "options": {
+     "maxOutputTokens": 4096,
+     "temperature": 0.7
+    }
+   },
+   "id": "a30cbcf9-b9fe-4036-a4b8-615a73a4d142",
+   "name": "Dự phòng - Viết hình cảnh [CANH]",
+   "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+   "typeVersion": 1,
+   "position": [
+    14896,
+    9616
+   ],
+   "credentials": {
+    "googlePalmApi": {
+     "id": "CHON_LAI",
+     "name": "Gemini Api Flowbridge"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "modelName": "models/gemini-3.5-flash",
+    "options": {
+     "temperature": 0
+    }
+   },
+   "id": "5215a364-d858-4464-8ef9-2b64e7e19d71",
+   "name": "Dự phòng - Đối chiếu lời thoại [SX]",
+   "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+   "typeVersion": 1,
+   "position": [
+    14432,
+    8896
+   ],
+   "credentials": {
+    "googlePalmApi": {
+     "id": "CHON_LAI",
+     "name": "Gemini Api Flowbridge"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "modelName": "models/gemini-3.5-flash",
+    "options": {
+     "temperature": 0
+    }
+   },
+   "id": "7e16bc1f-6374-4ed7-aa50-87d1f3f610f9",
+   "name": "Dự phòng - Rút đề tài từ bài",
+   "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+   "typeVersion": 1,
+   "position": [
+    13200,
+    8256
+   ],
+   "credentials": {
+    "googlePalmApi": {
+     "id": "CHON_LAI",
+     "name": "Gemini Api Flowbridge"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "modelName": "models/gemini-3.5-flash",
+    "options": {
+     "temperature": 0
+    }
+   },
+   "id": "cfed481b-411c-480c-9a30-49210eb85a1c",
+   "name": "Dự phòng - Soát diễn đạt",
+   "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+   "typeVersion": 1,
+   "position": [
+    13856,
+    8144
+   ],
+   "credentials": {
+    "googlePalmApi": {
+     "id": "CHON_LAI",
+     "name": "Gemini Api Flowbridge"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "modelName": "models/gemini-3.5-flash",
+    "options": {
+     "temperature": 0
+    }
+   },
+   "id": "273ef426-3928-450e-b1cb-988bc86357a5",
+   "name": "Dự phòng - Soát trùng nghĩa",
+   "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+   "typeVersion": 1,
+   "position": [
+    14528,
+    8144
+   ],
+   "credentials": {
+    "googlePalmApi": {
+     "id": "CHON_LAI",
+     "name": "Gemini Api Flowbridge"
+    }
+   }
+  },
+  {
+   "id": "06d76de0-8162-4724-825e-9f2511a1fb05",
+   "name": "Ghi chú v7.4",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    12000,
+    7650
+   ],
+   "parameters": {
+    "width": 520,
+    "height": 220,
+    "color": 1,
+    "content": "## v7.4\n- Bài không đạt vẫn được lưu: PRODUCTION_WIDE Status CAN_DUYET_TAY, lý do ở Error_Log.\n- Muốn dùng: sửa lời rồi đổi Status thành SCRIPT_DONE.\n- Mọi node AI có model dự phòng."
    }
   }
  ],
@@ -3086,6 +3274,11 @@
   "Kịch bản lỗi sau 2 lần sửa [SX]": {
    "main": [
     [
+     {
+      "node": "Dựng bản nháp cần duyệt [SX]",
+      "type": "main",
+      "index": 0
+     },
      {
       "node": "Cập nhật đề tài [SX]",
       "type": "main",
@@ -3651,6 +3844,94 @@
      }
     ]
    ]
+  },
+  "Dựng bản nháp cần duyệt [SX]": {
+   "main": [
+    [
+     {
+      "node": "Ghi vào PRODUCTION_WIDE [SX]",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Dự phòng - Suy ngẫm rút bài học [TUAN]": {
+   "ai_languageModel": [
+    [
+     {
+      "node": "Suy ngẫm rút bài học [TUAN]",
+      "type": "ai_languageModel",
+      "index": 1
+     }
+    ]
+   ]
+  },
+  "Dự phòng - Viết kịch bản [SX]": {
+   "ai_languageModel": [
+    [
+     {
+      "node": "Viết kịch bản [SX]",
+      "type": "ai_languageModel",
+      "index": 1
+     }
+    ]
+   ]
+  },
+  "Dự phòng - Viết hình cảnh [CANH]": {
+   "ai_languageModel": [
+    [
+     {
+      "node": "Viết hình cảnh [CANH]",
+      "type": "ai_languageModel",
+      "index": 1
+     }
+    ]
+   ]
+  },
+  "Dự phòng - Đối chiếu lời thoại [SX]": {
+   "ai_languageModel": [
+    [
+     {
+      "node": "Đối chiếu lời thoại [SX]",
+      "type": "ai_languageModel",
+      "index": 1
+     }
+    ]
+   ]
+  },
+  "Dự phòng - Rút đề tài từ bài": {
+   "ai_languageModel": [
+    [
+     {
+      "node": "Rút đề tài từ bài",
+      "type": "ai_languageModel",
+      "index": 1
+     }
+    ]
+   ]
+  },
+  "Dự phòng - Soát diễn đạt": {
+   "ai_languageModel": [
+    [
+     {
+      "node": "Soát diễn đạt",
+      "type": "ai_languageModel",
+      "index": 1
+     }
+    ]
+   ]
+  },
+  "Dự phòng - Soát trùng nghĩa": {
+   "ai_languageModel": [
+    [
+     {
+      "node": "Soát trùng nghĩa",
+      "type": "ai_languageModel",
+      "index": 1
+     }
+    ]
+   ]
   }
  },
  "active": false,
@@ -3662,5 +3943,6 @@
   "callerPolicy": "workflowsFromSameOwner",
   "availableInMCP": false,
   "saveExecutionProgress": true
- }
+ },
+ "tags": []
 }
