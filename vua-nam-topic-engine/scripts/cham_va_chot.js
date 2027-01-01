@@ -21,6 +21,8 @@ const HEDGE_VI = /khoảng|gần|xấp xỉ|ước|có thể|dường như|gợi
 const CAUSE = /\b(because|due to|caus\w*|lead\w* to|result\w* (in|from)|through|via|trigger\w*|enabl\w*|allow\w*|mechanism|so that|in order to|by (the|a|an|using|forming|producing|releasing))\b/i;
 const CHUYEN_MON = /\bgen\b|protein|enzyme|kda|bất hoạt|phiên mã|ghép nối phân tử|ái lực|polyphosphate|lipid|maillard|sinh khối|hiệu suất sinh học|đa dạng di truyền/i;
 const LATIN = /\b[A-Z][a-z]{3,} [a-z]{4,}\b/;
+// Chỉ nấm ăn và nấm dược liệu (giữ giống danh sách ở node "Lấy bài theo vùng").
+const NAM_AN_DUOC = /\b(pleurotus|agaricus bisporus|agaricus subrufescens|agaricus blazei|lentinula|flammulina|volvariella|auricularia|tremella|hericium|ganoderma|cordyceps|ophiocordyceps sinensis|termitomyces|trametes versicolor|inonotus obliquus|grifola|morchella|boletus edulis|cantharellus|tricholoma matsutake|hypsizygus|cyclocybe|agrocybe|pholiota nameko|stropharia rugosoannulata|phallus indusiatus|dictyophora|coprinus comatus|wolfiporia|sanghuangporus|taiwanofungus|schizophyllum commune|tuber melanosporum|tuber magnatum|shiitake|oyster mushrooms?|lion's mane|enoki|reishi|matsutake|truffles?|button mushrooms?|straw mushrooms?|wood[- ]ear|lentinus edodes)\b/i;
 const DOC = /hallucinat|poison|toxic|intoxicat/i;
 const DAYS = 60;
 const day = v => { let m = s(v).match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if (m) return Date.UTC(+m[1], m[2] - 1, +m[3]); m = s(v).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? Date.UTC(+m[3], m[2] - 1, +m[1]) : null; };
@@ -54,6 +56,7 @@ items.forEach((it, i) => {
     const ing = s(c.loai).toLowerCase() || chuThe;
     const key = vung === 'bếp' ? ing + '|' + s(c.viec).toLowerCase() : chuThe + '|' + vung;
     const genus = norm(c.ten_latin).split(/\s+/)[0] || '';
+    if (!NAM_AN_DUOC.test(s(c.ten_latin))) { reject(vung, q0, 'ngoài phạm vi nấm ăn, nấm dược liệu'); continue; }
     const ok = [], links = [], rej = { 'không có bài': 0, 'câu trích không khớp': 0, 'sai chi/loài': 0, 'chủ đề cấm': 0, 'sức khỏe nói chắc quá': 0, 'số không khớp': 0, 'bỏ mất từ giữ mức chắc chắn': 0 };
     for (const k of (Array.isArray(c.phat_hien) ? c.phat_hien : [])) {
       const paper = it.papers.find(p => p.n === s(k.bai));

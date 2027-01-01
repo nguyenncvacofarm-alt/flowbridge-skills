@@ -7,12 +7,18 @@ rows('BIBLE [SX]').forEach(r => { if (s(r.key)) bible[s(r.key)] = s(r.value); })
 const failedIds = new Set();
 try { $('Kịch bản lỗi sau 2 lần sửa [SX]').all().forEach(it => { if (s(it.json?.Idea_ID)) failedIds.add(s(it.json.Idea_ID)); }); } catch (e) {}
 try { if ($('Duyệt thay tôi [SX]').all().some(it => it.json?.auto_approved === true)) return []; } catch (e) {}
+try { if ($('Kịch bản lỗi sau 2 lần sửa [SX]').all().some(it => it.json?.has_draft === true)) return []; } catch (e) {} // đã có bản nháp thì không tốn thêm cho đề tài khác
 if (failedIds.size >= 2) return [];
 const verified = t => s(t).split('\n').map(x => x.trim()).filter(x => x && !/\(chưa kiểm được\)/.test(x));
-const r = rows('KHO_DE_TAI [SX]').find(x => s(x['ID']) && s(x['Câu hỏi']) && !s(x['Trạng thái']) && !failedIds.has(s(x['ID'])) && verified(x['Dữ kiện']).length);
+// Chỉ làm video nấm ăn, nấm dược liệu, kể cả với đề tài cũ trong kho.
+// Muốn ép làm một dòng: ghi tên nấm vào cột Nguyên liệu.
+const NAM_AN_DUOC = /\b(pleurotus|agaricus bisporus|agaricus subrufescens|agaricus blazei|lentinula|flammulina|volvariella|auricularia|tremella|hericium|ganoderma|cordyceps|ophiocordyceps sinensis|termitomyces|trametes versicolor|inonotus obliquus|grifola|morchella|boletus edulis|cantharellus|tricholoma matsutake|hypsizygus|cyclocybe|agrocybe|pholiota nameko|stropharia rugosoannulata|phallus indusiatus|dictyophora|coprinus comatus|wolfiporia|sanghuangporus|taiwanofungus|schizophyllum commune|tuber melanosporum|tuber magnatum|shiitake|oyster mushrooms?|lion's mane|enoki|reishi|matsutake|truffles?|button mushrooms?|straw mushrooms?|wood[- ]ear|lentinus edodes)\b/i;
+const NAM_VIET = /(?<!\p{L})(nấm (hương|mỡ|rơm|bào ngư|sò|đùi gà|kim châm|đầu khỉ|tuyết|mối|thông|tùng nhung|bụng dê|cục|hoàng đế|ngọc tẩm|hải sản|trà tân|chân dài|ăn|dược liệu)|đông cô|mộc nhĩ|ngân nhĩ|hầu thủ|linh chi|đông trùng|vân chi|phục linh|thượng hoàng|chaga|maitake)(?!\p{L})/iu;
+const anDuoc = x => { const t = ['Nguyên liệu', 'Câu hỏi', 'Khóa', 'Dữ kiện'].map(c => s(x[c])).join(' | ').normalize('NFC'); return NAM_AN_DUOC.test(t) || NAM_VIET.test(t); };
+const r = rows('KHO_DE_TAI [SX]').find(x => s(x['ID']) && s(x['Câu hỏi']) && !s(x['Trạng thái']) && !failedIds.has(s(x['ID'])) && verified(x['Dữ kiện']).length && anDuoc(x));
 if (!r) {
   if (failedIds.size) return [];
-  throw new Error('KHO_DE_TAI đã hết đề tài có dữ kiện đã kiểm. Chạy WF nạp kho, hoặc xem các dòng "cần duyệt" rồi xóa chữ đó.');
+  throw new Error('KHO_DE_TAI đã hết đề tài nấm ăn, nấm dược liệu có dữ kiện đã kiểm. Chạy WF nạp kho, hoặc xem các dòng "cần duyệt" rồi xóa chữ đó.');
 }
 const sciRow = rows('SCIENCE_BIBLE [SX]').find(c => s(r['Science ID']) && s(c['ID']) === s(r['Science ID']));
 const sci = sciRow && !/^(chờ duyệt|bỏ)/i.test(s(sciRow['Trạng thái'])) ? sciRow : {};

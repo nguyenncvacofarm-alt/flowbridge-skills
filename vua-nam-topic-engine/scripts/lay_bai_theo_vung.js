@@ -5,11 +5,13 @@ const clean = t => s(t).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const rows = n => { try { return $(n).all().map(i => i.json); } catch (e) { return []; } };
 const norm = t => s(t).toLowerCase().normalize('NFC');
+// Kênh chỉ làm nấm ăn và nấm dược liệu: tiêu đề bài báo phải nhắc loài trong danh sách.
+const NAM_AN_DUOC = /\b(pleurotus|agaricus bisporus|agaricus subrufescens|agaricus blazei|lentinula|flammulina|volvariella|auricularia|tremella|hericium|ganoderma|cordyceps|ophiocordyceps sinensis|termitomyces|trametes versicolor|inonotus obliquus|grifola|morchella|boletus edulis|cantharellus|tricholoma matsutake|hypsizygus|cyclocybe|agrocybe|pholiota nameko|stropharia rugosoannulata|phallus indusiatus|dictyophora|coprinus comatus|wolfiporia|sanghuangporus|taiwanofungus|schizophyllum commune|tuber melanosporum|tuber magnatum|shiitake|oyster mushrooms?|lion's mane|enoki|reishi|matsutake|truffles?|button mushrooms?|straw mushrooms?|wood[- ]ear|lentinus edodes)\b/i;
 const week = Math.floor((Date.now() + 7 * 3600e3) / (7 * 864e5));
 const VUNG = {
-  'sinh học lạ': ['những chuyện lạ về sinh học của nấm', ['fungus bioluminescence light emission', 'nematode-trapping fungi predation traps', 'fungal spore discharge mechanism', 'fungi radiation melanin extreme environment', 'mycelium electrical signaling', 'Ophiocordyceps ant behavior manipulation']],
-  'nấm và muôn loài': ['nấm sống chung, săn mồi, cộng sinh với cây, côn trùng, vi khuẩn', ['ectomycorrhizal fungi tree nutrient transfer network', 'leafcutter ants fungus garden', 'Termitomyces termite fungus symbiosis', 'fungi insect spore dispersal', 'bacteria fungal hyphae interaction wood decay', 'mushroom animal mycophagy']],
-  'lịch sử, đời sống': ['nấm trong lịch sử, vật liệu mới, lên men, đời sống hằng ngày', ['mycelium insulation building material', 'mycelium material leather packaging', 'fungi plastic degradation', 'koji Aspergillus oryzae fermentation', 'Penicillium cheese ripening fungi', 'tinder fungus Fomes fomentarius use']],
+  'sinh học lạ': ['chuyện lạ về sinh học của nấm ăn, nấm dược liệu', ['Pleurotus nematode trapping toxin', 'Cordyceps militaris light color pigment', 'Ganoderma spore release', 'Flammulina gravitropism fruiting body', 'Hericium erinaceus morphology development', 'Lentinula edodes mycelium browning']],
+  'nấm và muôn loài': ['nấm ăn, nấm dược liệu sống chung với côn trùng, cây, vi khuẩn', ['Termitomyces termite symbiosis', 'Cordyceps militaris insect host infection', 'Ophiocordyceps sinensis ghost moth larva', 'Morchella soil bacteria interaction', 'Tricholoma matsutake pine symbiosis', 'Agaricus bisporus casing soil bacteria']],
+  'lịch sử, đời sống': ['nấm ăn, nấm dược liệu trong lịch sử và đời sống', ['Ganoderma lucidum history traditional culture', 'Cordyceps history traditional use', 'shiitake cultivation history', 'edible mushroom ethnomycology', 'Ganoderma mycelium material', 'Pleurotus spent substrate reuse']],
   'trong trại nấm': ['kỹ thuật trồng nấm và điều kiện nuôi', ['mushroom cultivation substrate yield', 'mushroom mycelium growth temperature humidity', 'Pleurotus cultivation substrate', 'Agaricus bisporus cultivation light', 'Lentinula edodes cultivation sawdust', 'Flammulina velutipes fruiting body elongation', 'Volvariella volvacea cultivation']],
   'bếp': ['nấu, sơ chế, bảo quản nấm và lợi ích dinh dưỡng khi ăn', ['edible mushroom dietary fiber gut health human', 'mushroom protein nutritional value cooking', 'edible mushroom cooking texture heating', 'mushroom postharvest browning shelf life', 'mushroom drying rehydration quality', 'mushroom boiling frying nutrient loss', 'mushroom washing water absorption quality', 'mushroom blanching texture']]
 };
@@ -32,7 +34,7 @@ for (const [vung, [moTa, qs]] of Object.entries(VUNG)) {
       let added = 0;
       for (const p of got) {
         const doi = s(p.doi).toLowerCase(), title = clean(p.title), text = clean(p.abstractText).slice(0, 2200), k = norm(title).slice(0, 80);
-        if (!doi || usedText.includes(doi) || text.length < 400 || seen.has(k) || !/fung|mushroom|mycel|yeast|lichen/i.test(title + ' ' + text)) continue;
+        if (!doi || usedText.includes(doi) || text.length < 400 || seen.has(k) || !NAM_AN_DUOC.test(title)) continue;
         seen.add(k); papers.push({ link: 'https://doi.org/' + doi, title, text });
         if (++added >= 5) break; // bài đã dùng bị bỏ ở trên nên tuần sau tự lấy bài kế tiếp
       }
@@ -49,7 +51,7 @@ Chọn tối đa 5 đề tài khiến người xem tò mò, mỗi đề tài d�
 - chu_the: cụm 1-4 từ tiếng Việt nêu đối tượng chính.
 - loai: tên loài nấm ăn nếu chỉ nói một loài, không thì để trống.
 - viec: chỉ khi mảng là bếp: một từ như sơ chế, áp chảo, hãm, bảo quản. Mảng khác để trống.
-- ten_latin: tên Latin loài hoặc chi chính nếu có. BẮT BUỘC với mảng bếp và trong trại nấm (kết quả nấu, bảo quản, trồng chỉ có nghĩa khi biết loài nào). Tên tiếng Việt của nấm chỉ dùng khi chắc chắn; không chắc thì dùng tên Latin.
+- ten_latin: tên Latin loài hoặc chi chính nếu có. BẮT BUỘC với mọi mảng. Kênh CHỈ làm nấm ăn và nấm dược liệu: không chọn vi nấm, nấm mốc, nấm men, địa y, nấm gây bệnh. Tên tiếng Việt của nấm chỉ dùng khi chắc chắn; không chắc thì dùng tên Latin.
 - phat_hien: 1-3 mục {"bai":"mã đoạn, ví dụ P2","trich":"chép NGUYÊN VĂN một câu tiếng Anh trong đoạn đó, ít nhất 8 từ","dien_dat":"tiếng Việt đời thường, không nói quá câu trích, giữ nguyên mức chắc chắn và từ giảm nhẹ như có thể, khoảng, gần, ở chuột, trong ống nghiệm; nếu câu trích so sánh (tăng, giảm, gấp đôi) phải nói rõ so với cái gì; nếu câu trích nêu cơ sở tính (theo khối lượng khô hay tươi, so với đối chứng nào) thì phải ghi lại; không thêm số hay tên loài ngoài câu trích"}.
 Được chọn đề tài về dinh dưỡng và lợi ích sức khỏe khi ăn nấm nếu câu trích nêu rõ; dien_dat phải dè dặt (có thể, nghiên cứu ghi nhận, hỗ trợ) và nếu là thí nghiệm trên chuột, tế bào, ống nghiệm thì phải nói ra. TUYỆT ĐỐI không chọn chuyện chữa bệnh, phòng bệnh, thay thuốc, liều dùng. Không chọn hái nấm, ngộ độc, hệ gen, giải trình tự, hay khảo sát chỉ đếm và liệt kê số loài. Không lặp ý các đề tài ĐÃ LÀM:
 ${old.join('\n') || '(chưa có)'}

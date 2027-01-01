@@ -7,9 +7,14 @@ try { const t = (typeof $input.first().json.text === 'string' ? $input.first().j
 const attempt = Number(gate.attempt) || 0, max = Number(gate.max_attempts) || 2;
 const errors0 = Array.isArray(gate.errors) ? gate.errors : [];
 const warnings = Array.isArray(gate.warnings) ? [...gate.warnings] : [];
+// Lượt soát không chạy được thì KHÔNG viết lại (tốn tiền vô ích): lưu bản nháp để người dùng đọc lại.
+if (vp === null) {
+  const msg = '[đối chiếu lời] lượt soát không chạy được (AI lỗi hoặc quá tải), bài CHƯA được soát.';
+  return [{ json: { ...gate, ok: false, retry: false, errors: [...errors0, msg], warnings, feedback: msg, loi_check: { pass: false, unchecked: true } } }];
+}
 let extra = [];
-if (vp === null) extra = ['[đối chiếu lời] lượt soát không chạy được, không cho qua.'];
-else extra = vp.map(v => `[đối chiếu lời] Scene ${v.scene || '?'}: "${String(v.cau || '').slice(0, 120)}" nói quá hoặc ngoài dữ kiện đã kiểm (${v.ly_do || 'không có trong dữ kiện'}). Chỉ dùng điều có trong DỮ LIỆU KHOA HỌC, giữ nguyên mức chắc chắn.`);
+extra = vp.map(v => `[đối chiếu lời] Scene ${v.scene || '?'}: "${String(v.cau || '').slice(0, 120)}" nói quá hoặc ngoài dữ kiện đã kiểm (${v.ly_do || 'không có trong dữ kiện'}). Chỉ dùng điều có trong DỮ LIỆU KHOA HỌC, giữ nguyên mức chắc chắn.`);
 if (!extra.length) return [{ json: { ...gate, warnings, loi_check: { pass: true } } }];
 const errors = [...errors0, ...extra];
 return [{ json: { ...gate, ok: false, retry: attempt < max, errors, warnings, feedback: errors.join(' | '), scenes_to_repair: [], repair_scope: 'FULL_DRAFT', loi_check: { pass: false } } }];
+
