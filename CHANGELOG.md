@@ -6,6 +6,14 @@ Mỗi mục ghi: ngày, skill, phiên bản, nguồn (chat nào), và nội dung
 Mẫu:
 
 ```
+## 2027-01-01 · vua-nam-topic-engine 2.7.0
+Nguồn: Claude, chat ngày 01/01 (claude.ai, chưa rõ tài khoản); nền là file v7.5 chủ kênh gửi (chưa rõ phiên nào làm).
+### Thêm
+- v7.5: chỉ nạp đề tài nấm ăn, nấm dược liệu.
+- v7.6: thêm button/straw mushroom, wood ear, Lentinus edodes; [SX] bỏ qua đề tài cũ ngoài phạm vi.
+### Lưu ý
+- Nhập `assets/n8n-wf-sinh-prompt-v7.6.json`, tắt bản cũ. Mới thử bằng dữ liệu giả.
+
 ## 2027-01-01 · vua-nam-topic-engine 2.6.0
 Nguồn: Claude, chat ngày 30/12–01/01 (claude.ai, chưa rõ tài khoản). Chủ kênh chạy [SX]: Gemini 503; Q102 rớt vì "cao vượt trội", "cao hơn rõ rệt", mất cả bài đã trả tiền.
 ### Thêm
