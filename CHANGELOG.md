@@ -15,6 +15,13 @@ Nguồn: Claude, chat WF Dance ngày 01/01 (chưa rõ tài khoản); nền là f
 ### Lưu ý
 - B2 mới thử bằng dữ liệu giả, chưa đánh giá trên video thật.
 
+## 2027-01-01 · vua-nam-topic-engine 2.8.0
+Nguồn: Claude, chat ngày 01/01 (claude.ai, chưa rõ tài khoản). Chạy nạp kho v7.6: hai model soát đều 503, cả lô thành `cần duyệt`.
+### Thêm
+- WF v7.7: soát diễn đạt không ra kết quả thì chờ 10 phút, soát lại bằng flash-lite.
+### Lưu ý
+- Nhập `assets/n8n-wf-sinh-prompt-v7.7.json`, tắt bản cũ. Mới thử bằng dữ liệu giả.
+
 ## 2027-01-01 · vua-nam-topic-engine 2.7.0
 Nguồn: Claude, chat ngày 01/01 (claude.ai, chưa rõ tài khoản); nền là file v7.5 chủ kênh gửi (chưa rõ phiên nào làm).
 ### Thêm
