@@ -4,7 +4,18 @@ Dance là dự án thứ 5, cạnh reviewhub, Radar, Cô Nấm / Vua Nấm và P
 
 Gồm hai workflow: **Intake** (nhận link, xếp vào `DANCE_QUEUE`) và **lane render** (lấy từ hàng chờ, tạo clip, ghép nhạc).
 
-> Mô tả theo file xuất ngày 23/12/2026. Bản đã che ID: `assets/n8n-dance-lane.json` (chỉ có trigger, bộ chọn lane và lane Dance).
+> **Bản hiện hành (01/01/2027): lane render v8 (biến thể `ver_b` = `B2`) và Intake v10**, đã che ID: `assets/n8n-dance-lane.json`, `assets/n8n-dance-intake.json`. Không sửa từ bản cũ hơn.
+
+## Ai quyết định khung hình và mô tả điệu nhảy
+**Gemini ở Intake xem video mẫu** rồi chọn `Framing` (`full` / `knees` / `waist`) và chỉ mô tả động tác của phần cơ thể nằm trong khung đó. Ghi vào `DANCE_QUEUE`. Node `Dựng payload` **không hard-code** full hay waist, chỉ đọc cột `Framing` (trống thì mới coi là `full`). Câu thêm vào prompt phải đi theo `Framing`.
+
+## Test A/B (`ver_a` = A1, `ver_b` = B2)
+- Bản được chọn ghi ở cột `Test`; cột `Prompt` lưu prompt đã gửi. `Danh_Gia` = `BO` thì tắt bản đó.
+- B khác A khi `use_ref` = `0`: chia mô tả `First / Then / Finally` theo mốc giây, và thêm câu chuyển động theo khung: `full` = hông, gối, bàn chân; `knees` = hông, gối; `waist` = không thêm.
+- B2 **chưa được đánh giá trên video thật**.
+
+## Đo biên độ động tác
+`scripts/dance_metrics.py video.mp4 [--ref mau.mp4]` (MediaPipe, cài riêng ở `/opt/dance/venv_mp`, **không** cài chung `/opt/dance/venv` của `beats.py`). Chỉ đo biên độ, chưa chấm nhịp, chưa có ngưỡng đạt.
 
 ## Video mẫu làm ref (điểm mới của Dance)
 File video được **truyền thẳng vào Flow** cùng prompt, để render theo điệu nhảy trong đó. Node `Dựng payload` gửi `refs` gồm:
@@ -12,21 +23,21 @@ File video được **truyền thẳng vào Flow** cùng prompt, để render th
 - `<ref_base>/files/<job_id>_ref.mp4` (video mẫu đã cắt ở Intake)
 - `<job_id>_fit1.jpg`, `_fit2.jpg` (ảnh đồ, nếu có)
 
-`use_ref` = `1` (mặc định) thì gửi video ref; `0` thì chỉ render theo mô tả bằng chữ.
+`use_ref` = `1` thì gửi video ref; `0` (đang dùng, vì Flow chặn video mẫu) thì chỉ render theo mô tả bằng chữ.
 
 ## Sơ đồ chạy
 
 ```
-Scheduler gọi 1 lần trong khung giờ
- → Gọi từ Scheduler [PODCAST] → Chọn lane theo project (ngõ dance) → Lượt con? [DANCE]
-      ├─ false → Dữ liệu lần 1 → Render lần 1 (đợi xong) → Dữ liệu lần 2 → Render lần 2 → dừng
-      └─ true  → Cấu hình → Đọc DANCE_QUEUE → Chọn job → Đánh dấu PROCESSING → Có clip sẵn?
-                   ├─ có    → Chuẩn bị mux → ghép nhạc → gửi Telegram → Drive → Ghi SUCCESS → dọn VPS
-                   └─ chưa  → Dựng payload → Báo prompt → Refresh tab Flow → Chờ 60s
-                               → Gọi WF A - Tạo clip → Kiểm tra clip → Ghi clip → Chuẩn bị mux
+Execute workflow (bấm tay)
+ → Cấu hình → Đọc DANCE_QUEUE → Chọn job → Đánh dấu PROCESSING → Có clip sẵn?
+     ├─ có   → Chuẩn bị mux → ghép nhạc → gửi Telegram → Drive → Ghi SUCCESS → dọn VPS
+     └─ chưa → Chọn test → Ghi Test → Dựng payload A/B → Gom test → Ghi Prompt
+               → Refresh tab Flow → Chờ 60s → Lấy payload → Gọi WF A → Kiểm tra clip → Ghi clip → Chuẩn bị mux
 ```
 
 ## Chạy 2 lượt mỗi khung giờ
+> Các node 2 lượt vẫn còn trong file v8 nhưng hiện không nối với trigger nào; v8 chỉ chạy khi bấm tay.
+
 - Hai node `Render lần 1/2` gọi **chính workflow này** (`{{ $workflow.id }}`), kèm `dance_run: true`. Mỗi lần gọi là một lượt chạy riêng.
 - `Lượt con? [DANCE]` là điểm dừng: bỏ node này hoặc nối ngõ lane thẳng vào `Render lần 1` thì workflow gọi mãi.
 - `Render lần 2` không nối đi đâu. Nối sang `Cấu hình` sẽ render thêm lần thứ ba.

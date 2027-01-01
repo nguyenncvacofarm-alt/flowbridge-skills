@@ -6,6 +6,15 @@ Mỗi mục ghi: ngày, skill, phiên bản, nguồn (chat nào), và nội dung
 Mẫu:
 
 ```
+## 2027-01-01 · flowbridge-policy-guard 3.22.0
+Nguồn: Claude, chat WF Dance ngày 01/01 (chưa rõ tài khoản); nền là file Render v8 và Intake v10 chủ kênh gửi.
+### Sửa
+- Thay file mẫu Dance bằng Render v8 (`ver_b` B2) và Intake v10, đã che ID.
+- B2: chia mô tả theo mốc giây; câu chuyển động đi theo `Framing` do Gemini chọn từ video mẫu.
+- Thêm `scripts/dance_metrics.py`; viết lại `references/dance-workflow.md`.
+### Lưu ý
+- B2 mới thử bằng dữ liệu giả, chưa đánh giá trên video thật.
+
 ## 2027-01-01 · vua-nam-topic-engine 2.7.0
 Nguồn: Claude, chat ngày 01/01 (claude.ai, chưa rõ tài khoản); nền là file v7.5 chủ kênh gửi (chưa rõ phiên nào làm).
 ### Thêm
