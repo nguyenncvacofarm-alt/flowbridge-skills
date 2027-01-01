@@ -1,5 +1,5 @@
 {
- "name": "WF sinh prompt - Flowbridge Cô Nấm v7.6",
+ "name": "WF sinh prompt - Flowbridge Cô Nấm v7.7",
  "nodes": [
   {
    "parameters": {
@@ -2644,7 +2644,7 @@
    "type": "n8n-nodes-base.code",
    "typeVersion": 2,
    "position": [
-    14112,
+    14832,
     7920
    ]
   },
@@ -2711,7 +2711,7 @@
    "type": "n8n-nodes-base.googleSheets",
    "typeVersion": 4.5,
    "position": [
-    14992,
+    15712,
     7920
    ],
    "credentials": {
@@ -2730,7 +2730,7 @@
    "type": "n8n-nodes-base.code",
    "typeVersion": 2,
    "position": [
-    15232,
+    15952,
     7920
    ]
   },
@@ -3041,9 +3041,98 @@
    ],
    "parameters": {
     "width": 520,
-    "height": 420,
+    "height": 520,
     "color": 1,
-    "content": "## v7.4\n- Bài không đạt vẫn được lưu: PRODUCTION_WIDE Status CAN_DUYET_TAY, lý do ở Error_Log.\n- Muốn dùng: sửa lời rồi đổi Status thành SCRIPT_DONE.\n- Mọi node AI có model dự phòng.\n## v7.5\n- Chỉ nấm ăn và nấm dược liệu. Muốn thêm loài: sửa NAM_AN_DUOC ở CẢ HAI node Lấy bài theo vùng và Chấm và chốt.\n## v7.6\n- Thêm tên: button/straw mushroom, wood ear, Lentinus edodes.\n- [SX] bỏ qua đề tài cũ không phải nấm ăn, dược liệu. Ép làm: ghi tên nấm vào cột Nguyên liệu."
+    "content": "## v7.4\n- Bài không đạt vẫn được lưu: PRODUCTION_WIDE Status CAN_DUYET_TAY, lý do ở Error_Log.\n- Muốn dùng: sửa lời rồi đổi Status thành SCRIPT_DONE.\n- Mọi node AI có model dự phòng.\n## v7.5\n- Chỉ nấm ăn và nấm dược liệu. Muốn thêm loài: sửa NAM_AN_DUOC ở CẢ HAI node Lấy bài theo vùng và Chấm và chốt.\n## v7.6\n- Thêm tên: button/straw mushroom, wood ear, Lentinus edodes.\n- [SX] bỏ qua đề tài cũ không phải nấm ăn, dược liệu. Ép làm: ghi tên nấm vào cột Nguyên liệu.\n## v7.7\n- Nạp kho: soát diễn đạt không ra kết quả thì chờ 10 phút, soát lại 1 lần bằng flash-lite."
+   }
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "c1",
+       "leftValue": "={{ /\"cham\"\\s*:/.test(String($json.text || '')) }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   },
+   "id": "16ae3bbf-f661-4dcc-9531-74a4619aa8bd",
+   "name": "Soát được chưa?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    13920,
+    7920
+   ]
+  },
+  {
+   "id": "680dd739-aa0c-4c38-b7a4-defad7feef7a",
+   "name": "Chờ 10 phút rồi soát lại",
+   "type": "n8n-nodes-base.wait",
+   "typeVersion": 1.1,
+   "position": [
+    14160,
+    8128
+   ],
+   "webhookId": "a54d4493-1b1e-4888-b4ea-5424eb8ef348",
+   "parameters": {
+    "amount": 10,
+    "unit": "minutes"
+   }
+  },
+  {
+   "parameters": {
+    "promptType": "define",
+    "text": "={{ $('Dựng soát diễn đạt').first().json.body.contents[0].parts[0].text }}"
+   },
+   "id": "abb51457-4917-4963-8b6c-4613f39190d7",
+   "name": "Soát diễn đạt lần 2",
+   "type": "@n8n/n8n-nodes-langchain.chainLlm",
+   "typeVersion": 1.4,
+   "position": [
+    14384,
+    8128
+   ],
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 20000,
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "modelName": "models/gemini-3.5-flash-lite",
+    "options": {
+     "temperature": 0
+    }
+   },
+   "id": "12b1c1aa-88db-4731-b5f7-ba0d2a891dfe",
+   "name": "Gemini Model - Soát diễn đạt lần 2",
+   "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+   "typeVersion": 1,
+   "position": [
+    14384,
+    8352
+   ],
+   "credentials": {
+    "googlePalmApi": {
+     "id": "CHON_LAI",
+     "name": "Gemini Api Flowbridge-podcast"
+    }
    }
   }
  ],
@@ -3721,7 +3810,7 @@
    "main": [
     [
      {
-      "node": "Gộp soát diễn đạt",
+      "node": "Soát được chưa?",
       "type": "main",
       "index": 0
      }
@@ -3932,6 +4021,57 @@
      }
     ]
    ]
+  },
+  "Soát được chưa?": {
+   "main": [
+    [
+     {
+      "node": "Gộp soát diễn đạt",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Chờ 10 phút rồi soát lại",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Chờ 10 phút rồi soát lại": {
+   "main": [
+    [
+     {
+      "node": "Soát diễn đạt lần 2",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Soát diễn đạt lần 2": {
+   "main": [
+    [
+     {
+      "node": "Gộp soát diễn đạt",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Gemini Model - Soát diễn đạt lần 2": {
+   "ai_languageModel": [
+    [
+     {
+      "node": "Soát diễn đạt lần 2",
+      "type": "ai_languageModel",
+      "index": 0
+     }
+    ]
+   ]
   }
  },
  "active": false,
@@ -3943,6 +4083,9 @@
   "callerPolicy": "workflowsFromSameOwner",
   "availableInMCP": false,
   "saveExecutionProgress": true
+ },
+ "meta": {
+  "instanceId": "bf02355aea778f481687d28f055ce49bef0e518a105342629e8a3b6085bc219e"
  },
  "tags": []
 }
