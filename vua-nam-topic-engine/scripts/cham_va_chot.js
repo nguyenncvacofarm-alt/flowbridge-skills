@@ -6,7 +6,7 @@ const nums = t => (s(t).match(/\d+(?:[.,]\d+)?/g) || []).map(x => parseFloat(x.r
 const STOP = new Set('nấm có không được là thì mà của cho với khi làm sao thế nào bị ra gì nên cách tại vì và các một những để ăn'.split(' '));
 const toks = t => new Set((s(t).toLowerCase().normalize('NFC').match(/[\p{L}\p{N}]+/gu) || []).filter(w => !STOP.has(w)));
 const sim = (a, b) => { if (!a.size || !b.size) return 0; let n = 0; a.forEach(x => { if (b.has(x)) n++; }); return n / (a.size + b.size - n); };
-const BAN = /chữa|trị bệnh|điều trị|phòng (bệnh|chống|ngừa)|ngừa|ung thư|tiểu đường|huyết áp|làm thuốc|thay thuốc|bệnh nhân|thần dược|liều dùng|liều lượng|bà bầu|nấm độc|nấm rừng|ngộ độc|săn nấm/i;
+const BAN = /chữa|trị bệnh|điều trị|phòng (bệnh|chống|ngừa)|ngừa|ung thư|tiểu đường|huyết áp|làm thuốc|thay thuốc|bệnh nhân|thần dược|liều dùng|liều lượng|bà bầu|nấm độc|nấm rừng|ngộ độc|săn nấm|khối u|u não|u thần kinh|ung bướu|nhỏ mũi/i;
 // Lợi ích sức khỏe được nói, nhưng phải dè dặt và không biến thí nghiệm trên chuột, tế bào thành chuyện của người.
 const SUC_KHOE = /sức khỏe|miễn dịch|đường ruột|tiêu hóa|cholesterol|mỡ máu|chống oxy hóa|cơ thể|tim mạch|trí nhớ|giấc ngủ|có lợi|bổ dưỡng/i;
 const DE_DAT = /có thể|ghi nhận|gợi ý|nghiên cứu|bước đầu|tiềm năng|hỗ trợ/i;
@@ -50,6 +50,9 @@ items.forEach((it, i) => {
     const r = j.error ? 'AI lỗi: ' + String(j.error.message || j.error).slice(0, 100) : !it.papers.length ? 'không lấy được bài báo' + (it.netErr ? ' (' + it.netErr + ' lỗi mạng)' : '') : 'AI không trả được kết quả';
     return reject(it.vung, '(cả vùng)', r);
   }
+  (it.khong_bai || []).forEach(q => { deXuat++; reject(it.vung, q, 'không tìm được bài chứng minh'); });
+  const coTraLoi = new Set(d.de_tai.map(c => s(c.ma)));
+  (it.hoi || []).filter(h => !coTraLoi.has(h.ma)).forEach(h => { deXuat++; reject(it.vung, h.q, 'bài không trả lời được câu hỏi'); });
   for (const c of d.de_tai) {
     deXuat++;
     const q0 = s(c.cau_hoi), vung = it.vung, chuThe = s(c.chu_the).toLowerCase().normalize('NFC');

@@ -11,6 +11,7 @@ return [{ json: {
   de_xuat_boi_AI: st.de_xuat, qua_kiem_bang_chung: st.qua_kiem_bang_chung, vao_kho_dung_duoc: ready.length, vao_kho_nhap: rows.length - ready.length,
   bi_loai_vi: st.bi_loai_vi || {}, nhap_vi: reasons,
   buoc_AI_chay_duoc: {
+    'Nghĩ câu hỏi đời thường': ok(() => JSON.parse(txt('Nghĩ câu hỏi đời thường').match(/\{[\s\S]*\}/)[0])),
     'Rút đề tài từ bài': ok(() => JSON.parse(txt('Rút đề tài từ bài').match(/\{[\s\S]*\}/)[0])),
     'Soát diễn đạt': ok(() => JSON.parse(txt('Soát diễn đạt').match(/\{[\s\S]*\}/)[0])),
     'Soát trùng nghĩa': ok(() => JSON.parse(txt('Soát trùng nghĩa').match(/\{[\s\S]*\}/)[0]))
