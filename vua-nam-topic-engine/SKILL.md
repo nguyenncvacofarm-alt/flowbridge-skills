@@ -1,10 +1,10 @@
 ---
 name: vua-nam-topic-engine
-version: "2.8.0"
+version: "3.0.0"
 description: Sinh đề tài hằng tuần cho kênh nấm (Cô Nấm / Vua Nấm) theo thứ tự BÀI BÁO TRƯỚC, ĐỀ TÀI SAU - lấy bài báo mở theo vùng, AI chỉ chọn đề tài từ các bài đó kèm câu trích nguyên văn, máy kiểm từng câu trích và cả câu hỏi, rồi nạp KHO_DE_TAI. Dùng khi cần đề tài mới, kho sắp cạn, video bị lặp chủ đề, hoặc tỷ lệ đề tài nháp quá cao.
 ---
 
-# Sinh đề tài kênh nấm (v2.8)
+# Sinh đề tài kênh nấm (v3.0)
 
 Nguyên tắc: đề tài KHÔNG được AI nghĩ từ trí nhớ. Mọi đề tài sinh ra từ một bài báo đã lấy về, nên đã có bằng chứng ngay từ đầu.
 
@@ -39,7 +39,7 @@ ID | Câu hỏi | Nguyên liệu | Science ID | Trạng thái | Nguồn | Ngày 
 `Trạng thái` trống = chờ làm. `Dữ kiện` chỉ có dòng đã kiểm; dòng "(chưa kiểm được)" không bao giờ được đưa cho người viết.
 
 ## Chạy
-`assets/n8n-wf-sinh-prompt-v7.7.json` là MỘT workflow gộp: nạp kho (Chủ Nhật 8:00), [SX], [CANH], [TUAN]. Nhánh DE và CN03 đã bỏ. Không chạy thêm workflow nạp kho riêng.
+`assets/n8n-wf-sinh-prompt-v7.8.json` là MỘT workflow gộp: nạp kho (Chủ Nhật 8:00), [SX], [CANH], [TUAN]. Nhánh DE và CN03 đã bỏ. Không chạy thêm workflow nạp kho riêng.
 
 ## Bài học tuần (v2.4)
 Nhánh [TUAN] (Thứ Bảy 20:00) học từ KHO_DE_TAI, PRODUCTION_WIDE, PERF và ghi vào LESSONS với trạng thái `đề xuất` (`scripts/gom_tuan.js`, `scripts/format_bai_hoc.js`). Chỉ dòng được đổi thành `duyệt` mới được nạp kho (chọn đề tài) và SX (viết kịch bản) đọc. 
@@ -75,3 +75,10 @@ ID | Câu hỏi | Nguyên liệu | Science ID | Trạng thái | Nguồn | Ngày 
 
 ## Từ v2.8 (WF v7.7)
 - Lượt soát diễn đạt không trả được điểm thì chờ 10 phút, soát lại một lần bằng `gemini-3.5-flash-lite`. Vẫn lỗi thì giữ `cần duyệt`.
+
+## Từ v3.0 (WF v7.8): HỎI TRƯỚC, TÌM BẰNG CHỨNG SAU
+Thay cách làm "lấy bài rồi đặt câu hỏi" mô tả ở các mục trên.
+1. AI nghĩ 30 câu hỏi đời thường (6 câu mỗi mảng), kèm tên loài và từ khóa tiếng Anh.
+2. Code tìm tối đa 3 bài trên Europe PMC cho từng câu; không có bài thì bỏ câu.
+3. AI chỉ trả lời bằng câu trích chép nguyên văn; code kiểm, AI soát nói quá và chấm độ hay, rồi soát trùng.
+- Không đưa AI trả lời từ trí nhớ. Chặn thêm đề tài khối u, nhỏ mũi (nạp kho và `Input [SX]`).

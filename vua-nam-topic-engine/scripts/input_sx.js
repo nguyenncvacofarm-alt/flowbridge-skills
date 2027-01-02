@@ -15,7 +15,9 @@ const verified = t => s(t).split('\n').map(x => x.trim()).filter(x => x && !/\(c
 const NAM_AN_DUOC = /\b(pleurotus|agaricus bisporus|agaricus subrufescens|agaricus blazei|lentinula|flammulina|volvariella|auricularia|tremella|hericium|ganoderma|cordyceps|ophiocordyceps sinensis|termitomyces|trametes versicolor|inonotus obliquus|grifola|morchella|boletus edulis|cantharellus|tricholoma matsutake|hypsizygus|cyclocybe|agrocybe|pholiota nameko|stropharia rugosoannulata|phallus indusiatus|dictyophora|coprinus comatus|wolfiporia|sanghuangporus|taiwanofungus|schizophyllum commune|tuber melanosporum|tuber magnatum|shiitake|oyster mushrooms?|lion's mane|enoki|reishi|matsutake|truffles?|button mushrooms?|straw mushrooms?|wood[- ]ear|lentinus edodes)\b/i;
 const NAM_VIET = /(?<!\p{L})(nấm (hương|mỡ|rơm|bào ngư|sò|đùi gà|kim châm|đầu khỉ|tuyết|mối|thông|tùng nhung|bụng dê|cục|hoàng đế|ngọc tẩm|hải sản|trà tân|chân dài|ăn|dược liệu)|đông cô|mộc nhĩ|ngân nhĩ|hầu thủ|linh chi|đông trùng|vân chi|phục linh|thượng hoàng|chaga|maitake)(?!\p{L})/iu;
 const anDuoc = x => { const t = ['Nguyên liệu', 'Câu hỏi', 'Khóa', 'Dữ kiện'].map(c => s(x[c])).join(' | ').normalize('NFC'); return NAM_AN_DUOC.test(t) || NAM_VIET.test(t); };
-const r = rows('KHO_DE_TAI [SX]').find(x => s(x['ID']) && s(x['Câu hỏi']) && !s(x['Trạng thái']) && !failedIds.has(s(x['ID'])) && verified(x['Dữ kiện']).length && anDuoc(x));
+// Đề tài dính chữa bệnh đã lỡ nằm trong kho cũng không làm video.
+const CHUA_BENH = /ung thư|khối u|u não|u thần kinh|ung bướu|nhỏ mũi|chữa|điều trị/i;
+const r = rows('KHO_DE_TAI [SX]').find(x => s(x['ID']) && s(x['Câu hỏi']) && !s(x['Trạng thái']) && !failedIds.has(s(x['ID'])) && verified(x['Dữ kiện']).length && anDuoc(x) && !CHUA_BENH.test((s(x['Câu hỏi']) + ' ' + s(x['Dữ kiện'])).normalize('NFC')));
 if (!r) {
   if (failedIds.size) return [];
   throw new Error('KHO_DE_TAI đã hết đề tài nấm ăn, nấm dược liệu có dữ kiện đã kiểm. Chạy WF nạp kho, hoặc xem các dòng "cần duyệt" rồi xóa chữ đó.');

@@ -20,6 +20,7 @@
 | WF v7.4 (skill 2.6) | Bài không đạt vẫn lưu nháp; soát lỗi không viết lại; gọt từ nhấn mạnh; model dự phòng |
 | WF v7.5–7.6 (skill 2.7) | v7.5 do chủ kênh gửi: chỉ nạp nấm ăn, dược liệu. v7.6: thêm tên thường gọi, [SX] lọc cả đề tài cũ |
 | WF v7.7 (skill 2.8) | Soát diễn đạt lỗi thì chờ 10 phút rồi soát lại |
+| WF v7.8 (skill 3.0) | Chủ kênh thấy đề tài khô: đảo quy trình, hỏi trước rồi tìm bằng chứng. Chặn khối u (Q142 từng lọt) |
 
 ## Trạng thái trên n8n
 - 30/12: chủ kênh tự gộp nạp kho 2.4 vào WF v7.2, bỏ DE và CN03. Luồng đã ra được kịch bản và prompt (Q100).
@@ -29,6 +30,8 @@
 ## Còn dở / cần kiểm
 - 01/01 15:08: v7.6 nạp kho ra Q136–Q141 đều `cần duyệt` vì cả 3.6-flash và 3.5-flash báo 503. Khuyên mở Q140, `bỏ` Q136, Q137, Q141.
 - v7.7 chưa chạy thật (nhánh chờ mới thử bằng dữ liệu giả).
+- v7.8 đã giao, chưa chạy thật. Thử qua tìm web: 4/5 câu mẫu có bài nghiên cứu; tỷ lệ thật trên Europe PMC chưa đo. Xem `Báo kết quả nạp kho`: nếu nhiều câu `không tìm được bài` thì nới từ khóa hoặc tăng số câu.
+- Đã khuyên `bỏ` Q142, Q143; Q144 tùy chủ kênh.
 - Bài chỉ ghi chung `edible mushrooms` ở tiêu đề bị loại: xem mảng bếp và lịch sử có ra đủ đề tài không. Xem điểm phản biện có quá gắt không (nhiều dòng `cần duyệt` vì chưa đủ hay).
 - Số lượt sửa đếm theo `$runIndex`: đề tài thứ hai trong cùng lượt chạy (chỉ xảy ra khi đề tài đầu không có gì để lưu) sẽ không được sửa lại.
 - Q101 (bản cũ) nội dung nhạt, hình kiểu món ăn: đã khuyên không render.

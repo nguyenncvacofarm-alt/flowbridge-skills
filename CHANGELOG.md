@@ -15,6 +15,14 @@ Nguồn: Claude, chat WF Dance ngày 01/01 (chưa rõ tài khoản); nền là f
 ### Lưu ý
 - B2 mới thử bằng dữ liệu giả, chưa đánh giá trên video thật.
 
+## 2027-01-02 · vua-nam-topic-engine 3.0.0
+Nguồn: Claude, chat ngày 01–02/01 (claude.ai, chưa rõ tài khoản). Chủ kênh: đề tài khô, cần câu người xem tò mò mà vẫn đúng kiến thức.
+### Sửa
+- WF v7.8: đảo nhánh nạp kho, AI nghĩ câu hỏi đời thường trước, code tìm bài chứng minh, không có bài thì bỏ.
+- Chặn đề tài khối u, nhỏ mũi (Q142 từng lọt) ở nạp kho và [SX].
+### Lưu ý
+- Nhập `assets/n8n-wf-sinh-prompt-v7.8.json`, tắt bản cũ. Mới thử bằng dữ liệu giả.
+
 ## 2027-01-01 · vua-nam-topic-engine 2.8.0
 Nguồn: Claude, chat ngày 01/01 (claude.ai, chưa rõ tài khoản). Chạy nạp kho v7.6: hai model soát đều 503, cả lô thành `cần duyệt`.
 ### Thêm
